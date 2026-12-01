@@ -32,6 +32,7 @@ interface Campaign {
   created_at: string;
   wizard_step?: number;
   campaign_boosts?: Array<{ meta_campaign_id?: string | null; ad_account_id?: string | null }>;
+  meta_campaign_id?: string | null;
   business_unit_id?: string | null;
   // metrics from Meta live fetch
   impressions?: number | null;
@@ -1465,6 +1466,8 @@ export default function CampaignsPage() {
   const router = useRouter();
   const { role, isSuperAdmin } = useRoleContext();
   const canCreate = isSuperAdmin || ["ADMIN","WORKSPACE_OWNER","CAMPAIGN_MANAGER","CREATOR"].includes(role ?? "");
+  // Editing a campaign that is live on Meta uses the same roles the backend allows to write to Meta.
+  const canEditLive = isSuperAdmin || ["ADMIN","WORKSPACE_OWNER","CAMPAIGN_MANAGER"].includes(role ?? "");
 
   const [tab,        setTab]        = useState("ad-campaigns");
   const [showCreator,setShowCreator]= useState(false);
@@ -1518,6 +1521,15 @@ export default function CampaignsPage() {
   }, [filterUnitId]);
 
   useEffect(() => { load(); }, [load]);
+
+  // /campaigns?edit=<id> (e.g. from the campaign detail page) opens the editor for that campaign.
+  useEffect(() => {
+    const editParam = new URLSearchParams(window.location.search).get("edit");
+    if (!editParam) return;
+    setEditCampaignId(editParam);
+    setShowCreator(true);
+    router.replace("/campaigns");
+  }, [router]);
 
   useEffect(() => {
     api.get("/api/v1/units").then(r => setBusinessUnits(Array.isArray(r?.data) ? r.data : [])).catch(() => setBusinessUnits([]));
@@ -2198,9 +2210,18 @@ export default function CampaignsPage() {
                               className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-hover transition-colors">
                               <Eye className="w-4 h-4" />
                             </Link>
+                            {(c.meta_campaign_id ? canEditLive : canCreate) && (
+                              <button onClick={e => { e.stopPropagation(); setEditCampaignId(c.id); setShowCreator(true); }}
+                                title={c.meta_campaign_id ? "Edit campaign (changes are saved to Meta)" : "Edit campaign"}
+                                className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-hover transition-colors">
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                            )}
                             {(() => {
                               const boost = c.campaign_boosts?.[0];
-                              const fbUrl = boost?.meta_campaign_id
+                              const fbUrl = c.meta_campaign_id
+                                ? `https://www.facebook.com/adsmanager/manage/campaigns?selected_campaign_ids=${c.meta_campaign_id}`
+                                : boost?.meta_campaign_id
                                 ? `https://www.facebook.com/adsmanager/manage/campaigns?act=${boost.ad_account_id ?? ''}&selected_campaign_ids=${boost.meta_campaign_id}`
                                 : 'https://business.facebook.com/adsmanager/manage/campaigns';
                               return (

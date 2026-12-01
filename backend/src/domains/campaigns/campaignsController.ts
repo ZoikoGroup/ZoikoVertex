@@ -6,6 +6,8 @@ import { AuthRequest } from '../../shared/authMiddleware';
 import { deleteMetaCampaign } from './metaCampaignPublisher';
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
 import { effectiveCampaignStatus } from './campaignStatus';
+import { META_SYNCED_FIELDS } from './metaCampaignUpdater';
+import { stableStringify } from './metaCampaignSpec';
 import { env } from '../../config/env';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 
@@ -508,12 +510,30 @@ export const updateCampaign = async (req: AuthRequest, res: Response, next: Next
     // Fetch current campaign for state machine check
     const { data: current } = await supabaseAdmin
       .from('campaigns')
-      .select('id, status, three_key_status')
+      .select('*')
       .eq('id', req.params.id)
       .eq('workspace_id', workspaceId)
       .single();
 
     if (!current) return res.status(404).json({ error: 'Campaign not found' });
+
+    // A published campaign's Meta-synced fields may only change through
+    // POST /:id/meta-update, which applies them on Meta first. Saving them here
+    // would make ZoikoVertex disagree with what is actually running on Meta.
+    if ((current as any).meta_campaign_id) {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const changed = META_SYNCED_FIELDS.filter(f =>
+        f in body &&
+        stableStringify((parsed.data as Record<string, unknown>)[f] ?? null) !== stableStringify((current as any)[f] ?? null),
+      );
+      if (changed.length) {
+        return res.status(409).json({
+          error: `This campaign is published to Meta. Use "Save changes to Meta" to change: ${changed.join(', ')}.`,
+          fields: changed,
+          use_endpoint: `/api/v1/campaigns/${req.params.id}/meta-update`,
+        });
+      }
+    }
 
     // Enforce valid status transitions
     if (parsed.data.status && parsed.data.status !== current.status) {

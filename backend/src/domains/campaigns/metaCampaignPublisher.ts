@@ -14,23 +14,17 @@
  * Meta Graph API v21.0 — https://developers.facebook.com/docs/marketing-api
  */
 
-import { createHmac }    from 'crypto';
 import { supabaseAdmin } from '../../shared/supabase';
 import { logger }        from '../../shared/logger';
-import { env }           from '../../config/env';
 import { PublishReporter, type PublishReport } from './metaPublishReport';
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
+import {
+  appSecretProof, metaPost, metaGet, deleteMetaObject, createAdCreative, META_GRAPH,
+} from './metaGraph';
+import {
+  toBudgetMinorUnit, buildAdSetTargeting, buildCreativePayload, resolveAdsData,
+} from './metaCampaignSpec';
 
-const META_GRAPH = 'https://graph.facebook.com/v21.0';
-
-// appsecret_proof — required by Meta for server-side Marketing API calls.
-// HMAC-SHA256(access_token, app_secret). Without it Meta can reject calls or
-// revoke tokens if "Require App Secret" is enabled on the Meta App.
-function appSecretProof(token: string): string {
-  const secret = env.META_APP_SECRET;
-  if (!secret) return '';
-  return createHmac('sha256', secret).update(token).digest('hex');
-}
 
 // ── Objective mapping ─────────────────────────────────────────────────────────
 
@@ -56,75 +50,6 @@ const OPTIMIZATION_MAP: Record<string, string> = {
   CONVERSATIONS:               'CONVERSATIONS',
   IMPRESSIONS:                 'IMPRESSIONS',
 };
-
-// ── Placement ID → Meta position mapping ─────────────────────────────────────
-// Maps our frontend placement IDs to Meta's publisher_platforms + positions
-
-interface PlacementSpec {
-  publisher_platforms: string[];
-  facebook_positions?:        string[];
-  instagram_positions?:       string[];
-  messenger_positions?:       string[];
-  audience_network_positions?: string[];
-  device_platforms?:          string[];
-}
-
-// Meta API position values — verified against Meta Marketing API v18.0 docs
-const PLACEMENT_META_MAP: Record<string, {platform: string; position: string}> = {
-  facebook_news_feed:        { platform: 'facebook',         position: 'feed' },
-  instagram_feed:            { platform: 'instagram',        position: 'stream' },
-  facebook_marketplace:      { platform: 'facebook',         position: 'marketplace' },
-  // facebook_video_feeds deprecated in Meta API v17+ — omitted to prevent ad set creation failure
-  facebook_right_column:     { platform: 'facebook',         position: 'right_hand_column' },
-  instagram_explore:         { platform: 'instagram',        position: 'explore' },
-  messenger_inbox:           { platform: 'messenger',        position: 'messenger_home' },
-  instagram_stories:         { platform: 'instagram',        position: 'story' },
-  facebook_stories:          { platform: 'facebook',         position: 'story' },
-  messenger_stories:         { platform: 'messenger',        position: 'story' },
-  facebook_instream_videos:  { platform: 'facebook',         position: 'instream_video' },
-  facebook_search:           { platform: 'facebook',         position: 'search' },
-  audience_network_native:   { platform: 'audience_network', position: 'classic' },
-  audience_network_rewarded: { platform: 'audience_network', position: 'rewarded_video' },
-  audience_network_instream: { platform: 'audience_network', position: 'instream_video' },
-  facebook_reels:            { platform: 'facebook',         position: 'facebook_reels' }, // NOT 'reels'
-  instagram_reels:           { platform: 'instagram',        position: 'reels' },
-};
-
-function buildPlacementSpec(placements: string[], deviceType: string): PlacementSpec | null {
-  if (!placements || placements.length === 0) return null;
-
-  const platformSet  = new Set<string>();
-  const fbPositions  = new Set<string>();
-  const igPositions  = new Set<string>();
-  const msPositions  = new Set<string>();
-  const anPositions  = new Set<string>();
-
-  for (const id of placements) {
-    const m = PLACEMENT_META_MAP[id];
-    if (!m) continue;
-    platformSet.add(m.platform);
-    if (m.platform === 'facebook')         fbPositions.add(m.position);
-    if (m.platform === 'instagram')        igPositions.add(m.position);
-    if (m.platform === 'messenger')        msPositions.add(m.position);
-    if (m.platform === 'audience_network') anPositions.add(m.position);
-  }
-
-  if (platformSet.size === 0) return null;
-
-  const spec: PlacementSpec = {
-    publisher_platforms: [...platformSet],
-  };
-  if (fbPositions.size)  spec.facebook_positions         = [...fbPositions];
-  if (igPositions.size)  spec.instagram_positions        = [...igPositions];
-  if (msPositions.size)  spec.messenger_positions        = [...msPositions];
-  if (anPositions.size)  spec.audience_network_positions = [...anPositions];
-
-  // Device filter
-  if (deviceType === 'mobile')  spec.device_platforms = ['mobile'];
-  if (deviceType === 'desktop') spec.device_platforms = ['desktop'];
-
-  return spec;
-}
 
 // ── Conversion event name → Meta standard event ───────────────────────────────
 const CONV_EVENT_MAP: Record<string, string> = {
@@ -155,19 +80,6 @@ const CONV_EVENT_MAP: Record<string, string> = {
   'VIEW_CONTENT':           'VIEW_CONTENT',
 };
 
-// ── Zero-subunit (no-cents) currency codes ────────────────────────────────────
-// For these currencies Meta expects the raw integer, NOT × 100.
-// All others (USD, EUR, GBP, INR, AUD, etc.) use minor units (cents).
-const ZERO_DECIMAL_CURRENCIES = new Set([
-  'BIF','CLP','DJF','GNF','GWP','ISK','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF',
-]);
-
-function toBudgetMinorUnit(amount: number, currency: string): number {
-  return ZERO_DECIMAL_CURRENCIES.has(currency.toUpperCase())
-    ? Math.round(amount)
-    : Math.round(amount * 100);
-}
-
 // ── Objective → valid optimization goals ─────────────────────────────────────
 // Meta rejects ad sets with optimization goals not valid for the campaign objective.
 const OBJECTIVE_VALID_GOALS: Record<string, Set<string>> = {
@@ -186,79 +98,68 @@ const OBJECTIVE_DEFAULT_GOAL: Record<string, string> = {
   OUTCOME_SALES:      'LANDING_PAGE_VIEWS',
 };
 
-// ── Meta API helper ───────────────────────────────────────────────────────────
+// ── Rollback of partially created Meta objects ────────────────────────────────
+// metaPost/metaGet never throw on a Meta error — they return { error } — so every
+// cleanup call must inspect the response body. A swallowed failure here is what
+// leaves an empty campaign (no ad) sitting in Meta Ads Manager.
 
-// Rate-limit error codes from Meta: 32 = app limit, 17 = user limit, 4 = app daily limit, 80004 = ads limit
-const RATE_LIMIT_CODES = new Set([4, 17, 32, 80004]);
+export interface CreatedMetaObjects {
+  creativeIds: string[];
+  campaignId:  string;
+  adsetId:     string;
+  adIds:       string[];
+}
 
-async function metaPost(path: string, token: string, body: Record<string, unknown>, _attempt = 0): Promise<any> {
-  const proof = appSecretProof(token);
-  const r = await fetch(`${META_GRAPH}${path}`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({
-      ...body,
-      access_token:    token,
-      ...(proof ? { appsecret_proof: proof } : {}),
-    }),
+type MetaObjectType = 'ad' | 'adset' | 'campaign' | 'creative';
+
+export interface RollbackItem {
+  type:   MetaObjectType;
+  id:     string;
+  ok:     boolean;
+  error?: string;
+}
+
+/**
+ * Deletes everything created during a failed publish (ads → ad set → campaign → creatives)
+ * and records the outcome of every delete in the publish report.
+ * Returns the objects that could NOT be removed.
+ */
+export async function rollbackMetaObjects(
+  created: CreatedMetaObjects,
+  token: string,
+  reporter: PublishReporter,
+): Promise<RollbackItem[]> {
+  const targets: Array<{ type: MetaObjectType; id: string }> = [
+    ...created.adIds.map(id => ({ type: 'ad' as const, id })),
+    ...(created.adsetId    ? [{ type: 'adset' as const,    id: created.adsetId }]    : []),
+    ...(created.campaignId ? [{ type: 'campaign' as const, id: created.campaignId }] : []),
+    ...created.creativeIds.map(id => ({ type: 'creative' as const, id })),
+  ];
+  if (targets.length === 0) return [];
+
+  const results: RollbackItem[] = [];
+  for (const t of targets) {
+    const res = await deleteMetaObject(t.id, token, t.type !== 'creative');
+    results.push({ ...t, ...res });
+  }
+
+  // Deleting a campaign cascades to its ad sets and ads, so a failed ad/ad-set delete
+  // is not a leftover when the campaign delete itself succeeded.
+  const campaignRemoved = !created.campaignId || results.some(r => r.type === 'campaign' && r.ok);
+  const leftovers = results.filter(r => !r.ok && !(campaignRemoved && (r.type === 'ad' || r.type === 'adset')));
+
+  reporter.addStep({
+    step:     'rollback',
+    status:   leftovers.length ? 'error' : 'ok',
+    notes:    leftovers.length
+      ? `Could not remove ${leftovers.length} Meta object(s): ${leftovers.map(l => `${l.type} ${l.id}`).join(', ')}`
+      : `Removed ${results.length} partially created Meta object(s)`,
+    received: results,
   });
-  const result = await r.json() as any;
-  if (result?.error?.code && RATE_LIMIT_CODES.has(result.error.code) && _attempt < 3) {
-    const delay = Math.pow(2, _attempt) * 1500; // 1.5s, 3s, 6s
-    logger.warn({ code: result.error.code, path, attempt: _attempt + 1, delay }, '[Meta] Rate limit — retrying');
-    await new Promise(res => setTimeout(res, delay));
-    return metaPost(path, token, body, _attempt + 1);
+  if (leftovers.length) {
+    logger.error({ leftovers }, '[MetaPublisher] Rollback incomplete — orphaned Meta objects remain');
   }
-  return result;
-}
-
-async function metaGet(path: string, token: string, _attempt = 0): Promise<any> {
-  const sep   = path.includes('?') ? '&' : '?';
-  const proof = appSecretProof(token);
-  const proofParam = proof ? `&appsecret_proof=${proof}` : '';
-  const r = await fetch(`${META_GRAPH}${path}${sep}access_token=${token}${proofParam}`);
-  const result = await r.json() as any;
-  if (result?.error?.code && RATE_LIMIT_CODES.has(result.error.code) && _attempt < 3) {
-    const delay = Math.pow(2, _attempt) * 1500;
-    logger.warn({ code: result.error.code, path, attempt: _attempt + 1, delay }, '[Meta] Rate limit — retrying');
-    await new Promise(res => setTimeout(res, delay));
-    return metaGet(path, token, _attempt + 1);
-  }
-  return result;
-}
-
-// ── Geo location spec builder ─────────────────────────────────────────────────
-// Meta requires different keys per location type:
-//   country → geo_locations.countries: ["US"]
-//   city    → geo_locations.cities:    [{key: "2277082"}]
-//   region  → geo_locations.regions:   [{key: "..."}]
-
-function buildGeoSpec(
-  locations: Array<{key: string; type?: string; display_name?: string}>,
-  spec: Record<string, any>
-) {
-  const countries: string[] = [];
-  const cities:    {key: string}[] = [];
-  const regions:   {key: string}[] = [];
-
-  for (const loc of locations) {
-    const type = loc.type || 'country';
-    if (type === 'country') {
-      countries.push(loc.key.toUpperCase().slice(0, 2));
-    } else if (type === 'city') {
-      cities.push({ key: loc.key });
-    } else if (type === 'region') {
-      regions.push({ key: loc.key });
-    } else {
-      // Unknown type — try as country code if 2 chars, else city
-      if (loc.key.length <= 2) countries.push(loc.key.toUpperCase());
-      else cities.push({ key: loc.key });
-    }
-  }
-
-  if (countries.length) spec.countries = countries;
-  if (cities.length)    spec.cities    = cities;
-  if (regions.length)   spec.regions   = regions;
+  return leftovers;
 }
 
 // ── Main publisher ────────────────────────────────────────────────────────────
@@ -312,7 +213,6 @@ export async function publishCampaignToMeta(
     },
   });
 
-  const targeting = (campaign.targeting || {}) as Record<string, any>;
   const creative  = (campaign.creative  || {}) as Record<string, any>;
 
   // ── 2. Load Meta account ──────────────────────────────────────────────────
@@ -376,6 +276,48 @@ export async function publishCampaignToMeta(
       page_id_stored: (account as any).page_id || null,
     },
   });
+
+  // Every Meta object created during this publish, so a failure at any later step
+  // can remove all of them instead of leaving an empty campaign in Ads Manager.
+  const created: CreatedMetaObjects = { creativeIds: [], campaignId: '', adsetId: '', adIds: [] };
+
+  const failAndRollback = async (userError: string): Promise<PublishResult> => {
+    const leftovers = await rollbackMetaObjects(created, token, reporter);
+    const visible   = leftovers.filter(l => l.type !== 'creative'); // creatives don't appear in the campaigns view
+    let fullError   = userError;
+    if (visible.length) {
+      const campaignLeft = visible.find(l => l.type === 'campaign');
+      fullError += campaignLeft
+        ? ` The partially created Meta campaign ${campaignLeft.id} could not be removed automatically (${campaignLeft.error}) — please delete it in Meta Ads Manager.`
+        : ` Some partially created Meta objects could not be removed automatically (${visible.map(v => `${v.type} ${v.id}`).join(', ')}) — please delete them in Meta Ads Manager.`;
+    }
+    await saveMetaError(campaignId, fullError);
+    return { success: false, error: fullError, publish_report: reporter.finalize('FAILED', fullError) };
+  };
+
+  // ── Guard: never create a second Meta campaign for an already-published campaign ──
+  // A publish only stores meta_campaign_id on success, so if it is set and the Meta
+  // campaign still exists, publishing again would create a duplicate.
+  if (campaign.meta_campaign_id) {
+    const existing = await metaGet(`/${campaign.meta_campaign_id}?fields=id,name,status,effective_status`, token);
+    const err      = existing?.error;
+    const notFound = !!err && err.code === 100 && (err.error_subcode === 33 || /does not exist|nonexisting/i.test(err.message || ''));
+    const deleted  = !err && existing?.status === 'DELETED';
+
+    if (!notFound && !deleted) {
+      const msg = err
+        ? `This campaign was already published to Meta (campaign ${campaign.meta_campaign_id}) and its current state could not be verified (${err.error_user_msg || err.message}). Not publishing again to avoid creating a duplicate campaign.`
+        : `This campaign is already published to Meta (campaign ${campaign.meta_campaign_id}, status ${existing?.effective_status || existing?.status}). Publishing again would create a duplicate — pause or resume it instead, or delete it in Meta Ads Manager before re-publishing.`;
+      reporter.addStep({ step: 'check_existing_meta_campaign', status: 'error', error: msg, received: err || existing });
+      return { success: false, error: msg, publish_report: reporter.finalize('FAILED', msg) };
+    }
+    reporter.addStep({
+      step:     'check_existing_meta_campaign',
+      status:   'ok',
+      notes:    `Previous Meta campaign ${campaign.meta_campaign_id} is ${deleted ? 'deleted' : 'gone'} — publishing a new one`,
+      received: err || existing,
+    });
+  }
 
   // Pre-flight: check user token permissions — Page tokens return empty; user tokens return full grant list
   try {
@@ -578,43 +520,6 @@ export async function publishCampaignToMeta(
   }
   const optimizationGoal = OPTIMIZATION_MAP[inferredOptimize] || 'LANDING_PAGE_VIEWS';
 
-  // Targeting spec
-  const genderRaw = targeting.gender || 'ALL';
-  const genders   = genderRaw === 'MALE' ? [1] : genderRaw === 'FEMALE' ? [2] : [1, 2];
-
-  // Parse geo_locations — supports both old string[] and new object[] formats
-  const rawGeo    = targeting.geography || ['US'];
-  let geoLocSpec: Record<string, any> = {};
-
-  if (typeof rawGeo === 'string') {
-    // Legacy: try to parse as JSON, fall back to comma-split country codes
-    try {
-      const parsed = JSON.parse(rawGeo);
-      if (rawGeo.length) buildGeoSpec(parsed, geoLocSpec);
-    } catch {
-      geoLocSpec = { countries: rawGeo.split(',').map((g: string) => g.trim().slice(0, 2).toUpperCase()).filter(Boolean) };
-    }
-  } else if (Array.isArray(rawGeo)) {
-    if (rawGeo.length > 0 && typeof rawGeo[0] === 'object' && rawGeo[0].key) {
-      // New format: [{key, display_name, type}]
-      buildGeoSpec(rawGeo, geoLocSpec);
-    } else {
-      // Old format: ['US', 'IN']
-      geoLocSpec = { countries: (rawGeo as string[]).map((g: string) => g.toUpperCase().slice(0, 2)) };
-    }
-  }
-
-  if (!Object.keys(geoLocSpec).length) geoLocSpec = { countries: ['US'] };
-
-  // Build excluded_geo_locations if user set exclude locations
-  let excludedGeoSpec: Record<string, any> | null = null;
-  const rawExclude = targeting.excluded_geography;
-  if (rawExclude && Array.isArray(rawExclude) && rawExclude.length > 0) {
-    excludedGeoSpec = {};
-    buildGeoSpec(rawExclude as Array<{key:string; type?:string}>, excludedGeoSpec);
-    if (!Object.keys(excludedGeoSpec).length) excludedGeoSpec = null;
-  }
-
   // Special ad categories — Meta requires ["NONE"] not [] for no category.
   // Frontend stores this in boost_settings.special_category (not a top-level DB column).
   const specialCatMap: Record<string, string> = { HOUSING: 'HOUSING', EMPLOYMENT: 'EMPLOYMENT', CREDIT: 'CREDIT' };
@@ -624,7 +529,96 @@ export async function publishCampaignToMeta(
     ? [specialCatMap[specialCatValue]]
     : ['NONE'];
 
-  // ── 4. Create Meta Campaign ───────────────────────────────────────────────
+  // ── 5. Validate budget — before anything is created on Meta ──────────────
+
+  // Budget: daily vs total (lifetime)
+  const budgetBody: Record<string, any> = {};
+  if (campaign.budget_daily) {
+    budgetBody.daily_budget = toBudgetMinorUnit(campaign.budget_daily, adAccountCurrency);
+  } else if (campaign.budget_total) {
+    budgetBody.lifetime_budget = toBudgetMinorUnit(campaign.budget_total, adAccountCurrency);
+    // lifetime_budget requires end_time
+    if (!campaign.end_at) {
+      // Default: 30 days from now
+      budgetBody.end_time = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    }
+  } else {
+    logger.error({ campaignId }, '[MetaPublisher] No budget set — cannot publish');
+    reporter.addStep({ step: 'validate_budget', status: 'error', error: 'No budget configured' });
+    return { success: false, error: 'No budget set for this campaign. Please set a daily or total budget before publishing.', publish_report: reporter.finalize('FAILED') };
+  }
+
+  // ── 6. Build + create ad creatives FIRST ─────────────────────────────────
+  // Ad creatives are ad-account-level objects that don't depend on the campaign or
+  // ad set. Creating them before the campaign means the most common failure —
+  // Meta rejecting the creative (e.g. 200/1487194 when the ad account isn't allowed
+  // to advertise for the Page) — leaves nothing behind in Meta Ads Manager.
+
+  // Resolve all ads: use ads_data array if present, else fall back to single creative
+  const adsData = resolveAdsData(campaign);
+
+  logger.info({
+    campaignId,
+    source: Array.isArray(campaign.ads_data) && campaign.ads_data.length > 0 ? 'ads_data' : 'creative',
+    adsCount: adsData.length,
+    firstAd: {
+      headline:         adsData[0]?.headline,
+      landing_page_url: adsData[0]?.landing_page_url,
+      copy_text:        adsData[0]?.copy_text,
+      ad_image_url:     adsData[0]?.ad_image_url ? '(set)' : '(empty)',
+      cta_text:         adsData[0]?.cta_text,
+    },
+    pageId,
+  }, '[MetaPublisher] Creative data resolved from DB');
+
+  // Every ad must publish — a failure in any ad fails (and rolls back) the whole
+  // publish, so no ad silently goes missing from the campaign.
+  // Maps are keyed by original ad index.
+  const createdAdIds       = new Map<number, string>();
+  const createdCreativeIds = new Map<number, string>();
+  const adNames            = new Map<number, string>();
+  let firstCreativeId = '';
+  let firstAdId       = '';
+
+  for (let idx = 0; idx < adsData.length; idx++) {
+    const adData      = adsData[idx];
+    // Prefix errors with the ad's position when the campaign has several ads.
+    const adLabel     = adsData.length > 1 ? `Ad ${idx + 1} ("${adData.name || `Ad ${idx + 1}`}"): ` : '';
+    const built = buildCreativePayload({ campaign, pageId, accountHandle: account.account_handle || '' }, adData, idx);
+    if (!built.ok) {
+      reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: built.error });
+      return failAndRollback(adLabel + built.error);
+    }
+    for (const w of built.warnings) {
+      reporter.addStep({ step: w.step, status: 'warn', notes: w.message });
+      warnings.push(w.message);
+    }
+    const { payload: creativePayload, adName } = built;
+
+    reporter.addStep({ step: `create_creative_ad${idx}`, status: 'ok', notes: `Sending creative for ad[${idx}] "${adName}" to Meta...`, sent: creativePayload });
+
+    const { result: metaCreative, retriedWithoutWelcome, sentPayload } = await createAdCreative(adAccountId, token, creativePayload);
+    if (retriedWithoutWelcome) {
+      reporter.addStep({ step: `create_creative_ad${idx}_retry`, status: 'ok', notes: 'Retried without page_welcome_message (token lacks pages_messaging scope)', sent: sentPayload });
+    }
+
+    if (metaCreative.error) {
+      const detail = metaCreative.error.error_user_msg || metaCreative.error.message;
+      logger.warn({ ad: adName, metaError: metaCreative.error }, '[MetaPublisher] Creative failed');
+      reporter.addStep({ step: `create_creative_ad${idx}_response`, status: 'error', error: detail, received: metaCreative.error, notes: `ad[${idx}] "${adName}"` });
+      return failAndRollback(`${adLabel}Meta API (creative): ${detail}`);
+    }
+
+    const metaCreativeId = metaCreative.id as string;
+    reporter.addStep({ step: `create_creative_ad${idx}_response`, status: 'ok', meta_id: metaCreativeId, received: metaCreative, notes: `ad[${idx}] "${adName}"` });
+    reporter.pushCreativeId(metaCreativeId);
+    created.creativeIds.push(metaCreativeId);
+    createdCreativeIds.set(idx, metaCreativeId);
+    adNames.set(idx, adName);
+    if (idx === 0) firstCreativeId = metaCreativeId;
+  }
+
+  // ── 7. Create Meta Campaign ───────────────────────────────────────────────
 
   logger.info({ campaignId, adAccountId, metaObjective, specialCategories }, '[MetaPublisher] Creating campaign on Meta');
 
@@ -652,75 +646,21 @@ export async function publishCampaignToMeta(
     const detail = metaCamp.error.error_user_msg || metaCamp.error.message;
     logger.error({ metaError: metaCamp.error }, '[MetaPublisher] Campaign creation failed');
     reporter.addStep({ step: 'create_campaign_response', status: 'error', error: detail, received: metaCamp.error });
-    await saveMetaError(campaignId, detail);
-    return { success: false, error: `Meta API (campaign): ${detail}`, publish_report: reporter.finalize('FAILED') };
+    return failAndRollback(`Meta API (campaign): ${detail}`);
   }
 
   const metaCampaignId = metaCamp.id as string;
+  created.campaignId   = metaCampaignId;
   reporter.addStep({ step: 'create_campaign_response', status: 'ok', meta_id: metaCampaignId, received: metaCamp });
   reporter.setMetaIds({ campaign_id: metaCampaignId });
   logger.info({ metaCampaignId }, '[MetaPublisher] Campaign created');
 
-  // ── 5. Create Meta Ad Set ─────────────────────────────────────────────────
+  // ── 8. Create Meta Ad Set ─────────────────────────────────────────────────
 
-  const boostSettings = (campaign.boost_settings || {}) as Record<string, any>;
-
-  // Budget: daily vs total (lifetime)
-  const budgetBody: Record<string, any> = {};
-  if (campaign.budget_daily) {
-    budgetBody.daily_budget = toBudgetMinorUnit(campaign.budget_daily, adAccountCurrency);
-  } else if (campaign.budget_total) {
-    budgetBody.lifetime_budget = toBudgetMinorUnit(campaign.budget_total, adAccountCurrency);
-    // lifetime_budget requires end_time
-    if (!campaign.end_at) {
-      // Default: 30 days from now
-      budgetBody.end_time = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-    }
-  } else {
-    logger.error({ campaignId }, '[MetaPublisher] No budget set — cannot publish');
-    reporter.addStep({ step: 'validate_budget', status: 'error', error: 'No budget configured' });
-    return { success: false, error: 'No budget set for this campaign. Please set a daily or total budget before publishing.', publish_report: reporter.finalize('FAILED') };
-  }
-
-  const adSetTargeting: Record<string, any> = {
-    age_min:       parseInt(String(targeting.age_min || 18)),
-    age_max:       parseInt(String(targeting.age_max || 65)),
-    genders,
-    geo_locations: geoLocSpec,
-    ...(excludedGeoSpec ? { excluded_geo_locations: excludedGeoSpec } : {}),
-    // Required by Meta API — 0 = use our custom targeting, 1 = let Meta find the audience
-    targeting_automation: { advantage_audience: 0 },
-  };
-
-  // Interests — Meta requires [{id, name}] where id is a numeric Meta interest ID.
-  // Plain text strings (e.g. "Fashion") are not valid and are dropped with a user warning.
-  if (targeting.interests && Array.isArray(targeting.interests) && targeting.interests.length > 0) {
-    const validInterests = targeting.interests.filter((i: any) => typeof i === 'object' && i.id);
-    const textInterests  = targeting.interests.filter((i: any) => typeof i !== 'object' || !i.id);
-    if (textInterests.length > 0) {
-      const msg = `${textInterests.length} interest(s) provided as plain text were ignored — Meta requires interest objects with numeric IDs. No interest targeting was applied. Use the Advanced campaign builder to add Meta audience IDs.`;
-      reporter.addStep({ step: 'targeting_interests', status: 'warn', notes: msg });
-      warnings.push(msg);
-    }
-    if (validInterests.length > 0) adSetTargeting.flexible_spec = [{ interests: validInterests }];
-  }
-
-  // Manual placements
-  const placementsRaw = boostSettings.placements;
-  if (placementsRaw && placementsRaw !== 'automatic' && Array.isArray(placementsRaw)) {
-    const placementSpec = buildPlacementSpec(placementsRaw, campaign.device_type || 'all');
-    if (placementSpec) {
-      adSetTargeting.publisher_platforms         = placementSpec.publisher_platforms;
-      if (placementSpec.facebook_positions)         adSetTargeting.facebook_positions         = placementSpec.facebook_positions;
-      if (placementSpec.instagram_positions)        adSetTargeting.instagram_positions        = placementSpec.instagram_positions;
-      if (placementSpec.messenger_positions)        adSetTargeting.messenger_positions        = placementSpec.messenger_positions;
-      if (placementSpec.audience_network_positions) adSetTargeting.audience_network_positions = placementSpec.audience_network_positions;
-      if (placementSpec.device_platforms)           adSetTargeting.device_platforms           = placementSpec.device_platforms;
-    }
-  } else if (campaign.device_type && campaign.device_type !== 'all') {
-    // Automatic placements with device filter — Meta requires publisher_platforms when device_platforms is set
-    adSetTargeting.publisher_platforms = ['facebook', 'instagram', 'messenger', 'audience_network'];
-    adSetTargeting.device_platforms    = [campaign.device_type];
+  const { targeting: adSetTargeting, warnings: targetingWarnings } = buildAdSetTargeting(campaign);
+  for (const w of targetingWarnings) {
+    reporter.addStep({ step: w.step, status: 'warn', notes: w.message });
+    warnings.push(w.message);
   }
 
   // billing_event must match optimization_goal for some goals
@@ -817,321 +757,28 @@ export async function publishCampaignToMeta(
   const metaAdSet = await metaPost(`/${adAccountId}/adsets`, token, adSetBody);
 
   if (metaAdSet.error) {
-    await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
     const detail = metaAdSet.error.error_user_msg || metaAdSet.error.message;
     logger.error({ metaError: metaAdSet.error }, '[MetaPublisher] Ad set creation failed');
     reporter.addStep({ step: 'create_adset_response', status: 'error', error: detail, received: metaAdSet.error });
-    await saveMetaError(campaignId, detail);
-    return { success: false, error: `Meta API (ad set): ${detail}`, publish_report: reporter.finalize('FAILED') };
+    return failAndRollback(`Meta API (ad set): ${detail}`);
   }
 
   const metaAdsetId = metaAdSet.id as string;
+  created.adsetId   = metaAdsetId;
   reporter.addStep({ step: 'create_adset_response', status: 'ok', meta_id: metaAdsetId, received: metaAdSet });
   reporter.setMetaIds({ adset_id: metaAdsetId });
   logger.info({ metaAdsetId }, '[MetaPublisher] Ad set created');
 
-  // ── 6. Create Ad Creatives + Ads for each ad in ads_data ─────────────────────
-
-  const convLocation = boostSettings.conv_location || 'website';
-  const isMessage    = convLocation === 'message';
-  const msgDest      = boostSettings.msg_dest || 'messenger';
-
-  // Resolve all ads: use ads_data array if present, else fall back to single creative
-  const adsData: Array<Record<string, any>> = Array.isArray(campaign.ads_data) && campaign.ads_data.length > 0
-    ? campaign.ads_data
-    : [creative];
-
-  logger.info({
-    campaignId,
-    source: Array.isArray(campaign.ads_data) && campaign.ads_data.length > 0 ? 'ads_data' : 'creative',
-    adsCount: adsData.length,
-    firstAd: {
-      headline:         adsData[0]?.headline,
-      landing_page_url: adsData[0]?.landing_page_url,
-      copy_text:        adsData[0]?.copy_text,
-      ad_image_url:     adsData[0]?.ad_image_url ? '(set)' : '(empty)',
-      cta_text:         adsData[0]?.cta_text,
-    },
-    pageId,
-  }, '[MetaPublisher] Creative data resolved from DB');
-
-  // Use Maps keyed by original ad index so partial failures don't shift IDs.
-  const createdAdIds       = new Map<number, string>();
-  const createdCreativeIds = new Map<number, string>();
-  let firstCreativeId = '';
-  let firstAdId       = '';
-
-  for (let idx = 0; idx < adsData.length; idx++) {
-    const adData      = adsData[idx];
-    const landingUrl  = adData.landing_page_url || creative.landing_page_url || null;
-    const validUrl    = landingUrl?.startsWith('http') ? landingUrl : null;
-    const ctaTypeRaw  = adData.cta_text  || creative.cta_text  || 'LEARN_MORE';
-    const ctaTypeNorm = ctaTypeRaw.toUpperCase().replace(/ /g, '_').replace(/'/g, '');
-    // CTAs that require special Meta account approval (employment, local business, etc.)
-    // Using them on a general account causes OAuthException 200/1487194
-    const RESTRICTED_CTAS = new Set(['APPLY_NOW', 'GET_DIRECTIONS', 'CALL_NOW', 'OPEN_LINK']);
-    const ctaType = RESTRICTED_CTAS.has(ctaTypeNorm) ? 'LEARN_MORE' : ctaTypeNorm;
-    if (RESTRICTED_CTAS.has(ctaTypeNorm)) {
-      const msg = `CTA "${ctaTypeNorm}" requires special Meta account approval — substituted with "LEARN_MORE". To use ${ctaTypeNorm}, request CTA approval in Meta Business Manager.`;
-      reporter.addStep({ step: `cta_substitution_ad${idx}`, status: 'warn', notes: msg });
-      warnings.push(msg);
-      logger.warn({ ad: adData.name, ctaTypeNorm }, '[MetaPublisher] Restricted CTA substituted with LEARN_MORE');
-    }
-    const imageUrl    = adData.ad_image_url || creative.ad_image_url || null;
-    const adName      = adData.name || `${campaign.name} — Ad ${idx + 1}`;
-
-    // Meta hard limits: primary text ≤ 500 chars, headline ≤ 255 chars.
-    // Silently truncate with a warning rather than failing the whole publish.
-    const rawMessage  = adData.copy_text || creative.copy_text || '';
-    const rawHeadline = adData.headline  || creative.headline  || campaign.name;
-    const message  = rawMessage.length  > 500 ? rawMessage.slice(0, 500)   : rawMessage;
-    const headline = rawHeadline.length > 255 ? rawHeadline.slice(0, 255)  : rawHeadline;
-    if (rawMessage.length  > 500) { const m = `Ad[${idx}] primary text truncated to 500 chars (was ${rawMessage.length})`; warnings.push(m); reporter.addStep({ step: `text_truncation_ad${idx}`, status: 'warn', notes: m }); }
-    if (rawHeadline.length > 255) { const m = `Ad[${idx}] headline truncated to 255 chars (was ${rawHeadline.length})`; warnings.push(m); reporter.addStep({ step: `text_truncation_ad${idx}`, status: 'warn', notes: m }); }
-
-    const metaAdType  = adData.meta_ad_type || creative.meta_ad_type || 'image_ad';
-    const leadFormId  = adData.lead_form_id || creative.lead_form_id || '';
-    const videoUrl    = adData.ad_video_url  || creative.ad_video_url  || '';
-
-    let storySpec: Record<string, any>;
-
-    if (metaAdType === 'carousel_ad') {
-      // Carousel ad — uses child_attachments with multiple image cards
-      const cards = adData.carousel_cards || [];
-      if (cards.length < 2) {
-        const errMsg = 'Carousel ads require at least 2 image cards.';
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) { await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {}); await saveMetaError(campaignId, errMsg); return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') }; }
-        continue;
-      }
-      const childAttachments = cards.map((c: any) => ({
-        ...(c.link || validUrl ? { link: c.link || validUrl } : {}),
-        ...(c.headline ? { name: c.headline } : {}),
-        ...(c.description ? { description: c.description } : {}),
-        picture: c.image_url,
-      }));
-      storySpec = {
-        object_story_spec: {
-          page_id: pageId,
-          link_data: {
-            link: validUrl || `https://www.facebook.com/${pageId}`,
-            ...(message ? { message } : {}),
-            name: headline,
-            child_attachments: childAttachments,
-            call_to_action: {
-              type: ctaType || 'LEARN_MORE',
-              value: { link: validUrl || `https://www.facebook.com/${pageId}` },
-            },
-          },
-        },
-      };
-    } else if (metaAdType === 'lead_ad') {
-      // Lead generation ad — requires a valid numeric Meta Lead Gen Form ID
-      if (!leadFormId) {
-        const errMsg = 'Lead Form ID is required for Lead Ads. Go to Meta Ads Manager → Advertise → Lead Ads Forms, create a form, and paste the numeric Form ID here.';
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) {
-          await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-          await saveMetaError(campaignId, errMsg);
-          return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') };
-        }
-        continue;
-      }
-      if (!/^\d+$/.test(String(leadFormId).trim())) {
-        const errMsg = `Lead Form ID "${leadFormId}" is not valid — Meta Lead Form IDs are numeric only (e.g. "1234567890"). Go to Meta Ads Manager → Advertise → Lead Ads Forms and copy the numeric ID.`;
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) {
-          await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-          await saveMetaError(campaignId, errMsg);
-          return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') };
-        }
-        continue;
-      }
-      storySpec = {
-        object_story_spec: {
-          page_id:   pageId,
-          link_data: {
-            link:    `https://www.facebook.com/${pageId}`, // required by Meta even for lead ads
-            ...(message  ? { message }  : {}),
-            name:    headline,
-            ...(imageUrl  ? { picture: imageUrl } : {}),
-            call_to_action: { type: 'SIGN_UP', value: { lead_gen_form_id: leadFormId } },
-          },
-        },
-      };
-    } else if (metaAdType === 'video_ad' && videoUrl) {
-      // Video ad — supports both numeric Meta Video IDs and direct file URLs.
-      const isUrl = /^https?:\/\//i.test(videoUrl);
-      if (isUrl) {
-        // Direct file URL — use file_url so Meta fetches the video.
-        storySpec = {
-          object_story_spec: {
-            page_id:    pageId,
-            video_data: {
-              file_url:  videoUrl,
-              title:     headline,
-              ...(message     ? { message }             : {}),
-              ...(imageUrl    ? { image_url: imageUrl }  : {}),
-              call_to_action: {
-                type:  ctaType || 'LEARN_MORE',
-                value: { link: validUrl || `https://www.facebook.com/${pageId}` },
-              },
-            },
-          },
-        };
-      } else if (!/^\d+$/.test(String(videoUrl).trim())) {
-        const errMsg = `Video ID "${videoUrl}" is not a valid Meta Video ID — expected a numeric string (e.g. "1234567890"). Find it in Meta Ads Manager → Creative Hub → Videos.`;
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) {
-          await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-          await saveMetaError(campaignId, errMsg);
-          return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') };
-        }
-        continue;
-      } else {
-        storySpec = {
-          object_story_spec: {
-            page_id:    pageId,
-            video_data: {
-              video_id:  videoUrl,
-              title:     headline,
-              ...(message     ? { message }             : {}),
-              ...(imageUrl    ? { image_url: imageUrl }  : {}),
-              call_to_action: {
-                type:  ctaType || 'LEARN_MORE',
-                value: { link: validUrl || `https://www.facebook.com/${pageId}` },
-              },
-            },
-          },
-        };
-      }
-    } else if (isMessage) {
-      // Message / Messenger ad
-      // Instagram DM: ig.me/m/ requires Instagram username (account_handle), NOT Facebook Page ID.
-      // Messenger:    m.me/{pageId} uses the Facebook Page ID (numeric). ✓
-      const igHandle = (account.account_handle || '').replace(/^@/, '').trim();
-      const messengerLink = msgDest === 'instagram_dm'
-        ? (igHandle ? `https://ig.me/m/${igHandle}` : `https://www.instagram.com/${igHandle || pageId}`)
-        : `https://m.me/${pageId}`;
-
-      // CTA type: INSTAGRAM_MESSAGE for IG DM, MESSAGE_PAGE for Messenger
-      const msgCtaType = msgDest === 'instagram_dm' ? 'INSTAGRAM_MESSAGE' : 'MESSAGE_PAGE';
-      const msgAppDest = msgDest === 'instagram_dm' ? 'INSTAGRAM_DIRECT' : 'MESSENGER';
-
-      storySpec = {
-        object_story_spec: {
-          page_id:   pageId,
-          link_data: {
-            ...(message ? { message } : {}),
-            link:    messengerLink,
-            name:    headline,
-            call_to_action: { type: msgCtaType, value: { app_destination: msgAppDest } },
-            ...(imageUrl ? { picture: imageUrl } : {}),
-            ...(campaign.welcome_message ? { page_welcome_message: JSON.stringify({ type: 'VISUAL_EDITOR', version: 2, greeting: [{ content: { type: 'text', text: campaign.welcome_message }, tag: 'DEFAULT' }], call_to_actions: [] }) } : {}),
-          },
-        },
-      };
-    } else if (imageUrl) {
-      // Image / link ad — requires a landing URL for all objectives except Awareness/Engagement
-      const needsLandingUrl = normalizedObjective !== 'AWARENESS' && normalizedObjective !== 'ENGAGEMENT';
-      if (!validUrl && needsLandingUrl) {
-        const errMsg = 'Landing page URL is required for image ads (except Awareness and Engagement objectives). Please add a valid HTTPS URL to your campaign creative before publishing.';
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) {
-          await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-          await saveMetaError(campaignId, errMsg);
-          return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') };
-        }
-        continue;
-      }
-      const adLink = validUrl || `https://www.facebook.com/${pageId}`;
-      storySpec = {
-        object_story_spec: {
-          page_id:   pageId,
-          link_data: {
-            ...(message ? { message } : {}),
-            link:           adLink,
-            call_to_action: { type: ctaType, value: { link: adLink } },
-            name:    headline,
-            picture: imageUrl,
-          },
-        },
-      };
-    } else {
-      // Text-only fallback — requires a landing URL for objectives that need a destination
-      const needsUrl = normalizedObjective !== 'AWARENESS' && normalizedObjective !== 'ENGAGEMENT';
-      if (!validUrl && needsUrl) {
-        const errMsg = 'A landing page URL is required for this campaign objective. Please add an ad image or a destination URL to your creative before publishing.';
-        reporter.addStep({ step: `build_creative_ad${idx}`, status: 'error', error: errMsg });
-        if (idx === 0) {
-          await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-          await saveMetaError(campaignId, errMsg);
-          return { success: false, error: errMsg, publish_report: reporter.finalize('FAILED') };
-        }
-        continue;
-      }
-      storySpec = {
-        object_story_spec: {
-          page_id:   pageId,
-          link_data: {
-            message: message || campaign.name,
-            name:    headline,
-            ...(validUrl ? { link: validUrl, call_to_action: { type: 'LEARN_MORE', value: { link: validUrl } } } : {}),
-          },
-        },
-      };
-    }
-
-    // EU compliance labels on creative
-    const euLabels: Record<string, any>[] = [];
-    if (campaign.eu_targeting && campaign.eu_beneficiary) {
-      euLabels.push({ name: `EU-Beneficiary: ${campaign.eu_beneficiary}` });
-    }
-    if (campaign.eu_targeting && campaign.eu_payer) {
-      euLabels.push({ name: `EU-Payer: ${campaign.eu_payer}` });
-    }
-
-    const creativePayload: Record<string, any> = {
-      name: `${adName} — Creative`,
-      ...storySpec,
-    };
-    if (euLabels.length) creativePayload.adlabels = euLabels;
-
-    reporter.addStep({ step: `create_creative_ad${idx}`, status: 'ok', notes: `Sending creative for ad[${idx}] "${adName}" to Meta...`, sent: creativePayload });
-
-    let metaCreative = await metaPost(`/${adAccountId}/adcreatives`, token, creativePayload);
-
-    // Meta code 1 "unknown error" is commonly thrown when page_welcome_message requires
-    // the pages_messaging permission that the token may not have. Retry without it.
-    if (metaCreative.error?.code === 1 && creativePayload.object_story_spec?.page_id && creativePayload.object_story_spec?.link_data?.page_welcome_message) {
-      logger.warn({ ad: adName }, '[MetaPublisher] Creative failed with code 1 — retrying without page_welcome_message');
-      const fallbackPayload = JSON.parse(JSON.stringify(creativePayload));
-      delete fallbackPayload.object_story_spec.link_data.page_welcome_message;
-      reporter.addStep({ step: `create_creative_ad${idx}_retry`, status: 'ok', notes: 'Retrying without page_welcome_message (token lacks pages_messaging scope)', sent: fallbackPayload });
-      metaCreative = await metaPost(`/${adAccountId}/adcreatives`, token, fallbackPayload);
-    }
-
-    if (metaCreative.error) {
-      const detail = metaCreative.error.error_user_msg || metaCreative.error.message;
-      logger.warn({ ad: adName, metaError: metaCreative.error }, '[MetaPublisher] Creative failed');
-      reporter.addStep({ step: `create_creative_ad${idx}_response`, status: 'error', error: detail, received: metaCreative.error, notes: `ad[${idx}] "${adName}"` });
-      if (idx === 0) {
-        await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-        await saveMetaError(campaignId, detail);
-        return { success: false, error: `Meta API (creative): ${detail}`, publish_report: reporter.finalize('FAILED') };
-      }
-      continue;
-    }
-
-    const metaCreativeId = metaCreative.id as string;
-    reporter.addStep({ step: `create_creative_ad${idx}_response`, status: 'ok', meta_id: metaCreativeId, received: metaCreative, notes: `ad[${idx}] "${adName}"` });
-    reporter.pushCreativeId(metaCreativeId);
-    createdCreativeIds.set(idx, metaCreativeId);
-    if (idx === 0) firstCreativeId = metaCreativeId;
+  // ── 9. Create one ad per creative ─────────────────────────────────────────
+  // Any failure rolls back the whole publish so the campaign never exists without
+  // all of its ads.
+  for (const [idx, creativeId] of createdCreativeIds) {
+    const adName  = adNames.get(idx) || `${campaign.name} — Ad ${idx + 1}`;
+    const adLabel = adsData.length > 1 ? `Ad ${idx + 1} ("${adName}"): ` : '';
 
     // Create the ad as PAUSED — Meta v17+ rejects ACTIVE when the parent ad set is PAUSED.
-    // The full hierarchy is activated together after all ads are created (see step 8 below).
-    const adPayload = { name: adName, adset_id: metaAdsetId, creative: { creative_id: metaCreativeId }, status: 'PAUSED' };
+    // The full hierarchy is activated together after all ads are created (see step 10 below).
+    const adPayload = { name: adName, adset_id: metaAdsetId, creative: { creative_id: creativeId }, status: 'PAUSED' };
     reporter.addStep({ step: `create_ad_ad${idx}`, status: 'ok', notes: `Sending ad[${idx}] "${adName}" to Meta...`, sent: adPayload });
 
     const metaAd = await metaPost(`/${adAccountId}/ads`, token, adPayload);
@@ -1140,17 +787,13 @@ export async function publishCampaignToMeta(
       const adErrDetail = metaAd.error.error_user_msg || metaAd.error.message;
       logger.warn({ ad: adName, metaError: metaAd.error }, '[MetaPublisher] Ad creation failed');
       reporter.addStep({ step: `create_ad_ad${idx}_response`, status: 'error', error: adErrDetail, received: metaAd.error, notes: `ad[${idx}] "${adName}"` });
-      if (idx === 0) {
-        await metaPost(`/${metaCampaignId}`, token, { status: 'DELETED' }).catch(() => {});
-        await saveMetaError(campaignId, adErrDetail);
-        return { success: false, error: `Meta API (ad): ${adErrDetail}`, publish_report: reporter.finalize('FAILED') };
-      }
-      continue;
+      return failAndRollback(`${adLabel}Meta API (ad): ${adErrDetail}`);
     }
 
     const metaAdId = metaAd.id as string;
     reporter.addStep({ step: `create_ad_ad${idx}_response`, status: 'ok', meta_id: metaAdId, received: metaAd, notes: `ad[${idx}] "${adName}"` });
     reporter.pushAdId(metaAdId);
+    created.adIds.push(metaAdId);
     createdAdIds.set(idx, metaAdId);
     if (idx === 0) firstAdId = metaAdId;
     logger.info({ adName, metaAdId }, '[MetaPublisher] Ad created');
@@ -1160,7 +803,7 @@ export async function publishCampaignToMeta(
   const metaAdId       = firstAdId;
   logger.info({ total: createdAdIds.size }, '[MetaPublisher] All ads created — activating campaign on Meta');
 
-  // ── 8. Activate hierarchy: ad set first, then campaign ───────────────────
+  // ── 10. Activate hierarchy: ad set first, then campaign ──────────────────
   // Meta does NOT cascade activation from campaign to PAUSED ad sets,
   // and ads created as PAUSED (required by v17+) need explicit activation.
   let activationFailed = false;
@@ -1172,7 +815,9 @@ export async function publishCampaignToMeta(
     const err = (adSetActivation as any).error;
     reporter.addStep({ step: 'activate_adset_response', status: 'error', error: err.error_user_msg || err.message, received: err });
     if (err.code === 190) {
-      return { success: false, error: 'Access token expired. Please reconnect your Facebook account and try again.', publish_report: reporter.finalize('FAILED') };
+      // Nothing is saved to our DB on this path, so remove the Meta objects too —
+      // otherwise they'd sit in Ads Manager unlinked from this campaign.
+      return failAndRollback('Access token expired. Please reconnect your Facebook account and try again.');
     }
     activationFailed = true;
     activationError  = err.error_user_msg || err.message;
@@ -1201,27 +846,36 @@ export async function publishCampaignToMeta(
     reporter.addStep({ step: `activate_ad_${adId}`, status: 'ok', notes: `Activating ad ${adId}`, sent: { status: 'ACTIVE' } });
     const adAct = await metaPost(`/${adId}`, token, { status: 'ACTIVE' });
     if ((adAct as any).error) {
-      reporter.addStep({ step: `activate_ad_${adId}_response`, status: 'error', error: (adAct as any).error?.error_user_msg || (adAct as any).error?.message, received: (adAct as any).error });
+      const adActErr = (adAct as any).error?.error_user_msg || (adAct as any).error?.message;
+      reporter.addStep({ step: `activate_ad_${adId}_response`, status: 'error', error: adActErr, received: (adAct as any).error });
       logger.warn({ adId, metaError: (adAct as any).error }, '[MetaPublisher] Individual ad activation failed');
+      // A paused ad means the campaign isn't fully live — don't report it as ACTIVE.
+      if (!activationFailed) {
+        activationFailed = true;
+        activationError  = `ad ${adId} could not be activated: ${adActErr}`;
+      }
     } else {
       reporter.addStep({ step: `activate_ad_${adId}_response`, status: 'ok', received: adAct });
     }
   }
 
-  // ── 9. Save Meta IDs to DB ────────────────────────────────────────────────
+  // ── 11. Save Meta IDs to DB ───────────────────────────────────────────────
   // Status is ACTIVE only when the full hierarchy activated successfully.
-  // If activation failed, write SCHEDULED so the operator can retry / investigate.
+  // If activation failed, write PAUSED so the operator can investigate.
   const finalStatus = activationFailed ? 'PAUSED' : 'ACTIVE';
   if (activationFailed) {
     logger.warn({ campaignId, activationError }, '[MetaPublisher] Meta objects created but activation failed — marking PAUSED');
-    const activErrMsg = `Campaign created in Meta but activation failed: ${activationError}. Your campaign is currently PAUSED in Meta Ads Manager — activate it manually or re-publish.`;
+    // Re-publishing is blocked for an existing Meta campaign (duplicate guard), so point
+    // the user at Ads Manager, where the campaign, ad set and ads all exist but are paused.
+    const activErrMsg = `Campaign, ad set and ad(s) were created in Meta but activation failed: ${activationError}. They are currently PAUSED — fix the issue and turn them on in Meta Ads Manager.`;
     await saveMetaError(campaignId, activErrMsg);
     warnings.push(activErrMsg);
   }
 
-  // For multi-ad campaigns, write meta IDs back into each ads_data element so all ads are trackable
+  // Write meta IDs back into every ads_data element (single-ad campaigns too) so each
+  // ad can later be edited in place on Meta by the campaign updater.
   let updatedAdsData: any[] | undefined;
-  if (Array.isArray(campaign.ads_data) && campaign.ads_data.length > 1 && createdAdIds.size > 0) {
+  if (Array.isArray(campaign.ads_data) && campaign.ads_data.length > 0 && createdAdIds.size > 0) {
     updatedAdsData = (campaign.ads_data as any[]).map((ad: any, i: number) => ({
       ...ad,
       _meta_ad_id:       createdAdIds.get(i)       || null,

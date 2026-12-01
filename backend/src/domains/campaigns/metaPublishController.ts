@@ -11,6 +11,8 @@ import {
   syncCampaignsFromMeta,
 } from './metaCampaignPublisher';
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
+import { updatePublishedCampaignOnMeta, refreshCampaignFromMeta } from './metaCampaignUpdater';
+import { UpdateSchema } from './campaignsController';
 
 function appSecretProof(token: string): string {
   const secret = env.META_APP_SECRET;
@@ -362,4 +364,52 @@ export const getAdAccountDetails = async (req: AuthRequest, res: Response) => {
       },
     });
   } catch { return res.json({ success: true, data: null }); }
+};
+
+// ── POST /api/v1/campaigns/:id/meta-update ────────────────────────────────────
+// Edits a campaign that is already published to Meta. Every change is applied
+// on Meta first; ZoikoVertex only stores what Meta accepted.
+
+export const updateOnMeta = async (req: AuthRequest, res: Response) => {
+  const id          = req.params.id as string;
+  const workspaceId = req.user?.workspace_id;
+  if (!workspaceId) return res.status(400).json({ error: 'Missing workspace context' });
+
+  const parsed = UpdateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ success: false, error: 'Invalid campaign data', details: parsed.error.format() });
+
+  // Only fields the client actually sent — zod defaults must not count as edits.
+  const edits: Record<string, unknown> = {};
+  for (const key of Object.keys(req.body || {})) {
+    if (key in parsed.data) edits[key] = (parsed.data as Record<string, unknown>)[key];
+  }
+
+  try {
+    const result = await updatePublishedCampaignOnMeta(id, workspaceId, edits, req.user?.id ?? null);
+    const { httpStatus, ...body } = result;
+    return res.status(httpStatus).json(body);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error({ err: msg, campaignId: id }, '[MetaUpdate] Unexpected error');
+    return res.status(500).json({ success: false, error: msg });
+  }
+};
+
+// ── POST /api/v1/campaigns/:id/meta-refresh ───────────────────────────────────
+// Pulls the live name, status, budget and schedule from Meta into ZoikoVertex.
+
+export const refreshFromMeta = async (req: AuthRequest, res: Response) => {
+  const id          = req.params.id as string;
+  const workspaceId = req.user?.workspace_id;
+  if (!workspaceId) return res.status(400).json({ error: 'Missing workspace context' });
+
+  try {
+    const result = await refreshCampaignFromMeta(id, workspaceId, req.user?.id ?? null);
+    const { httpStatus, ...body } = result;
+    return res.status(httpStatus).json(body);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error({ err: msg, campaignId: id }, '[MetaRefresh] Unexpected error');
+    return res.status(500).json({ success: false, error: msg });
+  }
 };

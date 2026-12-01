@@ -34,6 +34,9 @@ interface AdData {
   video_url?: string;
   lead_form_id?: string;
   carousel_cards?: CarouselCard[];
+  // Links a published ad to its Meta ad / creative so edits update it in place.
+  _meta_ad_id?: string | null;
+  _meta_creative_id?: string | null;
 }
 
 // —— Constants —————————————————————————————————————————————————
@@ -394,6 +397,25 @@ function MetaPickerModal({
   return createPortal(content, document.body);
 }
 
+// Objective variant that decides which placements / optimisation goals apply.
+function computeEffectiveObjective(objective: string, convLocation: string, engType: string): string {
+  return objective === "ENGAGEMENT"      && convLocation === "on_ad"   && engType === "POST_ENGAGEMENT" ? "ENGAGEMENT_POST_AD"      :
+         objective === "ENGAGEMENT"      && convLocation === "on_ad"   && engType === "VIDEO_VIEWS"     ? "ENGAGEMENT_VIDEO_AD"     :
+         objective === "ENGAGEMENT"      && convLocation === "website"                                  ? "ENGAGEMENT_WEBSITE"      :
+         objective === "LEAD_GENERATION" && convLocation === "website_lead" ? "LEAD_GENERATION_WEBSITE" :
+         convLocation === "message" ? "CONVERSIONS_MESSAGE" :
+         objective;
+}
+
+// Result of POST /campaigns/:id/meta-update, shown after "Save changes to Meta".
+interface MetaUpdateResult {
+  success:  boolean;
+  applied:  string[];
+  failed:   { change: string; error: string }[];
+  warnings: string[];
+  noChanges?: boolean;
+}
+
 // —— Main Modal ————————————————————————————————————————————————
 
 export default function CampaignCreatorModal({ onClose, onCreated, editId, prefill }: {
@@ -408,6 +430,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   const [publishingStatus, setPublishingStatus] = useState<string | null>(null);
   const [error,            setError]            = useState<string | null>(null);
   const [campaignId, setCampaignId] = useState<string | null>(editId || null);
+
+  // Editing a campaign that is already live on Meta: settings Meta fixes at creation
+  // are locked, and saving sends the changes to Meta instead of re-publishing.
+  const [isPublished,   setIsPublished]   = useState(false);
+  const [hasStarted,    setHasStarted]    = useState(false);
+  const [metaUpdate,    setMetaUpdate]    = useState<MetaUpdateResult | null>(null);
+  const [loadingEdit,   setLoadingEdit]   = useState(!!editId);
+  // Bumped after a save so the form reloads the campaign (picks up Meta IDs of newly added ads).
+  const [reloadKey,     setReloadKey]     = useState(0);
+  // Saved settings of the campaign being edited — restored by the objective /
+  // placement effects so loading a campaign never resets them to defaults.
+  const hydrationRef = useRef<{
+    objective: string; effective: string; convLocation: string; msgDest: string;
+    engType: string; optimize: string; placements: string[] | null;
+  } | null>(null);
 
   // Step 1
   const [pages,           setPages]         = useState<MetaAccount[]>([]);
@@ -736,13 +773,30 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   // Load existing campaign data when editing
   useEffect(() => {
     if (!editId) return;
-    api.get(`/api/v1/campaigns/${editId}`).then(r => {
+    let cancelled = false;
+
+    const loadCampaign = async () => {
+      let r = await api.get(`/api/v1/campaigns/${editId}`);
       if (!r.success) { setError(r.error || "Failed to load campaign"); return; }
+      // Published campaign: pull the live values from Meta first (e.g. a budget changed
+      // in Ads Manager) so the editor starts from what is actually running.
+      if (r.data?.meta_campaign_id) {
+        const refreshed = await api.post(`/api/v1/campaigns/${editId}/meta-refresh`, {});
+        if (refreshed.success && refreshed.changes?.length) {
+          r = await api.get(`/api/v1/campaigns/${editId}`);
+          if (!r.success) { setError(r.error || "Failed to load campaign"); return; }
+        }
+      }
+      if (cancelled) return;
       const c = r.data;
       if (!c) return;
+
+      const published = !!c.meta_campaign_id;
+      setIsPublished(published);
+      setHasStarted(!!c.start_at && new Date(c.start_at).getTime() <= Date.now());
+
       if (c.name)      setCampName(c.name);
       if (c.objective) setObjective(c.objective);
-      if (c.platforms?.length) { /* platforms stored for reference */ }
 
       // Budget / dates — prefer daily, fall back to total
       if (c.budget_daily)                     { setBudget(String(c.budget_daily)); setBudgetType("daily"); }
@@ -779,10 +833,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       if (bs.eng_type)      setEngType(bs.eng_type);
       if (bs.msg_dest)      setMsgDest(bs.msg_dest);
       if (bs.device_type)   setDeviceType(bs.device_type);
+      const manualPlacements = Array.isArray(bs.placements) && bs.placements.length ? bs.placements as string[] : null;
       if (bs.placements === "automatic") {
         setAutoPlace(true);
-      } else if (Array.isArray(bs.placements) && bs.placements.length) {
-        setAutoPlace(false); setSelectedPlacements(bs.placements);
+      } else if (manualPlacements) {
+        setAutoPlace(false); setSelectedPlacements(manualPlacements);
       }
       if (bs.special_category) { setSpecial(true); setSpecialCatType(bs.special_category); }
       if (c.eu_targeting)   setEuTargeting(c.eu_targeting);
@@ -794,19 +849,42 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       if (c.selected_meta_account_id) setAcc(c.selected_meta_account_id);
       if (c.business_unit_id)  setBusinessUnitId(c.business_unit_id);
 
-      // Creative — use ads_data array if present, fall back to single creative
+      // The objective / placement effects run after this state lands — hand them the
+      // saved values so they restore them instead of applying the objective's defaults.
+      const loadedObjective = c.objective || "TRAFFIC";
+      const loadedConv      = bs.conv_location || (loadedObjective === "ENGAGEMENT" ? "on_ad" : loadedObjective === "LEAD_GENERATION" ? "instant_form" : "website");
+      const loadedEng       = bs.eng_type || "POST_ENGAGEMENT";
+      const loadedEffective = computeEffectiveObjective(loadedObjective, loadedConv, loadedEng);
+      const defaultOpt      = (OPTIMIZE_OPTIONS[loadedEffective] || OPTIMIZE_OPTIONS[loadedObjective] || [])[0]?.value || "";
+      hydrationRef.current = {
+        objective:    loadedObjective,
+        effective:    loadedEffective,
+        convLocation: loadedConv,
+        msgDest:      bs.msg_dest || "messenger",
+        engType:      loadedEng,
+        optimize:     bs.optimize || defaultOpt,
+        placements:   manualPlacements,
+      };
+
+      // Creative — use ads_data array if present, fall back to single creative.
+      // Keep each ad's Meta IDs so edits update the same ad on Meta.
+      const toAdType = (t?: string): AdData["ad_type"] =>
+        t === "video_ad" || t === "lead_ad" || t === "carousel_ad" ? t : "image_ad";
       const cr = c.creative || {};
       const loadedAds: AdData[] = Array.isArray(c.ads_data) && c.ads_data.length > 0
-        ? c.ads_data.map((a: any) => ({
-            name:         a.name             || "New ad",
-            copy:         a.copy_text        || "",
-            headline:     a.headline         || "",
-            website_url:  a.landing_page_url || "",
-            cta:          a.cta_text         || "Learn more",
-            image_url:    a.ad_image_url     || "",
-            ad_type:      (a.meta_ad_type === "video_ad" || a.meta_ad_type === "lead_ad") ? a.meta_ad_type : "image_ad",
-            video_url:    a.ad_video_url     || "",
-            lead_form_id: a.lead_form_id     || "",
+        ? c.ads_data.map((a: any, i: number) => ({
+            name:           a.name             || "New ad",
+            copy:           a.copy_text        || "",
+            headline:       a.headline         || "",
+            website_url:    a.landing_page_url || "",
+            cta:            a.cta_text         || "Learn more",
+            image_url:      a.ad_image_url     || "",
+            ad_type:        toAdType(a.meta_ad_type),
+            video_url:      a.ad_video_url     || "",
+            lead_form_id:   a.lead_form_id     || "",
+            carousel_cards: Array.isArray(a.carousel_cards) ? a.carousel_cards : undefined,
+            _meta_ad_id:       a._meta_ad_id       || (i === 0 ? c.meta_ad_id       : null) || null,
+            _meta_creative_id: a._meta_creative_id || (i === 0 ? c.meta_creative_id : null) || null,
           }))
         : [{
             name:         "New ad",
@@ -815,30 +893,41 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             website_url:  cr.landing_page_url || "",
             cta:          cr.cta_text         || "Learn more",
             image_url:    cr.ad_image_url     || "",
-            ad_type:      (cr.meta_ad_type === "video_ad" || cr.meta_ad_type === "lead_ad") ? cr.meta_ad_type as "video_ad"|"lead_ad" : "image_ad" as const,
+            ad_type:      toAdType(cr.meta_ad_type),
             video_url:    cr.ad_video_url     || "",
             lead_form_id: cr.lead_form_id     || "",
+            _meta_ad_id:       c.meta_ad_id       || null,
+            _meta_creative_id: c.meta_creative_id || null,
           }];
       setAds(loadedAds);
       setSelectedAdIdx(0);
 
-      // Jump to step where user left off
-      const ws = c.wizard_step || 1;
-      setStep(ws > 4 ? 3 : ws);
-    }).catch(() => { /* silent — new campaign */ });
-  }, [editId]);  
+      // Jump to step where user left off (published campaigns open on the first step).
+      // A reload after saving keeps the user on the current step.
+      if (reloadKey === 0) {
+        const ws = c.wizard_step || 1;
+        setStep(published ? 1 : (ws > 4 ? 3 : ws));
+      }
+    };
+
+    loadCampaign()
+      .catch(() => { /* silent — new campaign */ })
+      .finally(() => { if (!cancelled) setLoadingEdit(false); });
+    return () => { cancelled = true; };
+  }, [editId, reloadKey]);
 
   // Compute effective objective for placement filtering
-  const effectiveObjective =
-    objective === "ENGAGEMENT"      && convLocation === "on_ad"      && engType === "POST_ENGAGEMENT" ? "ENGAGEMENT_POST_AD"      :
-    objective === "ENGAGEMENT"      && convLocation === "on_ad"      && engType === "VIDEO_VIEWS"     ? "ENGAGEMENT_VIDEO_AD"     :
-    objective === "ENGAGEMENT"      && convLocation === "website"                                     ? "ENGAGEMENT_WEBSITE"      :
-    objective === "LEAD_GENERATION" && convLocation === "website_lead" ? "LEAD_GENERATION_WEBSITE" :
-    convLocation === "message" ? "CONVERSIONS_MESSAGE" :
-    objective;
+  const effectiveObjective = computeEffectiveObjective(objective, convLocation, engType);
 
   // When effective objective changes, reset available placements
   useEffect(() => {
+    // Right after an existing campaign loads, keep its saved placements instead of
+    // resetting them — otherwise opening the editor silently changes targeting.
+    const h = hydrationRef.current;
+    if (h && h.effective === effectiveObjective) {
+      if (h.placements) setSelectedPlacements(h.placements);
+      return;
+    }
     setSelectedPlacements(
       ALL_PLACEMENTS
         .filter(p => !p.unavailableFor?.includes(effectiveObjective))
@@ -851,6 +940,19 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   // it here caused a loop: changing convLocation â†’ effectiveObjective changes â†’ useEffect
   // fires â†’ convLocation gets reset, making it impossible to select a conversion location.
   useEffect(() => {
+    // Right after an existing campaign loads, restore its saved settings instead of
+    // the objective's defaults. Once the user picks another objective, defaults apply.
+    const h = hydrationRef.current;
+    if (h) {
+      if (h.objective === objective) {
+        setConvLocation(h.convLocation);
+        setMsgDest(h.msgDest);
+        setEngType(h.engType);
+        setOptimize(h.optimize);
+        return;
+      }
+      hydrationRef.current = null;
+    }
     const defaultLoc =
       objective === "ENGAGEMENT"      ? "on_ad"        :
       objective === "LEAD_GENERATION" ? "instant_form" :
@@ -929,6 +1031,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         ad_video_url:     a.video_url    || null,
         lead_form_id:     a.lead_form_id || null,
         carousel_cards:   a.ad_type === "carousel_ad" ? (a.carousel_cards || []).filter(c => c.image_url) : undefined,
+        // Published ads keep their Meta IDs so edits update the same ad on Meta;
+        // an ad without one is created as a new ad in the campaign.
+        _meta_ad_id:       a._meta_ad_id       || null,
+        _meta_creative_id: a._meta_creative_id || null,
       };
     }),
     creative: {
@@ -970,7 +1076,42 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
     finally { setSaving(false); }
   };
 
+  // Published campaign: send the edit to Meta. The backend applies every change on
+  // Meta first and only stores what Meta accepted.
+  const saveChangesToMeta = async () => {
+    if (!campaignId) return;
+    setPublishing(true); setError(null); setMetaUpdate(null);
+    try {
+      setPublishingStatus("Saving changes to Meta...");
+      const r = await api.post(`/api/v1/campaigns/${campaignId}/meta-update`, buildPayload(4));
+      setPublishingStatus(null);
+      // A 207 (some changes applied) / 4xx comes back as { success:false, data: body }.
+      const body = (r.success ? r : r.data) as (Partial<MetaUpdateResult> & { error?: string; locked?: { reason: string }[] }) | undefined;
+      // Nothing applied on Meta (locked setting, invalid value, Meta rejected) → keep the
+      // form open with the reason so the user can fix it.
+      if (!body || (!body.success && !body.applied?.length)) {
+        const lockedReasons = body?.locked?.map(l => l.reason).join(" ");
+        const failedReasons = body?.failed?.map(f => `${f.change}: ${f.error}`).join(" · ");
+        throw new Error(lockedReasons || body?.error && [body.error, failedReasons].filter(Boolean).join(" ") || r.error || "Failed to save changes to Meta");
+      }
+      setMetaUpdate({
+        success:   !!body.success,
+        applied:   body.applied   || [],
+        failed:    body.failed    || [],
+        warnings:  body.warnings  || [],
+        noChanges: body.noChanges,
+      });
+      // Reload so the form holds exactly what was saved (incl. Meta IDs of new ads) —
+      // saving again must update those ads, not create them a second time.
+      if (!body.noChanges) setReloadKey(k => k + 1);
+    } catch (e: unknown) {
+      setPublishingStatus(null);
+      setError(e instanceof Error ? e.message : "Failed to save changes to Meta");
+    } finally { setPublishing(false); }
+  };
+
   const publish = async () => {
+    if (isPublished) return saveChangesToMeta();
     setPublishing(true); setError(null);
     try {
       let cid = campaignId;
@@ -1103,6 +1244,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
           </button>
         </div>
 
+        {isPublished && (
+          <div className="shrink-0 px-6 py-2.5 border-b border-border bg-blue-500/10 text-xs text-foreground-muted">
+            <span className="font-semibold text-foreground">This campaign is live on Meta.</span>{" "}
+            You can change the name, budget amount, end date{hasStarted ? "" : ", start date"}, audience, placements and ads (including adding or removing ads) — they are applied to Meta when you save.
+            The objective, optimization goal, budget type, ad account, pixel and special ad category are fixed by Meta once published.
+          </div>
+        )}
+
         {/* Body */}
         <div className="flex flex-1 overflow-hidden">
 
@@ -1187,7 +1336,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   <p className="text-sm font-semibold text-foreground truncate">{sel?.account_name || "Facebook"}</p>
                                   {adAccounts.length > 1 && (
                                     <div className="relative mt-0.5">
-                                      <select value={selectedAcc} onChange={e => setAcc(e.target.value)}
+                                      <select value={selectedAcc} onChange={e => setAcc(e.target.value)} disabled={isPublished}
                                         className="text-[10px] text-foreground-muted bg-transparent outline-none cursor-pointer pr-3 appearance-none">
                                         {adAccounts.map(a => (
                                           <option key={a.id} value={a.id}>{a.account_name}</option>
@@ -1198,8 +1347,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 </div>
                               </div>
                               {/* Always-visible button to open picker */}
-                              <button type="button" onClick={openMetaPicker}
-                                className="shrink-0 px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-bold rounded-lg transition-colors">
+                              <button type="button" onClick={openMetaPicker} disabled={isPublished}
+                                title={isPublished ? "The ad account and Page can't be changed after publishing" : undefined}
+                                className="shrink-0 px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-bold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                                 {hasAdAccount ? "Change" : "Select accounts"}
                               </button>
                             </div>
@@ -1299,6 +1449,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                   </Field>
                 </div>
 
+                {/* Fixed by Meta once the campaign is published — locked when editing a live campaign */}
+                <fieldset disabled={isPublished} className="min-w-0 border-0 p-0 m-0 space-y-6 disabled:opacity-60">
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
                     <h4 className="text-sm font-bold text-foreground mb-0.5">Campaign objective</h4>
@@ -1516,6 +1668,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     </div>
                   )}
                 </div>
+                </fieldset>
               </div>
             )}
 
@@ -1903,6 +2056,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 )}
 
                 {/* EU targeting */}
+                <fieldset disabled={isPublished} className="min-w-0 border-0 p-0 m-0 disabled:opacity-60">
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
                     <h4 className="text-sm font-bold text-foreground mb-1">Do your ads target audiences in the EU?</h4>
@@ -1972,6 +2126,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     </div>
                   )}
                 </div>
+                </fieldset>
 
                 {/* Placements */}
                 <div className="border-t border-border pt-5 space-y-4">
@@ -2134,6 +2289,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 </div>
 
                 {/* Tracking — Sales + On your website + Conversions only */}
+                <fieldset disabled={isPublished} className="min-w-0 border-0 p-0 m-0 disabled:opacity-60">
                 {objective === "CONVERSIONS" && convLocation !== "message" && optimize === "OFFSITE_CONVERSIONS" && (() => {
                   // Real pixels are fetched from Meta API at publish time.
                   // Here users enter their Pixel ID manually (found in Meta Events Manager).
@@ -2328,6 +2484,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     </div>
                   );
                 })()}
+                </fieldset>
 
                 {/* Budget */}
                 {(() => {
@@ -2392,11 +2549,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       </div>
                       <div className="flex gap-3">
                         {[{v:"daily",l:"Per day"},{v:"total",l:"Total"}].map(({v,l}) => (
-                          <label key={v} className="flex items-center gap-1.5 cursor-pointer">
+                          <label key={v} className={`flex items-center gap-1.5 ${isPublished ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                            title={isPublished ? "Meta doesn't allow switching between a daily and a total budget after publishing" : undefined}>
                             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${budgetType === v ? "border-foreground" : "border-border"}`}>
                               {budgetType === v && <div className="w-2 h-2 rounded-full bg-foreground" />}
                             </div>
-                            <input type="radio" className="hidden" checked={budgetType === v} onChange={() => setBudgetType(v as "daily"|"total")} />
+                            <input type="radio" className="hidden" checked={budgetType === v} disabled={isPublished} onChange={() => setBudgetType(v as "daily"|"total")} />
                             <span className="text-sm text-foreground-muted">{l}</span>
                           </label>
                         ))}
@@ -2409,7 +2567,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <div className="flex-1">
                         <p className="text-[10px] text-foreground-muted mb-1">From</p>
                         <input type="date" value={startDate} onChange={e => { setStart(e.target.value); clearErr("startDate"); }}
-                          className={inp + (fieldErrors.startDate ? " border-error-border" : "")} />
+                          disabled={isPublished && hasStarted}
+                          title={isPublished && hasStarted ? "The campaign has already started on Meta — the start date can't change" : undefined}
+                          className={inp + (fieldErrors.startDate ? " border-error-border" : "") + " disabled:opacity-60"} />
                       </div>
                       <div className="flex-1">
                         <p className="text-[10px] text-foreground-muted mb-1">To</p>
@@ -2604,8 +2764,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             { value: "video_ad", label: "Video Ad" },
                             { value: "carousel_ad", label: "Carousel" },
                             ...(objective === "LEAD_GENERATION" ? [{ value: "lead_ad", label: "Lead Form" }] : []),
-                          ] as { value: "image_ad"|"video_ad"|"lead_ad"|"carousel_ad"; label: string }[]).map(type => (
-                            <button key={type.value} type="button"
+                          ] as { value: "image_ad"|"video_ad"|"lead_ad"|"carousel_ad"; label: string }[]).map(type => {
+                            // A published ad can't switch to / from a Lead Form ad on Meta.
+                            const leadSwitchLocked = !!ad._meta_ad_id && ((ad.ad_type || "image_ad") === "lead_ad") !== (type.value === "lead_ad");
+                            return (
+                            <button key={type.value} type="button" disabled={leadSwitchLocked}
+                              title={leadSwitchLocked ? "A published ad can't switch to or from a Lead Form ad — add a new ad instead" : undefined}
                               onClick={() => setAd(a => ({
                                 ...a,
                                 ad_type: type.value,
@@ -2619,10 +2783,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 (ad.ad_type || "image_ad") === type.value
                                   ? "bg-white text-zinc-900 border-white"
                                   : "bg-surface text-foreground-muted border-border hover:border-border hover:text-foreground-muted"
-                              }`}>
+                              } disabled:opacity-40 disabled:cursor-not-allowed`}>
                               {type.label}
                             </button>
-                          ))}
+                            );
+                          })}
                         </div>
                       </Field>
                     )}
@@ -3166,6 +3331,40 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
           </div>
         </div>
 
+        {/* Result of "Save changes to Meta" — what Meta accepted, what it didn't */}
+        {metaUpdate && (
+          <div className="shrink-0 max-h-56 overflow-y-auto px-6 py-3 border-t border-border bg-surface space-y-2 text-xs">
+            <p className={`font-semibold ${metaUpdate.success ? "text-success-text" : "text-warning-text"}`}>
+              {metaUpdate.noChanges
+                ? "No changes to send to Meta — the campaign already matches."
+                : metaUpdate.success
+                  ? "All changes were saved to Meta and ZoikoVertex."
+                  : "Some changes were saved to Meta; the ones below were not. ZoikoVertex only kept what Meta accepted."}
+            </p>
+            {metaUpdate.applied.length > 0 && (
+              <ul className="space-y-0.5">
+                {metaUpdate.applied.map(a => <li key={a} className="text-foreground-muted">✓ {a}</li>)}
+              </ul>
+            )}
+            {metaUpdate.failed.length > 0 && (
+              <ul className="space-y-0.5">
+                {metaUpdate.failed.map(f => <li key={f.change} className="text-error-text">✕ {f.change} — {f.error}</li>)}
+              </ul>
+            )}
+            {metaUpdate.warnings.length > 0 && (
+              <ul className="space-y-0.5">
+                {metaUpdate.warnings.map(w => <li key={w} className="text-warning-text">! {w}</li>)}
+              </ul>
+            )}
+            <div className="flex gap-2 pt-1">
+              <button type="button" onClick={() => { onCreated(); onClose(); }}
+                className="px-3 py-1.5 bg-warning-text text-zinc-900 font-bold rounded-lg">Done</button>
+              <button type="button" onClick={() => setMetaUpdate(null)}
+                className="px-3 py-1.5 bg-surface-hover text-foreground font-semibold rounded-lg">Keep editing</button>
+            </div>
+          </div>
+        )}
+
         {/* Footer */}
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-3">
@@ -3181,10 +3380,20 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
           {publishingStatus && <p className="text-xs text-blue-400 animate-pulse">{publishingStatus}</p>}
           {error && <p className="text-xs text-error-text">{error}</p>}
           <div className="flex items-center gap-3">
-            <button onClick={saveAsDraft} disabled={saving}
-              className="px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save as draft"}
-            </button>
+            {/* A published campaign can't go back to draft — its changes go straight to Meta. */}
+            {!isPublished && (
+              <button onClick={saveAsDraft} disabled={saving}
+                className="px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save as draft"}
+              </button>
+            )}
+            {isPublished && step < 4 && (
+              <button onClick={() => { if (validateStep(step)) saveChangesToMeta(); }} disabled={publishing || loadingEdit}
+                className="flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
+                {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                Save changes to Meta
+              </button>
+            )}
             {step < 4 ? (
               <button onClick={() => {
                 if (!validateStep(step)) return;
@@ -3195,10 +3404,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 {nextLabel[step]}
               </button>
             ) : (
-              <button onClick={publish} disabled={publishing}
+              <button onClick={publish} disabled={publishing || loadingEdit}
                 className="flex items-center gap-2 px-5 py-2 bg-warning-text hover:bg-warning-text text-zinc-900 text-sm font-bold rounded-lg transition-colors disabled:opacity-50">
                 {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Publish campaign
+                {isPublished ? "Save changes to Meta" : "Publish campaign"}
               </button>
             )}
           </div>
