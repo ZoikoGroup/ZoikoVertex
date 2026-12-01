@@ -244,6 +244,16 @@ export type CreativeBuildResult =
   | { ok: true;  payload: Record<string, any>; adName: string; warnings: SpecWarning[] }
   | { ok: false; error: string };
 
+/** http(s) URL whose host has a real top-level domain (e.g. example.com, not "zoikovetr"). */
+export function isFullWebsiteUrl(url: string): boolean {
+  try {
+    const u = new URL(url.trim());
+    return (u.protocol === 'https:' || u.protocol === 'http:') && /\.[a-z]{2,}$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 // CTAs that require special Meta account approval (employment, local business, etc.)
 // Using them on a general account causes OAuthException 200/1487194
 const RESTRICTED_CTAS = new Set(['APPLY_NOW', 'GET_DIRECTIONS', 'CALL_NOW', 'OPEN_LINK']);
@@ -261,6 +271,11 @@ export function buildCreativePayload(ctx: CreativeContext, adData: Record<string
 
   const landingUrl  = adData.landing_page_url || creative.landing_page_url || null;
   const validUrl    = landingUrl?.startsWith('http') ? landingUrl : null;
+  // Meta rejects a destination without a real domain ("doesn't direct to a website");
+  // catch it here so nothing is created on Meta for an ad that can't publish.
+  if (validUrl && !isFullWebsiteUrl(validUrl)) {
+    return { ok: false, error: `The website URL "${validUrl}" isn't a full website address — use something like https://zoikovertex.com.` };
+  }
   const ctaTypeRaw  = adData.cta_text  || creative.cta_text  || 'LEARN_MORE';
   const ctaTypeNorm = ctaTypeRaw.toUpperCase().replace(/ /g, '_').replace(/'/g, '');
   const ctaType = RESTRICTED_CTAS.has(ctaTypeNorm) ? 'LEARN_MORE' : ctaTypeNorm;
@@ -292,6 +307,10 @@ export function buildCreativePayload(ctx: CreativeContext, adData: Record<string
     // Carousel ad — uses child_attachments with multiple image cards
     const cards = adData.carousel_cards || [];
     if (cards.length < 2) return { ok: false, error: 'Carousel ads require at least 2 image cards.' };
+    const badCard = cards.findIndex((c: any) => c.link && !isFullWebsiteUrl(c.link));
+    if (badCard >= 0) {
+      return { ok: false, error: `Carousel card ${badCard + 1} link "${cards[badCard].link}" isn't a full website address — use something like https://zoikovertex.com.` };
+    }
     const childAttachments = cards.map((c: any) => ({
       ...(c.link || validUrl ? { link: c.link || validUrl } : {}),
       ...(c.headline ? { name: c.headline } : {}),

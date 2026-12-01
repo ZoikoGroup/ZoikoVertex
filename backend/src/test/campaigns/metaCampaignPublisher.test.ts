@@ -194,6 +194,15 @@ describe('publishCampaignToMeta — creative rejected (the Ads Manager "campaign
     expect(deletes()).toEqual(['creative_1']);
   });
 
+  it('an incomplete website URL (e.g. "https://zoikovetr") fails before anything is sent to Meta', async () => {
+    state.campaign.ads_data = [baseAd({ landing_page_url: 'https://zoikovetr' })];
+    const r = await publishCampaignToMeta('c1', 'w1');
+
+    expect(r.success).toBe(false);
+    expect(r.error).toContain('isn\'t a full website address');
+    expect(calls.filter(c => c.method === 'POST')).toHaveLength(0);
+  });
+
   it('missing budget fails before any Meta object is created', async () => {
     state.campaign.budget_daily = null;
     const r = await publishCampaignToMeta('c1', 'w1');
@@ -337,5 +346,24 @@ describe('publishCampaignToMeta — activation', () => {
     expect(lastCampaignUpdate().status).toBe('PAUSED');
     expect(r.warnings?.some(w => w.includes('ad ad_1 could not be activated'))).toBe(true);
     expect(deletes()).toEqual([]);
+  });
+});
+
+// ─── Website URL check shared by publish and edit ─────────────────────────────
+
+import { isFullWebsiteUrl } from '../../domains/campaigns/metaCampaignSpec';
+
+describe('isFullWebsiteUrl', () => {
+  it.each([
+    ['https://zoikovertex.com', true],
+    ['https://www.zoikovertex.com/pricing?x=1', true],
+    ['http://shop.example.co.uk', true],
+    ['https://zoikovetr', false],
+    ['https://localhost:3000', false],
+    ['zoikovertex.com', false],
+    ['ftp://zoikovertex.com', false],
+    ['not a url', false],
+  ])('%s → %s', (url, expected) => {
+    expect(isFullWebsiteUrl(url)).toBe(expected);
   });
 });
