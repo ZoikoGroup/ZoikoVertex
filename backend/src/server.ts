@@ -891,7 +891,7 @@ app.post('/api/v1/campaigns/:id/push-to-meta',   authenticate, campaignLaunchGua
 
 // Client Meta Account routes (bring-your-own-account model)
 import { listClientCampaignAccounts, fetchMetaAdAccounts, setAdAccount, fetchMetaPages, fetchMetaPixels, getPixelStats, createPixel, updatePixelName, deleteMetaPixel } from './domains/campaigns/metaAccountController';
-import { publishToMeta, toggleMetaStatus, deleteFromMeta, syncFromMeta, getAdAccountDetails, verifyMetaCampaign } from './domains/campaigns/metaPublishController';
+import { publishToMeta, toggleMetaStatus, deleteFromMeta, syncFromMeta, getAdAccountDetails, verifyMetaCampaign, updateOnMeta, refreshFromMeta } from './domains/campaigns/metaPublishController';
 import { searchLocations, searchInterests, getReachEstimate } from './domains/campaigns/metaTargetingSearch';
 import { getCapiIntegrationKey, testCapiEvent, sendCapiEvents } from './domains/campaigns/capiController';
 
@@ -915,6 +915,8 @@ app.get('/api/v1/campaigns/meta/pages',                           authenticate, 
 
 // Meta campaign publish / sync
 app.post('/api/v1/campaigns/:id/publish-to-meta',    authenticate, campaignWriteGuard,  requireBillingExecution('publish'), publishToMeta);
+app.post('/api/v1/campaigns/:id/meta-update',      authenticate, campaignWriteGuard,  requireBillingExecution('publish'), updateOnMeta);
+app.post('/api/v1/campaigns/:id/meta-refresh',     authenticate, campaignWriteGuard,  refreshFromMeta);
 app.get('/api/v1/campaigns/:id/meta-verify',         authenticate, campaignGuard,       verifyMetaCampaign);
 app.post('/api/v1/campaigns/:id/toggle-meta-status', authenticate, campaignWriteGuard, toggleMetaStatus);
 app.delete('/api/v1/campaigns/:id/meta',             authenticate, campaignWriteGuard, deleteFromMeta);

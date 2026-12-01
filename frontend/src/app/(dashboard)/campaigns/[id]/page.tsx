@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Loader2, AlertCircle, MoreHorizontal, Trash2,
-  ExternalLink, RefreshCw, ChevronRight, TrendingUp, Users, DollarSign, CheckCircle2,
+  ExternalLink, RefreshCw, ChevronRight, TrendingUp, Users, DollarSign, CheckCircle2, Edit3,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
@@ -159,6 +159,9 @@ export default function CampaignDetailPage() {
   const [adInsights,    setAdInsights]   = useState<AdInsight[]>([]);
   const [budgetSyncing, setBudgetSyncing] = useState(false);
   const [budgetMsg,     setBudgetMsg]    = useState<{ ok: boolean; text: string } | null>(null);
+  const [budgetInput,   setBudgetInput]  = useState("");
+  const [metaSyncing,   setMetaSyncing]  = useState(false);
+  const [metaSyncMsg,   setMetaSyncMsg]  = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -204,6 +207,57 @@ export default function CampaignDetailPage() {
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Budget field starts from the saved budget (refreshed after every load).
+  useEffect(() => {
+    const b = campaign?.budget_daily ?? campaign?.budget_total;
+    setBudgetInput(b ? String(b) : "");
+  }, [campaign?.budget_daily, campaign?.budget_total]);
+
+  // Change the budget amount on Meta. Saved in ZoikoVertex only once Meta accepts it.
+  const updateBudgetOnMeta = async () => {
+    if (!campaign) return;
+    const amount = parseFloat(budgetInput);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setBudgetMsg({ ok: false, text: "Enter a budget greater than 0." });
+      return;
+    }
+    const field = campaign.budget_daily ? "budget_daily" : "budget_total";
+    setBudgetSyncing(true); setBudgetMsg(null);
+    try {
+      const r = await api.post(`/api/v1/campaigns/${id}/meta-update`, { [field]: amount });
+      const body = r.success ? r : r.data;
+      if (r.success) {
+        setBudgetMsg({ ok: true, text: body?.noChanges ? "Budget unchanged." : `Budget updated on Meta to ${campaign.budget_currency ?? "USD"} ${amount}.` });
+        await load();
+      } else {
+        setBudgetMsg({ ok: false, text: body?.locked?.[0]?.reason || body?.failed?.[0]?.error || body?.error || r.error || "Meta rejected the budget change." });
+      }
+    } catch {
+      setBudgetMsg({ ok: false, text: "Budget update failed." });
+    } finally {
+      setBudgetSyncing(false);
+    }
+  };
+
+  // Pull the live name, status, budget and schedule from Meta (e.g. after an edit in Ads Manager).
+  const syncFromMeta = async () => {
+    setMetaSyncing(true); setMetaSyncMsg(null);
+    try {
+      const r = await api.post(`/api/v1/campaigns/${id}/meta-refresh`, {});
+      if (!r.success) {
+        setMetaSyncMsg({ ok: false, text: r.error || "Could not read the campaign from Meta." });
+        return;
+      }
+      const changes: { field: string }[] = r.changes || [];
+      setMetaSyncMsg({ ok: true, text: changes.length ? `Updated from Meta: ${changes.map(c => c.field.replace(/_/g, " ")).join(", ")}` : "Already in sync with Meta." });
+      if (changes.length) await load();
+    } catch {
+      setMetaSyncMsg({ ok: false, text: "Could not read the campaign from Meta." });
+    } finally {
+      setMetaSyncing(false);
+    }
+  };
 
   const handleToggle = async () => {
     if (!campaign || toggling) return;
@@ -366,6 +420,24 @@ export default function CampaignDetailPage() {
               <span className="w-3 h-3 text-success-text">✓</span> Completed
             </span>
           )}
+
+          {metaSyncMsg && (
+            <span className={`text-xs ${metaSyncMsg.ok ? "text-success-text" : "text-error-text"}`}>{metaSyncMsg.text}</span>
+          )}
+          {campaign.meta_campaign_id && (
+            <button type="button" onClick={syncFromMeta} disabled={metaSyncing}
+              title="Pull the latest name, status, budget and schedule from Meta"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-border text-foreground-muted hover:text-foreground rounded-lg transition-colors disabled:opacity-50">
+              {metaSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              Sync from Meta
+            </button>
+          )}
+          <button type="button" onClick={() => router.push(`/campaigns?edit=${campaign.id}`)}
+            title={campaign.meta_campaign_id ? "Edit campaign — changes are saved to Meta" : "Edit campaign"}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-surface-hover border border-border text-foreground rounded-lg transition-colors">
+            <Edit3 className="w-3.5 h-3.5" />
+            Edit campaign
+          </button>
 
           <button onClick={load} className="p-1.5 text-foreground-muted hover:text-foreground-muted rounded-lg hover:bg-surface-hover transition-colors">
             <RefreshCw className="w-3.5 h-3.5" />
@@ -1123,23 +1195,24 @@ export default function CampaignDetailPage() {
                       : <p className="text-sm text-foreground-muted">Not set</p>}
                     {metaAdsetId && (budgetDaily || budgetTotal) && (
                       <div className="mt-2">
-                        <button
-                          onClick={async () => {
-                            setBudgetSyncing(true); setBudgetMsg(null);
-                            try {
-                              const amt = budgetDaily ?? budgetTotal ?? 0;
-                              const bType = budgetDaily ? "daily" : "lifetime";
-                              const r = await api.patch(`/api/v1/campaigns/${id}/budget-meta`, { budget_type: bType, amount: amt });
-                              setBudgetMsg(r.success ? { ok: true, text: "Budget synced to Meta." } : { ok: false, text: r.error || "Sync failed" });
-                            } catch { setBudgetMsg({ ok: false, text: "Sync failed" }); }
-                            finally { setBudgetSyncing(false); }
-                          }}
-                          disabled={budgetSyncing}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-hover hover:bg-surface-hover border border-border text-foreground-muted text-xs font-semibold rounded-lg transition-all disabled:opacity-50"
-                        >
-                          {budgetSyncing ? <Loader2 className="w-3 h-3 animate-spin" /> : <DollarSign className="w-3 h-3" />}
-                          Sync Budget to Meta
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1 px-2 py-1 bg-surface border border-border rounded-lg">
+                            <span className="text-[11px] text-foreground-muted">{currency}</span>
+                            <input type="number" min="0" step="0.01" value={budgetInput}
+                              onChange={e => { setBudgetInput(e.target.value); setBudgetMsg(null); }}
+                              aria-label={budgetDaily ? "Daily budget" : "Lifetime budget"}
+                              className="w-24 bg-transparent text-sm text-foreground outline-none" />
+                            <span className="text-[11px] text-foreground-muted">{budgetDaily ? "/ day" : "total"}</span>
+                          </div>
+                          <button
+                            onClick={updateBudgetOnMeta}
+                            disabled={budgetSyncing || !budgetInput || parseFloat(budgetInput) === (budgetDaily ?? budgetTotal)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-hover hover:bg-surface-hover border border-border text-foreground-muted text-xs font-semibold rounded-lg transition-all disabled:opacity-50"
+                          >
+                            {budgetSyncing ? <Loader2 className="w-3 h-3 animate-spin" /> : <DollarSign className="w-3 h-3" />}
+                            Update budget on Meta
+                          </button>
+                        </div>
                         {budgetMsg && (
                           <p className={`text-[11px] mt-1.5 flex items-center gap-1 ${budgetMsg.ok ? "text-success-text" : "text-error-text"}`}>
                             {budgetMsg.ok ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
