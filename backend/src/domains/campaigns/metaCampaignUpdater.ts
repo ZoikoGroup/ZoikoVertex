@@ -91,6 +91,19 @@ const sameVal  = (a: unknown, b: unknown) => (isBlank(a) && isBlank(b)) || stabl
 const toMillis = (v: unknown) => (isBlank(v) ? null : new Date(String(v)).getTime());
 const fmtDate  = (v: unknown) => (isBlank(v) ? 'none' : new Date(String(v)).toISOString().slice(0, 10));
 
+// The editor only shows dates, so it sends "YYYY-MM-DD" while the stored value is a full
+// timestamp (often Meta's own start_time, with an offset). A date-only value is unchanged
+// when it matches the stored value's date part — the same date the editor displayed.
+// Comparing instants instead treated every untouched date as an edit.
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+function scheduleChanged(current: unknown, next: unknown): boolean {
+  if (isBlank(current) && isBlank(next)) return false;
+  if (isBlank(current) || isBlank(next)) return true;
+  const n = String(next).trim();
+  if (DATE_ONLY.test(n)) return String(current).slice(0, 10) !== n;
+  return toMillis(current) !== toMillis(next);
+}
+
 function fail(httpStatus: number, error: string, extra: Partial<UpdateOnMetaResult> = {}): UpdateOnMetaResult {
   return { success: false, httpStatus, error, applied: [], failed: [], warnings: [], ...extra };
 }
@@ -253,7 +266,7 @@ export async function updatePublishedCampaignOnMeta(
   }
 
   const now = Date.now();
-  if (toMillis(current.start_at) !== toMillis(next.start_at)) {
+  if (scheduleChanged(current.start_at, next.start_at)) {
     const liveStart = toMillis(liveAdSet.start_time);
     if (liveStart !== null && liveStart <= now) {
       return fail(400, 'The start date can\'t be changed because the campaign has already started on Meta.', { locked: [{ field: 'start_at', reason: 'Campaign already started' }] });
@@ -263,7 +276,7 @@ export async function updatePublishedCampaignOnMeta(
     adSetBody.start_time = new Date(newStart).toISOString();
     adSetChanges.push(`Start date: ${fmtDate(current.start_at)} → ${fmtDate(next.start_at)}`);
   }
-  if (toMillis(current.end_at) !== toMillis(next.end_at)) {
+  if (scheduleChanged(current.end_at, next.end_at)) {
     const newEnd = toMillis(next.end_at);
     if (newEnd === null) {
       return fail(400, 'The end date can\'t be removed from a published campaign — set a new end date instead.', { locked: [{ field: 'end_at', reason: 'End date can only be moved, not removed' }] });
@@ -478,8 +491,9 @@ export async function updatePublishedCampaignOnMeta(
   if (campaignOk) patch.name = next.name;
   if (adSetOk) {
     patch[budgetField]  = newBudget;
-    patch.start_at      = next.start_at ?? null;
-    patch.end_at        = next.end_at ?? null;
+    // Keep the stored timestamps unless the date was really changed (it was sent to Meta then).
+    if (scheduleChanged(current.start_at, next.start_at)) patch.start_at = adSetBody.start_time ?? next.start_at ?? null;
+    if (scheduleChanged(current.end_at,   next.end_at))   patch.end_at   = adSetBody.end_time   ?? next.end_at   ?? null;
     patch.targeting     = next.targeting;
     patch.device_type   = next.device_type ?? null;
     patch.boost_settings = {

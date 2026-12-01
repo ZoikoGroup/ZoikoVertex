@@ -34,6 +34,8 @@ interface AdData {
   video_url?: string;
   lead_form_id?: string;
   carousel_cards?: CarouselCard[];
+  // "Add a website URL" tick box for this ad. Undefined = ticked when the ad has a URL.
+  website_enabled?: boolean;
   // Links a published ad to its Meta ad / creative so edits update it in place.
   _meta_ad_id?: string | null;
   _meta_creative_id?: string | null;
@@ -397,6 +399,24 @@ function MetaPickerModal({
   return createPortal(content, document.body);
 }
 
+// A website URL must be a full http(s) address with a real domain, e.g. https://zoikovertex.com.
+// Meta rejects anything else at publish time ("doesn't direct to a website").
+function websiteUrlError(url: string): string | null {
+  const u = url.trim();
+  if (!u) return null;
+  try {
+    const parsed = new URL(u);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "The website URL must start with https:// or http://";
+    if (!/\.[a-z]{2,}$/i.test(parsed.hostname)) return `"${u}" isn't a full website address — use something like https://zoikovertex.com`;
+    return null;
+  } catch {
+    return `"${u}" isn't a valid website address — use something like https://zoikovertex.com`;
+  }
+}
+
+// Whether the "Add a website URL" box is ticked for an ad.
+const websiteOn = (a: AdData) => a.website_enabled ?? !!a.website_url;
+
 // Objective variant that decides which placements / optimisation goals apply.
 function computeEffectiveObjective(objective: string, convLocation: string, engType: string): string {
   return objective === "ENGAGEMENT"      && convLocation === "on_ad"   && engType === "POST_ENGAGEMENT" ? "ENGAGEMENT_POST_AD"      :
@@ -589,7 +609,6 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   const [ads,            setAds]          = useState<AdData[]>([{ name: "New ad", copy: "", headline: "", website_url: "", cta: "Learn more", image_url: "" }]);
   const [selectedAdIdx,  setSelectedAdIdx]= useState(0);
   const [showSummary,    setShowSummary]  = useState(false);
-  const [addWebsiteUrl,    setAddWebsiteUrl]    = useState(false);
   const [welcomeMsg,       setWelcomeMsg]       = useState("");
   const [showWelcomeErr,   setShowWelcomeErr]   = useState(false);
   const [imageUploading,   setImageUploading]   = useState(false);
@@ -1090,9 +1109,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       // Nothing applied on Meta (locked setting, invalid value, Meta rejected) → keep the
       // form open with the reason so the user can fix it.
       if (!body || (!body.success && !body.applied?.length)) {
-        const lockedReasons = body?.locked?.map(l => l.reason).join(" ");
-        const failedReasons = body?.failed?.map(f => `${f.change}: ${f.error}`).join(" · ");
-        throw new Error(lockedReasons || body?.error && [body.error, failedReasons].filter(Boolean).join(" ") || r.error || "Failed to save changes to Meta");
+        // Full explanation first, then any per-setting detail it doesn't already contain.
+        const details = [
+          ...(body?.locked?.map(l => l.reason) || []),
+          ...(body?.failed?.map(f => `${f.change}: ${f.error}`) || []),
+        ].filter(d => d && !(body?.error || "").includes(d));
+        throw new Error([body?.error || r.error || "Failed to save changes to Meta", ...details].join(" "));
       }
       setMetaUpdate({
         success:   !!body.success,
@@ -1111,6 +1133,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   };
 
   const publish = async () => {
+    const urlProblem = findWebsiteUrlProblem();
+    if (urlProblem) {
+      setError(urlProblem.message);
+      setSelectedAdIdx(urlProblem.idx);
+      return;
+    }
     if (isPublished) return saveChangesToMeta();
     setPublishing(true); setError(null);
     try {
@@ -1151,6 +1179,20 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
   const clearErr = (key: string) => setFieldErrors(prev => { const n = {...prev}; delete n[key]; return n; });
 
+  // First ad whose website URL is missing (box ticked, field empty) or malformed.
+  const findWebsiteUrlProblem = (): { idx: number; message: string } | null => {
+    if (convLocation === "message") return null; // message ads send people to Messenger / IG, not a website
+    for (let i = 0; i < ads.length; i++) {
+      const a = ads[i];
+      if (!websiteOn(a)) continue;
+      const prefix = ads.length > 1 ? `Ad ${i + 1} ("${a.name}"): ` : "";
+      if (!a.website_url.trim()) return { idx: i, message: `${prefix}Enter a website URL, or untick "Add a website URL".` };
+      const err = websiteUrlError(a.website_url);
+      if (err) return { idx: i, message: prefix + err };
+    }
+    return null;
+  };
+
   const validateStep = (s: number): boolean => {
     const errs: Record<string, string> = {};
 
@@ -1189,6 +1231,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         errs.adImage = "Enter your Meta Lead Gen Form ID";
       if (convLocation === "message" && !welcomeMsg.trim())
         errs.welcomeMsg = "Welcome message is required for message destination campaigns";
+      const urlProblem = findWebsiteUrlProblem();
+      if (urlProblem) {
+        errs.websiteUrl = urlProblem.message;
+        setSelectedAdIdx(urlProblem.idx); // show the ad that needs fixing
+      }
     }
 
     setFieldErrors(errs);
@@ -2616,7 +2663,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         <p className="text-[10px] text-foreground-muted mb-1.5">YOUR ADS ({ads.length}/50)</p>
                         {ads.length < 50 && (
                           <button type="button"
-                            onClick={() => { setAds(prev => [...prev, { name: `New ad`, copy: "", headline: "", website_url: "http://example.com", cta: "Learn more", image_url: "" }]); setSelectedAdIdx(ads.length); setShowSummary(false); }}
+                            onClick={() => { setAds(prev => [...prev, { name: `New ad`, copy: "", headline: "", website_url: "", cta: "Learn more", image_url: "" }]); setSelectedAdIdx(ads.length); setShowSummary(false); }}
                             className="flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 transition-colors">
                             <span className="text-base leading-none">+</span> Create an ad
                           </button>
@@ -3078,7 +3125,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         {/* Add a website URL checkbox */}
                         <div className="space-y-2">
                           <label className="flex items-start gap-3 cursor-pointer">
-                            <input type="checkbox" checked={addWebsiteUrl} onChange={e => setAddWebsiteUrl(e.target.checked)}
+                            <input type="checkbox" checked={websiteOn(ad)}
+                              onChange={e => {
+                                const on = e.target.checked;
+                                // Unticking removes the URL — otherwise the hidden value is still published.
+                                setAd(a => ({ ...a, website_enabled: on, ...(on ? {} : { website_url: "" }) }));
+                                clearErr("websiteUrl");
+                              }}
                               className="mt-0.5 w-4 h-4 accent-white rounded shrink-0" />
                             <div>
                               <p className="text-sm font-semibold text-foreground">Add a website URL</p>
@@ -3088,9 +3141,15 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               </p>
                             </div>
                           </label>
-                          {addWebsiteUrl && (
-                            <input type="url" value={ad.website_url} onChange={e => setAd(a => ({...a, website_url: e.target.value}))}
-                              className={inp} placeholder="https://yourwebsite.com/page" />
+                          {websiteOn(ad) && (
+                            <>
+                              <input type="url" value={ad.website_url}
+                                onChange={e => { setAd(a => ({...a, website_url: e.target.value})); clearErr("websiteUrl"); }}
+                                className={inp + (fieldErrors.websiteUrl ? " border-error-border" : "")} placeholder="https://yourwebsite.com/page" />
+                              {fieldErrors.websiteUrl && (
+                                <p className="text-[11px] text-error-text mt-1 flex items-center gap-1"><span>⚠</span>{fieldErrors.websiteUrl}</p>
+                              )}
+                            </>
                           )}
                         </div>
                       </>
@@ -3388,7 +3447,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
               </button>
             )}
             {isPublished && step < 4 && (
-              <button onClick={() => { if (validateStep(step)) saveChangesToMeta(); }} disabled={publishing || loadingEdit}
+              <button onClick={() => { if (validateStep(step)) publish(); }} disabled={publishing || loadingEdit}
                 className="flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
                 {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 Save changes to Meta

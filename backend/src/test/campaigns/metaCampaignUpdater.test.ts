@@ -179,6 +179,29 @@ describe('updatePublishedCampaignOnMeta — edits reach Meta and ZoikoVertex', (
     expect(db.campaign.targeting.age_min).toBe(25);
   });
 
+  it('renaming a started campaign works when the editor sends date-only schedule values', async () => {
+    // Stored dates are full timestamps (Meta's own start_time after a refresh); the
+    // editor shows and sends back only the dates. That must not count as a schedule edit.
+    db.campaign.start_at = '2026-01-01T11:00:52+0530';
+    db.campaign.end_at   = '2027-06-30T00:00:00+00:00';
+    const r = await update({ name: 'Renamed', start_at: '2026-01-01', end_at: '2027-06-30', budget_daily: 10 });
+
+    expect(r.success).toBe(true);
+    expect(posts('/adset_1')[0].body).toEqual({ name: 'Renamed — Ad Set' }); // no start/end time sent
+    expect(db.campaign.name).toBe('Renamed');
+    expect(db.campaign.start_at).toBe('2026-01-01T11:00:52+0530');          // stored timestamps kept
+    expect(db.campaign.end_at).toBe('2027-06-30T00:00:00+00:00');
+  });
+
+  it('a date-only end date that really changed is still sent to Meta', async () => {
+    db.campaign.end_at = '2027-06-30T00:00:00+00:00';
+    const r = await update({ end_at: '2027-07-15' });
+
+    expect(r.success).toBe(true);
+    expect(posts('/adset_1')[0].body).toEqual({ end_time: '2027-07-15T00:00:00.000Z' });
+    expect(db.campaign.end_at).toBe('2027-07-15T00:00:00.000Z');
+  });
+
   it('placements: switching to manual placements updates targeting on Meta', async () => {
     const r = await update({ boost_settings: { ...db.campaign.boost_settings, placements: ['facebook_news_feed', 'instagram_feed'] } });
 
@@ -297,6 +320,14 @@ describe('updatePublishedCampaignOnMeta — locked / invalid edits', () => {
     const r = await update({ ads_data: [ad1({ meta_ad_type: 'lead_ad', lead_form_id: '123' })] });
     expect(r.error).toContain('Lead Ad');
     expect(metaWrites()).toHaveLength(0);
+  });
+
+  it('rejects an incomplete website URL without changing anything on Meta', async () => {
+    const r = await update({ name: 'Summer sale', ads_data: [ad1({ landing_page_url: 'https://zoikovetr' })] });
+    expect(r.success).toBe(false);
+    expect(r.error).toContain('isn\'t a full website address');
+    expect(metaWrites()).toHaveLength(0);
+    expect(db.updates).toHaveLength(0);
   });
 
   it('refuses to edit a campaign that is not published', async () => {
