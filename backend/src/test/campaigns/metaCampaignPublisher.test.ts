@@ -22,6 +22,7 @@ vi.mock('../../shared/supabase', () => {
         data:  table === 'campaigns' ? state.campaign : table === 'connected_accounts' ? state.account : null,
         error: null,
       }),
+      maybeSingle: async () => ({ data: table === 'connected_accounts' ? state.account : null, error: null }),
       then: (res: any, rej: any) => Promise.resolve({ data: null, error: null }).then(res, rej),
     };
     return qb;
@@ -39,7 +40,7 @@ vi.mock('fs', async (importOriginal) => {
   return { ...actual, writeFileSync: vi.fn(), mkdirSync: vi.fn() };
 });
 
-import { publishCampaignToMeta } from '../../domains/campaigns/metaCampaignPublisher';
+import { publishCampaignToMeta, toggleMetaCampaignStatus } from '../../domains/campaigns/metaCampaignPublisher';
 
 // ─── Fake Meta Graph API ──────────────────────────────────────────────────────
 
@@ -130,7 +131,7 @@ const step = (r: any, name: string) => r.publish_report?.steps.find((s: any) => 
 // ─── Happy path ───────────────────────────────────────────────────────────────
 
 describe('publishCampaignToMeta — success', () => {
-  it('creates creative → campaign → ad set → ad, activates all, saves IDs', async () => {
+  it('creates creative → campaign → ad set → ad, keeps the campaign PAUSED, saves IDs', async () => {
     const r = await publishCampaignToMeta('c1', 'w1');
 
     expect(r.success).toBe(true);
@@ -139,10 +140,13 @@ describe('publishCampaignToMeta — success', () => {
     expect(r.meta_ad_id).toBe('ad_1');
     expect(posts(`/${AD_ACCOUNT}/ads`)[0].body.creative).toEqual({ creative_id: 'creative_1' });
     expect(deletes()).toEqual([]);
-    expect(statusSets('ACTIVE')).toEqual(['adset_1', 'campaign_1', 'ad_1']);
+    // Nothing can deliver: the campaign (master switch) is created PAUSED and never turned on.
+    expect(posts(`/${AD_ACCOUNT}/campaigns`)[0].body.status).toBe('PAUSED');
+    expect(statusSets('ACTIVE')).toEqual(['adset_1', 'ad_1']);
+    expect(statusSets('ACTIVE')).not.toContain('campaign_1');
 
     const saved = lastCampaignUpdate();
-    expect(saved).toMatchObject({ meta_campaign_id: 'campaign_1', meta_adset_id: 'adset_1', meta_creative_id: 'creative_1', meta_ad_id: 'ad_1', status: 'ACTIVE', meta_error: null });
+    expect(saved).toMatchObject({ meta_campaign_id: 'campaign_1', meta_adset_id: 'adset_1', meta_creative_id: 'creative_1', meta_ad_id: 'ad_1', status: 'PAUSED', meta_error: null, budget_currency: 'USD' });
   });
 
   it('publishes every ad of a multi-ad campaign', async () => {
@@ -338,14 +342,70 @@ describe('publishCampaignToMeta — duplicate guard', () => {
 // ─── Activation: a paused ad must not be reported as ACTIVE ───────────────────
 
 describe('publishCampaignToMeta — activation', () => {
-  it('marks the campaign PAUSED with a warning if an ad cannot be activated', async () => {
+  it('stays PAUSED with a warning if an ad cannot be readied', async () => {
     override = c => (c.path === '/ad_1' && c.body?.status === 'ACTIVE') ? { error: { message: 'ad in review' } } : undefined;
     const r = await publishCampaignToMeta('c1', 'w1');
 
     expect(r.success).toBe(true);
     expect(lastCampaignUpdate().status).toBe('PAUSED');
-    expect(r.warnings?.some(w => w.includes('ad ad_1 could not be activated'))).toBe(true);
+    expect(r.warnings?.some(w => w.includes('ad ad_1 could not be readied'))).toBe(true);
     expect(deletes()).toEqual([]);
+    expect(statusSets('ACTIVE')).not.toContain('campaign_1');
+  });
+});
+
+// ─── Currency: ZoikoVertex must show what Meta charges in ────────────────────
+
+describe('publishCampaignToMeta — currency', () => {
+  it('uses the ad account currency from Meta for the budget and saves it on the campaign and account', async () => {
+    override = c => (c.method === 'GET' && c.path === `/${AD_ACCOUNT}`) ? { account_status: 1, currency: 'EUR' } : undefined;
+    state.campaign.budget_daily = 4;
+    state.campaign.budget_currency = 'USD'; // what the wizard guessed
+
+    const r = await publishCampaignToMeta('c1', 'w1');
+
+    expect(r.success).toBe(true);
+    expect(posts(`/${AD_ACCOUNT}/adsets`)[0].body.daily_budget).toBe(400); // €4.00 in cents
+    expect(lastCampaignUpdate().budget_currency).toBe('EUR');
+    expect(state.updates.some(u => u.table === 'connected_accounts' && u.payload.ad_account_currency === 'EUR')).toBe(true);
+  });
+});
+
+// ─── Turning a campaign on / off ──────────────────────────────────────────────
+
+describe('toggleMetaCampaignStatus', () => {
+  beforeEach(() => {
+    Object.assign(state.campaign, {
+      meta_campaign_id: 'campaign_1', meta_adset_id: 'adset_1', meta_ad_id: 'ad_1',
+      ads_data: [baseAd({ _meta_ad_id: 'ad_1' }), baseAd({ name: 'B', _meta_ad_id: 'ad_2' })],
+    });
+  });
+
+  it('turning on readies the ad set and ads first, then switches the campaign on last', async () => {
+    const r = await toggleMetaCampaignStatus('c1', 'w1', false);
+    expect(r.success).toBe(true);
+    expect(statusSets('ACTIVE')).toEqual(['adset_1', 'ad_1', 'ad_2', 'campaign_1']);
+  });
+
+  it('does not switch the campaign on if an ad cannot be turned on', async () => {
+    override = c => (c.path === '/ad_2' && c.body?.status === 'ACTIVE') ? { error: { message: 'Ad rejected' } } : undefined;
+    const r = await toggleMetaCampaignStatus('c1', 'w1', false);
+    expect(r.success).toBe(false);
+    expect(r.error).toContain('Ad rejected');
+    expect(statusSets('ACTIVE')).not.toContain('campaign_1');
+  });
+
+  it('skips an ad that was deleted in Ads Manager and still turns the campaign on', async () => {
+    override = c => (c.path === '/ad_2' && c.body?.status === 'ACTIVE') ? { error: { code: 100, message: 'Object with ID ad_2 does not exist' } } : undefined;
+    const r = await toggleMetaCampaignStatus('c1', 'w1', false);
+    expect(r.success).toBe(true);
+    expect(statusSets('ACTIVE')).toEqual(['adset_1', 'ad_1', 'ad_2', 'campaign_1']); // ad_2 tried, skipped
+  });
+
+  it('pausing switches only the campaign off (stops all delivery)', async () => {
+    const r = await toggleMetaCampaignStatus('c1', 'w1', true);
+    expect(r.success).toBe(true);
+    expect(statusSets('PAUSED')).toEqual(['campaign_1']);
   });
 });
 

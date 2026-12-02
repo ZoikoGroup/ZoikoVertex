@@ -13,6 +13,7 @@ import {
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
 import { updatePublishedCampaignOnMeta, refreshCampaignFromMeta } from './metaCampaignUpdater';
 import { UpdateSchema } from './campaignsController';
+import { fromBudgetMinorUnit } from './metaCampaignSpec';
 
 function appSecretProof(token: string): string {
   const secret = env.META_APP_SECRET;
@@ -326,13 +327,17 @@ export const getAdAccountDetails = async (req: AuthRequest, res: Response) => {
   const workspaceId = req.user?.workspace_id;
   if (!workspaceId) return res.status(400).json({ error: 'Missing workspace context' });
 
-  const { data: accs } = await supabaseAdmin
+  // The account chosen in the campaign wizard (?account_id=); otherwise the first
+  // Facebook account with an ad account linked.
+  const accountIdParam = typeof req.query.account_id === 'string' ? req.query.account_id : '';
+  let accQuery = supabaseAdmin
     .from('connected_accounts')
-    .select('ad_account_id, agency_ad_account_id, access_token, refresh_token, account_name')
+    .select('id, ad_account_id, agency_ad_account_id, access_token, refresh_token, account_name, ad_account_currency')
     .eq('workspace_id', workspaceId)
     .in('platform', ['facebook'])
-    .not('ad_account_id', 'is', null)
-    .limit(1);
+    .not('ad_account_id', 'is', null);
+  if (accountIdParam) accQuery = accQuery.eq('id', accountIdParam);
+  const { data: accs } = await accQuery.limit(1);
 
   const acc = accs?.[0];
   if (!acc) return res.json({ success: true, data: null });
@@ -350,6 +355,16 @@ export const getAdAccountDetails = async (req: AuthRequest, res: Response) => {
 
     if (data.error) return res.json({ success: true, data: null });
 
+    // Remember the real currency so every screen shows the symbol Meta charges in.
+    if (data.currency && data.currency !== (acc as any).ad_account_currency) {
+      await supabaseAdmin.from('connected_accounts')
+        .update({ ad_account_currency: data.currency } as any)
+        .eq('id', (acc as any).id).eq('workspace_id', workspaceId)
+        .then(undefined, () => {});
+    }
+    // Meta returns money in minor units — zero-decimal currencies (e.g. JPY) have none.
+    const money = (v: unknown) => fromBudgetMinorUnit(String(v), data.currency || 'USD').toFixed(2);
+
     return res.json({
       success: true,
       data: {
@@ -358,9 +373,9 @@ export const getAdAccountDetails = async (req: AuthRequest, res: Response) => {
         status:       data.account_status === 1 ? 'Active' : 'Inactive',
         currency:     data.currency,
         timezone:     data.timezone_name,
-        amount_spent: data.amount_spent ? (parseInt(data.amount_spent) / 100).toFixed(2) : '0.00',
-        spend_cap:    data.spend_cap    ? (parseInt(data.spend_cap)    / 100).toFixed(2) : null,
-        balance:      data.balance      ? (parseInt(data.balance)      / 100).toFixed(2) : null,
+        amount_spent: data.amount_spent ? money(data.amount_spent) : '0.00',
+        spend_cap:    data.spend_cap    ? money(data.spend_cap)    : null,
+        balance:      data.balance      ? money(data.balance)      : null,
       },
     });
   } catch { return res.json({ success: true, data: null }); }
