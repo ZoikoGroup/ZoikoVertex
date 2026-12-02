@@ -44,15 +44,13 @@ async function consumeNonce(nonce: string, expectedWsId: string): Promise<boolea
 
 export const generateOAuthNonce = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { workspaceId } = req.body;
-    if (!workspaceId) return res.status(400).json({ error: 'workspaceId required' });
-
-    // Validate that the authenticated user owns this workspace.
-    // Prevents cross-workspace OAuth state abuse where an attacker generates
-    // a nonce for their own workspace and tricks a victim into completing OAuth.
-    if (req.user?.workspace_id && req.user.workspace_id !== workspaceId) {
-      return res.status(403).json({ error: 'Forbidden: workspace does not belong to the authenticated user' });
-    }
+    // The workspace is always the one the user is signed in to (from the auth token) —
+    // never a client-supplied value. The client may belong to several workspaces and
+    // used to send a different one, which made every OAuth callback fail with
+    // "Invalid session". The resolved workspace is returned so the client puts exactly
+    // this value in the OAuth state.
+    const workspaceId = req.user?.workspace_id;
+    if (!workspaceId) return res.status(400).json({ error: 'Workspace not found for the signed-in user' });
 
     // §4 — enforce the plan's connected-profile cap before starting OAuth.
     // At-cap workspaces must remove a profile (or upgrade) before adding another.
@@ -65,7 +63,7 @@ export const generateOAuthNonce = async (req: AuthRequest, res: Response, next: 
 
     const nonce = randomUUID();
     await storeNonce(nonce, workspaceId);
-    res.json({ success: true, data: { nonce } });
+    res.json({ success: true, data: { nonce, workspaceId } });
   } catch (err) { next(err); }
 };
 
@@ -658,7 +656,8 @@ export const initTwitterOAuth = async (req: AuthRequest, res: Response, next: Ne
     const nonce = randomUUID();
     const codeVerifier = crypto.randomBytes(32).toString('hex');
     await storeNonce(nonce, workspaceId, codeVerifier);
-    res.json({ success: true, data: { nonce, codeVerifier } });
+    // Return the workspace so the client uses the same value in the OAuth state.
+    res.json({ success: true, data: { nonce, codeVerifier, workspaceId } });
   } catch (err) { next(err); }
 };
 
@@ -694,17 +693,19 @@ export const handleTwitterCallback = async (req: Request, res: Response, next: N
       try { return JSON.parse(decodeURIComponent(s)); } catch { return null; }
     };
     const stateObj = parseState(rawState);
-    if (!stateObj || !stateObj.nonce) {
+    // state is the plain nonce (current client) or the legacy JSON {nonce, workspaceId}.
+    const nonce = stateObj?.nonce || (/^[0-9a-f-]{36}$/i.test(rawState.trim()) ? rawState.trim() : '');
+    if (!nonce) {
       logger.warn({ rawState }, '[Social] Twitter callback: unparseable state');
       return res.redirect(`${env.FRONTEND_URL}/accounts?status=error&platform=twitter&reason=${encodeURIComponent('Invalid session. Please try connecting again.')}`);
     }
-    const nonce = stateObj.nonce;
-    const workspaceId = stateObj.workspaceId || '';
+    // The workspace comes from the server-side nonce entry, not from the browser.
     const entry = await consumeNonceEntry(nonce);
-    if (!entry || entry.wsId !== workspaceId) {
-      logger.warn({ nonce, workspaceId, found: !!entry }, '[Social] Twitter callback: nonce not found or workspace mismatch');
+    if (!entry || (stateObj?.workspaceId && stateObj.workspaceId !== entry.wsId)) {
+      logger.warn({ nonce, stateWorkspace: stateObj?.workspaceId, found: !!entry }, '[Social] Twitter callback: nonce not found or workspace mismatch');
       return res.redirect(`${env.FRONTEND_URL}/accounts?status=error&platform=twitter&reason=${encodeURIComponent('Session expired. Please try connecting again.')}`);
     }
+    const workspaceId = entry.wsId;
     const codeVerifier = entry.codeVerifier || '';
 
     logger.info(`[Social] Handling Twitter callback for workspace: ${workspaceId}`);
