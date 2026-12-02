@@ -335,28 +335,30 @@ export default function AccountsPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("User session not found.");
-      
-      const { data: member } = await supabase
-        .from("workspace_members").select("workspace_id").eq("user_id", user.id).maybeSingle();
 
-      if (!member?.workspace_id) {
-        setError("Workspace not found. Please reload the page or contact support.");
-        setIsSubmitting(null);
-        return;
-      }
-      const workspaceId = member.workspace_id;
+      // The backend decides which workspace the account is connected to (the one the
+      // user is signed in to) and returns it with the OAuth nonce. Using any other value
+      // in the OAuth state makes the callback fail with "Invalid session".
+      let workspaceId = "";
 
       const backendUrl =
         process.env.NEXT_PUBLIC_OAUTH_BACKEND_URL ||
         process.env.NEXT_PUBLIC_BACKEND_URL ||
         "http://localhost:5006";
 
-      // Get CSRF nonce for OAuth state
+      // Get CSRF nonce + the signed-in workspace for the OAuth state.
+      // Every OAuth callback requires this nonce, so stop here if it can't be issued.
       let nonce = "";
-      try {
-        const nj = await api.post('/api/auth/oauth/nonce', { workspaceId });
-        if (nj.success) nonce = nj.data.nonce;
-      } catch { /* nonce is optional — fallback to no CSRF protection */ }
+      if (platformId !== "twitter") {
+        const nj = await api.post('/api/auth/oauth/nonce', {});
+        if (!nj.success || !nj.data?.nonce || !nj.data?.workspaceId) {
+          setError(nj.error || "Could not start the connection. Please reload the page and try again.");
+          setIsSubmitting(null);
+          return;
+        }
+        nonce = nj.data.nonce;
+        workspaceId = nj.data.workspaceId;
+      }
 
       if (platformId === "facebook" || platformId === "instagram") {
         const appId = process.env.NEXT_PUBLIC_META_APP_ID || "";
@@ -425,10 +427,13 @@ export default function AccountsPage() {
         }
         const redirectUri = encodeURIComponent(`${backendUrl}/api/auth/twitter/callback`);
         const scope = encodeURIComponent("tweet.read tweet.write dm.read dm.write users.read media.write offline.access");
-        const initRes = await api.post('/api/auth/twitter/init', { workspaceId });
-        if (initRes.success === false) { setError(initRes.error || 'Failed to start Twitter OAuth'); setIsSubmitting(null); return; }
-        const { nonce, codeVerifier } = initRes.data;
-        const state = encodeURIComponent(JSON.stringify({ nonce, workspaceId }));
+        const initRes = await api.post('/api/auth/twitter/init', {});
+        if (initRes.success === false || !initRes.data?.nonce) { setError(initRes.error || 'Failed to start Twitter OAuth'); setIsSubmitting(null); return; }
+        const { nonce: twNonce, codeVerifier } = initRes.data;
+        // state is just the nonce: X can re-encode a JSON state on the way back, which
+        // broke the callback ("Invalid session"). The backend keeps the workspace and
+        // PKCE verifier against this nonce.
+        const state = encodeURIComponent(twNonce);
         window.location.assign(`https://twitter.com/i/oauth2/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}&code_challenge=${codeVerifier}&code_challenge_method=plain`);
       } else if (platformId === "youtube") {
         const clientId = process.env.NEXT_PUBLIC_YOUTUBE_CLIENT_ID || "";
