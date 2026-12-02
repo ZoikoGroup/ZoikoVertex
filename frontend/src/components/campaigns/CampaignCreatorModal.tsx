@@ -417,6 +417,12 @@ function websiteUrlError(url: string): string | null {
 // Whether the "Add a website URL" box is ticked for an ad.
 const websiteOn = (a: AdData) => a.website_enabled ?? !!a.website_url;
 
+// Currency symbols for budgets. Unknown codes are shown as the ISO code, e.g. "CHF 4.00".
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", INR: "₹", AUD: "A$", CAD: "C$", SGD: "S$", MYR: "RM", AED: "د.إ", JPY: "¥",
+};
+const currencySymbolFor = (code: string) => CURRENCY_SYMBOLS[code] || `${code} `;
+
 // Objective variant that decides which placements / optimisation goals apply.
 function computeEffectiveObjective(objective: string, convLocation: string, engType: string): string {
   return objective === "ENGAGEMENT"      && convLocation === "on_ad"   && engType === "POST_ENGAGEMENT" ? "ENGAGEMENT_POST_AD"      :
@@ -714,7 +720,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   // Fetch Meta ad account balance whenever the selected account changes
   useEffect(() => {
     if (!selectedAcc) { setMetaBalance(null); return; }
-    api.get("/api/v1/campaigns/meta/ad-account-details").then(r => {
+    api.get(`/api/v1/campaigns/meta/ad-account-details?account_id=${encodeURIComponent(selectedAcc)}`).then(r => {
       if (r.success && r.data) {
         setMetaBalance({
           balance:      r.data.balance ?? null,
@@ -727,6 +733,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       }
     }).catch(() => setMetaBalance(null));
   }, [selectedAcc]);
+
+  // The currency Meta charges this ad account in — read live from Meta, else the stored
+  // value. Every budget figure in the wizard uses it, so ZoikoVertex matches Ads Manager.
+  const adCurrency = (metaBalance?.currency || adAccounts.find(a => a.id === selectedAcc)?.ad_account_currency || "USD").toUpperCase();
+  const currencySymbol = currencySymbolFor(adCurrency);
+  const budgetPeriodLabel = budgetType === "daily" ? "per day" : "total (lifetime)";
 
   const [adsSidebarOpen, setAdsSidebarOpen] = useState(true);
 
@@ -1003,7 +1015,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       "Built audience",
       autoPlace ? "Automatic placements" : `Manual placements (${selectedPlacements.length})`,
       (objective === "CONVERSIONS" && convLocation !== "message" && optimize === "OFFSITE_CONVERSIONS") ? "Tracking" : "",
-      budgetAmt ? `Budget: ${(()=>{const c=adAccounts.find(a=>a.id===selectedAcc)?.ad_account_currency||"USD";const s:Record<string,string>={USD:"$",INR:"₹",EUR:"€",GBP:"£",AUD:"A$",SGD:"S$",MYR:"RM",AED:"د.إ"};return s[c]||(c+" ");})()}${budgetAmt} per ${budgetType === "daily" ? "day" : "total"}` : "",
+      budgetAmt ? `Budget: ${currencySymbol}${budgetAmt} ${budgetPeriodLabel}` : "",
       startDate ? `From: ${new Date(startDate).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}` : "",
     ].filter(Boolean),
     3: ["Ads", ad.name],
@@ -1018,7 +1030,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
     budget_total:  budgetType === "total" ? parseFloat(budgetAmt) : null,
     budget_daily:  budgetType === "daily" ? parseFloat(budgetAmt) : null,
     business_unit_id: businessUnitId || null,
-    budget_currency: adAccounts.find(a => a.id === selectedAcc)?.ad_account_currency || "USD",
+    budget_currency: adCurrency,
     start_at:      startDate || null,
     end_at:        endDate   || null,
     selected_meta_account_id: selectedAcc || null,
@@ -1166,8 +1178,18 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         throw new Error(metaResult.error || "Meta API error");
       }
 
-      onCreated();
-      onClose();
+      // Published PAUSED — tell the client clearly that nothing is running yet.
+      setMetaUpdate({
+        success:  true,
+        applied:  [
+          "Campaign, ad set and ad(s) created on Meta.",
+          "The campaign is PAUSED — nothing is delivering or spending. Meta reviews the ads in the meantime.",
+          "When you are ready, turn the campaign on from the campaign list.",
+        ],
+        failed:   [],
+        warnings: metaResult.warnings || [],
+      });
+      setIsPublished(true); // further saves go through "Save changes to Meta"
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error
         || (e instanceof Error ? e.message : "Failed to publish campaign");
@@ -1210,7 +1232,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
     if (s === 2) {
       const budget   = parseFloat(budgetAmt);
-      const currency = adAccounts.find(a => a.id === selectedAcc)?.ad_account_currency || "USD";
+      const currency = adCurrency;
       const minBudget: Record<string, number> = { USD:1, INR:97, EUR:1, GBP:1, AUD:2, SGD:2, MYR:5, AED:4 };
       const min = minBudget[currency] || 1;
       if (!budgetAmt || isNaN(budget) || budget < min)
@@ -2535,11 +2557,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 {/* Budget */}
                 {(() => {
-                  const selAccObj  = adAccounts.find(a => a.id === selectedAcc);
-                  const currency   = selAccObj?.ad_account_currency || "USD";
-                  const SYMBOLS: Record<string, string>  = { USD:"$", INR:"₹", EUR:"€", GBP:"£", AUD:"A$", SGD:"S$", MYR:"RM", AED:"د.إ" };
+                  const currency   = adCurrency;
                   const MINS: Record<string, number>     = { USD:1, INR:97, EUR:1, GBP:1, AUD:2, SGD:2, MYR:5, AED:4 };
-                  const symbol = SYMBOLS[currency] || (currency + " ");
+                  const symbol = currencySymbol;
                   const minAmt = MINS[currency] || 1;
                   return (
                 <div className="border-t border-border pt-5 space-y-4">
@@ -2595,7 +2615,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           className={inp + " pl-7" + (fieldErrors.budget ? " border-error-border" : "")} />
                       </div>
                       <div className="flex gap-3">
-                        {[{v:"daily",l:"Per day"},{v:"total",l:"Total"}].map(({v,l}) => (
+                        {[{v:"daily",l:"Per day"},{v:"total",l:"Total (lifetime)"}].map(({v,l}) => (
                           <label key={v} className={`flex items-center gap-1.5 ${isPublished ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                             title={isPublished ? "Meta doesn't allow switching between a daily and a total budget after publishing" : undefined}>
                             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${budgetType === v ? "border-foreground" : "border-border"}`}>
@@ -2719,7 +2739,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         { label: "Special ad categories",   value: specialCat && specialCatType ? specialCatType.charAt(0) + specialCatType.slice(1).toLowerCase() : "No categories declared" },
                         { label: "Audience",                value: "Built audience" },
                         { label: "Placements",              value: autoPlace ? "Automatic placements" : `Manual placements (${selectedPlacements.length})` },
-                        { label: "Payment summary",         value: budgetAmt ? `${(()=>{const c=adAccounts.find(a=>a.id===selectedAcc)?.ad_account_currency||"USD";const s:Record<string,string>={USD:"$",INR:"₹",EUR:"€",GBP:"£",AUD:"A$",SGD:"S$",MYR:"RM",AED:"د.إ"};return s[c]||(c+" ");})()}${parseFloat(budgetAmt).toFixed(2)} ${budgetType === "daily" ? "per day" : "total"}` : "—" },
+                        { label: "Payment summary",         value: budgetAmt ? `${currencySymbol}${parseFloat(budgetAmt).toFixed(2)} ${budgetPeriodLabel}` : "—" },
                         { label: "Duration",                value: startDate ? `From - ${new Date(startDate).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : "—" },
                         { label: "Created ads",             value: String(ads.length) },
                       ].map(({ label, value }, i) => (
@@ -3373,7 +3393,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     { label: "Campaign name",      value: campName },
                     { label: "Objective",          value: OBJECTIVES.find(o => o.value === objective)?.label || objective },
                     { label: "Optimization",       value: optimize },
-                    { label: "Budget",             value: `$${parseFloat(budgetAmt || "0").toFixed(2)} per ${budgetType}` },
+                    { label: "Budget",             value: `${currencySymbol}${parseFloat(budgetAmt || "0").toFixed(2)} ${budgetPeriodLabel} (${adCurrency})` },
                     { label: "Start date",         value: startDate ? new Date(startDate).toLocaleDateString() : "Immediately" },
                     { label: "End date",           value: endDate ? new Date(endDate).toLocaleDateString() : "No end date" },
                     { label: "Audience",           value: `Age ${ageMin}–${ageMax}, ${gender === "ALL" ? "All genders" : gender}, ${(() => { try { return (JSON.parse(location) as {display_name:string}[]).map(l => l.display_name).join(", "); } catch { return location || "—"; } })()}` },
@@ -3396,6 +3416,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             <p className={`font-semibold ${metaUpdate.success ? "text-success-text" : "text-warning-text"}`}>
               {metaUpdate.noChanges
                 ? "No changes to send to Meta — the campaign already matches."
+                : metaUpdate.applied[0]?.startsWith("Campaign, ad set and ad(s) created")
+                  ? "Published to Meta — paused."
                 : metaUpdate.success
                   ? "All changes were saved to Meta and ZoikoVertex."
                   : "Some changes were saved to Meta; the ones below were not. ZoikoVertex only kept what Meta accepted."}

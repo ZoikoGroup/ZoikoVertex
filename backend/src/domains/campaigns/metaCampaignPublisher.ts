@@ -464,7 +464,14 @@ export async function publishCampaignToMeta(
     const acctProof = appSecretProof(token);
     const acctResp  = await fetch(`${META_GRAPH}/${adAccountId}?fields=account_status,disable_reason,currency&access_token=${token}${acctProof ? `&appsecret_proof=${acctProof}` : ''}`);
     const acctData = await acctResp.json() as any;
-    if (acctData.currency) adAccountCurrency = acctData.currency;
+    if (acctData.currency) {
+      adAccountCurrency = acctData.currency;
+      // Keep the stored currency in step with Meta so ZoikoVertex shows the same symbol.
+      await supabaseAdmin.from('connected_accounts')
+        .update({ ad_account_currency: acctData.currency } as any)
+        .eq('id', accountId).eq('workspace_id', workspaceId)
+        .then(undefined, () => {});
+    }
     const statusCode: number = acctData.account_status;
     const STATUS_LABELS: Record<number, string> = {
       1: 'ACTIVE', 2: 'DISABLED', 3: 'UNSETTLED', 7: 'PENDING_REVIEW',
@@ -801,75 +808,52 @@ export async function publishCampaignToMeta(
 
   const metaCreativeId = firstCreativeId;
   const metaAdId       = firstAdId;
-  logger.info({ total: createdAdIds.size }, '[MetaPublisher] All ads created — activating campaign on Meta');
+  logger.info({ total: createdAdIds.size }, '[MetaPublisher] All ads created — campaign stays PAUSED on Meta');
 
-  // ── 10. Activate hierarchy: ad set first, then campaign ──────────────────
-  // Meta does NOT cascade activation from campaign to PAUSED ad sets,
-  // and ads created as PAUSED (required by v17+) need explicit activation.
-  let activationFailed = false;
-  let activationError  = '';
+  // ── 10. Ready the ad set + ads, keep the CAMPAIGN paused ─────────────────
+  // Publishing never starts delivery. The campaign is Meta's master switch: while it is
+  // PAUSED nothing in it can deliver or spend. The ad set and ads underneath are set
+  // ACTIVE so Meta can review the ads now and the campaign goes live with a single
+  // switch (Resume / the on-off toggle) when the client decides to start spending.
+  let readyIssue = '';
 
-  reporter.addStep({ step: 'activate_adset', status: 'ok', notes: `Activating ad set ${metaAdsetId}`, sent: { status: 'ACTIVE' } });
-  const adSetActivation = await metaPost(`/${metaAdsetId}`, token, { status: 'ACTIVE' });
-  if ((adSetActivation as any).error) {
-    const err = (adSetActivation as any).error;
-    reporter.addStep({ step: 'activate_adset_response', status: 'error', error: err.error_user_msg || err.message, received: err });
+  reporter.addStep({ step: 'ready_adset', status: 'ok', notes: `Setting ad set ${metaAdsetId} ACTIVE (campaign stays PAUSED)`, sent: { status: 'ACTIVE' } });
+  const adSetReady = await metaPost(`/${metaAdsetId}`, token, { status: 'ACTIVE' });
+  if ((adSetReady as any).error) {
+    const err = (adSetReady as any).error;
+    reporter.addStep({ step: 'ready_adset_response', status: 'error', error: err.error_user_msg || err.message, received: err });
     if (err.code === 190) {
       // Nothing is saved to our DB on this path, so remove the Meta objects too —
       // otherwise they'd sit in Ads Manager unlinked from this campaign.
       return failAndRollback('Access token expired. Please reconnect your Facebook account and try again.');
     }
-    activationFailed = true;
-    activationError  = err.error_user_msg || err.message;
-    logger.warn({ metaError: err }, '[MetaPublisher] Ad set activation failed');
+    readyIssue = `ad set could not be readied: ${err.error_user_msg || err.message}`;
+    logger.warn({ metaError: err }, '[MetaPublisher] Ad set could not be set ACTIVE');
   } else {
-    reporter.addStep({ step: 'activate_adset_response', status: 'ok', received: adSetActivation });
+    reporter.addStep({ step: 'ready_adset_response', status: 'ok', received: adSetReady });
   }
 
-  if (!activationFailed) {
-    reporter.addStep({ step: 'activate_campaign', status: 'ok', notes: `Activating campaign ${metaCampaignId}`, sent: { status: 'ACTIVE' } });
-    const campActivation = await metaPost(`/${metaCampaignId}`, token, { status: 'ACTIVE' });
-    if ((campActivation as any).error) {
-      const err = (campActivation as any).error;
-      reporter.addStep({ step: 'activate_campaign_response', status: 'error', error: err.error_user_msg || err.message, received: err });
-      activationFailed = true;
-      activationError  = err.error_user_msg || err.message;
-      logger.warn({ metaError: err }, '[MetaPublisher] Campaign activation failed');
-    } else {
-      reporter.addStep({ step: 'activate_campaign_response', status: 'ok', received: campActivation });
-    }
-  }
-
-  // Activate individual ads regardless of campaign/adset activation errors —
-  // they may become active once the parent is fixed manually.
   for (const adId of createdAdIds.values()) {
-    reporter.addStep({ step: `activate_ad_${adId}`, status: 'ok', notes: `Activating ad ${adId}`, sent: { status: 'ACTIVE' } });
-    const adAct = await metaPost(`/${adId}`, token, { status: 'ACTIVE' });
-    if ((adAct as any).error) {
-      const adActErr = (adAct as any).error?.error_user_msg || (adAct as any).error?.message;
-      reporter.addStep({ step: `activate_ad_${adId}_response`, status: 'error', error: adActErr, received: (adAct as any).error });
-      logger.warn({ adId, metaError: (adAct as any).error }, '[MetaPublisher] Individual ad activation failed');
-      // A paused ad means the campaign isn't fully live — don't report it as ACTIVE.
-      if (!activationFailed) {
-        activationFailed = true;
-        activationError  = `ad ${adId} could not be activated: ${adActErr}`;
-      }
+    reporter.addStep({ step: `ready_ad_${adId}`, status: 'ok', notes: `Setting ad ${adId} ACTIVE (campaign stays PAUSED)`, sent: { status: 'ACTIVE' } });
+    const adReady = await metaPost(`/${adId}`, token, { status: 'ACTIVE' });
+    if ((adReady as any).error) {
+      const adErr = (adReady as any).error?.error_user_msg || (adReady as any).error?.message;
+      reporter.addStep({ step: `ready_ad_${adId}_response`, status: 'error', error: adErr, received: (adReady as any).error });
+      logger.warn({ adId, metaError: (adReady as any).error }, '[MetaPublisher] Ad could not be set ACTIVE');
+      if (!readyIssue) readyIssue = `ad ${adId} could not be readied: ${adErr}`;
     } else {
-      reporter.addStep({ step: `activate_ad_${adId}_response`, status: 'ok', received: adAct });
+      reporter.addStep({ step: `ready_ad_${adId}_response`, status: 'ok', received: adReady });
     }
   }
 
   // ── 11. Save Meta IDs to DB ───────────────────────────────────────────────
-  // Status is ACTIVE only when the full hierarchy activated successfully.
-  // If activation failed, write PAUSED so the operator can investigate.
-  const finalStatus = activationFailed ? 'PAUSED' : 'ACTIVE';
-  if (activationFailed) {
-    logger.warn({ campaignId, activationError }, '[MetaPublisher] Meta objects created but activation failed — marking PAUSED');
-    // Re-publishing is blocked for an existing Meta campaign (duplicate guard), so point
-    // the user at Ads Manager, where the campaign, ad set and ads all exist but are paused.
-    const activErrMsg = `Campaign, ad set and ad(s) were created in Meta but activation failed: ${activationError}. They are currently PAUSED — fix the issue and turn them on in Meta Ads Manager.`;
-    await saveMetaError(campaignId, activErrMsg);
-    warnings.push(activErrMsg);
+  // Always PAUSED — the campaign is not delivering until the client turns it on.
+  const finalStatus = 'PAUSED';
+  if (readyIssue) {
+    // Not a failure: the campaign is paused either way. Turning it on retries readying.
+    const msg = `Campaign published PAUSED, but ${readyIssue}. Turning the campaign on will retry.`;
+    await saveMetaError(campaignId, msg);
+    warnings.push(msg);
   }
 
   // Write meta IDs back into every ads_data element (single-ad campaigns too) so each
@@ -890,7 +874,8 @@ export async function publishCampaignToMeta(
     meta_ad_id:        metaAdId,
     status:            finalStatus,
     published_at:      new Date().toISOString(),
-    meta_error:        activationFailed ? warnings[warnings.length - 1] || null : null,
+    meta_error:        readyIssue ? warnings[warnings.length - 1] || null : null,
+    budget_currency:   adAccountCurrency, // the currency Meta actually charges in
     updated_at:        new Date().toISOString(),
     ...(updatedAdsData ? { ads_data: updatedAdsData } : {}),
   };
@@ -910,8 +895,8 @@ export async function publishCampaignToMeta(
 
   reporter.setMetaIds({ first_creative_id: metaCreativeId, first_ad_id: metaAdId });
 
-  const outcome = activationFailed ? 'PARTIAL' : 'SUCCESS';
-  const publishReport = reporter.finalize(outcome, activationFailed ? `Activation failed: ${activationError}` : undefined);
+  const outcome = readyIssue ? 'PARTIAL' : 'SUCCESS';
+  const publishReport = reporter.finalize(outcome, readyIssue || undefined);
 
   return {
     success:          true,
@@ -933,7 +918,7 @@ export async function toggleMetaCampaignStatus(
 ): Promise<{ success: boolean; error?: string }> {
   const { data: campaign } = await supabaseAdmin
     .from('campaigns')
-    .select('meta_campaign_id, selected_meta_account_id')
+    .select('meta_campaign_id, meta_adset_id, meta_ad_id, ads_data, selected_meta_account_id')
     .eq('id', campaignId)
     .eq('workspace_id', workspaceId)
     .single();
@@ -946,11 +931,38 @@ export async function toggleMetaCampaignStatus(
   const token = resolved?.token;
   if (!token) return { success: false, error: 'Access token not found. Please reconnect your Facebook account.' };
 
-  const result = await metaPost(`/${campaign.meta_campaign_id}`, token, {
-    status: pause ? 'PAUSED' : 'ACTIVE',
-  });
+  // Pausing: the campaign is the master switch — pausing it stops all delivery.
+  if (pause) {
+    const r = await metaPost(`/${campaign.meta_campaign_id}`, token, { status: 'PAUSED' });
+    if (r.error) return { success: false, error: r.error.error_user_msg || r.error.message };
+    return { success: true };
+  }
 
-  if (result.error) return { success: false, error: result.error.message };
+  // Turning on: make sure the ad set and ads are on first (campaigns are published
+  // paused, and older ones may have ads left paused), then switch the campaign on last.
+  const adIds = new Set<string>();
+  for (const a of (Array.isArray(campaign.ads_data) ? campaign.ads_data : []) as any[]) {
+    if (a?._meta_ad_id) adIds.add(String(a._meta_ad_id));
+  }
+  if (campaign.meta_ad_id) adIds.add(String(campaign.meta_ad_id));
+
+  const children = [
+    ...(campaign.meta_adset_id ? [{ id: String(campaign.meta_adset_id), label: 'ad set' }] : []),
+    ...[...adIds].map(id => ({ id, label: `ad ${id}` })),
+  ];
+  for (const child of children) {
+    const r = await metaPost(`/${child.id}`, token, { status: 'ACTIVE' });
+    // An ad deleted directly in Ads Manager no longer exists — skip it rather than
+    // blocking the whole campaign from ever being turned on.
+    const gone = r.error?.code === 100 && /does not exist|nonexist|deleted/i.test(r.error?.message || '');
+    if (r.error && gone && child.label !== 'ad set') continue;
+    if (r.error) {
+      return { success: false, error: `Could not turn on the ${child.label} on Meta: ${r.error.error_user_msg || r.error.message}` };
+    }
+  }
+
+  const result = await metaPost(`/${campaign.meta_campaign_id}`, token, { status: 'ACTIVE' });
+  if (result.error) return { success: false, error: result.error.error_user_msg || result.error.message };
   return { success: true };
 }
 

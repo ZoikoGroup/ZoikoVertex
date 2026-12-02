@@ -11,6 +11,14 @@ import {
 import { api } from "@/lib/api";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 
+// Currency symbol for a campaign's money figures — Meta reports budget, spend, CPC and
+// CPM in the ad account's currency, saved on the campaign as budget_currency.
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", INR: "₹", AUD: "A$", CAD: "C$", SGD: "S$", MYR: "RM", AED: "د.إ", JPY: "¥",
+};
+const cur = (code?: string | null) => { const c = (code || "USD").toUpperCase(); return CURRENCY_SYMBOLS[c] || `${c} `; };
+
+
 // ── Types ──────────────────────────────────────────────────────
 
 interface MetaVerifyCheck {
@@ -351,6 +359,7 @@ export default function CampaignDetailPage() {
   );
   const budget    = campaign.budget_total         ?? 0;
   const currency  = campaign.budget_currency      ?? "USD";
+  const sym       = cur(currency);
   const spendPct  = budget > 0 ? Math.round((spend / budget) * 100) : 0;
   const targeting = (campaign.targeting || {}) as Record<string, unknown>;
   const creative  = (campaign.creative  || {}) as Record<string, unknown>;
@@ -687,7 +696,7 @@ export default function CampaignDetailPage() {
               <div className="grid grid-cols-5 gap-6">
                 {[
                   { label: "MAIN RESULT",           value: clicks > 0 ? clicks.toLocaleString() : (impr > 0 ? impr.toLocaleString() : "0"), sub: "Link clicks" },
-                  { label: "COST PER MAIN RESULT",  value: clicks > 0 && spend > 0 ? `$${(spend / clicks).toFixed(2)}` : "--", sub: "per link click" },
+                  { label: "COST PER MAIN RESULT",  value: clicks > 0 && spend > 0 ? `${sym}${(spend / clicks).toFixed(2)}` : "--", sub: "per link click" },
                   { label: "CTR",                   value: ctr > 0 ? `${ctr.toFixed(2)}%` : "--", sub: "" },
                   { label: "IMPRESSIONS",           value: impr > 0 ? impr.toLocaleString() : "--", sub: "" },
                   { label: "REACH",                 value: reach > 0 ? reach.toLocaleString() : "--", sub: "" },
@@ -702,11 +711,11 @@ export default function CampaignDetailPage() {
               {insights && (
                 <div className="grid grid-cols-5 gap-6 mt-6 pt-4 border-t border-border/40">
                   {[
-                    { label: "CPM",         value: cpm > 0 ? `$${cpm.toFixed(2)}` : "--",                          sub: "Cost per 1,000 impressions" },
-                    { label: "CPC",         value: cpc > 0 ? `$${cpc.toFixed(2)}` : "--",                          sub: "Cost per link click" },
+                    { label: "CPM",         value: cpm > 0 ? `${sym}${cpm.toFixed(2)}` : "--",                          sub: "Cost per 1,000 impressions" },
+                    { label: "CPC",         value: cpc > 0 ? `${sym}${cpc.toFixed(2)}` : "--",                          sub: "Cost per link click" },
                     { label: "ROAS",        value: roas != null ? `${Number(roas).toFixed(2)}x` : "N/A",           sub: roas != null ? "Purchase return on ad spend" : "Requires pixel purchase data" },
-                    { label: "CPP",         value: cpp  != null ? `$${Number(cpp).toFixed(2)}`  : "N/A",           sub: cpp  != null ? "Cost per purchase" : "Requires pixel purchase data" },
-                    { label: "TOTAL SPEND", value: `$${spend.toFixed(2)}`,                                         sub: "All time" },
+                    { label: "CPP",         value: cpp  != null ? `${sym}${Number(cpp).toFixed(2)}`  : "N/A",           sub: cpp  != null ? "Cost per purchase" : "Requires pixel purchase data" },
+                    { label: "TOTAL SPEND", value: `${sym}${spend.toFixed(2)}`,                                         sub: "All time" },
                   ].map(({ label, value, sub }) => (
                     <div key={label}>
                       <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest mb-1">{label}</p>
@@ -721,8 +730,8 @@ export default function CampaignDetailPage() {
                   {[
                     { label: "FREQUENCY",         value: freq != null ? Number(freq).toFixed(2) : "--",           sub: "Avg times one person saw this ad" },
                     { label: "UNIQUE CLICKS",      value: uniqueClicks != null ? Number(uniqueClicks).toLocaleString() : "--", sub: "Distinct people who clicked" },
-                    { label: "COST / UNIQUE CLICK",value: cpuc != null ? `$${Number(cpuc).toFixed(2)}` : "--",    sub: "Per unique clicking user" },
-                    { label: "TOTAL SPEND",        value: `$${spend.toFixed(2)}`,                                 sub: "All time" },
+                    { label: "COST / UNIQUE CLICK",value: cpuc != null ? `${sym}${Number(cpuc).toFixed(2)}` : "--",    sub: "Per unique clicking user" },
+                    { label: "TOTAL SPEND",        value: `${sym}${spend.toFixed(2)}`,                                 sub: "All time" },
                   ].map(({ label, value, sub }) => (
                     <div key={label}>
                       <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest mb-1">{label}</p>
@@ -911,7 +920,7 @@ export default function CampaignDetailPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <ChartCard
                         title="Daily Spend"
-                        total={`$${totalSpend.toFixed(2)} total`}
+                        total={`${sym}${totalSpend.toFixed(2)} total`}
                         color="rgb(96,165,250)"
                         gradId="spendGrad"
                         gradColor="rgb(96,165,250)"
@@ -1470,8 +1479,8 @@ export default function CampaignDetailPage() {
                         {/* IMPR / CTR / CPM / CPC / FREQ */}
                         <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bImpr > 0 ? bImpr.toLocaleString() : "--"}</p></td>
                         <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bCtr > 0 ? `${Number(bCtr).toFixed(2)}%` : "--"}</p></td>
-                        <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bCpm > 0 ? `$${Number(bCpm).toFixed(2)}` : "--"}</p></td>
-                        <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bCpc > 0 ? `$${Number(bCpc).toFixed(2)}` : "--"}</p></td>
+                        <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bCpm > 0 ? `${sym}${Number(bCpm).toFixed(2)}` : "--"}</p></td>
+                        <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bCpc > 0 ? `${sym}${Number(bCpc).toFixed(2)}` : "--"}</p></td>
                         <td className="px-4 py-4 text-right"><p className="text-xs text-foreground-muted">{bFreq > 0 ? Number(bFreq).toFixed(2) : "--"}</p></td>
 
                         {/* CONV / COST PER CONV — only rendered when campaign has pixel data */}
@@ -1559,7 +1568,7 @@ export default function CampaignDetailPage() {
                         { label: "Impressions", value: totalImpr.toLocaleString() },
                         { label: "Reach",       value: totalReach.toLocaleString() },
                         { label: "Clicks",      value: totalClicks.toLocaleString() },
-                        { label: "Spend",       value: `$${totalSpend.toFixed(2)}` },
+                        { label: "Spend",       value: `${sym}${totalSpend.toFixed(2)}` },
                       ].map(k => (
                         <div key={k.label} className="bg-surface-raised/60 rounded-xl p-3 text-center">
                           <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-1">{k.label}</p>
@@ -1726,7 +1735,7 @@ export default function CampaignDetailPage() {
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{row.reach.toLocaleString()}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{row.clicks.toLocaleString()}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCtr}%</td>
-                                    <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCpc ? `$${rowCpc}` : "--"}</td>
+                                    <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCpc ? `${sym}${rowCpc}` : "--"}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">${Number(row.spend).toFixed(2)}</td>
                                   </tr>
                                 );
@@ -1774,7 +1783,7 @@ export default function CampaignDetailPage() {
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{row.reach.toLocaleString()}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{row.clicks.toLocaleString()}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCtr}%</td>
-                                    <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCpc ? `$${rowCpc}` : "--"}</td>
+                                    <td className="px-4 py-2.5 text-right text-foreground-muted">{rowCpc ? `${sym}${rowCpc}` : "--"}</td>
                                     <td className="px-4 py-2.5 text-right text-foreground-muted">${Number(row.spend).toFixed(2)}</td>
                                   </tr>
                                 );

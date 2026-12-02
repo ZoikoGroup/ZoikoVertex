@@ -14,6 +14,14 @@ import { useRoleContext } from "@/lib/context/RoleContext";
 import CampaignCreatorModal from "@/components/campaigns/CampaignCreatorModal";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 
+// Currency symbol for a campaign's money figures — Meta reports budget, spend, CPC and
+// CPM in the ad account's currency, saved on the campaign as budget_currency.
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", INR: "₹", AUD: "A$", CAD: "C$", SGD: "S$", MYR: "RM", AED: "د.إ", JPY: "¥",
+};
+const cur = (code?: string | null) => { const c = (code || "USD").toUpperCase(); return CURRENCY_SYMBOLS[c] || `${c} `; };
+
+
 // Types
 
 interface Campaign {
@@ -1865,7 +1873,7 @@ export default function CampaignsPage() {
                                   <p className="text-sm font-bold text-foreground">{c.name}</p>
                                 </div>
                                 <p className="text-xs text-foreground-muted">
-                                  {c.objective?.charAt(0) + c.objective?.slice(1).toLowerCase().replace(/_/g," ")} · No ads · {c.budget_daily ? `$${c.budget_daily}/day` : c.budget_total ? `$${c.budget_total} total` : "No budget set"}
+                                  {c.objective?.charAt(0) + c.objective?.slice(1).toLowerCase().replace(/_/g," ")} · No ads · {c.budget_daily ? `${cur(c.budget_currency)}${c.budget_daily}/day` : c.budget_total ? `${cur(c.budget_currency)}${c.budget_total} total` : "No budget set"}
                                 </p>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
@@ -1952,7 +1960,7 @@ export default function CampaignsPage() {
                     { label: "Ad account", value: accounts[0]?.account_name || "—" },
                     { label: "Objective",  value: selectedDraft.objective?.charAt(0) + selectedDraft.objective?.slice(1).toLowerCase().replace(/_/g," ") },
                     { label: "Audience",   value: (() => { const t = (selectedDraft as any).targeting; if (!t) return "All audiences"; const parts = [t.age_min && t.age_max ? `Age ${t.age_min}–${t.age_max}` : null, t.gender && t.gender !== "ALL" ? t.gender : null, (t.geography as any[])?.[0] ? (typeof (t.geography as any[])[0] === "object" ? (t.geography as any[])[0].display_name || (t.geography as any[])[0].key : (t.geography as any[])[0]) : null].filter(Boolean); return parts.length ? parts.join(", ") : "All audiences"; })() },
-                    { label: "Budget",     value: selectedDraft.budget_daily ? `$${selectedDraft.budget_daily}/day` : selectedDraft.budget_total ? `$${selectedDraft.budget_total} total` : "Not set" },
+                    { label: "Budget",     value: selectedDraft.budget_daily ? `${cur(selectedDraft.budget_currency)}${selectedDraft.budget_daily}/day` : selectedDraft.budget_total ? `${cur(selectedDraft.budget_currency)}${selectedDraft.budget_total} total` : "Not set" },
                   ].map(({ label, value }) => (
                     <div key={label}>
                       <p className="text-xs font-bold text-foreground-muted">{label}</p>
@@ -2154,12 +2162,12 @@ export default function CampaignsPage() {
 
                         {/* CPM */}
                         <td className="px-4 py-4 w-[80px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.cpm ? `$${c.cpm.toFixed(2)}` : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.cpm ? `${cur(c.budget_currency)}${c.cpm.toFixed(2)}` : "--"}</p>
                         </td>
 
                         {/* CPC */}
                         <td className="px-4 py-4 w-[80px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.cpc ? `$${c.cpc.toFixed(2)}` : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.cpc ? `${cur(c.budget_currency)}${c.cpc.toFixed(2)}` : "--"}</p>
                         </td>
 
                         {/* CTR */}
@@ -2249,15 +2257,15 @@ export default function CampaignsPage() {
           {/* ── Comparison Panel ── */}
           {compareMode && compareIds.size >= 2 && (() => {
             const compared = campaigns.filter(c => compareIds.has(c.id));
-            const metrics: Array<{ key: keyof Campaign; label: string; fmt: (v: unknown) => string }> = [
+            const metrics: Array<{ key: keyof Campaign; label: string; fmt: (v: unknown, c: Campaign) => string }> = [
               { key: "impressions",    label: "Impressions",    fmt: v => v ? Number(v).toLocaleString() : "--" },
               { key: "reach",          label: "Reach",          fmt: v => v ? Number(v).toLocaleString() : "--" },
               { key: "clicks",         label: "Clicks",         fmt: v => v ? Number(v).toLocaleString() : "--" },
               { key: "ctr",            label: "CTR",            fmt: v => v ? `${Number(v).toFixed(2)}%` : "--" },
-              { key: "cpc",            label: "CPC",            fmt: v => v ? `$${Number(v).toFixed(2)}` : "--" },
-              { key: "cpm",            label: "CPM",            fmt: v => v ? `$${Number(v).toFixed(2)}` : "--" },
-              { key: "spend_recorded", label: "Amount Spent",   fmt: v => v != null ? `$${Number(v).toFixed(2)}` : "--" },
-              { key: "budget_total",   label: "Total Budget",   fmt: v => v ? `$${Number(v).toLocaleString()}` : "--" },
+              { key: "cpc",            label: "CPC",            fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
+              { key: "cpm",            label: "CPM",            fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
+              { key: "spend_recorded", label: "Amount Spent",   fmt: (v, c) => v != null ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
+              { key: "budget_total",   label: "Total Budget",   fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toLocaleString()}` : "--" },
             ];
             return (
               <div className="shrink-0 border-t border-border bg-card pt-4 pb-2 mt-2">
@@ -2299,7 +2307,7 @@ export default function CampaignsPage() {
                               const isTop = max > 0 && num === max;
                               return (
                                 <td key={c.id} className={`px-4 py-2 text-right font-semibold ${isTop ? "text-success-text" : "text-foreground-muted"}`}>
-                                  {m.fmt(raw)}
+                                  {m.fmt(raw, c)}
                                   {isTop && vals.filter(v => (v != null ? Number(v) : 0) === max).length === 1 && (
                                     <span className="ml-1 text-[10px] font-bold text-success-text">↑</span>
                                   )}

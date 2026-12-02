@@ -787,6 +787,12 @@ export const resumeCampaign = async (req: AuthRequest, res: Response, next: Next
       if (!metaResult.success) {
         metaError = metaResult.error ?? 'Meta activation failed';
         logger.warn({ metaError, campaignId: campaign.id }, '[Resume] Meta activation failed');
+        // Meta didn't turn it on — keep ZoikoVertex PAUSED so both sides agree,
+        // and tell the user why instead of showing a campaign as live when it isn't.
+        await supabaseAdmin.from('campaigns')
+          .update({ meta_error: `Could not turn the campaign on in Meta: ${metaError}`, updated_at: new Date().toISOString() })
+          .eq('id', req.params.id).eq('workspace_id', workspaceId);
+        return res.status(502).json({ error: `Campaign is still paused — Meta could not turn it on: ${metaError}` });
       }
     }
 
