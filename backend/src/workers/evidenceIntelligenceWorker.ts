@@ -9,6 +9,7 @@ import { logger } from '../shared/logger';
 import { randomUUID } from 'crypto';
 import OpenAI from 'openai';
 import { env } from '../config/env';
+import { aiCompletion, aiConfigured } from '../shared/ai/aiRouter';
 
 const POLL_INTERVAL_MS = 2 * 60 * 1000;  // 2 minutes
 const LOOKBACK_HOURS = 24;
@@ -60,7 +61,7 @@ function markProcessed(eventId: string): void {
 let groqClient: OpenAI | null = null;
 
 function getGroqClient(): OpenAI | null {
-  if (!env.GROQ_API_KEY) return null;
+  if (!aiConfigured()) return null;
   if (!groqClient) {
     groqClient = new OpenAI({ apiKey: env.GROQ_API_KEY, baseURL: 'https://api.groq.com/openai/v1' });
   }
@@ -105,8 +106,7 @@ Return STRICT JSON only — no prose, no markdown:
 
   for (let attempt = 1; attempt <= MAX_AI_RETRIES; attempt++) {
     try {
-      const res = await client.chat.completions.create({
-        model: 'openai/gpt-oss-120b',
+      const res = await aiCompletion('text', {
         messages: [{ role: 'user', content: prompt }],
         max_tokens: 400,
         temperature: 0,

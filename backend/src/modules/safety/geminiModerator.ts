@@ -8,13 +8,11 @@
 // or returns malformed JSON — caller-side null guards required.
 // ============================================================
 
-import OpenAI from "openai";
-import { env } from "../../config/env";
 import { logger } from "../../shared/logger";
 import type { MatchResult, SafetyCategory, Severity } from "./types";
 import { SAFETY_CATEGORIES } from "./types";
+import { aiCompletion, aiConfigured } from "../../shared/ai/aiRouter";
 
-const GROQ_MODEL = "openai/gpt-oss-120b";
 
 interface GroqVerdict {
   safe: boolean;
@@ -107,20 +105,15 @@ function toMatches(verdict: GroqVerdict): MatchResult[] {
 export async function runGroqModeration(
   content: string,
 ): Promise<GroqModerationResult | null> {
-  if (!env.GROQ_API_KEY) return null;
-
-  const client = new OpenAI({
-    baseURL: "https://api.groq.com/openai/v1",
-    apiKey: env.GROQ_API_KEY,
-    timeout: 30_000,
-  });
+  if (!aiConfigured("text")) return null;
 
   try {
-    const completion = await client.chat.completions.create({
-      model: GROQ_MODEL,
+    // AI router picks a live model; 1200 tokens leaves room for reasoning models
+    // (256 could leave the answer empty and silently skip moderation).
+    const completion = await aiCompletion("text", {
       messages: [{ role: "user", content: buildPrompt(content) }],
       temperature: 0,
-      max_tokens: 256,
+      max_tokens: 1200,
     });
     const text = completion.choices[0]?.message?.content || "";
     if (!text) return null;
@@ -129,7 +122,7 @@ export async function runGroqModeration(
       logger.warn({ rawSnippet: text.slice(0, 120) }, "[safety] Groq moderation returned unparseable JSON");
       return null;
     }
-    return { matches: toMatches(verdict), raw: verdict, modelUsed: `groq/${GROQ_MODEL}`, tokensUsed: completion.usage?.total_tokens ?? 0 };
+    return { matches: toMatches(verdict), raw: verdict, modelUsed: completion.model, tokensUsed: completion.usage?.total_tokens ?? 0 };
   } catch (err) {
     logger.warn({ err }, "[safety] Groq moderation failed; falling back to local-only");
     return null;

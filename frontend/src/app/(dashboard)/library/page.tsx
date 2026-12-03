@@ -43,6 +43,11 @@ export default function MediaLibraryPage() {
   const [deleteAsset, setDeleteAsset] = useState<{id: string, title: string} | null>(null);
   const [previewAsset, setPreviewAsset] = useState<LibraryAsset | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
+  // Multi-select for bulk delete
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchUserContext = async () => {
@@ -123,6 +128,64 @@ export default function MediaLibraryPage() {
     setDeleteAsset({ id, title });
   };
 
+  // Same rule as the per-asset delete button (and the backend): admins/owners, or the uploader.
+  const canDelete = useCallback(
+    (asset: LibraryAsset) => ['ADMIN', 'WORKSPACE_OWNER'].includes(userRole ?? '') || currentUserId === asset.uploader_id,
+    [userRole, currentUserId],
+  );
+
+  // Selection is scoped to the assets on screen (current search + filter).
+  const deletableIds = assets.filter(canDelete).map((a) => a.id);
+  const visibleSelectedIds = deletableIds.filter((id) => selectedIds.has(id));
+  const allSelected = deletableIds.length > 0 && visibleSelectedIds.length === deletableIds.length;
+  const someSelected = visibleSelectedIds.length > 0 && !allSelected;
+  const selecting = visibleSelectedIds.length > 0;
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allSelected) deletableIds.forEach((id) => next.delete(id));
+      else deletableIds.forEach((id) => next.add(id));
+      return next;
+    });
+  };
+
+  // One request for all selected assets (POST /library/bulk-delete).
+  const confirmBulkDeleteAssets = async () => {
+    const ids = visibleSelectedIds;
+    if (ids.length === 0) return;
+    setBulkDeleting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const r = await api.post('/api/v1/library/bulk-delete', { ids });
+      if (!r.success) {
+        setError(r.error || 'Failed to delete the selected assets. Please try again.');
+        return;
+      }
+      const deletedIds: string[] = Array.isArray(r.deleted_ids) ? r.deleted_ids : ids;
+      const gone = new Set(deletedIds);
+      setAssets((prev) => prev.filter((a) => !gone.has(a.id)));
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !gone.has(id))));
+      const skipped = ids.length - deletedIds.length;
+      setNotice(`Deleted ${deletedIds.length} asset${deletedIds.length !== 1 ? 's' : ''}${skipped > 0 ? ` — ${skipped} could not be deleted` : ''}.`);
+    } catch {
+      setError('Failed to delete the selected assets. Please try again.');
+    } finally {
+      setBulkDeleting(false);
+      setConfirmBulkDelete(false);
+    }
+  };
+
   const confirmDeleteAsset = async () => {
     if (!deleteAsset) return;
     try {
@@ -187,6 +250,51 @@ export default function MediaLibraryPage() {
         </div>
       )}
 
+      {notice && (
+        <div className="mb-6 p-4 rounded-2xl bg-success-text/10 border border-success-border/20 text-success-text text-sm font-medium flex items-center gap-3">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="ml-auto text-success-text hover:opacity-80" aria-label="Dismiss"><X className="w-4 h-4" /></button>
+        </div>
+      )}
+
+      {/* Bulk selection bar — appears once at least one asset is selected
+          (select an asset with the checkbox on its card to start). */}
+      {!loading && selecting && (
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 px-4 py-3 bg-[var(--card)] border border-info-border/40 rounded-2xl animate-in fade-in duration-200">
+          <label className="flex items-center gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              // "Partly selected" exists only as a DOM property; set it on every render.
+              ref={(el) => { if (el) el.indeterminate = someSelected; }}
+              onChange={toggleSelectAll}
+              aria-label="Select all assets"
+              className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
+            />
+            <span className="text-sm font-semibold text-[var(--foreground)]">Select all ({deletableIds.length})</span>
+            <span className="text-xs text-[var(--foreground-muted)]">{visibleSelectedIds.length} selected</span>
+          </label>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="px-3 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-lg transition-colors"
+            >
+              Clear selection
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmBulkDelete(true)}
+              disabled={bulkDeleting}
+              className="flex items-center gap-2 px-3 py-1.5 bg-error-text/10 border border-error-border/30 text-error-text text-xs font-bold rounded-lg hover:bg-error-text/20 transition-all disabled:opacity-50"
+            >
+              {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+              Delete selected ({visibleSelectedIds.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Gallery Grid */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">
@@ -196,7 +304,28 @@ export default function MediaLibraryPage() {
       ) : assets.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {assets.map((asset) => (
-            <div key={asset.id} className="group relative bg-[var(--card)] border border-[var(--border)] rounded-3xl overflow-hidden hover:border-info-border/50 transition-all hover:shadow-2xl hover:shadow-info-text/10">
+            <div key={asset.id} className={`group relative bg-[var(--card)] border rounded-3xl overflow-hidden transition-all hover:shadow-2xl hover:shadow-info-text/10 ${
+              selectedIds.has(asset.id) ? 'border-info-border ring-2 ring-info-border/40' : 'border-[var(--border)] hover:border-info-border/50'
+            }`}>
+              {/* Selection checkbox — only on assets the user may delete; visible on
+                  hover / keyboard focus, and always while selecting */}
+              {canDelete(asset) && (
+                <label
+                  className={`absolute top-3 left-3 z-20 flex items-center justify-center w-8 h-8 rounded-xl bg-black/60 backdrop-blur-sm cursor-pointer transition-opacity ${
+                    selectedIds.has(asset.id) || selecting ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
+                  }`}
+                  title={selectedIds.has(asset.id) ? 'Deselect asset' : 'Select asset'}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(asset.id)}
+                    onChange={() => toggleSelect(asset.id)}
+                    aria-label={`Select ${asset.title}`}
+                    className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
+                  />
+                </label>
+              )}
               {/* Media Preview — shows carousel thumbnail with pack badge */}
               <div className="aspect-square relative overflow-hidden bg-black">
                 {(() => {
@@ -220,7 +349,7 @@ export default function MediaLibraryPage() {
                         />
                       )}
                       {allUrls.length > 1 && (
-                        <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-foreground text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1">
+                        <div className={`absolute top-3 ${canDelete(asset) ? 'left-14' : 'left-3'} bg-black/70 backdrop-blur-sm text-foreground text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1`}>
                           <ImageIcon className="w-3 h-3" />
                           {allUrls.length}
                         </div>
@@ -387,6 +516,16 @@ export default function MediaLibraryPage() {
         confirmLabel="Delete"
         onConfirm={confirmDeleteAsset}
         onCancel={() => setDeleteAsset(null)}
+      />
+      <ConfirmActionModal
+        open={confirmBulkDelete}
+        variant="danger"
+        title={`Delete ${visibleSelectedIds.length} asset${visibleSelectedIds.length !== 1 ? 's' : ''}?`}
+        message="The selected media and their files will be permanently deleted. This cannot be undone."
+        confirmLabel={`Delete ${visibleSelectedIds.length}`}
+        loading={bulkDeleting}
+        onConfirm={confirmBulkDeleteAssets}
+        onCancel={() => setConfirmBulkDelete(false)}
       />
     </div>
   );

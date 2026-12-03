@@ -5,11 +5,10 @@
 // caller (libraryController) fails CLOSED and routes to review.
 // ============================================================
 
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
 import { logScanResult } from './scanLogger';
 import { trackUsage } from '../../domains/monitoring/usageController';
+import { aiChat, aiCandidates, visionMessage } from '../../shared/ai/aiRouter';
 
 export interface KeywordRule {
   id: string;
@@ -36,11 +35,6 @@ export interface ImageScanResult {
   durationMs?: number;
 }
 
-const GROQ_MODELS = [
-  'meta-llama/llama-4-scout-17b-16e-instruct',
-  'llama-3.2-11b-vision-preview',
-  'llama-3.2-90b-vision-preview',
-];
 
 const VISION_PROMPT = `You are an image safety classifier for an enterprise content governance platform.
 Analyze this image and return STRICT JSON only — no prose, no markdown, no code fences.
@@ -77,75 +71,20 @@ const SENSITIVE_THRESHOLDS: Record<string, { threshold: number; label: string; a
   graphic_content: { threshold: 0.80, label: 'Graphic Content',         action: 'REQUEST_REVIEW' },
 };
 
-async function tryGroq(base64: string, mimeType: string): Promise<{ text: string; modelUsed: string; tokensUsed: number }> {
-  if (!env.GROQ_API_KEY) return { text: '', modelUsed: '', tokensUsed: 0 };
-
-  const client = new OpenAI({
-    baseURL: 'https://api.groq.com/openai/v1',
-    apiKey: env.GROQ_API_KEY,
-    timeout: 30_000,
-  });
-
-  for (const modelId of GROQ_MODELS) {
-    try {
-      const completion = await client.chat.completions.create({
-        model: modelId,
-        messages: [{
-          role: 'user',
-          content: [
-            { type: 'text', text: VISION_PROMPT },
-            { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } },
-          ],
-        }],
-        temperature: 0,
-        max_tokens: 512,
-      });
-      const text = completion.choices[0]?.message?.content || '';
-      if (text) {
-        logger.info({ modelId, chars: text.length }, '[imageScanner] Groq Vision response received');
-        return { text, modelUsed: `groq/${modelId}`, tokensUsed: completion.usage?.total_tokens ?? 0 };
-      }
-    } catch (e: unknown) {
-      const msg = (e instanceof Error ? e.message : String(e)).slice(0, 100);
-      logger.warn(`[imageScanner] groq/${modelId} failed: ${msg}, trying next`);
-    }
+// Vision model choice + fallback (Gemini / Groq, skipping retired models) via the
+// AI router — no model IDs here. JSON is validated, salvaged and retried.
+async function tryVision(base64: string, mimeType: string): Promise<{ text: string; modelUsed: string; tokensUsed: number }> {
+  try {
+    const r = await aiChat({
+      role: 'vision', label: 'image_scan', json: true, temperature: 0, maxTokens: 2048,
+      messages: [visionMessage(VISION_PROMPT, base64, mimeType)],
+    });
+    logger.info({ model: `${r.provider}/${r.model}`, chars: r.content.length }, '[imageScanner] Vision response received');
+    return { text: r.content, modelUsed: `${r.provider}/${r.model}`, tokensUsed: r.tokens };
+  } catch (e: unknown) {
+    logger.warn(`[imageScanner] Vision unavailable on every model: ${(e instanceof Error ? e.message : String(e)).slice(0, 120)}`);
+    return { text: '', modelUsed: '', tokensUsed: 0 };
   }
-  return { text: '', modelUsed: '', tokensUsed: 0 };
-}
-
-// Groq removed its vision models, so Gemini is now the primary image classifier.
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.6-flash'];
-
-async function tryGemini(base64: string, mimeType: string): Promise<{ text: string; modelUsed: string; tokensUsed: number }> {
-  const key = env.GEMINI_API_KEY;
-  if (!key) return { text: '', modelUsed: '', tokensUsed: 0 };
-  for (const model of GEMINI_MODELS) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: VISION_PROMPT }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
-          generationConfig: { temperature: 0, maxOutputTokens: 512, responseMimeType: 'application/json' },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!r.ok) {
-        logger.warn(`[imageScanner] gemini/${model} failed: HTTP ${r.status} — trying next`);
-        continue;
-      }
-      const j = await r.json() as any;
-      const text: string = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || '').join('');
-      const tokensUsed: number = j?.usageMetadata?.totalTokenCount ?? 0;
-      if (text) {
-        logger.info({ model, chars: text.length }, '[imageScanner] Gemini Vision response received');
-        return { text, modelUsed: `gemini/${model}`, tokensUsed };
-      }
-    } catch (e: unknown) {
-      logger.warn(`[imageScanner] gemini/${model} vision failed: ${(e instanceof Error ? e.message : String(e)).slice(0, 100)} — trying next`);
-    }
-  }
-  return { text: '', modelUsed: '', tokensUsed: 0 };
 }
 
 export async function scanImage(
@@ -157,7 +96,7 @@ export async function scanImage(
   const empty: ImageScanResult = { violations: [], extractedText: '', sensitiveCategories: {}, safe: true };
   const startMs = Date.now();
 
-  if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) {
+  if (aiCandidates('vision').length === 0) {
     logger.warn('[imageScanner] No vision provider key (GEMINI/GROQ) — scan skipped');
     return { ...empty, skipped: true };
   }
@@ -174,9 +113,7 @@ export async function scanImage(
 
     logger.info({ imageUrl: imageUrl.slice(0, 80), mimeType, bytes: buffer.byteLength }, '[imageScanner] Sending image to vision model');
 
-    // Gemini first (Groq no longer offers vision models); Groq as a fallback.
-    let { text: rawText, modelUsed, tokensUsed } = await tryGemini(base64, mimeType);
-    if (!rawText) ({ text: rawText, modelUsed, tokensUsed } = await tryGroq(base64, mimeType));
+    const { text: rawText, modelUsed, tokensUsed } = await tryVision(base64, mimeType);
 
     if (!rawText) {
       logger.warn('[imageScanner] No vision model produced a result — scan skipped');

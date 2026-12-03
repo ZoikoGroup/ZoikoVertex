@@ -11,6 +11,7 @@ import { errorHandler } from './shared/errorHandler';
 // Controllers
 import { provisionUser, resendVerificationEmail } from './domains/identity/identityController';
 import { generateContent, generateAdCopy, analyzeImage } from './domains/intelligence/intelligenceController';
+import { startModelHealthMonitor, getModelHealth, refreshModelHealth } from './shared/ai/aiRouter';
 import { transitionStatus, submitIntent, deleteIntent, listIntents, getQueue, reviewActionIntent } from './domains/governance/governanceController';
 import {
   getAuditTrail, getAuditStats, 
@@ -262,7 +263,7 @@ import { sendOtpCode, verifyOtpCode, resendOtpCode } from './modules/auth/otpCon
 import { getWorkspaceSettings, updateWorkspaceSettings, exportWorkspaceData } from './domains/admin/workspaceController';
 import { getRetentionSettings, updateRetentionSettings, triggerRetentionRun, getRetentionLogs } from './domains/admin/retentionController';
 import { getSidebarCounts } from './domains/sidebar/sidebarController';
-import { listDrafts as listDraftPosts, getDraft as getDraftPost, saveDraft as saveDraftPost, updateDraft as updateDraftPost, deleteDraft as deleteDraftPost, getDraftCount } from "./domains/agents/draftsController";
+import { listDrafts as listDraftPosts, getDraft as getDraftPost, saveDraft as saveDraftPost, updateDraft as updateDraftPost, deleteDraft as deleteDraftPost, getDraftCount, bulkDeleteDrafts } from "./domains/agents/draftsController";
 import { getCalendarEvents } from './domains/calendar/calendarController';
 // New features from Naresh
 import { listNotifications, markAsRead, markAllRead, clearNotifications, deleteNotification } from './domains/identity/notificationController';
@@ -537,6 +538,13 @@ const privacyDataGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN
 const newInboxGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','PUBLISHER');
 
 app.post('/api/v1/ai/generate', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), generateContent);
+// AI model health: which configured models are live / retired (admins). ?refresh=1 re-checks now.
+app.get('/api/v1/ai/models/health', authenticate, requireRole('ADMIN', 'WORKSPACE_OWNER', 'SUPERADMIN'), async (req, res, next) => {
+  try {
+    const health = req.query.refresh ? await refreshModelHealth() : getModelHealth();
+    res.json({ success: true, data: health });
+  } catch (err) { next(err); }
+});
 app.post('/api/v1/ai/generate-ad-copy', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), generateAdCopy);
 app.post('/api/v1/ai/analyze-image', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), analyzeImage);
 app.post('/api/v1/qa/check', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), performQualityCheck);
@@ -991,6 +999,7 @@ app.get("/api/v1/drafts/count",  authenticate, publishHubGuard, cache(20), getDr
 app.get("/api/v1/drafts/:id",    authenticate, publishHubGuard, scopeGuard("read:content", "*"), getDraftPost);
 app.post("/api/v1/drafts",       authenticate, publishHubGuard, scopeGuard("write:content", "*"), saveDraftPost);
 app.patch("/api/v1/drafts/:id",  authenticate, publishHubGuard, scopeGuard("write:content", "*"), updateDraftPost);
+app.post("/api/v1/drafts/bulk-delete", authenticate, publishHubGuard, scopeGuard("write:content", "*"), bulkDeleteDrafts);
 app.delete("/api/v1/drafts/:id", authenticate, publishHubGuard, scopeGuard("write:content", "*"), deleteDraftPost);
 app.get('/api/v1/sidebar/counts', authenticate, cache(20), getSidebarCounts);
 
@@ -1801,20 +1810,30 @@ try {
       if (!env.STRIPE_WEBHOOK_SECRET) logger.warn('[Billing] STRIPE_WEBHOOK_SECRET not set — webhooks will be unauthenticated in dev, rejected in production');
     }
 
-    // Start background workers
-    initWorker();
-    initAuditExportWorker();
-    initAuditIntegrityWorker();
-    initAuditStreamingWorker();
-    initVaultWorker();
-    initDlpScanWorker();
-    startCampaignWorker();
-    startCampaignLifecycleWorker();
-    initOrgInactivityWorker();
-    startSlaBreachWorker();
-    initEvidenceIntelligenceWorker();
-    initRetentionWorker();
-    startTokenRefreshWorker();
+    // AI model health check (read-only): at boot and every 12h, skips retired models and
+    // logs which AI_MODELS_* entries need updating. Runs even when workers are disabled.
+    startModelHealthMonitor();
+
+    // Start background workers.
+    // DISABLE_BACKGROUND_WORKERS=true skips them — for a developer machine pointed at the
+    // shared (production) database, so jobs don't run twice alongside the server's.
+    if (process.env.DISABLE_BACKGROUND_WORKERS === 'true') {
+      logger.warn('[server] DISABLE_BACKGROUND_WORKERS=true — background workers NOT started');
+    } else {
+      initWorker();
+      initAuditExportWorker();
+      initAuditIntegrityWorker();
+      initAuditStreamingWorker();
+      initVaultWorker();
+      initDlpScanWorker();
+      startCampaignWorker();
+      startCampaignLifecycleWorker();
+      initOrgInactivityWorker();
+      startSlaBreachWorker();
+      initEvidenceIntelligenceWorker();
+      initRetentionWorker();
+      startTokenRefreshWorker();
+    }
 
     // Ensure the media storage bucket exists with a 500 MB file-size limit.
     // Runs fire-and-forget on every boot so the limit is self-healing without

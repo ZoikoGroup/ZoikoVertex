@@ -1,9 +1,8 @@
 import { Response, NextFunction } from 'express';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { logToDatabase } from '../../shared/databaseLogger';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 export const performQualityCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -16,14 +15,10 @@ export const performQualityCheck = async (req: AuthRequest, res: Response, next:
       return res.status(400).json({ success: false, message: 'Missing content or image' });
     }
 
-    if (!env.GROQ_API_KEY) {
-      return res.status(500).json({ success: false, message: 'QA Intelligence Engine (Groq) not configured' });
+    if (!aiConfigured()) {
+      return res.status(500).json({ success: false, message: 'QA Intelligence Engine not configured (no AI provider key)' });
     }
 
-    const groq = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
 
     const prompt = `
     Act as a Senior Quality Assurance Specialist and Brand Governance Officer.
@@ -69,8 +64,7 @@ export const performQualityCheck = async (req: AuthRequest, res: Response, next:
 
     logger.info({ userId, platforms }, '[QA] Performing quality check');
     
-    const completion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b",
+    const completion = await aiCompletion('text', {
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.5,

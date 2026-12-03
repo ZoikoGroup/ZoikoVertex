@@ -11,6 +11,7 @@ import { createAuditEvent } from '../../services/auditTrail.service';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 import { createApprovalItem } from '../../services/approval.service';
 import { env } from '../../config/env';
+import { auditDeletion, mediaKind } from '../../services/deletionAudit';
 
 // Derive the Supabase project hostname from SUPABASE_URL for URL origin validation.
 // e.g. "https://abcxyz.supabase.co" → "abcxyz.supabase.co"
@@ -673,6 +674,11 @@ export const deleteFromLibrary = async (req: AuthRequest, res: Response, next: N
 
     if (!isSuper) {
       fetchQuery = fetchQuery.eq('workspace_id', workspaceId);
+      // Same ownership rule as the row delete below — otherwise a non-admin could erase
+      // another user's stored files even though the database row stays protected.
+      if (!isAdmin) {
+        fetchQuery = fetchQuery.eq('uploader_id', userId);
+      }
     }
 
     const { data: item } = await fetchQuery.single();
@@ -917,7 +923,7 @@ export const bulkDeleteFromLibrary = async (req: AuthRequest, res: Response, nex
     // Fetch items to get storage paths before deleting
     let fetchQuery = supabaseAdmin
       .from('media_library')
-      .select('id, url, urls')
+      .select('id, url, urls, name, type, mime_type, uploader_id')
       .in('id', ids);
 
     if (!isSuper) {
@@ -982,7 +988,25 @@ export const bulkDeleteFromLibrary = async (req: AuthRequest, res: Response, nex
         .then(undefined, () => {});
     }
 
-    res.status(200).json({ success: true, deleted: actualCount });
+    // Audit Trail: one entry describing the whole action, e.g.
+    // "Alice deleted 15 images and 2 videos from Media Vault", listing every item.
+    const byId = new Map((items || []).map((it: any) => [it.id, it]));
+    await auditDeletion({
+      workspaceId: workspaceId ?? '',
+      actorId:     userId,
+      actorName:   req.user?.full_name || req.user?.email,
+      actorRole:   role ?? undefined,
+      location:    'Media Vault',
+      objectType:  'media_asset',
+      items: deletedIds.map((id: string) => {
+        const it: any = byId.get(id) || {};
+        return { id, name: it.name || id, kind: mediaKind(it.type, it.mime_type), ownerId: it.uploader_id ?? null };
+      }),
+    });
+
+    // deleted_ids lets the client remove exactly the items that were deleted (others may
+    // have been skipped because they belong to another user).
+    res.status(200).json({ success: true, deleted: actualCount, deleted_ids: deletedIds });
   } catch (error) {
     next(error);
   }

@@ -1,13 +1,42 @@
+// ── Model routing ────────────────────────────────────────────────────────────
+// Providers retire models every few weeks (Groq retired llama-3.3-70b-versatile,
+// which silently broke every AI answer). Instead of one hard-coded model, try an
+// ordered list across providers and skip retired / failing ones automatically.
+// Change the list in .env without code:
+//   AI_MODELS="groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-2.5-flash"
+// AI_MODEL (legacy, single Groq model) is still honoured and tried first.
 const GROQ_API_KEY = process.env.AI_API_KEY || process.env.GROQ_API_KEY;
-const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-const GROQ_MODEL = process.env.AI_MODEL || "llama-3.3-70b-versatile";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const PROVIDERS = {
+  groq:   { baseUrl: "https://api.groq.com/openai/v1", key: GROQ_API_KEY },
+  gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", key: GEMINI_API_KEY },
+};
+const DEFAULT_MODELS = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-2.5-flash,gemini:gemini-flash-latest";
 
-const isConfigured = GROQ_API_KEY && !GROQ_API_KEY.includes("your-");
+const usableKey = (k) => !!k && !k.includes("your-");
+function parseModels() {
+  const list = [];
+  if (process.env.AI_MODEL) list.push({ provider: "groq", model: process.env.AI_MODEL.trim() });
+  for (const entry of (process.env.AI_MODELS || DEFAULT_MODELS).split(",").map((x) => x.trim()).filter(Boolean)) {
+    const i = entry.indexOf(":");
+    const provider = i > 0 ? entry.slice(0, i) : "groq";
+    const model = i > 0 ? entry.slice(i + 1) : entry;
+    if (PROVIDERS[provider] && !list.some((m) => m.provider === provider && m.model === model)) list.push({ provider, model });
+  }
+  return list.filter((m) => usableKey(PROVIDERS[m.provider].key));
+}
+const MODELS = parseModels();
+const isConfigured = MODELS.length > 0;
+
+// Skip a model for a while after it fails: retired → 6h, rate limit / outage → 1 min.
+const blockedUntil = new Map();
+const HOUR = 3600_000;
+let lastModel = MODELS[0] ? `${MODELS[0].provider}:${MODELS[0].model}` : "none";
 
 if (isConfigured) {
-  console.log(`[AIService] Initialized provider=groq model=${GROQ_MODEL}`);
+  console.log(`[AIService] Initialized models=${MODELS.map((m) => `${m.provider}:${m.model}`).join(", ")}`);
 } else {
-  console.warn("[AIService] AI_API_KEY not configured. AI fallback disabled.");
+  console.warn("[AIService] No AI provider key configured (AI_API_KEY / GROQ_API_KEY / GEMINI_API_KEY). AI fallback disabled.");
 }
 
 const SYSTEM_PROMPT = `You are Custos™, the official governed intelligence assistant for ZoikoVertex.
@@ -44,30 +73,61 @@ LIMITATIONS:
 - You CANNOT provide legal, financial, or regulatory advice
 - You CANNOT bypass or override governance controls`;
 
-async function groqRequest(messages, options = {}) {
-  if (!isConfigured) return null;
-
-  const response = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+async function callModel({ provider, model }, messages, options) {
+  const p = PROVIDERS[provider];
+  const response = await fetch(`${p.baseUrl}/chat/completions`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${GROQ_API_KEY}`,
-    },
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${p.key}` },
     body: JSON.stringify({
-      model: GROQ_MODEL,
+      model,
       messages,
       temperature: options.temperature ?? 0.3,
-      max_tokens: options.max_tokens ?? 800,
+      max_tokens: options.max_tokens ?? 1500,
       ...(options.response_format ? { response_format: options.response_format } : {}),
     }),
+    signal: AbortSignal.timeout(45_000),
   });
-
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`Groq API error ${response.status}: ${text}`);
+    const err = new Error(`${provider} API error ${response.status}: ${text.slice(0, 300)}`);
+    err.status = response.status;
+    throw err;
   }
-
   return response.json();
+}
+
+// Tries each configured model in order; returns the first non-empty completion.
+async function groqRequest(messages, options = {}) {
+  if (!isConfigured) return null;
+  const now = Date.now();
+  const ready = MODELS.filter((m) => (blockedUntil.get(`${m.provider}:${m.model}`) || 0) <= now);
+  const order = ready.length ? ready : MODELS;
+  let lastError = null;
+  for (const m of order) {
+    const id = `${m.provider}:${m.model}`;
+    try {
+      const completion = await callModel(m, messages, options);
+      const content = completion.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (!content) { lastError = new Error(`${id} returned an empty answer`); continue; }
+      completion.choices[0].message.content = content;
+      lastModel = id;
+      return completion;
+    } catch (err) {
+      lastError = err;
+      const retired = err.status === 404 || /model_not_found|decommission|does not exist|not found|no longer/i.test(err.message);
+      const transient = !err.status || err.status === 429 || err.status >= 500;
+      if (retired) {
+        blockedUntil.set(id, Date.now() + 6 * HOUR);
+        console.error(`[AIService] Model ${id} is retired/unknown — skipping it for 6h. Update AI_MODELS in .env.`);
+      } else if (transient) {
+        blockedUntil.set(id, Date.now() + 60_000);
+        console.warn(`[AIService] ${id} unavailable (${err.message.slice(0, 80)}) — trying next model`);
+      } else {
+        console.warn(`[AIService] ${id} rejected the request (${err.message.slice(0, 80)}) — trying next model`);
+      }
+    }
+  }
+  throw lastError || new Error("No AI model available");
 }
 
 async function generateResponse({ message, context, conversationHistory = [] }) {
@@ -98,12 +158,12 @@ async function generateResponse({ message, context, conversationHistory = [] }) 
 
     return {
       answer: content,
-      model: `groq:${GROQ_MODEL}`,
+      model: lastModel,
       usage: completion.usage,
       finishReason: completion.choices?.[0]?.finish_reason,
     };
   } catch (error) {
-    console.error("[AIService] Groq API error:", error.message);
+    console.error("[AIService] All AI models failed:", error.message);
     return null;
   }
 }
@@ -134,13 +194,14 @@ Example response: {"category": "pricing", "confidence": 0.95, "subtopic": "plan 
         },
         { role: "user", content: message },
       ],
-      { temperature: 0.1, max_tokens: 100, response_format: { type: "json_object" } },
+      { temperature: 0.1, max_tokens: 600, response_format: { type: "json_object" } },
     );
 
     const content = completion.choices?.[0]?.message?.content;
     if (!content) return fallbackClassify(message);
 
-    return JSON.parse(content);
+    const match = content.match(/\{[\s\S]*\}/);
+    return JSON.parse(match ? match[0] : content);
   } catch (error) {
     console.error("[AIService] Classification error:", error.message);
     return fallbackClassify(message);
@@ -173,11 +234,11 @@ async function isAIAvailable() {
 }
 
 function getProvider() {
-  return "groq";
+  return lastModel.split(":")[0];
 }
 
 function getModel() {
-  return GROQ_MODEL;
+  return lastModel.slice(lastModel.indexOf(":") + 1);
 }
 
 module.exports = {

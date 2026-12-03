@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -26,6 +26,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useRoleContext } from "@/lib/context/RoleContext";
+import ConfirmActionModal from "@/components/ConfirmActionModal";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 interface Draft {
@@ -84,10 +85,17 @@ function DraftCard({
   draft,
   onDelete,
   onLoadIntoPublisher,
+  selected,
+  selectionActive,
+  onToggleSelect,
 }: {
   draft: Draft;
   onDelete: (id: string) => void;
   onLoadIntoPublisher: (draft: Draft) => void;
+  selected: boolean;
+  /** True while at least one draft is selected — checkboxes stay visible on every card. */
+  selectionActive: boolean;
+  onToggleSelect: (id: string) => void;
 }) {
   const hasMedia = draft.media_urls && draft.media_urls.length > 0;
   const platforms = getPlatformNames(draft);
@@ -98,7 +106,34 @@ function DraftCard({
   const hasVideo = draft.media_type === "video";
 
   return (
-    <div className="group bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden hover:border-[var(--card-border)] hover:shadow-lg hover:shadow-black/5 transition-all duration-200">
+    <div className={`group relative bg-[var(--card)] border rounded-2xl overflow-hidden hover:shadow-lg hover:shadow-black/5 transition-all duration-200 ${
+      selected ? "border-info-border ring-2 ring-info-border/40" : "border-[var(--border)] hover:border-[var(--card-border)]"
+    }`}>
+      {/* Selection checkbox — visible on hover / keyboard focus, and always while selecting */}
+      <label
+        className={`absolute top-2 left-2 z-10 flex items-center justify-center w-7 h-7 rounded-lg bg-black/55 backdrop-blur-sm cursor-pointer transition-opacity ${
+          selected || selectionActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+        }`}
+        title={selected ? "Deselect draft" : "Select draft"}
+      >
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onToggleSelect(draft.id)}
+          aria-label={`Select draft ${draft.title || draft.topic || "Untitled Draft"}`}
+          className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
+        />
+      </label>
+      {/* While selecting, clicking the preview area toggles the card too */}
+      {selectionActive && (
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          onClick={() => onToggleSelect(draft.id)}
+          className="absolute inset-x-0 top-0 h-32 z-[5] cursor-pointer"
+        />
+      )}
       {/* Media preview strip */}
       {hasMedia && (
         <div className="relative h-32 bg-[var(--surface)] overflow-hidden">
@@ -237,6 +272,10 @@ export default function DraftsPage() {
     text: string;
   } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  // Multi-select for bulk delete
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const fetchDrafts = useCallback(async () => {
     try {
@@ -286,6 +325,50 @@ export default function DraftsPage() {
     }
   };
 
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  // Deletes the selected drafts in one request. Only drafts currently visible are
+  // sent (see visibleSelectedIds), so a search never deletes hidden drafts.
+  const handleBulkDelete = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setBulkDeleting(true);
+    try {
+      const result = await api.post("/api/v1/drafts/bulk-delete", { ids });
+      if (!result.success) {
+        setMessage({ type: "error", text: result.error || "Failed to delete drafts" });
+        return;
+      }
+      const deleted: string[] = result.deleted || [];
+      const skipped: { id: string; reason: string }[] = result.skipped || [];
+      const deletedSet = new Set(deleted);
+      setDrafts((prev) => prev.filter((d) => !deletedSet.has(d.id)));
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !deletedSet.has(id))));
+      if (skipped.length === 0) {
+        setMessage({ type: "success", text: `Deleted ${deleted.length} draft${deleted.length !== 1 ? "s" : ""}` });
+      } else {
+        const notAllowed = skipped.filter((s) => s.reason === "not_authorized").length;
+        setMessage({
+          type: deleted.length > 0 ? "success" : "error",
+          text: `Deleted ${deleted.length} draft${deleted.length !== 1 ? "s" : ""}. ${skipped.length} could not be deleted${
+            notAllowed ? ` (${notAllowed} belong to other users)` : ""
+          }.`,
+        });
+      }
+    } catch {
+      setMessage({ type: "error", text: "Failed to delete drafts" });
+    } finally {
+      setBulkDeleting(false);
+      setConfirmBulkDelete(false);
+    }
+  };
+
   const handleLoadIntoPublisher = (draft: Draft) => {
     // Construct URL params to prefill the publishing hub
     const params = new URLSearchParams();
@@ -318,6 +401,23 @@ export default function DraftsPage() {
     );
   });
 
+  const activeDrafts = filteredDrafts.filter((d) => d.status === "ACTIVE");
+
+  // Selection is scoped to the drafts on screen (search applied).
+  const visibleIds = useMemo(() => activeDrafts.map((d) => d.id), [activeDrafts]);
+  const visibleSelectedIds = visibleIds.filter((id) => selectedIds.has(id));
+  const allVisibleSelected = visibleIds.length > 0 && visibleSelectedIds.length === visibleIds.length;
+  const someVisibleSelected = visibleSelectedIds.length > 0 && !allVisibleSelected;
+
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) visibleIds.forEach((id) => next.delete(id));
+      else visibleIds.forEach((id) => next.add(id));
+      return next;
+    });
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)] space-y-4">
@@ -328,8 +428,6 @@ export default function DraftsPage() {
       </div>
     );
   }
-
-  const activeDrafts = filteredDrafts.filter((d) => d.status === "ACTIVE");
 
   return (
     <div className="max-w-6xl mx-auto pb-20 px-4 sm:px-6">
@@ -417,6 +515,48 @@ export default function DraftsPage() {
         <>
           {activeDrafts.length > 0 && (
             <div>
+              {/* Bulk selection bar — appears once at least one draft is selected
+                  (select a draft with the checkbox on its card to start). */}
+              {visibleSelectedIds.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-4 py-3 bg-[var(--card)] border border-info-border/40 rounded-xl animate-in fade-in duration-200">
+                <label className="flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    // "Partly selected" exists only as a DOM property; set it on every render.
+                    ref={(el) => { if (el) el.indeterminate = someVisibleSelected; }}
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all drafts"
+                    className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
+                  />
+                  <span className="text-sm font-semibold text-[var(--foreground)]">
+                    Select all ({visibleIds.length})
+                  </span>
+                  <span className="text-xs text-[var(--foreground-muted)]">
+                    {visibleSelectedIds.length} selected
+                  </span>
+                </label>
+                <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds(new Set())}
+                      className="px-3 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-lg transition-colors"
+                    >
+                      Clear selection
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmBulkDelete(true)}
+                      disabled={bulkDeleting}
+                      className="flex items-center gap-2 px-3 py-1.5 bg-error-text/10 border border-error-border/30 text-error-text text-xs font-bold rounded-lg hover:bg-error-text/20 transition-all disabled:opacity-50"
+                    >
+                      {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                      Delete selected ({visibleSelectedIds.length})
+                    </button>
+                </div>
+              </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {activeDrafts.map((draft) => (
                   <DraftCard
@@ -424,11 +564,28 @@ export default function DraftsPage() {
                     draft={draft}
                     onDelete={handleDelete}
                     onLoadIntoPublisher={handleLoadIntoPublisher}
+                    selected={selectedIds.has(draft.id)}
+                    selectionActive={visibleSelectedIds.length > 0}
+                    onToggleSelect={toggleSelect}
                   />
                 ))}
               </div>
             </div>
           )}
+          <ConfirmActionModal
+            open={confirmBulkDelete}
+            variant="danger"
+            title={`Delete ${visibleSelectedIds.length} draft${visibleSelectedIds.length !== 1 ? "s" : ""}?`}
+            message={
+              allVisibleSelected && !searchQuery
+                ? "All your drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone."
+                : "The selected drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone."
+            }
+            confirmLabel={`Delete ${visibleSelectedIds.length}`}
+            loading={bulkDeleting}
+            onConfirm={() => handleBulkDelete(visibleSelectedIds)}
+            onCancel={() => setConfirmBulkDelete(false)}
+          />
         </>
       )}
     </div>

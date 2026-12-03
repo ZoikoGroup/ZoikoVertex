@@ -1,8 +1,6 @@
  
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
 import { supabaseAdmin } from '../../shared/supabase';
 import { AuthRequest } from '../../shared/authMiddleware';
@@ -13,6 +11,7 @@ import { preserveEvidence } from '../../services/evidenceVault.service';
 import { linkPublishToWorkflow } from '../../services/workflowPublishLink.service';
 import { getSchedulerStats } from '../../workers/schedulerWorker';
 import { trackUsage } from '../monitoring/usageController';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 // Timezone mapping for audience regions
 const REGION_TIMEZONE_MAP: Record<string, string> = {
@@ -153,7 +152,7 @@ export const getRecommendations = async (req: AuthRequest, res: Response, next: 
     }
 
     // 2. AI Fallback (Dynamic Generation)
-    if (!env.GROQ_API_KEY) {
+    if (!aiConfigured()) {
       logger.warn('[Scheduler] GROQ_API_KEY missing, using generic fallback');
       return res.status(200).json({
         success: true,
@@ -176,7 +175,6 @@ export const getRecommendations = async (req: AuthRequest, res: Response, next: 
 
     await logToDatabase('info', 'Scheduler', `Generating AI recommendations for: ${platform} / ${niche}`, { platform, audienceRegion, userTimezone });
 
-    const groqScheduler = new OpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY, timeout: 30_000 });
 
     const dayName = getDayName(resolvedDate);
 
@@ -212,8 +210,7 @@ RESPONSE (strict JSON, no markdown, no backticks):
 
     let schedulerTokensUsed = 0;
     const callModel = async (p: string): Promise<string> => {
-      const completion = await groqScheduler.chat.completions.create({
-        model: 'openai/gpt-oss-120b',
+      const completion = await aiCompletion('text', {
         messages: [{ role: 'user', content: p }],
         temperature: 0,
         max_tokens: 1024,
