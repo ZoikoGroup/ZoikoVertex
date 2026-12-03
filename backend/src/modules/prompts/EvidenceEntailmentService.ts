@@ -20,12 +20,10 @@
 // MUST null-guard and fail safe (treat unverifiable as NOT evidence).
 // ============================================================
 
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 // Primary is the larger, more accurate model; fall back to the fast one.
-const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 
 export type EntailmentRelation = 'SUPPORT' | 'CONTRADICT' | 'NEUTRAL';
 
@@ -129,49 +127,30 @@ export async function verifyEvidence(
   claim: string,
   candidates: EvidenceCandidate[],
 ): Promise<Map<string, EntailmentVerdict> | null> {
-  if (!env.GROQ_API_KEY || candidates.length === 0) {
+  if (!aiConfigured('text') || candidates.length === 0) {
     return null;
   }
 
   const validIds = new Set(candidates.map((c) => c.id));
 
   try {
-    const client = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: 'https://api.groq.com/openai/v1',
-    });
-
+    // Model choice + fallback via the AI router (no hard-coded model IDs).
     let text = '';
-    let usedModel = GROQ_MODELS[0];
-    for (const modelId of GROQ_MODELS) {
-      try {
-        const resp = await client.chat.completions.create({
-          model: modelId,
-          messages: [
-            { role: 'system', content: buildSystemPrompt() },
-            { role: 'user', content: buildUserPrompt(claim, candidates) },
-          ],
-          temperature: 0,
-          max_tokens: 700,
-          response_format: { type: 'json_object' },
-        });
-        text = resp.choices?.[0]?.message?.content ?? '';
-        usedModel = modelId;
-        break;
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : String(e);
-        if (
-          msg.includes('503') ||
-          msg.includes('429') ||
-          msg.includes('decommissioned') ||
-          msg.includes('does not exist') ||
-          msg.includes('overloaded')
-        ) {
-          logger.warn(`[evidence-entailment] Groq ${modelId} unavailable, trying next model`);
-          continue;
-        }
-        throw e;
-      }
+    let usedModel = 'none';
+    try {
+      const resp = await aiCompletion('text', {
+        messages: [
+          { role: 'system', content: buildSystemPrompt() },
+          { role: 'user', content: buildUserPrompt(claim, candidates) },
+        ],
+        temperature: 0,
+        max_tokens: 1500,
+        response_format: { type: 'json_object' },
+      });
+      text = resp.choices[0]?.message?.content ?? '';
+      usedModel = resp.model;
+    } catch (e: unknown) {
+      logger.warn({ err: e instanceof Error ? e.message : String(e) }, '[evidence-entailment] All AI models unavailable');
     }
 
     if (!text) return null;

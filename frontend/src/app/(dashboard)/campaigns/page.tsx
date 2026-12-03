@@ -11,7 +11,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useRoleContext } from "@/lib/context/RoleContext";
-import CampaignCreatorModal from "@/components/campaigns/CampaignCreatorModal";
+import dynamic from "next/dynamic";
+// The campaign editor is large and only opens on Create / Edit — load it on demand
+// so the Campaigns page itself downloads and renders faster.
+const CampaignCreatorModal = dynamic(() => import("@/components/campaigns/CampaignCreatorModal"), { ssr: false });
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 
 // Currency symbol for a campaign's money figures — Meta reports budget, spend, CPC and
@@ -175,7 +178,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-50 w-88 bg-card border border-border rounded-xl shadow-2xl overflow-hidden" style={{ width: 340 }}>
+        <div className="absolute left-0 top-full mt-1 z-50 bg-card border border-border rounded-xl shadow-2xl overflow-hidden" style={{ width: 340, maxWidth: "calc(100vw - 2rem)" }}>
           <p className="px-4 py-2.5 text-[10px] font-bold text-foreground-muted uppercase tracking-widest border-b border-border">
             Connected Meta accounts
           </p>

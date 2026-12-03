@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { supabaseAdmin } from '../../shared/supabase';
 import { logger } from '../../shared/logger';
+import { auditDeletion } from '../../services/deletionAudit';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -279,7 +280,7 @@ export async function deleteDraft(req: AuthRequest, res: Response, next: NextFun
     // Verify ownership
     const { data: existing, error: fetchError } = await supabaseAdmin
       .from('publish_drafts')
-      .select('id, creator_id')
+      .select('id, creator_id, title, topic')
       .eq('id', id)
       .eq('workspace_id', workspaceId)
       .single();
@@ -302,6 +303,12 @@ export async function deleteDraft(req: AuthRequest, res: Response, next: NextFun
     if (error) throw error;
 
     logger.info({ draftId: id, userId }, 'Draft deleted');
+    await auditDeletion({
+      workspaceId, actorId: userId,
+      actorName: req.user?.full_name || req.user?.email, actorRole: userRole,
+      location: 'Drafts', objectType: 'draft',
+      items: [{ id: String(id), name: existing.title || existing.topic || 'Untitled draft', kind: 'draft', ownerId: existing.creator_id }],
+    });
     res.json({ success: true, message: 'Draft deleted' });
   } catch (err) {
     next(err);
@@ -332,6 +339,74 @@ export async function getDraftCount(req: AuthRequest, res: Response, next: NextF
     if (error) throw error;
 
     res.json({ success: true, count: count || 0 });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/v1/drafts/bulk-delete  { ids: string[] }
+ * Deletes several drafts in one request (same rule as single delete: the creator,
+ * or a user with an oversight role). Drafts the user may not delete, or that are not
+ * in this workspace, are skipped and reported — never deleted.
+ */
+const BULK_DELETE_MAX = 500;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function bulkDeleteDrafts(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const raw = (req.body as { ids?: unknown })?.ids;
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return res.status(400).json({ success: false, error: 'ids must be a non-empty array' });
+    }
+    const ids = [...new Set(raw.filter((x): x is string => typeof x === 'string' && UUID_RE.test(x)))];
+    if (ids.length === 0) return res.status(400).json({ success: false, error: 'No valid draft ids' });
+    if (ids.length > BULK_DELETE_MAX) {
+      return res.status(400).json({ success: false, error: `At most ${BULK_DELETE_MAX} drafts per request` });
+    }
+
+    const workspaceId = getWorkspaceId(req);
+    const userId = getUserId(req);
+    const oversight = hasOversightRole(req.user?.role || '');
+
+    const { data: rows, error: fetchError } = await supabaseAdmin
+      .from('publish_drafts')
+      .select('id, creator_id, title, topic')
+      .eq('workspace_id', workspaceId)
+      .in('id', ids);
+    if (fetchError) throw fetchError;
+
+    const found = new Map((rows || []).map(r => [r.id as string, r.creator_id as string]));
+    const details = new Map((rows || []).map(r => [r.id as string, r as { title?: string | null; topic?: string | null; creator_id?: string }]));
+    const allowed: string[] = [];
+    const skipped: Array<{ id: string; reason: string }> = [];
+    for (const id of ids) {
+      if (!found.has(id)) skipped.push({ id, reason: 'not_found' });
+      else if (found.get(id) !== userId && !oversight) skipped.push({ id, reason: 'not_authorized' });
+      else allowed.push(id);
+    }
+
+    if (allowed.length > 0) {
+      const { error } = await supabaseAdmin
+        .from('publish_drafts')
+        .delete()
+        .eq('workspace_id', workspaceId)
+        .in('id', allowed);
+      if (error) throw error;
+    }
+
+    logger.info({ userId, deleted: allowed.length, skipped: skipped.length }, 'Drafts bulk-deleted');
+    // Audit Trail: "Alice deleted 12 drafts from Drafts", listing every draft.
+    await auditDeletion({
+      workspaceId, actorId: userId,
+      actorName: req.user?.full_name || req.user?.email, actorRole: req.user?.role || '',
+      location: 'Drafts', objectType: 'draft',
+      items: allowed.map(id => {
+        const d = details.get(id);
+        return { id, name: d?.title || d?.topic || 'Untitled draft', kind: 'draft', ownerId: d?.creator_id ?? null };
+      }),
+    });
+    res.json({ success: true, deleted: allowed, skipped });
   } catch (err) {
     next(err);
   }

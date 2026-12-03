@@ -1,4 +1,4 @@
-import { createHmac } from 'crypto';
+import { createHmac, createHash } from 'crypto';
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../../shared/supabase';
@@ -10,6 +10,7 @@ import { META_SYNCED_FIELDS } from './metaCampaignUpdater';
 import { stableStringify } from './metaCampaignSpec';
 import { env } from '../../config/env';
 import { preserveEvidence } from '../../services/evidenceVault.service';
+import { cached } from '../../shared/ttlCache';
 
 const META_GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -29,8 +30,10 @@ async function _metaInsights(metaCampaignId: string, token: string): Promise<{
     const proof = _appSecretProof(token);
     const fields = 'impressions,reach,clicks,spend,cpm,cpc,ctr,frequency,unique_clicks,cost_per_unique_click,purchase_roas,cost_per_action_type,quality_ranking,engagement_rate_ranking,conversion_rate_ranking';
     const url = `${META_GRAPH}/${metaCampaignId}/insights?fields=${fields}&date_preset=maximum&level=campaign&access_token=${token}${proof ? `&appsecret_proof=${proof}` : ''}`;
-    const r = await fetch(url);
-    const j = await r.json() as any;
+    // Cached 2 min per token+campaign (see ttlCache) — the campaign list no longer
+    // waits on Meta for every campaign on every page view. Errors are not cached.
+    const key = `meta-insights:${createHash('sha256').update(token).digest('hex').slice(0, 16)}:/${metaCampaignId}/campaign-summary`;
+    const j = await cached(key, 2 * 60 * 1000, async () => (await fetch(url)).json() as Promise<any>, (v: any) => !v?.error);
     if (j.error || !j.data?.[0]) return null;
     const m = j.data[0];
 

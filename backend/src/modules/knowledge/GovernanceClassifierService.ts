@@ -9,10 +9,8 @@
 // caller never blocks source creation.
 // ============================================================
 
-import OpenAI from "openai";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { env } from "../../config/env";
 import { logger } from "../../shared/logger";
+import { aiCompletion, aiConfigured } from "../../shared/ai/aiRouter";
 
 export type GovCategory =
   | "BASIC_CONTENT"
@@ -50,9 +48,6 @@ const DEFAULT_ACTION: Record<GovCategory, GovMatchAction> = {
   HIGH_RISK_REVIEW: "BLOCK",
   POLICY_SAFETY: "BLOCK",
 };
-
-const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-const GEMINI_MODEL = "gemini-1.5-flash";
 
 // Pinned to the 5 categories with concrete examples so the model can't invent
 // buckets. The platform maps each category to a governed prompt downstream.
@@ -107,61 +102,30 @@ function parseStrict(text: string, modelUsed: string): GovClassification | null 
   }
 }
 
-async function classifyWithGroq(content: string): Promise<GovClassification | null> {
-  if (!env.GROQ_API_KEY) return null;
+// Model choice and fallback (Groq → Gemini, skipping retired models) is handled by
+// the shared AI router — no model IDs here.
+async function classifyWithAi(content: string): Promise<GovClassification | null> {
+  if (!aiConfigured("text")) return null;
   try {
-    const client = new OpenAI({ apiKey: env.GROQ_API_KEY, baseURL: "https://api.groq.com/openai/v1", timeout: 30_000 });
-    for (const modelId of GROQ_MODELS) {
-      try {
-        const resp = await client.chat.completions.create({
-          model: modelId,
-          messages: [
-            { role: "system", content: buildSystemPrompt() },
-            { role: "user", content: `SOURCE CONTENT:\n${content}` },
-          ],
-          temperature: 0,
-          max_tokens: 300,
-          response_format: { type: "json_object" },
-        });
-        const text = resp.choices?.[0]?.message?.content ?? "";
-        const verdict = parseStrict(text, `groq/${modelId}`);
-        if (verdict) return verdict;
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : String(e);
-        if (msg.includes("503") || msg.includes("429") || msg.includes("decommissioned") || msg.includes("does not exist") || msg.includes("overloaded")) {
-          logger.warn(`[gov-classifier] Groq ${modelId} unavailable, trying next model`);
-          continue;
-        }
-        throw e;
-      }
-    }
-    return null;
-  } catch (err) {
-    logger.warn({ err }, "[gov-classifier] Groq classification failed");
-    return null;
-  }
-}
-
-// OPTIONAL Gemini fallback — only runs if GEMINI_API_KEY is set and Groq failed.
-async function classifyWithGemini(content: string): Promise<GovClassification | null> {
-  if (!env.GEMINI_API_KEY) return null;
-  try {
-    const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({
-      model: GEMINI_MODEL,
-      generationConfig: { temperature: 0, responseMimeType: "application/json" },
+    const resp = await aiCompletion("text", {
+      messages: [
+        { role: "system", content: buildSystemPrompt() },
+        { role: "user", content: `SOURCE CONTENT:
+${content}` },
+      ],
+      temperature: 0,
+      max_tokens: 800, // gpt-oss reasons before answering; 300 could leave no room for the JSON
+      response_format: { type: "json_object" },
     });
-    const result = await model.generateContent(`${buildSystemPrompt()}\n\nSOURCE CONTENT:\n${content}`);
-    const text = result.response.text() ?? "";
-    return parseStrict(text, `gemini/${GEMINI_MODEL}`);
+    return parseStrict(resp.choices[0]?.message?.content ?? "", resp.model);
   } catch (err) {
-    logger.warn({ err }, "[gov-classifier] Gemini fallback failed");
+    logger.warn({ err: (err as Error)?.message }, "[gov-classifier] AI classification failed");
     return null;
   }
 }
 
 /**
- * Classify source content. Groq primary → Gemini optional fallback.
+ * Classify source content (AI router: Groq primary → Gemini fallback).
  * Returns null when no provider is configured or all fail (caller must
  * null-guard and NOT block source creation).
  */
@@ -170,7 +134,5 @@ export async function classifyGovernanceCategory(content: string): Promise<GovCl
   if (!trimmed) return null;
   // Cap the payload — classification only needs a representative sample.
   const sample = trimmed.slice(0, 8000);
-  const groq = await classifyWithGroq(sample);
-  if (groq) return groq;
-  return classifyWithGemini(sample);
+  return classifyWithAi(sample);
 }

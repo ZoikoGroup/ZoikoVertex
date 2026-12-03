@@ -3,9 +3,8 @@ import { AuthRequest } from '../../shared/authMiddleware';
 import * as rulesService from '../../services/approvalRules.service';
 import { DEFAULT_TENANT_ID } from '../../shared/constants';
 import { buildAuthContext } from '../../shared/serviceAuth';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
+import { aiCompletion, aiConfigured, type AiRole } from '../../shared/ai/aiRouter';
 
 function getTenantId(req: AuthRequest): string {
   return req.user?.workspace_id || DEFAULT_TENANT_ID;
@@ -299,13 +298,7 @@ export const suggestKeywords = async (req: AuthRequest, res: Response, next: Nex
     const { topic, context, existing_keywords = [], action = 'BLOCK' } = req.body;
     if (!topic?.trim()) return res.status(400).json({ error: 'topic is required' });
 
-    if (!env.GROQ_API_KEY) return res.status(503).json({ error: 'AI service not configured' });
-
-    const groqClient = new OpenAI({
-      baseURL: 'https://api.groq.com/openai/v1',
-      apiKey: env.GROQ_API_KEY,
-      timeout: 30_000,
-    });
+    if (!aiConfigured()) return res.status(503).json({ error: 'AI service not configured' });
 
     const existingStr = (existing_keywords as string[]).length > 0
       ? `\n\nAlready in this rule (do NOT repeat): ${(existing_keywords as string[]).join(', ')}`
@@ -337,28 +330,25 @@ Return ONLY a valid JSON array with no explanation:
     // A refusal ("i'm sorry, i can't help…") or unusable response is retried and
     // NEVER shown as keywords; we also fall back to the faster gpt-oss-20b and
     // nudge temperature so a stuck model produces a valid list.
-    const attempts: Array<{ model: string; temperature: number; timeout: number }> = [
-      { model: 'openai/gpt-oss-120b', temperature: 0.4, timeout: 20_000 },
-      { model: 'openai/gpt-oss-20b',  temperature: 0.5, timeout: 15_000 },
-      { model: 'openai/gpt-oss-120b', temperature: 0.7, timeout: 20_000 },
+    // Roles, not model IDs — the AI router picks a live model (Groq → Gemini).
+    const attempts: Array<{ model: AiRole; temperature: number }> = [
+      { model: 'text',      temperature: 0.4 },
+      { model: 'text_fast', temperature: 0.5 },
+      { model: 'text',      temperature: 0.7 },
     ];
 
     let keywords: string[] = [];
     let lastErr: unknown = null;
     for (let i = 0; i < attempts.length; i++) {
       try {
-        const completion = await groqClient.chat.completions.create(
-          {
-            model: attempts[i].model,
-            messages: [
-              { role: 'system', content: KEYWORD_SYSTEM_PROMPT },
-              { role: 'user', content: prompt },
-            ],
-            temperature: attempts[i].temperature,
-            max_tokens: 600,
-          },
-          { timeout: attempts[i].timeout },
-        );
+        const completion = await aiCompletion(attempts[i].model, {
+          messages: [
+            { role: 'system', content: KEYWORD_SYSTEM_PROMPT },
+            { role: 'user', content: prompt },
+          ],
+          temperature: attempts[i].temperature,
+          max_tokens: 1200,
+        });
         const content = completion.choices[0]?.message?.content?.trim();
         if (content) {
           const kws = parseKeywordResponse(content);

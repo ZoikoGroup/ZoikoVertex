@@ -1,4 +1,4 @@
-import { createHmac } from 'crypto';
+import { createHmac, createHash } from 'crypto';
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../../shared/supabase';
@@ -7,6 +7,7 @@ import { logger } from '../../shared/logger';
 import { env } from '../../config/env';
 import { resolveAgencyAccount, resolveMetaAdAccountId, resolveMetaPageId } from './agencyAccountResolver';
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
+import { cached, invalidate } from '../../shared/ttlCache';
 
 const META_GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -18,11 +19,24 @@ function appSecretProof(token: string): string {
 
 // ── Meta API helper ────────────────────────────────────────────
 
-async function metaGet(path: string, token: string): Promise<Record<string, unknown>> {
+async function metaGetLive(path: string, token: string): Promise<Record<string, unknown>> {
   const sep   = path.includes('?') ? '&' : '?';
   const proof = appSecretProof(token);
   const r = await fetch(`${META_GRAPH}${path}${sep}access_token=${token}${proof ? `&appsecret_proof=${proof}` : ''}`);
   return r.json();
+}
+
+// Insights reads are cached for 2 minutes (Meta refreshes them every ~15 min), so
+// opening a campaign page no longer waits on Meta every time. The key includes a
+// fingerprint of the token, so a cached answer is only reused for the same token.
+// Pass { fresh: true } for an explicit user "sync". Everything that is not an
+// insights read is always fetched live. Errors are never cached.
+const INSIGHTS_TTL_MS = 2 * 60 * 1000;
+async function metaGet(path: string, token: string, opts: { fresh?: boolean } = {}): Promise<Record<string, unknown>> {
+  if (!path.includes('/insights')) return metaGetLive(path, token);
+  const key = `meta-insights:${createHash('sha256').update(token).digest('hex').slice(0, 16)}:${path}`;
+  if (opts.fresh) invalidate(key);
+  return cached(key, INSIGHTS_TTL_MS, () => metaGetLive(path, token), (v) => !(v as any)?.error);
 }
 
 async function metaPost(path: string, token: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -727,7 +741,8 @@ export const syncBoostMetrics = async (req: AuthRequest, res: Response, next: Ne
     if (token && boost.meta_campaign_id) {
       const insights = await metaGet(
         `/${boost.meta_campaign_id}/insights?fields=impressions,reach,clicks,spend,cpm,cpc,ctr,frequency&date_preset=maximum`,
-        token
+        token,
+        { fresh: true }, // explicit sync — always live
       ) as any;
 
       if (!insights.error && insights.data?.[0]) {

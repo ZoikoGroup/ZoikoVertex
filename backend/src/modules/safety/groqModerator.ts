@@ -13,15 +13,13 @@
 // MUST null-guard and fall back to the local verdict.
 // ============================================================
 
-import OpenAI from "openai";
-import { env } from "../../config/env";
 import { logger } from "../../shared/logger";
 import type { MatchResult, SafetyCategory, Severity } from "./types";
 import { SAFETY_CATEGORIES } from "./types";
+import { aiCompletion, aiConfigured } from "../../shared/ai/aiRouter";
 
 // Groq model preference order. Primary is the larger, more accurate
 // model; we fall back to the fast model if the primary is unavailable.
-const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 
 const SEVERITIES: Severity[] = ["low", "medium", "high", "critical"];
 
@@ -205,48 +203,29 @@ function toMatches(verdict: GroqVerdict): MatchResult[] {
 export async function runGroqModeration(
   content: string,
 ): Promise<GroqModerationResult | null> {
-  if (!env.GROQ_API_KEY) {
+  if (!aiConfigured("text")) {
     return null;
   }
 
   try {
-    const client = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
-
+    // Model choice + fallback (Groq → Gemini, skipping retired models) via the AI router.
+    // max_tokens leaves room for gpt-oss reasoning; 512 could leave the answer empty.
     let text = "";
-    let usedModel = GROQ_MODELS[0];
-    for (const modelId of GROQ_MODELS) {
-      try {
-        const resp = await client.chat.completions.create({
-          model: modelId,
-          messages: [
-            { role: "system", content: buildSystemPrompt() },
-            { role: "user", content: `CONTENT:\n${content}` },
-          ],
-          temperature: 0,
-          max_tokens: 512,
-          response_format: { type: "json_object" },
-        });
-        text = resp.choices?.[0]?.message?.content ?? "";
-        usedModel = modelId;
-        break;
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : String(e);
-        // Decommissioned / unavailable / rate-limited model ⇒ try next.
-        if (
-          msg.includes("503") ||
-          msg.includes("429") ||
-          msg.includes("decommissioned") ||
-          msg.includes("does not exist") ||
-          msg.includes("overloaded")
-        ) {
-          logger.warn(`[safety] Groq ${modelId} unavailable, trying next model`);
-          continue;
-        }
-        throw e;
-      }
+    let usedModel = "none";
+    try {
+      const resp = await aiCompletion("text", {
+        messages: [
+          { role: "system", content: buildSystemPrompt() },
+          { role: "user", content: `CONTENT:\n${content}` },
+        ],
+        temperature: 0,
+        max_tokens: 1200,
+        response_format: { type: "json_object" },
+      });
+      text = resp.choices[0]?.message?.content ?? "";
+      usedModel = resp.model;
+    } catch (e: unknown) {
+      logger.warn({ err: e instanceof Error ? e.message : String(e) }, "[safety] All AI models unavailable for moderation");
     }
 
     if (!text) return null; // All models unavailable — skip moderation gracefully.

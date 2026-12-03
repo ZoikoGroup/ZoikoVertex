@@ -1,7 +1,6 @@
  
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
-import OpenAI from 'openai';
 import { supabaseAdmin } from '../../shared/supabase';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { logAuditEvent } from '../governance/evidenceController';
@@ -9,6 +8,7 @@ import { env } from '../../config/env';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
 import { classifyMessage } from './inboxClassifier';
 import { syncLinkedInComments } from '../channels/linkedinCommunityController';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 export interface AutoReplyRule {
   id: string;
@@ -789,11 +789,9 @@ export const generateAiDraft = async (req: AuthRequest, res: Response, next: Nex
 
     let draft = '';
 
-    if (env.GROQ_API_KEY) {
-      const openai = new OpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY });
+    if (aiConfigured()) {
       const callModel = async (p: string): Promise<string> => {
-        const c = await openai.chat.completions.create({
-          model: 'openai/gpt-oss-120b',
+        const c = await aiCompletion('text', {
           messages: [{ role: 'user', content: p }],
           max_tokens: 200,
           temperature: 0.7,

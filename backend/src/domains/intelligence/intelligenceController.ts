@@ -1,7 +1,5 @@
  
 import { Response, NextFunction } from 'express';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { logger } from '../../shared/logger';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { logToDatabase } from '../../shared/databaseLogger';
@@ -12,6 +10,8 @@ import { KnowledgeController } from '../../modules/knowledge/knowledgeController
 import { supabaseAdmin } from '../../shared/supabase';
 import { evaluatePayloadAgainstPolicies } from '../governance/policyController';
 import { trackUsage } from '../monitoring/usageController';
+import { extractJsonObject, AiJsonError } from './groqJson';
+import { aiChat, aiCandidates, visionMessage, primaryModel, AiUnavailableError } from '../../shared/ai/aiRouter';
 
 const STYLE_RULES: Record<string, string> = {
   "MrBeast": "High-energy hooks and curiosity-driven viral pacing.",
@@ -34,42 +34,28 @@ export const analyzeImage = async (req: AuthRequest, res: Response, next: NextFu
       return res.status(403).json({ error: 'Agent not authorized', reason: agentCheck.reason });
     }
 
-    if (!imageBase64 || !env.GROQ_API_KEY) {
-      return res.status(400).json({ success: false, message: 'Missing image or API key' });
+    if (!imageBase64) {
+      return res.status(400).json({ success: false, message: 'Missing image' });
+    }
+    if (aiCandidates('vision').length === 0) {
+      return res.status(503).json({ success: false, error: 'Image AI is not configured (GROQ_API_KEY / GEMINI_API_KEY).' });
     }
 
-    const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
     const INLINE_VISION_PROMPT = "Extract text and summarize this image for a social media story. Focus on key themes and mood. Keep it concise.";
-    const GROQ_VISION_MODELS = [
-      'meta-llama/llama-4-scout-17b-16e-instruct',
-      'llama-3.2-11b-vision-preview',
-      'llama-3.2-90b-vision-preview',
-    ];
-    const groqVision = new OpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY, timeout: 30_000 });
     let analyzeImageTokens = 0;
+    let analyzeModel = primaryModel('vision');
 
+    // The AI router picks a live vision model (Gemini / Groq) and falls back automatically.
     const callVision = async (textPrompt: string): Promise<string> => {
-      for (const modelId of GROQ_VISION_MODELS) {
-        try {
-          const completion = await groqVision.chat.completions.create({
-            model: modelId,
-            messages: [{ role: 'user', content: [
-              { type: 'text', text: textPrompt },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64Data}` } },
-            ]}],
-            temperature: 0,
-            max_tokens: 512,
-          });
-          const out = completion.choices[0]?.message?.content || '';
-          if (out) {
-            analyzeImageTokens += completion.usage?.total_tokens ?? 0;
-            return out;
-          }
-        } catch {
-          logger.warn(`[Intelligence] ${modelId} unavailable, trying next model`);
-        }
+      try {
+        const r = await aiChat({ role: 'vision', label: 'image_summary', messages: [visionMessage(textPrompt, imageBase64)], temperature: 0, maxTokens: 1024 });
+        analyzeImageTokens += r.tokens;
+        analyzeModel = `${r.provider}:${r.model}`;
+        return r.content;
+      } catch (err) {
+        logger.warn({ err: (err as Error).message }, '[Intelligence] Vision analysis failed on every model');
+        return '';
       }
-      return '';
     };
 
     // Phase 4.E — prefer the governed 'vision_image_summary' prompt; on governance
@@ -97,7 +83,7 @@ export const analyzeImage = async (req: AuthRequest, res: Response, next: NextFu
     const analyzeWorkspaceId = req.user?.workspace_id as string | undefined;
     if (analyzeWorkspaceId) {
       const qty = analyzeImageTokens > 0 ? analyzeImageTokens : 512;
-      trackUsage({ workspaceId: analyzeWorkspaceId, resourceType: 'AI_TOKENS', quantity: qty, costUsd: qty * 0.0000001, unit: 'tokens', referenceType: 'image_analysis', metadata: { model: 'groq-vision', estimated: analyzeImageTokens === 0 } });
+      trackUsage({ workspaceId: analyzeWorkspaceId, resourceType: 'AI_TOKENS', quantity: qty, costUsd: qty * 0.0000001, unit: 'tokens', referenceType: 'image_analysis', metadata: { model: analyzeModel, estimated: analyzeImageTokens === 0 } });
     }
 
     // Tier-0 Safety Layer: evaluate analysis output against active policies
@@ -136,40 +122,22 @@ export const generateContent = async (req: AuthRequest, res: Response, next: Nex
     let imageAnalysis = "";
     
     // Phase 0: Vision Analysis if image provided
-    if (imageBase64 && env.GROQ_API_KEY) {
+    if (imageBase64 && aiCandidates('vision').length > 0) {
       try {
-        const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const INLINE_STORY_PROMPT = "Analyze this image for storytelling context. Extract meaningful text if present, otherwise describe the mood, scene, and emotional depth. Be concise and story-ready.";
-        const GROQ_VISION_MODELS = [
-          'meta-llama/llama-4-scout-17b-16e-instruct',
-          'llama-3.2-11b-vision-preview',
-          'llama-3.2-90b-vision-preview',
-        ];
-        const groqStory = new OpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY, timeout: 30_000 });
         let storyVisionTokens = 0;
+        let storyModel = primaryModel('vision');
         const callVision = async (textPrompt: string): Promise<string> => {
-          for (const modelId of GROQ_VISION_MODELS) {
-            try {
-              const completion = await groqStory.chat.completions.create({
-                model: modelId,
-                messages: [{ role: 'user', content: [
-                  { type: 'text', text: textPrompt },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64Data}` } },
-                ]}],
-                temperature: 0,
-                max_tokens: 512,
-              });
-              const out = completion.choices[0]?.message?.content || '';
-              if (out) {
-                storyVisionTokens += completion.usage?.total_tokens ?? 0;
-                logger.info(`[Intelligence] Image analysis completed with ${modelId}`);
-                return out;
-              }
-            } catch {
-              logger.warn(`[Intelligence] ${modelId} unavailable for vision, trying next`);
-            }
+          try {
+            const r = await aiChat({ role: 'vision', label: 'story_context', messages: [visionMessage(textPrompt, imageBase64)], temperature: 0, maxTokens: 1024 });
+            storyVisionTokens += r.tokens;
+            storyModel = `${r.provider}:${r.model}`;
+            logger.info(`[Intelligence] Image analysis completed with ${storyModel}`);
+            return r.content;
+          } catch (err) {
+            logger.warn({ err: (err as Error).message }, '[Intelligence] Vision unavailable — continuing without image context');
+            return '';
           }
-          return '';
         };
         const governedStory = await GovernedModelGate.execute({
           useCaseKey: 'vision_story_context',
@@ -188,22 +156,17 @@ export const generateContent = async (req: AuthRequest, res: Response, next: Nex
         const storyWsId = req.user?.workspace_id as string | undefined;
         if (storyWsId) {
           const qty = storyVisionTokens > 0 ? storyVisionTokens : 512;
-          trackUsage({ workspaceId: storyWsId, resourceType: 'AI_TOKENS', quantity: qty, costUsd: qty * 0.0000001, unit: 'tokens', referenceType: 'story_vision', metadata: { model: 'groq-vision', estimated: storyVisionTokens === 0 } });
+          trackUsage({ workspaceId: storyWsId, resourceType: 'AI_TOKENS', quantity: qty, costUsd: qty * 0.0000001, unit: 'tokens', referenceType: 'story_vision', metadata: { model: storyModel, estimated: storyVisionTokens === 0 } });
         }
       } catch (err) {
         logger.warn({ err }, '[Intelligence] Vision analysis failed — continuing without image context');
       }
     }
 
-    if (!env.GROQ_API_KEY) {
-      logger.error('[Intelligence] GROQ_API_KEY missing');
-      return res.status(503).json({ success: false, error: 'AI service unavailable — GROQ_API_KEY not configured' });
+    if (aiCandidates('text').length === 0) {
+      logger.error('[Intelligence] No AI provider key configured');
+      return res.status(503).json({ success: false, error: 'AI service unavailable — no AI provider key configured' });
     }
-
-    const groq = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
     
     const selectedStyleRules = styleMode ? STYLE_RULES[styleMode] : "";
 
@@ -321,18 +284,19 @@ ${blocks.join('\n\n')}
     ].filter(Boolean).join('\n');
 
     const captionWsId = req.user?.workspace_id as string | undefined;
-    const captionCap: { tokens: number } = { tokens: 0 };
+    const captionCap: { tokens: number; model: string } = { tokens: 0, model: primaryModel('text') };
     // Single-arg variant used by GovernedModelGate (governed prompt already
     // contains full context). The governed prompt is sent as a user message.
+    // completeJson retries / salvages when the model returns invalid JSON (Groq 400
+    // json_validate_failed), so one bad sample no longer fails the request.
+    // The AI router picks a live model and falls back across providers; JSON is
+    // validated, salvaged and retried (see shared/ai/aiRouter + groqJson).
     const callCaptionModel = async (governedPrompt: string): Promise<string> => {
-      const c = await groq.chat.completions.create({
-        model: "openai/gpt-oss-120b",
-        messages: [{ role: "user", content: governedPrompt }],
-        response_format: { type: "json_object" },
-        temperature: 0.8,
-      });
-      captionCap.tokens = c.usage?.total_tokens ?? 0;
-      return c.choices[0]?.message?.content || "";
+      const r = await aiChat({ role: 'text', label: 'caption', json: true, temperature: 0.8,
+        messages: [{ role: "user", content: governedPrompt }] });
+      captionCap.tokens = r.tokens;
+      captionCap.model = `${r.provider}:${r.model}`;
+      return r.content;
     };
 
     // Phase 4.E — prefer the governed 'social_caption_generation' prompt (its
@@ -367,21 +331,20 @@ ${blocks.join('\n\n')}
       // Fallback: send system instructions + KB context as system role, user input
       // as user role. This separates workspace knowledge from user-controlled
       // input, preventing prompt injection from exfiltrating the KB.
-      const fallbackCompletion = await groq.chat.completions.create({
-        model: "openai/gpt-oss-120b",
+      const fallback = await aiChat({ role: 'text', label: 'caption', json: true, temperature: 0.8,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.8,
-      });
-      captionCap.tokens = fallbackCompletion.usage?.total_tokens ?? 0;
-      text = fallbackCompletion.choices[0]?.message?.content || "";
+        ] });
+      captionCap.tokens = fallback.tokens;
+      captionCap.model = `${fallback.provider}:${fallback.model}`;
+      text = fallback.content;
     }
     if (!text) throw new Error('AI response was empty');
 
-    const parsed = JSON.parse(text);
+    // Governed output is normally clean JSON already; extract defensively either way.
+    const parsed = extractJsonObject(text) as Record<string, any> | null;
+    if (!parsed) throw new AiJsonError();
 
     // ─── Tier-0 Safety Layer: Guardrail Interception ────────────────────────
     const workspaceId = req.user?.workspace_id || '00000000-0000-0000-0000-000000000000';
@@ -426,12 +389,15 @@ ${blocks.join('\n\n')}
         costUsd: tokens * 0.0000001, // ~$0.0001 per 1k tokens (Groq llama-3.3-70b)
         unit: 'tokens',
         referenceType: 'content_generation',
-        metadata: { model: 'openai/gpt-oss-120b', topic },
+        metadata: { model: captionCap.model, topic },
       });
     }
   } catch (error) {
     const userId = (req as AuthRequest).user?.id ?? 'unknown';
     await logAgentRun('agent-content-gen-v1', 'content_generation', userId, 'FAILURE', { error: String(error) });
+    if (error instanceof AiJsonError || error instanceof AiUnavailableError) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     next(error);
   }
 };
@@ -461,14 +427,9 @@ export const generateAdCopy = async (req: AuthRequest, res: Response, next: Next
 
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-    if (!env.GROQ_API_KEY) {
-      return res.status(500).json({ success: false, error: 'GROQ_API_KEY is not configured.' });
+    if (aiCandidates('text').length === 0) {
+      return res.status(503).json({ success: false, error: 'AI service unavailable — no AI provider key configured' });
     }
-
-    const groq = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
 
     const systemPrompt = `You are a World-Class Copywriter for marketing campaigns.
 The user will provide a product idea or description.
@@ -476,16 +437,11 @@ Your goal is to generate compelling, high-converting ad copy for this product.
 ${lengthInstructions ? `IMPORTANT: Follow these length instructions strictly: ${lengthInstructions}` : ''}
 Do not include conversational filler like "Here is your copy". Just output the copy directly.`;
 
-    const completion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b",
+    const { content: copy } = await aiChat({ role: 'text', label: 'ad_copy', temperature: 0.7,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: prompt }
-      ],
-      temperature: 0.7,
-    });
-
-    const copy = completion.choices[0]?.message?.content || "";
+      ] });
 
     res.status(200).json({
       success: true,
@@ -493,6 +449,9 @@ Do not include conversational filler like "Here is your copy". Just output the c
     });
   } catch (error) {
     logger.error({ error }, '[Intelligence] generateAdCopy failed');
+    if (error instanceof AiUnavailableError) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     next(error);
   }
 };

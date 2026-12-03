@@ -1,7 +1,6 @@
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
 import { trackUsage } from '../monitoring/usageController';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type Sentiment = 'POSITIVE' | 'NEUTRAL' | 'NEGATIVE';
@@ -73,9 +72,8 @@ function keywordClassify(text: string): { risk_level: RiskLevel; sentiment: Sent
 // ── Groq AI classifier (nuanced fallback) ─────────────────────────────────────
 
 async function groqClassify(text: string, workspaceId?: string): Promise<{ risk_level: RiskLevel; sentiment: Sentiment } | null> {
-  if (!env.GROQ_API_KEY) return null;
+  if (!aiConfigured()) return null;
   try {
-    const groq = new OpenAI({ apiKey: env.GROQ_API_KEY, baseURL: 'https://api.groq.com/openai/v1' });
     const INLINE_SYSTEM = `You are a social media content moderation classifier. Classify the message below.
 Return ONLY a JSON object, no explanation:
 {"risk_level":"LOW"|"MEDIUM"|"HIGH"|"CRITICAL","sentiment":"POSITIVE"|"NEUTRAL"|"NEGATIVE"}
@@ -85,8 +83,7 @@ HIGH: legal threats (sue, chargeback, fraud), serious escalation intent
 MEDIUM: strong complaints, frustration, dissatisfaction
 LOW: general inquiry, neutral or positive message`;
     const callModel = async (p: string): Promise<string> => {
-      const c = await groq.chat.completions.create({
-        model: 'openai/gpt-oss-120b',
+      const c = await aiCompletion('text', {
         messages: [{ role: 'user', content: p }],
         temperature: 0,
         max_tokens: 50,
@@ -108,8 +105,7 @@ LOW: general inquiry, neutral or positive message`;
       raw = governed.output || '';
     } else {
       await GovernedModelGate.legacyInlineFallback('inbox_message_classification', workspaceId, `governed prompt unavailable: ${governed.code}`);
-      const completion = await groq.chat.completions.create({
-        model: 'openai/gpt-oss-120b',
+      const completion = await aiCompletion('text', {
         messages: [{ role: 'system', content: INLINE_SYSTEM }, { role: 'user', content: text.slice(0, 500) }],
         temperature: 0,
         max_tokens: 50,

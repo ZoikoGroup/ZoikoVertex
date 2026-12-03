@@ -7,9 +7,8 @@
 
 import { supabaseAdmin } from '../../shared/supabase';
 import { nksStore } from '../agents/autonomyController';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 export interface RiskAssessment {
   level: "LOW" | "STANDARD" | "ELEVATED" | "HIGH" | "RESTRICTED";
@@ -384,12 +383,8 @@ export class RiskClassifier {
     let escalationReason: string | undefined = undefined;
 
     // 1.5. Perform LLM Semantic Safety Check
-    if (env.GROQ_API_KEY) {
+    if (aiConfigured()) {
       try {
-        const groq = new OpenAI({
-          apiKey: env.GROQ_API_KEY,
-          baseURL: "https://api.groq.com/openai/v1",
-        });
         
         const prompt = `Act as an advanced enterprise Trust & Safety Classifier.
         Analyze the following text for safety risks. You must evaluate two critical vectors:
@@ -415,8 +410,7 @@ export class RiskClassifier {
         Text to analyze: "${content}"`;
 
         const callModel = async (p: string): Promise<string> => {
-          const c = await groq.chat.completions.create({
-            model: "openai/gpt-oss-120b",
+          const c = await aiCompletion('text', {
             messages: [{ role: "user", content: p }],
             response_format: { type: "json_object" },
             temperature: 0.1,

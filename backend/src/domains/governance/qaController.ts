@@ -1,12 +1,11 @@
 import { Response, NextFunction } from 'express';
-import OpenAI from 'openai';
-import { env } from '../../config/env';
 import { AuthRequest } from '../../shared/authMiddleware';
 import * as qaService from '../../services/qualityAudit.service';
 import { DEFAULT_TENANT_ID } from '../../shared/constants';
 import { logger } from '../../shared/logger';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
 import { buildAuthContext } from '../../shared/serviceAuth';
+import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 function getParamId(req: AuthRequest): string {
   const v = req.params.id;
@@ -28,13 +27,9 @@ export const performQualityCheck = async (req: AuthRequest, res: Response, next:
     if (!content && !imageBase64) {
       return res.status(400).json({ success: false, message: 'Missing content or image' });
     }
-    if (!env.GROQ_API_KEY) {
-      return res.status(500).json({ success: false, message: 'QA Intelligence Engine (Groq) not configured' });
+    if (!aiConfigured()) {
+      return res.status(500).json({ success: false, message: 'QA Intelligence Engine not configured (no AI provider key)' });
     }
-    const groq = new OpenAI({
-      apiKey: env.GROQ_API_KEY,
-      baseURL: "https://api.groq.com/openai/v1",
-    });
     const prompt = `
     Act as a Senior Quality Assurance Specialist and Brand Governance Officer.
     Perform a deep forensic analysis of the following social media content.
@@ -69,8 +64,7 @@ export const performQualityCheck = async (req: AuthRequest, res: Response, next:
     logger.info({ userId, platforms }, '[QA] Performing quality check');
     const workspaceId = (req.user?.workspace_id as string) || DEFAULT_TENANT_ID;
     const callModel = async (p: string): Promise<string> => {
-      const c = await groq.chat.completions.create({
-        model: "openai/gpt-oss-120b",
+      const c = await aiCompletion('text', {
         messages: [{ role: "user", content: p }],
         response_format: { type: "json_object" },
         temperature: 0.5,
