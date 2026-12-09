@@ -139,6 +139,7 @@ const NAV_ITEMS = [
   { label: "AI Agents", hasDropdown: false, href: "/ai-agents" },
   { label: "Solutions", hasDropdown: true, href: "/solution" },
   { label: "Resources", hasDropdown: false, href: "/resources-hub" },
+  { label: "Blog", hasDropdown: false, href: "/blog" },
   { label: "About Us", hasDropdown: true, href: "/about" },
   { label: "Pricing", hasDropdown: false, href: "/pricing" },
 ];
