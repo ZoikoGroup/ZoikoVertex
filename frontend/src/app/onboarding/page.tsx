@@ -134,16 +134,18 @@ function WelcomeScreen({
         .w-btn-ghost:hover { color:#fff !important; border-color:#52525b !important; }
       `}</style>
 
-      {/* Full-viewport, no scroll */}
+      {/* Full-viewport; scrolls when the plans don't fit (small/zoomed screens) */}
       <div style={{
         height: "100vh",
         background: "#09090b",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
+        // "safe" keeps the top reachable when content is taller than the screen
+        justifyContent: "safe center",
         position: "relative",
-        overflow: "hidden",
+        overflowX: "hidden",
+        overflowY: "auto",
         padding: "0 24px",
         gap: 20,
       }}>
@@ -494,7 +496,9 @@ export default function OnboardingPage() {
 
   /* ── Main onboarding form ───────────────────────────────────────────────── */
   return (
-    <div className="min-h-screen bg-white text-black antialiased flex flex-col">
+    // body is overflow:hidden app-wide (dashboard scrolls its own panel), so this
+    // page must be its own scroll container or the form below the fold is unreachable.
+    <div className="h-screen overflow-y-auto bg-white text-black antialiased flex flex-col">
 
       {/* Top bar */}
       <header className="flex items-center justify-between px-6 sm:px-10 py-5 border-b border-neutral-100">
