@@ -1357,8 +1357,8 @@ function PublishPageInner() {
           const newCaptions = { ...platformCaptions };
           Object.keys(data.platform_content).forEach((p) => {
             const content = data.platform_content[p];
-            newCaptions[p] =
-              content.caption + "\n\n" + content.hashtags.join(" ");
+            const tags = (content.hashtags || []).join(" ");
+            newCaptions[p] = tags ? `${content.caption}\n\n${tags}` : content.caption;
           });
           setPlatformCaptions(newCaptions);
 
@@ -1387,7 +1387,8 @@ function PublishPageInner() {
       console.error(err);
       setMessage({
         type: "error",
-        text: "AI generation failed. Please check your topic and try again.",
+        // Reached only when no response arrived (timeout / connection cut) — not a topic problem.
+        text: "AI generation took too long or the connection dropped. Please try again.",
       });
     }
     setGenerating(false);

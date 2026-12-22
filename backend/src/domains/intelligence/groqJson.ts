@@ -58,6 +58,10 @@ export interface CompleteJsonParams {
   messages:    OpenAI.Chat.Completions.ChatCompletionMessageParam[];
   temperature: number;
   maxTokens?:  number;
+  /** Per-call timeout (ms). Each HTTP call is cut off after this. */
+  timeoutMs?:  number;
+  /** Absolute deadline (Date.now() ms). No new retry starts after it. */
+  deadline?:   number;
 }
 
 export interface CompleteJsonResult {
@@ -76,6 +80,9 @@ export async function completeJson(groq: Pick<OpenAI, 'chat'>, params: CompleteJ
   ];
 
   for (const attempt of attempts) {
+    const left = params.deadline !== undefined ? params.deadline - Date.now() : Infinity;
+    if (left < 2_000) throw Object.assign(new Error('AI time budget exhausted (timeout)'), { status: 504 });
+    const timeout = Math.min(params.timeoutMs ?? Infinity, left);
     const messages = attempt.jsonMode
       ? params.messages
       : [...params.messages, { role: 'system' as const, content: 'Respond with exactly one valid JSON object and nothing else.' }];
@@ -86,7 +93,7 @@ export async function completeJson(groq: Pick<OpenAI, 'chat'>, params: CompleteJ
         temperature: attempt.temperature,
         ...(params.maxTokens !== undefined ? { max_tokens: params.maxTokens } : {}),
         ...(attempt.jsonMode ? { response_format: { type: 'json_object' as const } } : {}),
-      });
+      }, Number.isFinite(timeout) ? { timeout } : undefined);
       const json = extractJsonObject(completion.choices[0]?.message?.content);
       if (json) return { json, text: JSON.stringify(json), tokens: completion.usage?.total_tokens ?? 0 };
       logger.warn({ model: params.model, attempt: attempt.label }, '[AI] Response was not a JSON object — retrying');

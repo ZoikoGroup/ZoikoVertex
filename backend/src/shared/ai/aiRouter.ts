@@ -7,8 +7,10 @@
  *
  * How:
  *  - Callers ask for a ROLE ('text' | 'text_fast' | 'vision'), never a model ID.
- *  - Each role has an ordered list of candidates across providers (Groq → Gemini).
- *    Both are called through the OpenAI-compatible API, so the request is identical.
+ *  - Each role has an ordered list of candidates across providers (Groq → Claude →
+ *    Gemini). Groq and Gemini are called through the OpenAI-compatible API; Claude
+ *    through Anthropic's SDK (shared/ai/anthropicProvider). A provider without a
+ *    key is skipped, so Claude is only used once ANTHROPIC_API_KEY is set.
  *  - aiChat() tries the candidates in order. A retired / unknown model is skipped for
  *    hours; a rate-limited or failing one for a minute; a provider with a bad key for
  *    a few minutes. One provider retiring a model no longer breaks a feature.
@@ -24,8 +26,11 @@ import OpenAI from 'openai';
 import { env } from '../../config/env';
 import { logger } from '../logger';
 import { completeJson, extractJsonObject, AiJsonError } from '../../domains/intelligence/groqJson';
+import { anthropicChat, anthropicLiveModels, __resetAnthropicClientForTests } from './anthropicProvider';
 
-export type AiProvider = 'groq' | 'gemini';
+export type AiProvider = 'groq' | 'gemini' | 'anthropic';
+type OpenAiCompatProvider = Exclude<AiProvider, 'anthropic'>;
+const PROVIDERS: AiProvider[] = ['groq', 'gemini', 'anthropic'];
 export type AiRole = 'text' | 'text_fast' | 'vision';
 
 export interface AiCandidate { provider: AiProvider; model: string }
@@ -34,26 +39,27 @@ export interface AiCandidate { provider: AiProvider; model: string }
 // providers change their lineup. "*-latest" aliases are Google-maintained and move to
 // the newest stable model automatically, so they are kept last as a safety net.
 const DEFAULTS: Record<AiRole, string> = {
-  text:      'groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-2.5-flash,gemini:gemini-flash-latest',
-  text_fast: 'groq:openai/gpt-oss-20b,groq:openai/gpt-oss-120b,gemini:gemini-2.5-flash-lite,gemini:gemini-flash-lite-latest',
-  vision:    'gemini:gemini-2.5-flash,groq:qwen/qwen3.8-27b,gemini:gemini-flash-latest',
+  text:      'groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,anthropic:claude-opus-5-5,gemini:gemini-2.5-flash,gemini:gemini-flash-latest',
+  text_fast: 'groq:openai/gpt-oss-20b,groq:openai/gpt-oss-120b,anthropic:claude-opus-5-5,gemini:gemini-2.5-flash-lite,gemini:gemini-flash-lite-latest',
+  vision:    'gemini:gemini-2.5-flash,groq:qwen/qwen3.8-27b,anthropic:claude-opus-5-5,gemini:gemini-flash-latest',
 };
 const ENV_KEYS: Record<AiRole, string> = {
   text: 'AI_MODELS_TEXT', text_fast: 'AI_MODELS_TEXT_FAST', vision: 'AI_MODELS_VISION',
 };
 
-const BASE_URL: Record<AiProvider, string> = {
+const BASE_URL: Record<OpenAiCompatProvider, string> = {
   groq:   'https://api.groq.com/openai/v1',
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
 };
-const apiKey = (p: AiProvider) => (p === 'groq' ? env.GROQ_API_KEY : env.GEMINI_API_KEY) || '';
+const apiKey = (p: AiProvider) =>
+  (p === 'groq' ? env.GROQ_API_KEY : p === 'gemini' ? env.GEMINI_API_KEY : env.ANTHROPIC_API_KEY) || '';
 
 function parseList(raw: string): AiCandidate[] {
   return raw.split(',').map(s => s.trim()).filter(Boolean).flatMap(entry => {
     const i = entry.indexOf(':');
     const provider = (i > 0 ? entry.slice(0, i) : 'groq').trim() as AiProvider;
     const model = (i > 0 ? entry.slice(i + 1) : entry).trim();
-    if (!model || (provider !== 'groq' && provider !== 'gemini')) {
+    if (!model || !PROVIDERS.includes(provider)) {
       logger.warn({ entry }, '[AI] Ignoring invalid model entry (use provider:model)');
       return [];
     }
@@ -75,8 +81,8 @@ export function primaryModel(role: AiRole): string {
 
 // ── Clients ───────────────────────────────────────────────────────────────────
 
-const clients = new Map<AiProvider, OpenAI>();
-function client(p: AiProvider): OpenAI {
+const clients = new Map<OpenAiCompatProvider, OpenAI>();
+function client(p: OpenAiCompatProvider): OpenAI {
   let c = clients.get(p);
   if (!c) {
     c = new OpenAI({ apiKey: apiKey(p), baseURL: BASE_URL[p], timeout: 45_000, maxRetries: 0 });
@@ -135,6 +141,8 @@ export interface AiChatOptions {
   json?:        boolean;
   /** Short label for logs, e.g. 'caption'. */
   label?:       string;
+  /** Total time for this call across all fallbacks (ms). Default AI_REQUEST_BUDGET_MS. */
+  budgetMs?:    number;
 }
 
 export interface AiChatResult {
@@ -158,7 +166,17 @@ function stripReasoning(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
+/**
+ * Time budget for one aiChat call across ALL fallbacks. Requests sit behind
+ * Cloudflare (100 s) and the gateway proxy, so a slow model plus fallbacks must
+ * finish well before that, or the browser gets a cut connection and no error.
+ */
+const REQUEST_BUDGET_MS = Number(process.env.AI_REQUEST_BUDGET_MS) || 55_000;
+/** One model may use at most this much of the budget, leaving time for fallbacks. */
+const PER_MODEL_TIMEOUT_MS = Number(process.env.AI_PER_MODEL_TIMEOUT_MS) || 25_000;
+
 export async function aiChat(opts: AiChatOptions): Promise<AiChatResult> {
+  const deadline = Date.now() + Math.min(opts.budgetMs ?? REQUEST_BUDGET_MS, REQUEST_BUDGET_MS);
   const all = aiCandidates(opts.role);
   if (all.length === 0) {
     throw new AiUnavailableError([{ model: opts.role, error: 'No AI provider key configured (GROQ_API_KEY / GEMINI_API_KEY)' }]);
@@ -170,14 +188,40 @@ export async function aiChat(opts: AiChatOptions): Promise<AiChatResult> {
   const attempts: Array<{ model: string; error: string }> = [];
   let jsonFailures = 0;
   const rejectedProviders = new Set<AiProvider>(); // bad key → skip its other models in this request too
+  // A provider whose model could not produce valid JSON (after its own retries) is
+  // skipped for the rest of this request: its sibling models behave the same and would
+  // spend the time budget the next provider (e.g. Claude) needs.
+  const jsonFailedProviders = new Set<AiProvider>();
 
   for (const c of order) {
-    if (rejectedProviders.has(c.provider)) continue;
+    if (rejectedProviders.has(c.provider) || jsonFailedProviders.has(c.provider)) continue;
     const label = key(c);
+    const left = deadline - Date.now();
+    if (left < 3_000) {
+      attempts.push({ model: label, error: 'skipped: AI time budget exhausted' });
+      break;
+    }
+    const timeout = Math.min(PER_MODEL_TIMEOUT_MS, left);
     try {
+      if (c.provider === 'anthropic') {
+        // Claude: one call; for JSON, one more (still inside the budget) if the
+        // answer was not a JSON object.
+        for (let attempt = 0; ; attempt++) {
+          const r = await anthropicChat({
+            apiKey: apiKey('anthropic'), model: c.model, messages: opts.messages,
+            maxTokens: opts.maxTokens, json: opts.json, timeoutMs: Math.min(timeout, deadline - Date.now()),
+          });
+          if (!opts.json) return { content: r.content, provider: c.provider, model: c.model, tokens: r.tokens };
+          const json = extractJsonObject(r.content);
+          if (json) return { content: JSON.stringify(json), json, provider: c.provider, model: c.model, tokens: r.tokens };
+          if (attempt >= 1 || deadline - Date.now() < 5_000) throw new AiJsonError();
+          logger.warn({ model: label }, '[AI] Claude answer was not a JSON object — retrying once');
+        }
+      }
       if (opts.json) {
         const r = await completeJson(client(c.provider), {
           model: c.model, messages: opts.messages, temperature: opts.temperature ?? 0.7, maxTokens: opts.maxTokens,
+          timeoutMs: timeout, deadline,
         });
         return { content: r.text, json: r.json, provider: c.provider, model: c.model, tokens: r.tokens };
       }
@@ -186,13 +230,14 @@ export async function aiChat(opts: AiChatOptions): Promise<AiChatResult> {
         messages: opts.messages,
         ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
         ...(opts.maxTokens !== undefined ? { max_tokens: opts.maxTokens } : {}),
-      });
+      }, { timeout });
       const content = stripReasoning(res.choices[0]?.message?.content || '');
       if (!content) throw Object.assign(new Error('Empty response'), { status: 502 });
       return { content, provider: c.provider, model: c.model, tokens: res.usage?.total_tokens ?? 0 };
     } catch (err) {
       if (err instanceof AiJsonError) {
         jsonFailures++;
+        jsonFailedProviders.add(c.provider);
         attempts.push({ model: label, error: err.message });
         continue; // this model can't produce valid JSON for the prompt — try the next one
       }
@@ -251,6 +296,7 @@ let lastHealth: ModelHealth = { checkedAt: null, roles: { text: [], text_fast: [
 
 async function liveModels(p: AiProvider): Promise<Set<string> | null> {
   try {
+    if (p === 'anthropic') return await anthropicLiveModels(apiKey('anthropic'));
     const ids = new Set<string>();
     for await (const m of client(p).models.list()) ids.add(String(m.id).replace(/^models\//, ''));
     return ids;
@@ -312,6 +358,7 @@ export function startModelHealthMonitor(): void {
 export function __resetAiRouterForTests(): void {
   blockedUntil.clear();
   clients.clear();
+  __resetAnthropicClientForTests();
   lastHealth = { checkedAt: null, roles: { text: [], text_fast: [], vision: [] } };
 }
 
