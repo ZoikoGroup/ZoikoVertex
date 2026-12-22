@@ -469,7 +469,8 @@ export default function BillingPage() {
       if (r.data?.url) {
         window.location.assign(r.data.url);
       } else {
-        setCardError("Could not open card setup. Please try again.");
+        // Show the server's reason (e.g. payments unavailable) instead of a generic message.
+        setCardError(r.error || "Could not open card setup. Please try again.");
       }
     } catch { setCardError("Failed to start card setup."); }
     finally { setAddingCard(false); }
