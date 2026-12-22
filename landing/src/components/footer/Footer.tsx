@@ -32,6 +32,7 @@ const LINK_HREFS: Record<string, string> = {
   Telecom: "/telecom",
   "Compliance & Governance": "/governance",
   "Resource Center": "/resources-hub",
+  Blog: "/blog",
   "AI Workflow Orchestration": "/ai-workflow-orchestration",
   "Approval Workflows": "/approval-workflows",
   "Buyer Guides": "/buyer-guides",
@@ -140,6 +141,7 @@ export default function Footer() {
       heading: "Resources",
       links: [
         "Resource Center",
+        "Blog",
         "Use Cases",
         "Demo Library",
         "ROI & Governance Audit",
