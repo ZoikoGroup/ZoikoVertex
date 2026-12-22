@@ -23,9 +23,31 @@ const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 const CACHE_KEY = 'zv_role_cache';
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const CACHE_VERSION = 3;
+// v4: entries carry the user id. Older entries had none and could seed a
+// different (newly signed-in) user's UI with the previous user's role.
+const CACHE_VERSION = 4;
+
+/**
+ * The signed-in user's id, read synchronously from the Supabase session that
+ * supabase-js keeps in localStorage (`sb-<project>-auth-token`). Synchronous so
+ * the cache can still seed state before first paint. '' when signed out.
+ */
+function sessionUserIdSync(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !/^sb-.+-auth-token$/.test(key)) continue;
+      const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+      const id = parsed?.user?.id ?? parsed?.currentSession?.user?.id;
+      if (typeof id === 'string' && id) return id;
+    }
+  } catch {}
+  return '';
+}
 
 interface RoleCache {
+  userId: string;
   role: string | null;
   orgStatus: string | null;
   workspaceStatus: string | null;
@@ -45,6 +67,9 @@ function readCache(): RoleCache | null {
     if (!raw) return null;
     const parsed: RoleCache = JSON.parse(raw);
     if (parsed.v !== CACHE_VERSION) return null;
+    // Only ever use the cache for the user who wrote it.
+    const userId = sessionUserIdSync();
+    if (!userId || parsed.userId !== userId) return null;
     if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
     return parsed;
   } catch {
@@ -157,6 +182,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         workspaceIdRef.current = d.workspace_id || null;
 
         writeCache({
+          userId: user.id,
           role: nextRole,
           orgStatus: d.org_status ?? null,
           workspaceStatus: d.workspace_status ?? null,
@@ -209,6 +235,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         setRole(null);
         setIsSuperAdmin(false);
         setOrgStatus(null);
+        setWorkspaceStatus(null);
         setOrgName(null);
         setFullName(null);
         setPlanType(null);
@@ -222,6 +249,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       } else if (event === 'SIGNED_OUT') {
         setRole(null);
         setOrgStatus(null);
+        setWorkspaceStatus(null);
         setOrgName(null);
         setFullName(null);
         setPlanType(null);

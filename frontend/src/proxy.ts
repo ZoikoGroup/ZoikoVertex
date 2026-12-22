@@ -56,7 +56,9 @@ export default function proxy(request: NextRequest) {
 
   // Require OTP verification for onboarding (OTP-only users don't have zv_auth yet)
   if (pathname === "/onboarding" || pathname.startsWith("/onboarding/")) {
-    if (!hasOtpVerified) {
+    // A signed-in user (zv_auth) has already proven their email — e.g. the
+    // signup page verifies the OTP and signs in before coming here.
+    if (!hasOtpVerified && !hasAuthCookie) {
       return NextResponse.redirect(new URL("/auth/callback", request.url));
     }
   }
