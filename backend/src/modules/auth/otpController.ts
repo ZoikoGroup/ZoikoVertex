@@ -78,20 +78,20 @@ export const verifyOtpCode = async (req: Request, res: Response, next: NextFunct
     if (newPassword) {
       const name = fullName || email.split('@')[0];
 
-      // Resolve an existing user id — prefer public.users, then fall back to the
-      // auth directory (an auth user can exist without a public.users row).
-      let existingUserId: string | null = null;
+      // The auth directory is the source of truth for sign-in. A public.users row
+      // can exist WITHOUT an auth user (orphaned, e.g. records carried over by the
+      // GCP migration whose auth users were not) — updating that id failed and the
+      // user saw "could not finish creating your account".
+      let profileId: string | null = null;
       try {
         const { data: userRecord } = await supabaseAdmin
           .from('users')
           .select('id')
           .eq('email', email)
           .maybeSingle();
-        existingUserId = userRecord?.id ?? null;
+        profileId = userRecord?.id ?? null;
       } catch {}
-      if (!existingUserId) {
-        existingUserId = await findAuthUserIdByEmail(email);
-      }
+      const existingUserId = await findAuthUserIdByEmail(email);
 
       if (existingUserId) {
         // OTP is verified — safe to (re)set the password so the user can sign in.
@@ -102,13 +102,20 @@ export const verifyOtpCode = async (req: Request, res: Response, next: NextFunct
         if (updateError) logger.error(`[OTP] updateUserById error: ${updateError.message}`);
         else userId = existingUserId;
       } else {
-        // Create new auth user with the provided password.
-        const { data: createData, error: createError } = await supabaseAdmin.auth.admin.createUser({
+        // Create the auth user. For an orphaned profile reuse its id, so the
+        // user's existing workspace memberships and data stay linked to them.
+        const attrs = {
           email,
           password: newPassword,
           email_confirm: true,
           user_metadata: { full_name: name },
-        });
+        };
+        const { data: createData, error: createError } = await supabaseAdmin.auth.admin.createUser(
+          profileId ? { ...attrs, id: profileId } : attrs,
+        );
+        if (!createData?.user && profileId) {
+          logger.error(`[OTP] createUser with existing profile id failed: ${createError?.message}`);
+        }
         if (createData?.user) {
           userId = createData.user.id;
         } else if (createError) {
