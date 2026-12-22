@@ -150,25 +150,43 @@ const PLATFORMS = [
 ];
 
 /* ─── Accounts cache (sessionStorage) ──────────────────────────────────── */
-const ACCOUNTS_CACHE_KEY = 'zv_accounts_cache';
+// The cache belongs to one user. It used to be a bare list under a fixed key, so
+// after signing up / switching user in the same tab the previous user's
+// connected accounts (another workspace) were shown. Entries now carry the
+// user id and are only used for that same user.
+const ACCOUNTS_CACHE_KEY = 'zv_accounts_cache_v2';
 
-function readAccountsCache(): ConnectedAccount[] {
-  if (typeof window === 'undefined') return [];
+function readAccountsCache(userId: string): ConnectedAccount[] {
+  if (typeof window === 'undefined' || !userId) return [];
   try {
     const raw = sessionStorage.getItem(ACCOUNTS_CACHE_KEY);
-    return raw ? (JSON.parse(raw) as ConnectedAccount[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { userId?: string; data?: ConnectedAccount[] };
+    return parsed.userId === userId && Array.isArray(parsed.data) ? parsed.data : [];
   } catch {
     return [];
   }
 }
 
-function writeAccountsCache(data: ConnectedAccount[]) {
-  try { sessionStorage.setItem(ACCOUNTS_CACHE_KEY, JSON.stringify(data)); } catch {}
+function writeAccountsCache(userId: string, data: ConnectedAccount[]) {
+  try {
+    sessionStorage.removeItem('zv_accounts_cache'); // old, user-less format
+    sessionStorage.setItem(ACCOUNTS_CACHE_KEY, JSON.stringify({ userId, data }));
+  } catch {}
+}
+
+async function currentUserId(): Promise<string> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.user?.id ?? '';
+  } catch {
+    return '';
+  }
 }
 
 /* ─── Component ─────────────────────────────────────────────────────────── */
 export default function AccountsPage() {
-  const [accounts, setAccounts]                         = useState<ConnectedAccount[]>(readAccountsCache);
+  const [accounts, setAccounts]                         = useState<ConnectedAccount[]>([]);
   const [loading, setLoading]                           = useState(true);
   const [error, setError]                               = useState<string | null>(null);
   const [success, setSuccess]                           = useState<string | null>(null);
@@ -183,7 +201,7 @@ export default function AccountsPage() {
   const [savingPages, setSavingPages]                   = useState(false);
   const [expandedPlatforms, setExpandedPlatforms]       = useState<Record<string, boolean>>({});
   const [brokenAvatars, setBrokenAvatars]               = useState<Record<string, boolean>>({});
-  const hasCachedData = useRef(readAccountsCache().length > 0);
+  const hasCachedData = useRef(false);
 
   // Meta ad account linking (for Facebook accounts)
   const [adFetchLoading,  setAdFetchLoading]  = useState<string | null>(null);
@@ -235,6 +253,13 @@ export default function AccountsPage() {
 
   const fetchAccounts = useCallback(async () => {
     // Only show the full skeleton on a cold load (no cached data yet)
+    const userId = await currentUserId();
+    // Show this user's own cached list while refreshing (never another user's).
+    const cachedList = readAccountsCache(userId);
+    if (cachedList.length > 0) {
+      setAccounts(cachedList);
+      hasCachedData.current = true;
+    }
     if (!hasCachedData.current) setLoading(true);
     setError(null);
     try {
@@ -242,7 +267,7 @@ export default function AccountsPage() {
       if (result.success) {
         const data: ConnectedAccount[] = result.data || [];
         setAccounts(data);
-        writeAccountsCache(data);
+        if (userId) writeAccountsCache(userId, data);
         hasCachedData.current = true;
       }
     } catch {
@@ -317,9 +342,10 @@ export default function AccountsPage() {
     setDisconnecting(id);
     try {
       await api.delete(`/api/v1/accounts/${id}`);
+      const userId = await currentUserId();
       setAccounts(prev => {
         const next = prev.filter(a => a.id !== id);
-        writeAccountsCache(next);
+        if (userId) writeAccountsCache(userId, next);
         return next;
       });
     } catch {

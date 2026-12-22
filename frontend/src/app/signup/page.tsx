@@ -215,6 +215,9 @@ export default function SignupPage() {
           return;
         }
         document.cookie = "zv_auth=1; path=/; SameSite=Lax; max-age=3600";
+        // The email is verified: onboarding requires this cookie, without it the
+        // proxy bounced the user to /auth/callback to enter a second OTP.
+        document.cookie = "zv_otp_verified=1; path=/; SameSite=Lax; max-age=3600";
         window.location.href = `/onboarding`;
       } else {
         setVerifyError(res.error || "Verification failed. Please try again.");
