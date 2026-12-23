@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import {
   Hero,
-  TrustedBy,
   Stats,
   Pricing,
   FeatureBlock,
@@ -28,8 +27,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <main className="min-h-screen">
-      <Hero /> {/* dark  #080812 */}
-      <TrustedBy /> {/* dark  #0f1b2e */}
+      <Hero /> {/* dark  #06173d */}
       <Stats /> {/* light #F5F7FA */}
       <Pricing /> {/* dark  #080E1A */}
       <FeatureBlock /> {/* light #FFFFFF */}
