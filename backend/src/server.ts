@@ -183,6 +183,7 @@ import { requestBudgetAuth, getBudgetAuthForCampaign, listBudgetAuths, approveBu
 import { getMetaAdAccounts, linkAdAccount, createBoost, listBoosts, syncBoostMetrics, pauseBoost, resumeBoost, cancelBoost, getCampaignInsights, getCampaignBreakdownInsights, getCampaignTrend, getCampaignAdInsights, syncBudgetToMeta, pushCampaignToMetaHandler } from './domains/campaigns/adsController';
 import { getGoogleAdsCustomers, linkGoogleAdsCustomer, createGoogleBoost, syncGoogleBoostMetrics as syncGoogleMetrics, pauseGoogleBoost, resumeGoogleBoost, cancelGoogleBoost } from './domains/campaigns/googleAdsController';
 import { listLibrary, addToLibrary, deleteFromLibrary, listStorageItems, bulkDeleteFromLibrary, scanMediaUrl } from './domains/content/libraryController';
+import { generateAiImage, saveAiImage, discardAiImage } from './domains/content/aiImage/aiImageController';
 import { readRecentScans } from './modules/safety/scanLogger';
 import {
   listAgents, getAgent, registerAgent, certifyAgent, updateAutonomy,
@@ -984,6 +985,10 @@ const mediaWriteGuard = requireRole('ADMIN','WORKSPACE_OWNER','CAMPAIGN_MANAGER'
 const mediaDeleteGuard = requireRole('ADMIN','WORKSPACE_OWNER','CAMPAIGN_MANAGER','CREATOR','SUPERADMIN');
 app.get('/api/v1/library', authenticate, mediaReadGuard, planRateLimit('general'), scopeGuard('read:content', '*'), listLibrary);
 app.post('/api/v1/library/upload', authenticate, mediaWriteGuard, planRateLimit('general'), scopeGuard('write:content', '*'), addToLibrary);
+// Media Vault "Generate with AI" — one high-quality image per request (see aiImageController).
+app.post('/api/v1/library/ai-image/generate', authenticate, mediaWriteGuard, planRateLimit('ai'), scopeGuard('write:content', '*'), generateAiImage);
+app.post('/api/v1/library/ai-image/save', authenticate, mediaWriteGuard, planRateLimit('general'), scopeGuard('write:content', '*'), saveAiImage);
+app.post('/api/v1/library/ai-image/discard', authenticate, mediaWriteGuard, scopeGuard('write:content', '*'), discardAiImage);
 app.delete('/api/v1/library/:id', authenticate, mediaDeleteGuard, planRateLimit('general'), scopeGuard('write:content', '*'), deleteFromLibrary);
 app.get('/api/v1/monitoring/storage-items', authenticate, mediaReadGuard, scopeGuard('read:content', '*'), listStorageItems);
 app.post('/api/v1/library/bulk-delete', authenticate, mediaDeleteGuard, scopeGuard('write:content', '*'), bulkDeleteFromLibrary);

@@ -27,7 +27,7 @@ const ALLOWED_STORAGE_HOSTS: string[] = [
   ...(process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean),
 ];
 
-function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok: false; error: string } {
+export function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok: false; error: string } {
   if (!Array.isArray(urls) || urls.length === 0)
     return { ok: false, error: 'urls must be a non-empty array' };
   if (urls.length > 20)
@@ -56,7 +56,7 @@ function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok
  * Extracts the storage object path from a Supabase Storage public URL.
  * URL format: https://<project>.supabase.co/storage/v1/object/public/<bucket>/<path>
  */
-function extractStoragePath(url: string, bucket: string = 'media'): string | null {
+export function extractStoragePath(url: string, bucket: string = 'media'): string | null {
   try {
     const parsed = new URL(url);
     const prefix = `/storage/v1/object/public/${bucket}/`;
@@ -431,224 +431,246 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
       }
     }
 
-    const mediaId = uuidv4();
-
-    // Run the safety scan (pass mediaId so logs are linked)
-    const scan = await scanMediaUpload(title, validatedUrls, file_type, workspaceId, mediaId);
-
-    // Determine library status:
-    //   available     → scan passed
-    //   pending_review → video OR REQUEST_REVIEW violation (drugs/alcohol/graphic — needs human sign-off)
-    //   blocked        → BLOCK violation (explicit nudity, gore, hate symbols, self-harm)
-    const libraryStatus = scan.safe
-      ? 'available'
-      : (scan.isVideo || scan.needsReview)
-        ? 'pending_review'
-        : 'blocked';
-
-    const { file_size_bytes } = req.body;
-
-    const { data: mediaAsset, error } = await supabaseAdmin
-      .from('media_library')
-      .insert({
-        id: mediaId,
-        title,
-        urls: validatedUrls,
-        url: validatedUrls[0],
-        file_type,
-        uploader_id: userId,
-        workspace_id: workspaceId,
-        status: libraryStatus,
-        ...(file_size_bytes != null ? { file_size_bytes } : {}),
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    // Track storage usage — use real size when available, fall back to rough estimate
-    if (mediaAsset && workspaceId) {
-      const actualMb = file_size_bytes ? file_size_bytes / (1024 * 1024) : urls.length * 0.5;
-      trackUsage({ workspaceId, resourceType: 'STORAGE_MB', quantity: actualMb, costUsd: 0, unit: 'MB', referenceId: mediaId, referenceType: 'media_upload', metadata: { file_type, url_count: urls.length } });
-    }
-
-    // Determine validation status
-    const validationStatus = scan.safe
-      ? 'PASSED'
-      : scan.isVideo
-        ? 'MANUAL_CHECK_REQUIRED'
-        : 'MANUAL_CHECK_REQUIRED';
-
-    // Create a validation item in Validation Desk
-    const validationItemId = uuidv4();
-    await supabaseAdmin
-      .from('validation_items')
-      .insert({
-        id: validationItemId,
-        tenant_id: workspaceId,
-        workspace_id: workspaceId,
-        source_module: 'media_library',
-        source_entity_id: mediaId,
-        item_type: 'campaign_asset',
-        title: title,
-        content_snapshot: { copy: title, urls, file_type },
-        validation_status: validationStatus,
-        risk_level: scan.safe ? 'LOW' : 'HIGH',
-        submitted_by: userId,
-        due_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
-      });
-
-    // Always write a scan note so the Validation Desk shows what Gemini found
-    const scanNoteBody = scan.imageScanNotes.length > 0
-      ? `🤖 Automated Scan Report:\n\n${scan.imageScanNotes.join('\n\n')}`
-      : '🤖 Automated Scan: No images scanned (title-only check passed).';
-
-    try {
-      await supabaseAdmin
-        .from('validation_notes')
-        .insert({ id: uuidv4(), validation_item_id: validationItemId, note_body: scanNoteBody, created_by: 'system' });
-    } catch { /* non-blocking */ }
-
-    // If not safe — each governance side-effect runs in its own try-catch so a failure
-    // in one step never prevents the others from executing.
-    if (!scan.safe) {
-      const reviewTitle = scan.isVideo
-        ? `[VIDEO REVIEW] ${title}`
-        : scan.isAudio && scan.needsReview
-          ? `[AUDIO REVIEW] ${title}`
-          : scan.needsReview
-            ? `[NEEDS REVIEW] ${title}`
-            : `[BLOCKED] ${title}`;
-
-      // ── 1. Review Queue (most critical for UX — runs first, isolated) ────────
-      try {
-        await supabaseAdmin.from('review_items').insert({
-          id: uuidv4(),
-          tenant_id: workspaceId,
-          workspace_id: workspaceId,
-          item_type: 'campaign_asset',
-          source_module: 'media_library',
-          source_entity_id: mediaId,
-          title: reviewTitle,
-          content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason },
-          submitted_by: userId,
-          priority: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'NORMAL' : 'HIGH',
-          risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
-          status: 'PENDING_REVIEW',
-          submitted_at: new Date().toISOString(),
-        });
-        logger.info({ mediaId, title }, '[Library] review_items entry created');
-      } catch (reviewErr) {
-        logger.warn({ err: reviewErr, mediaId, title }, '[Library] Failed to create review_items entry');
-      }
-
-      // ── 2. Validation run trail ───────────────────────────────────────────────
-      try {
-        const runId = uuidv4();
-        await supabaseAdmin.from('validation_runs').insert({
-          id: runId,
-          validation_item_id: validationItemId,
-          run_by: userId,
-          run_status: 'COMPLETED',
-          result_summary: scan.isVideo ? 'Video routed to human reviewer' : scan.isAudio && scan.needsReview ? 'Audio routed to human reviewer' : 'Blocked on upload safety scan',
-          started_at: new Date().toISOString(),
-          completed_at: new Date().toISOString(),
-        });
-        await supabaseAdmin.from('validation_rule_results').insert({
-          id: uuidv4(),
-          validation_run_id: runId,
-          rule_name: scan.isVideo ? 'Video Review Policy' : scan.isAudio ? 'Audio AI Safety Scan' : 'Automated Media Safety Scan',
-          rule_category: 'policy_rules',
-          result: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'FAILED' : 'BLOCKED',
-          severity: 'HIGH',
-          explanation: scan.reason || 'Content requires review.',
-          override_eligible: scan.isVideo || (scan.isAudio && !!scan.needsReview),
-          manual_check_required: true,
-        });
-      } catch (runErr) {
-        logger.warn({ err: runErr, mediaId }, '[Library] Validation run trail failed (non-blocking)');
-      }
-
-      // ── 3. Approval Console ───────────────────────────────────────────────────
-      try {
-        await createApprovalItem({
-          tenant_id: workspaceId,
-          workspace_id: workspaceId,
-          item_type: 'CONTENT_APPROVAL',
-          source_module: 'media_library',
-          source_entity_id: mediaId,
-          title: reviewTitle,
-          submitted_by: userId,
-          risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
-        });
-      } catch (approvalErr) {
-        logger.warn({ err: approvalErr, mediaId }, '[Library] Approval item creation failed (non-blocking)');
-      }
-
-      // ── 4. Notify creator ─────────────────────────────────────────────────────
-      try {
-        const notifTitle = scan.isVideo
-          ? '📹 Video Sent for Review'
-          : scan.isAudio && scan.needsReview
-            ? '🎵 Audio Sent for Review'
-            : scan.needsReview
-              ? '🔍 Media Flagged for Review'
-              : '🚫 Media Blocked';
-        const notifBody = scan.isVideo
-          ? `Your video "${title}" has been sent to the Review Queue. A reviewer will approve or reject it before it can be published.`
-          : scan.isAudio && scan.needsReview
-            ? `Your audio file "${title}" was sent to the Review Queue: ${scan.reason}. A reviewer will check it before it appears in the library.`
-            : scan.needsReview
-              ? `Your media "${title}" was flagged for review: ${scan.reason}. A reviewer will check it before it appears in the library.`
-              : `Your media "${title}" was blocked: ${scan.reason}. It violates content policy and cannot be published.`;
-        await supabaseAdmin.from('notifications').insert({
-          id: uuidv4(),
-          user_id: userId,
-          title: notifTitle,
-          body: notifBody,
-          type: 'GOVERNANCE',
-          link: '/queue',
-          read: false,
-        });
-      } catch (notifErr) {
-        logger.warn({ err: notifErr, mediaId }, '[Library] Notification failed (non-blocking)');
-      }
-
-      // ── 5. Audit event ────────────────────────────────────────────────────────
-      try {
-        await createAuditEvent({
-          workspace_id: workspaceId,
-          tenant_id: workspaceId,
-          event_category: 'content_lifecycle',
-          event_type: scan.isVideo ? 'media.video_pending_review' : scan.isAudio && scan.needsReview ? 'media.audio_pending_review' : 'media.safety_violation',
-          event_title: scan.isVideo ? `Video Upload Pending Review: ${title}` : scan.isAudio && scan.needsReview ? `Audio Upload Pending Review: ${title}` : `Media Safety Violation: ${title}`,
-          event_summary: scan.reason || 'Content flagged by automated safety scanner and routed to review queue.',
-          actor: { actor_id: userId, actor_type: 'human' },
-          object: { object_type: 'media_asset', object_id: mediaId },
-          risk_level: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'medium' : 'high',
-          status: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'pending' : 'blocked',
-          evidence_state: 'not_preserved',
-          retention_class: 'STANDARD',
-        } as any);
-      } catch { /* non-blocking */ }
-    }
-
-    logger.info({
-      title,
-      userId,
-      mediaId,
-      status: libraryStatus,
-      isVideo: scan.isVideo,
-      isAudio: scan.isAudio,
-      safe: scan.safe,
-      reason: scan.reason,
-    }, '[Library] Asset processed');
-
+    const mediaAsset = await ingestMediaAsset({
+      title, validatedUrls, file_type, userId, workspaceId,
+      file_size_bytes: req.body.file_size_bytes,
+    });
     res.status(201).json(mediaAsset);
   } catch (error) {
     next(error);
   }
 };
+
+/**
+ * Everything that happens to a new media asset after its input is validated:
+ * safety scan, library row, storage usage, Validation Desk item + scan note and,
+ * when not safe, Review Queue / validation trail / approval / notification / audit.
+ * Shared by uploads and AI-generated images so no path can skip governance.
+ */
+export async function ingestMediaAsset(input: {
+  title: string;
+  validatedUrls: string[];
+  file_type: string;
+  userId: string;
+  workspaceId: string;
+  file_size_bytes?: number | null;
+}): Promise<any> {
+  const { title, validatedUrls, file_type, userId, workspaceId, file_size_bytes } = input;
+  const urls = validatedUrls;
+  const mediaId = uuidv4();
+
+  // Run the safety scan (pass mediaId so logs are linked)
+  const scan = await scanMediaUpload(title, validatedUrls, file_type, workspaceId, mediaId);
+
+  // Determine library status:
+  //   available     → scan passed
+  //   pending_review → video OR REQUEST_REVIEW violation (drugs/alcohol/graphic — needs human sign-off)
+  //   blocked        → BLOCK violation (explicit nudity, gore, hate symbols, self-harm)
+  const libraryStatus = scan.safe
+    ? 'available'
+    : (scan.isVideo || scan.needsReview)
+      ? 'pending_review'
+      : 'blocked';
+
+
+  const { data: mediaAsset, error } = await supabaseAdmin
+    .from('media_library')
+    .insert({
+      id: mediaId,
+      title,
+      urls: validatedUrls,
+      url: validatedUrls[0],
+      file_type,
+      uploader_id: userId,
+      workspace_id: workspaceId,
+      status: libraryStatus,
+      ...(file_size_bytes != null ? { file_size_bytes } : {}),
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Track storage usage — use real size when available, fall back to rough estimate
+  if (mediaAsset && workspaceId) {
+    const actualMb = file_size_bytes ? file_size_bytes / (1024 * 1024) : urls.length * 0.5;
+    trackUsage({ workspaceId, resourceType: 'STORAGE_MB', quantity: actualMb, costUsd: 0, unit: 'MB', referenceId: mediaId, referenceType: 'media_upload', metadata: { file_type, url_count: urls.length } });
+  }
+
+  // Determine validation status
+  const validationStatus = scan.safe
+    ? 'PASSED'
+    : scan.isVideo
+      ? 'MANUAL_CHECK_REQUIRED'
+      : 'MANUAL_CHECK_REQUIRED';
+
+  // Create a validation item in Validation Desk
+  const validationItemId = uuidv4();
+  await supabaseAdmin
+    .from('validation_items')
+    .insert({
+      id: validationItemId,
+      tenant_id: workspaceId,
+      workspace_id: workspaceId,
+      source_module: 'media_library',
+      source_entity_id: mediaId,
+      item_type: 'campaign_asset',
+      title: title,
+      content_snapshot: { copy: title, urls, file_type },
+      validation_status: validationStatus,
+      risk_level: scan.safe ? 'LOW' : 'HIGH',
+      submitted_by: userId,
+      due_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    });
+
+  // Always write a scan note so the Validation Desk shows what Gemini found
+  const scanNoteBody = scan.imageScanNotes.length > 0
+    ? `🤖 Automated Scan Report:\n\n${scan.imageScanNotes.join('\n\n')}`
+    : '🤖 Automated Scan: No images scanned (title-only check passed).';
+
+  try {
+    await supabaseAdmin
+      .from('validation_notes')
+      .insert({ id: uuidv4(), validation_item_id: validationItemId, note_body: scanNoteBody, created_by: 'system' });
+  } catch { /* non-blocking */ }
+
+  // If not safe — each governance side-effect runs in its own try-catch so a failure
+  // in one step never prevents the others from executing.
+  if (!scan.safe) {
+    const reviewTitle = scan.isVideo
+      ? `[VIDEO REVIEW] ${title}`
+      : scan.isAudio && scan.needsReview
+        ? `[AUDIO REVIEW] ${title}`
+        : scan.needsReview
+          ? `[NEEDS REVIEW] ${title}`
+          : `[BLOCKED] ${title}`;
+
+    // ── 1. Review Queue (most critical for UX — runs first, isolated) ────────
+    try {
+      await supabaseAdmin.from('review_items').insert({
+        id: uuidv4(),
+        tenant_id: workspaceId,
+        workspace_id: workspaceId,
+        item_type: 'campaign_asset',
+        source_module: 'media_library',
+        source_entity_id: mediaId,
+        title: reviewTitle,
+        content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason },
+        submitted_by: userId,
+        priority: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'NORMAL' : 'HIGH',
+        risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
+        status: 'PENDING_REVIEW',
+        submitted_at: new Date().toISOString(),
+      });
+      logger.info({ mediaId, title }, '[Library] review_items entry created');
+    } catch (reviewErr) {
+      logger.warn({ err: reviewErr, mediaId, title }, '[Library] Failed to create review_items entry');
+    }
+
+    // ── 2. Validation run trail ───────────────────────────────────────────────
+    try {
+      const runId = uuidv4();
+      await supabaseAdmin.from('validation_runs').insert({
+        id: runId,
+        validation_item_id: validationItemId,
+        run_by: userId,
+        run_status: 'COMPLETED',
+        result_summary: scan.isVideo ? 'Video routed to human reviewer' : scan.isAudio && scan.needsReview ? 'Audio routed to human reviewer' : 'Blocked on upload safety scan',
+        started_at: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
+      });
+      await supabaseAdmin.from('validation_rule_results').insert({
+        id: uuidv4(),
+        validation_run_id: runId,
+        rule_name: scan.isVideo ? 'Video Review Policy' : scan.isAudio ? 'Audio AI Safety Scan' : 'Automated Media Safety Scan',
+        rule_category: 'policy_rules',
+        result: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'FAILED' : 'BLOCKED',
+        severity: 'HIGH',
+        explanation: scan.reason || 'Content requires review.',
+        override_eligible: scan.isVideo || (scan.isAudio && !!scan.needsReview),
+        manual_check_required: true,
+      });
+    } catch (runErr) {
+      logger.warn({ err: runErr, mediaId }, '[Library] Validation run trail failed (non-blocking)');
+    }
+
+    // ── 3. Approval Console ───────────────────────────────────────────────────
+    try {
+      await createApprovalItem({
+        tenant_id: workspaceId,
+        workspace_id: workspaceId,
+        item_type: 'CONTENT_APPROVAL',
+        source_module: 'media_library',
+        source_entity_id: mediaId,
+        title: reviewTitle,
+        submitted_by: userId,
+        risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
+      });
+    } catch (approvalErr) {
+      logger.warn({ err: approvalErr, mediaId }, '[Library] Approval item creation failed (non-blocking)');
+    }
+
+    // ── 4. Notify creator ─────────────────────────────────────────────────────
+    try {
+      const notifTitle = scan.isVideo
+        ? '📹 Video Sent for Review'
+        : scan.isAudio && scan.needsReview
+          ? '🎵 Audio Sent for Review'
+          : scan.needsReview
+            ? '🔍 Media Flagged for Review'
+            : '🚫 Media Blocked';
+      const notifBody = scan.isVideo
+        ? `Your video "${title}" has been sent to the Review Queue. A reviewer will approve or reject it before it can be published.`
+        : scan.isAudio && scan.needsReview
+          ? `Your audio file "${title}" was sent to the Review Queue: ${scan.reason}. A reviewer will check it before it appears in the library.`
+          : scan.needsReview
+            ? `Your media "${title}" was flagged for review: ${scan.reason}. A reviewer will check it before it appears in the library.`
+            : `Your media "${title}" was blocked: ${scan.reason}. It violates content policy and cannot be published.`;
+      await supabaseAdmin.from('notifications').insert({
+        id: uuidv4(),
+        user_id: userId,
+        title: notifTitle,
+        body: notifBody,
+        type: 'GOVERNANCE',
+        link: '/queue',
+        read: false,
+      });
+    } catch (notifErr) {
+      logger.warn({ err: notifErr, mediaId }, '[Library] Notification failed (non-blocking)');
+    }
+
+    // ── 5. Audit event ────────────────────────────────────────────────────────
+    try {
+      await createAuditEvent({
+        workspace_id: workspaceId,
+        tenant_id: workspaceId,
+        event_category: 'content_lifecycle',
+        event_type: scan.isVideo ? 'media.video_pending_review' : scan.isAudio && scan.needsReview ? 'media.audio_pending_review' : 'media.safety_violation',
+        event_title: scan.isVideo ? `Video Upload Pending Review: ${title}` : scan.isAudio && scan.needsReview ? `Audio Upload Pending Review: ${title}` : `Media Safety Violation: ${title}`,
+        event_summary: scan.reason || 'Content flagged by automated safety scanner and routed to review queue.',
+        actor: { actor_id: userId, actor_type: 'human' },
+        object: { object_type: 'media_asset', object_id: mediaId },
+        risk_level: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'medium' : 'high',
+        status: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'pending' : 'blocked',
+        evidence_state: 'not_preserved',
+        retention_class: 'STANDARD',
+      } as any);
+    } catch { /* non-blocking */ }
+  }
+
+  logger.info({
+    title,
+    userId,
+    mediaId,
+    status: libraryStatus,
+    isVideo: scan.isVideo,
+    isAudio: scan.isAudio,
+    safe: scan.safe,
+    reason: scan.reason,
+  }, '[Library] Asset processed');
+
+  return mediaAsset;
+}
 
 /**
  * Deletes an asset from the library and its files from storage permanently.
