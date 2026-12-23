@@ -10,6 +10,8 @@ const {
   getHandoffResponse,
 } = require("./handoffService");
 const { createGuardrails } = require("./guardrails");
+const aiService = require("./aiService");
+const { buildContext, getRelevantPages } = require("./ragService");
 
 // FIXED: Point to correct knowledge.json location (root, not /data)
 const knowledgePath = path.resolve(__dirname, "..", "data", "knowledge.json");
@@ -1040,6 +1042,42 @@ function buildRuleResponse({ intent, answer, suggestions = [], route = null }) {
 }
 
 // surface: "platform" (authenticated dashboard) or "public" (PUBLIC_WEB).
+// AI fallback: when no approved rule answer matches a ZoikoVertex-related
+// question, let the LLM answer — but grounded strictly in the approved
+// knowledge base (RAG context) and bound by the Custos system prompt/guardrails.
+// Returns a reply object (source: "ai") or null when AI is unavailable/declines,
+// in which case the caller falls through to the rule-based handoff offer.
+async function tryAIReply(message, history = [], kb = knowledgeIndexes.platform) {
+  if (!(await aiService.isAIAvailable())) return null;
+
+  try {
+    const context = buildContext(message);
+    const result = await aiService.generateResponse({
+      message,
+      context,
+      conversationHistory: history,
+    });
+
+    if (!result || !result.answer || !result.answer.trim()) return null;
+
+    const pages = getRelevantPages(message) || [];
+    const route = pages[0]?.route || pages[0]?.path || null;
+
+    return {
+      answer: result.answer.trim(),
+      suggestions: kb.defaultSuggestions.slice(0, 3),
+      route,
+      intent: "ai_answer",
+      source: "ai",
+      model: result.model,
+      citations: context ? pages.slice(0, 3) : undefined,
+    };
+  } catch (err) {
+    console.error("[chatService] AI fallback failed:", err.message);
+    return null;
+  }
+}
+
 async function generateHybridReply(message, language = "en", history, sessionId, user, { surface = "platform" } = {}) {
   const isPublic = surface === "public";
   const kb = isPublic ? knowledgeIndexes.public : knowledgeIndexes.platform;
@@ -1136,7 +1174,15 @@ async function generateHybridReply(message, language = "en", history, sessionId,
     });
   }
 
-  // 5. ZoikoVertex-related but no approved answer.
+  // 4.5 ZoikoVertex-related but no approved rule answer — try the AI,
+  // grounded in the approved knowledge base, before offering a human handoff.
+  const aiReply = await tryAIReply(message, history, kb);
+  if (aiReply) {
+    if (sessionId) clearHandoffState(sessionId);
+    return aiReply;
+  }
+
+  // 5. ZoikoVertex-related but no approved answer (AI unavailable or declined).
   if (isPublic) {
     if (sessionId) clearHandoffState(sessionId);
     return {
