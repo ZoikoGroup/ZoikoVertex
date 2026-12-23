@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  HiOutlineClock,
   HiOutlineGlobeAlt,
   HiOutlineMoon,
   HiOutlineSun,
@@ -14,6 +13,20 @@ import { TiThMenu } from "react-icons/ti";
 import LangPanel, { LANGS } from "./LangPanel";
 import HistoryPanel from "../panels/HistoryPanel";
 
+// Inline speaker icons for the icon-only voice mute toggle.
+const SpeakerOnIcon = ({ className = "h-[17px] w-[17px]" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
+    <path d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6.2a8 8 0 0 1 0 11.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+const SpeakerOffIcon = ({ className = "h-[17px] w-[17px]" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
+    <path d="M17 9.5l4 5M21 9.5l-4 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
 export default function ChatHeader({
   theme,
   onToggleTheme,
@@ -26,6 +39,10 @@ export default function ChatHeader({
   onSelectSession,
   onNewChat,
   onSupportTicketClick,
+  // Voice mute toggle (icon-only) — replaces the old history/clock button.
+  muted = false,
+  onToggleMute,
+  ttsAvailable = false,
 }) {
   const isDark = theme === "dark";
   const panelRef = useRef(null);
@@ -119,13 +136,14 @@ export default function ChatHeader({
       >
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onTogglePanel("history");
-          }}
-          className={iconButton}
+          onClick={onToggleMute}
+          aria-label={muted ? "Unmute voice" : "Mute voice"}
+          aria-pressed={muted}
+          title={muted ? "Unmute spoken replies" : "Mute spoken replies"}
+          disabled={!ttsAvailable && !muted}
+          className={`${iconButton} disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          <HiOutlineClock className="h-[17px] w-[17px]" />
+          {muted ? <SpeakerOffIcon /> : <SpeakerOnIcon />}
         </button>
 
         <button type="button" onClick={onToggleTheme} className={iconButton}>

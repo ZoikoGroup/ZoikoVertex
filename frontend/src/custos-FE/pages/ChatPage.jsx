@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useStore } from "../store/useStore";
+import { useVoice, regionFromUser } from "../hooks/useVoice";
 import {
   endChatSession,
   fetchHistory,
@@ -316,6 +317,56 @@ export default function ChatPage() {
     ],
   );
 
+  // ── Voice I/O (browser Web Speech API only) ──
+  const voiceRegion = useMemo(() => regionFromUser(user), [user]);
+
+  // When the user pauses speaking, drop the transcript INTO the text area
+  // (appending to anything already typed). The user reviews it and submits.
+  const handleVoiceTranscript = useCallback((text) => {
+    setInput((prev) => (prev && prev.trim() ? `${prev.trim()} ` : "") + text);
+  }, []);
+
+  const {
+    speechSupported,
+    isListening,
+    status: voiceStatus,
+    toggleListening,
+    ttsAvailable,
+    muted,
+    toggleMute,
+    speak,
+  } = useVoice({ onResult: handleVoiceTranscript, region: voiceRegion });
+
+  const handleToggleMute = useCallback(() => {
+    const nowMuted = toggleMute();
+    toast(nowMuted ? "🔇 Voice muted" : "🔊 Voice on", { duration: 2200 });
+  }, [toggleMute]);
+
+  // Speak every NEW bot reply. latestBotId is set only when a fresh reply/handoff
+  // arrives (and reset to null on history load / session switch), so loaded
+  // history is never read aloud.
+  const lastSpokenBotIdRef = useRef(null);
+  useEffect(() => {
+    if (!latestBotId || latestBotId === lastSpokenBotIdRef.current) return;
+    const msg = messages.find((m) => m.id === latestBotId);
+    if (msg && msg.role === "assistant") {
+      lastSpokenBotIdRef.current = latestBotId;
+      speak(msg.content);
+    }
+  }, [latestBotId, messages, speak]);
+
+  // Speak the welcome greeting whenever a new one appears (initial load, cleared
+  // chat, new conversation). Guarded per-id so it is never repeated.
+  const spokenWelcomeRef = useRef(new Set());
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+    if (!String(last.id).startsWith("welcome-")) return;
+    if (spokenWelcomeRef.current.has(last.id)) return;
+    spokenWelcomeRef.current.add(last.id);
+    speak(last.content);
+  }, [messages, speak]);
+
   const refreshSessions = useCallback(async () => {
     if (!user?.email) return;
     const response = await fetchUserSessions();
@@ -402,6 +453,9 @@ export default function ChatPage() {
           onSelectSession={handleSelectSession}
           onNewChat={handleNewChat}
           onSupportTicketClick={handleSupportTicketClick}
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          ttsAvailable={ttsAvailable}
         />
 
         <div
@@ -434,6 +488,13 @@ export default function ChatPage() {
           attachedFile={attachedFile}
           onFileSelect={handleFileSelect}
           onFileRemove={handleFileRemove}
+          speechSupported={speechSupported}
+          isListening={isListening}
+          voiceStatus={voiceStatus}
+          onMicToggle={toggleListening}
+          ttsAvailable={ttsAvailable}
+          muted={muted}
+          onToggleMute={handleToggleMute}
         />
       </div>
     </div>
