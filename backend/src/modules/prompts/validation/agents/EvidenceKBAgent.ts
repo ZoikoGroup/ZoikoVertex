@@ -35,7 +35,7 @@ export class EvidenceKBAgent implements ValidationAgent {
 
   async run(post: PostInput): Promise<AgentFinding> {
     const claimText = `${post.heading || ''} ${post.description || ''} ${post.content || ''}`.trim();
-    const matches = await this.lookupKnowledgeBase(claimText, post.workspaceId);
+    const { matches, unapprovedTitles, verified } = await this.lookupKnowledgeBase(claimText, post.workspaceId);
 
     if (matches.length > 0) {
       return {
@@ -47,20 +47,32 @@ export class EvidenceKBAgent implements ValidationAgent {
         reason: `Supporting evidence found in Knowledge Base (${matches.length} source(s)).`,
         categories: { factual_claim: true },
         evidence: matches,
-        details: { kbStatus: 'Evidence found' },
+        // kbVerified: the semantic check confirmed SUPPORT (false = keyword
+        // fallback while Groq was unavailable).
+        details: { kbStatus: 'Evidence found', kbVerified: verified },
       };
     }
 
+    // A source that matches the claim exists but nobody has approved it yet —
+    // say so, so the user knows approving it is what lets the KB count.
+    const pending = unapprovedTitles.length
+      ? `Matching Knowledge Base source not approved yet: ${unapprovedTitles.slice(0, 3).join(', ')}`
+      : '';
     return {
       agentKey: this.key,
       label: this.label,
       artifact: this.artifact,
       verdict: 'REVIEW',
       score: 55,
-      reason: 'No approved Knowledge Base source supports this claim. Manual review required.',
+      reason: pending
+        ? `${pending}. Approve it to use it as evidence. Manual review required.`
+        : 'No approved Knowledge Base source supports this claim. Manual review required.',
       categories: { factual_claim: true },
       evidence: [],
-      details: { kbStatus: 'No evidence found' },
+      details: {
+        kbStatus: pending || 'No evidence found',
+        ...(unapprovedTitles.length ? { unapprovedSources: unapprovedTitles } : {}),
+      },
     };
   }
 
@@ -68,11 +80,16 @@ export class EvidenceKBAgent implements ValidationAgent {
    * Look up the Knowledge Base for sources that genuinely SUPPORT the claim.
    * Word-overlap pre-filter → Groq semantic entailment. Fails safe to [] (no
    * evidence) whenever Groq is unavailable, so the claim is routed to review.
+   *
+   * Also returns `unapprovedTitles`: sources awaiting approval (ACTIVE /
+   * REVIEW_REQUIRED) that share claim words with the post. They are never
+   * evidence; they only explain why the KB did not help.
    */
   private async lookupKnowledgeBase(
     content: string,
     workspaceId: string,
-  ): Promise<KnowledgeMatch[]> {
+  ): Promise<{ matches: KnowledgeMatch[]; unapprovedTitles: string[]; verified: boolean }> {
+    const none = { matches: [] as KnowledgeMatch[], unapprovedTitles: [] as string[], verified: false };
     try {
       const { data: allSources } = await supabaseAdmin
         .from('knowledge_sources')
@@ -81,10 +98,11 @@ export class EvidenceKBAgent implements ValidationAgent {
         .limit(50);
 
       const USABLE_STATUSES = ['APPROVED'];
-      const sources = (allSources || []).filter((s: any) =>
-        USABLE_STATUSES.includes(String(s.status || '').toUpperCase()),
-      );
-      if (sources.length === 0) return [];
+      const AWAITING_APPROVAL = ['ACTIVE', 'REVIEW_REQUIRED'];
+      const statusOf = (s: any) => String(s.status || '').toUpperCase();
+      const sources = (allSources || []).filter((s: any) => USABLE_STATUSES.includes(statusOf(s)));
+      const awaiting = (allSources || []).filter((s: any) => AWAITING_APPROVAL.includes(statusOf(s)));
+      if (sources.length === 0 && awaiting.length === 0) return none;
 
       // Use only true function words as stopwords — NOT business/content words like
       // "best", "company", "world" which are meaningful for KB evidence matching.
@@ -108,6 +126,17 @@ export class EvidenceKBAgent implements ValidationAgent {
         ),
       ];
 
+      // Sources awaiting approval that clearly share the claim's words (at
+      // least two, or every word of a short claim). Word overlap only — no
+      // Groq call, since they cannot count as evidence anyway.
+      const minShared = Math.min(2, contentWords.length);
+      const unapprovedTitles = minShared === 0 ? [] : awaiting
+        .filter((src: any) => {
+          const srcText = ((src.content || '') + ' ' + (src.title || '')).toLowerCase();
+          return contentWords.filter((w) => srcText.includes(w)).length >= minShared;
+        })
+        .map((src: any) => String(src.title || 'Untitled'));
+
       // ── Stage 1: cheap word-overlap PRE-FILTER ───────────────────────
       const candidates: Array<{ src: any; match: KnowledgeMatch }> = [];
       for (const src of sources) {
@@ -129,7 +158,7 @@ export class EvidenceKBAgent implements ValidationAgent {
           });
         }
       }
-      if (candidates.length === 0) return [];
+      if (candidates.length === 0) return { matches: [], unapprovedTitles, verified: false };
 
       // ── Stage 2: Groq semantic ENTAILMENT verification ───────────────
       const verdicts = await verifyEvidence(
@@ -149,15 +178,21 @@ export class EvidenceKBAgent implements ValidationAgent {
           { candidateCount: candidates.length },
           '[evidence-kb-agent] semantic verification unavailable — using word-overlap fallback',
         );
-        return candidates.map((c) => c.match);
+        // verified: false — keyword overlap is not proof, so it must never lower
+        // the risk of a high-risk claim (see the orchestrator's KB-backed rule).
+        return { matches: candidates.map((c) => c.match), unapprovedTitles, verified: false };
       }
 
-      return candidates
-        .filter((c) => verdicts.get(c.src.id)?.relation === 'SUPPORT')
-        .map((c) => c.match);
+      return {
+        matches: candidates
+          .filter((c) => verdicts.get(c.src.id)?.relation === 'SUPPORT')
+          .map((c) => c.match),
+        unapprovedTitles,
+        verified: true,
+      };
     } catch (err) {
       logger.warn({ err }, '[evidence-kb-agent] KB lookup failed');
-      return [];
+      return none;
     }
   }
 }

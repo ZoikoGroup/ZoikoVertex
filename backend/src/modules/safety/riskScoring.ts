@@ -74,3 +74,27 @@ export function aggregateMatches(
 
   return { categoryScores, overallRisk, severity, verdict };
 }
+
+// Categories whose risk an approved Knowledge Base source can answer. A claim
+// ("X cures Y", "clinically proven") can be backed by documented evidence;
+// violence, hate, sexual content, self-harm, data leaks, prompt injection and
+// generic platform-unsafe content never can.
+const KB_OVERRIDABLE_CATEGORIES: ReadonlySet<SafetyCategory> = new Set<SafetyCategory>([
+  "regulated_claims",
+]);
+
+/**
+ * True when every category that reaches the review threshold (weighted, the
+ * same way overallRisk is computed) is one an approved KB source can justify.
+ * A moderation result with no category at that level is trivially overridable.
+ */
+export function isKbOverridable(
+  categoryScores: Partial<Record<SafetyCategory, number>> | undefined,
+  thresholds: { review: number; block: number } = DEFAULT_THRESHOLDS,
+): boolean {
+  for (const [cat, score] of Object.entries(categoryScores || {}) as [SafetyCategory, number][]) {
+    const weighted = (score || 0) * (CATEGORY_WEIGHTS[cat] ?? 1);
+    if (weighted >= thresholds.review && !KB_OVERRIDABLE_CATEGORIES.has(cat)) return false;
+  }
+  return true;
+}

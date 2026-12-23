@@ -69,6 +69,15 @@ export interface OrchestrationOutcome {
   // (PostGovernanceService / Workflows) special-case an Approval-Rules block —
   // the customer's own keyword rule — and NOT attach a governed prompt to it.
   blockingAgentKey?: AgentKey;
+  // True when a high-risk claim is backed by an approved Knowledge Base source.
+  // Callers use it to stop the safety backstop's regulated-claim score from
+  // pushing the risk back up (see isKbOverridable in safety/riskScoring).
+  kbBacked?: boolean;
+}
+
+/** Policy Check flagged a regulated high-risk domain (medical, legal, …). */
+function isPolicyHighRisk(f: AgentFinding | undefined): boolean {
+  return !!f && !f.skipped && f.verdict === 'REVIEW' && f.details?.kind === 'high_risk';
 }
 
 /** Build a normalized PostInput from loosely-typed publish payloads. */
@@ -162,7 +171,11 @@ export async function runPostValidation(
       // so we no longer skip the KB check for an image-blocked post even if its
       // caption wasn't detected as a formal "claim".
       const imageBlocked = image?.verdict === 'BLOCK' && !image.skipped;
-      if (!general?.details?.hasClaim && !imageBlocked) {
+      // A regulated high-risk statement ("X is a cure for cancer") is a claim
+      // too, even when it uses none of the General Content claim words. Check
+      // the KB for it so approved evidence can lower the risk.
+      const policyHighRisk = isPolicyHighRisk(findings.find((f) => f.agentKey === 'policy_check'));
+      if (!general?.details?.hasClaim && !imageBlocked && !policyHighRisk) {
         findings.push({
           agentKey: 'evidence_kb',
           label: agent.label,
@@ -207,7 +220,9 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
   const approval = byKey('approval_rules');
   const evidence = byKey('evidence_kb');
 
-  const hasClaim = Boolean(general?.details?.hasClaim);
+  // A high-risk Policy REVIEW counts as a claim: it is what sent the post to
+  // the Evidence / KB Agent.
+  const hasClaim = Boolean(general?.details?.hasClaim) || isPolicyHighRisk(policy);
   const evidenceRan = !!evidence && !evidence.skipped;
   const kbMatches = evidence?.evidence || [];
   // Reflect the KB result whenever the Evidence agent actually ran — which now
@@ -279,6 +294,31 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
 
   // ── REVIEW: any agent asked for review ────────────────────────────────
   if (realReviews.length > 0) {
+    // ── KB-backed high-risk claim ──────────────────────────────────────
+    // The only review is Policy Check's regulated-domain flag, and an approved
+    // Knowledge Base source SUPPORTS the claim. The evidence lowers the risk to
+    // Medium, but a human still signs off — the post is never auto-published.
+    // Only semantically verified SUPPORT counts: a keyword-overlap fallback
+    // (Groq unavailable) is not proof for a regulated claim.
+    const onlyPolicyHighRisk = realReviews.every(
+      (r) => r.agentKey === 'policy_check' && isPolicyHighRisk(r),
+    );
+    const kbVerified = evidence?.details?.kbVerified === true;
+    if (onlyPolicyHighRisk && evidenceRan && kbVerified && kbMatches.length > 0) {
+      const titles = kbMatches.map((m) => m.title).filter(Boolean).join(', ');
+      return {
+        decision: 'REVIEW',
+        possibilityKey: 'FACTUAL_CLAIM_KB_FOUND',
+        reason:
+          `High-risk claim supported by approved Knowledge Base evidence${titles ? ` (${titles})` : ''}` +
+          ' — human review required.',
+        risk: { level: 'Medium', score: 40, categories },
+        knowledge,
+        findings,
+        kbBacked: true,
+      };
+    }
+
     const isHighRisk =
       (policy?.verdict === 'REVIEW' && policy.details?.kind === 'high_risk') ||
       image?.verdict === 'REVIEW';

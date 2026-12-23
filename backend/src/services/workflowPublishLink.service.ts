@@ -15,6 +15,8 @@ import { moderate } from '../modules/safety/moderationService';
 import { PostGovernanceService } from '../modules/prompts/PostGovernanceService';
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
 import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
+import { isKbOverridable } from '../modules/safety/riskScoring';
+import type { SafetyCategory } from '../modules/safety/types';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
 
@@ -57,9 +59,15 @@ async function runAgentChecks(
     const disabledAgents = await loadDisabledAgentKeys(workspaceId);
 
     // 1. Safety moderation (existing)
-    const m: { verdict: PublishCheck['verdict']; overallRisk?: number; severity: string; matches?: any[] } =
+    const m: {
+      verdict: PublishCheck['verdict'];
+      overallRisk?: number;
+      severity: string;
+      matches?: any[];
+      categoryScores?: Partial<Record<SafetyCategory, number>>;
+    } =
       disabledAgents.has('policy_check')
-        ? { verdict: 'safe', overallRisk: 0, severity: 'none', matches: [] }
+        ? { verdict: 'safe', overallRisk: 0, severity: 'none', matches: [], categoryScores: {} }
         : await moderate({ content, subjectId: postId, workspaceId, platform });
     const seen = new Set<string>();
     const flags = (m.matches || [])
@@ -87,7 +95,15 @@ async function runAgentChecks(
     let severity = m.severity;
 
     if (governanceResult) {
-      if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
+      if (governanceResult.kb_backed && isKbOverridable(m.categoryScores)) {
+        // A high-risk claim backed by an approved Knowledge Base source. The
+        // backstop's only concern is the claim itself (regulated_claims), which
+        // the evidence answers — use the chain's Medium risk and send the post
+        // to human review instead of blocking it on the raw claim score.
+        verdict = 'review';
+        severity = 'medium';
+        risk = governanceResult.risk.score;
+      } else if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
         verdict = 'block';
         severity = 'high';
         risk = Math.max(risk, 90);
