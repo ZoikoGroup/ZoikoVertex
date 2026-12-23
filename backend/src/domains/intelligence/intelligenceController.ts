@@ -11,6 +11,8 @@ import { supabaseAdmin } from '../../shared/supabase';
 import { evaluatePayloadAgainstPolicies } from '../governance/policyController';
 import { trackUsage } from '../monitoring/usageController';
 import { extractJsonObject, AiJsonError } from './groqJson';
+import { rulesPromptLines, CaptionItem } from './platformRules';
+import { applyCaptionRules, RepairFn } from './captionCompliance';
 import { aiChat, aiCandidates, visionMessage, primaryModel, AiUnavailableError } from '../../shared/ai/aiRouter';
 
 const STYLE_RULES: Record<string, string> = {
@@ -108,6 +110,7 @@ export const analyzeImage = async (req: AuthRequest, res: Response, next: NextFu
 };
 
 export const generateContent = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const startedAt = Date.now();
   try {
     const { topic, contentType, platforms, length, tone, useEmojis, styleMode, imageBase64 } = req.body;
     const userId = req.user?.id;
@@ -240,12 +243,8 @@ ${blocks.join('\n\n')}
       knowledgeContextBlock,
       '',
       'PLATFORM GOVERNANCE & CONSTRAINTS (2026 STANDARDS):',
-      '- Instagram: 3-5 hashtags. Length: 125-300 chars.',
-      '- X (Twitter): 1-2 hashtags. Length: 70-120 chars.',
-      '- Threads: 0-1 topic tag. Length: 100-300 chars.',
-      '- LinkedIn: 3-5 hashtags. Length: 150-400 chars.',
-      '- Facebook: 1-3 hashtags. Length: 40-120 chars.',
-      '- Pinterest: 0-3 hashtags. Length: 100-200 chars with keywords.',
+      // Generated from the same table the server enforces (platformRules.ts).
+      ...rulesPromptLines(),
       '',
       'WRITING RULES:',
       '1. MANDATORY: Every platform in TARGETED_PLATFORMS MUST have a unique caption. NO REPEATS.',
@@ -362,13 +361,47 @@ ${blocks.join('\n\n')}
     }
     // ────────────────────────────────────────────────────────────────────────
 
-    const universalCaption = parsed.universal?.caption || "";
-    const universalHashtags = (parsed.universal?.hashtags || []).join(' ');
+    // ─── Platform rules: enforced in code for every model ────────────────────
+    // Automatic fixes → one AI rewrite of only the failing platforms (if time
+    // allows) → guaranteed final step. Nothing outside the limits is returned.
+    const targetPlatforms: string[] = Array.isArray(platforms) ? platforms.map(String) : [];
+    const repair: RepairFn = async (failing) => {
+      // Requests sit behind Cloudflare (100 s): only rewrite if there is time left.
+      const remaining = 80_000 - (Date.now() - startedAt);
+      if (remaining < 8_000) return null;
+      const lines = failing.map(f =>
+        `- ${f.rule.name}: caption ${f.rule.minChars}-${f.rule.maxChars} characters (hashtags not counted), ${f.rule.minTags}-${f.rule.maxTags} hashtags. Problem: ${f.problems.join("; ")}. Current caption: ${JSON.stringify(f.current.caption)}`);
+      const r = await aiChat({
+        role: 'text', label: 'caption_repair', json: true, temperature: 0.4,
+        budgetMs: Math.min(25_000, remaining),
+        messages: [
+          { role: 'system', content: [
+            'You fix social media captions so they meet exact platform rules.',
+            'Rewrite ONLY the platforms listed. Keep the meaning, tone and language of the current caption.',
+            'Count characters carefully. Never put hashtags inside the caption; list them in "hashtags".',
+            'Respond as JSON: {"platforms": {"<Platform>": {"caption": "string", "hashtags": ["string"]}}}',
+          ].join('\n') },
+          { role: 'user', content: [`TOPIC: ${JSON.stringify(String(topic ?? ''))}`, `TONE: ${JSON.stringify(String(tone ?? ''))}`, `EMOJIS: ${useEmojis ? 'Enabled' : 'Disabled'}`, 'PLATFORMS TO FIX:', ...lines].join('\n') },
+        ],
+      });
+      const fixed = (r.json ?? extractJsonObject(r.content)) as { platforms?: Record<string, Partial<CaptionItem>> } | null;
+      return fixed?.platforms ?? null;
+    };
+    const compliant = await applyCaptionRules(
+      { universal: parsed.universal, platforms: parsed.platforms },
+      { platforms: targetPlatforms, topic: String(topic ?? ''), category: contentType ? String(contentType) : undefined, emojis: !!useEmojis, repair },
+    );
+    if (Object.keys(compliant.report.fixed).length || compliant.report.rewritten.length || compliant.report.finalized.length) {
+      logger.info({ report: compliant.report, model: captionCap.model }, '[Captions] Platform rules applied');
+    }
+
+    const universalCaption = compliant.universal.caption;
+    const universalHashtags = compliant.universal.hashtags.join(' ');
 
     res.status(200).json({
       success: true,
       description: universalCaption + '\n\n' + universalHashtags,
-      platform_content: parsed.platforms,
+      platform_content: compliant.platforms,
       suggestedTimes: formatTimes(parsed.scheduling?.suggested_times || []),
       metadata: {
         target_audience: parsed.analysis?.target_audience || "General",

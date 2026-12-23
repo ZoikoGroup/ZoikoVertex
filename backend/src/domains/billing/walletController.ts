@@ -954,6 +954,12 @@ export const createSetupCheckout = async (req: AuthRequest, res: Response, _next
     const session = await stripeClient.checkout.sessions.create(sessionParams as any);
     return res.json({ success: true, data: { url: session.url } });
   } catch (err: unknown) {
+    // An expired / revoked / wrong STRIPE_SECRET_KEY is a configuration fault, not
+    // a user error: log it loudly for ops, show users a clear message.
+    if ((err as { type?: string })?.type === 'StripeAuthenticationError') {
+      logger.error({ code: (err as { code?: string }).code }, '[Billing] Stripe rejected STRIPE_SECRET_KEY (expired or invalid) — rotate it in the server env');
+      return res.status(503).json({ error: 'Card payments are temporarily unavailable. Please try again later or contact support.' });
+    }
     logger.error({ err: err instanceof Error ? err.message : err }, '[Billing] createSetupCheckout failed');
     return res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to create card setup session' });
   }

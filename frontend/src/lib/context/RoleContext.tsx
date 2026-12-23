@@ -105,6 +105,9 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isBackendOffline, setIsBackendOffline] = useState(false);
   const workspaceIdRef = useRef<string | null>(null);
+  // The user the current role state belongs to. Supabase fires SIGNED_IN again
+  // when a tab regains focus (session re-check), not only on a real sign-in.
+  const userIdRef = useRef<string | null>(sessionUserIdSync() || null);
   // Generation counter — incremented on every new fetch. Stale in-flight fetches
   // (e.g. from a previous user's session) are discarded when they resolve.
   const fetchGenRef = useRef(0);
@@ -156,6 +159,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      userIdRef.current = user.id;
       const result = await api.get("/api/v1/user/context");
 
       // Discard if a newer fetch has started (e.g. the previous user's TOKEN_REFRESHED
@@ -227,8 +231,14 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
     if (!isSupabaseReady) return;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user?.id && session.user.id === userIdRef.current) {
+        // Same user — e.g. the tab regained focus and Supabase re-checked the
+        // session. Refresh quietly: resetting here showed the loading skeleton,
+        // which unmounted the page and wiped anything the user was typing.
+        if (!readCache()) fetchUserRole(true);
+      } else if (event === 'SIGNED_IN') {
+        userIdRef.current = session?.user?.id ?? null;
         // Reset ALL state before fetching so stale role UI never flashes for a
         // different user. Show loading spinner until the new session resolves.
         clearCache();
@@ -247,6 +257,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         const cached = readCache();
         if (!cached) fetchUserRole(true);
       } else if (event === 'SIGNED_OUT') {
+        userIdRef.current = null;
         setRole(null);
         setOrgStatus(null);
         setWorkspaceStatus(null);
