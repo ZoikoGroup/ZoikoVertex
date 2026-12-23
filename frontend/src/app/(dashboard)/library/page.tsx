@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import {
   Search, Filter, Image as ImageIcon, Video as VideoIcon,
   ExternalLink, Send, Trash2, Loader2, User, Calendar, Eye, X,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Sparkles
 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,10 @@ import { formatDateTime } from "@/lib/utils";
 import { api } from "@/lib/api";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 import { MediaPreview } from "@/components/MediaPreview";
+import AiImageModal from "@/components/library/AiImageModal";
+
+/** AI-generated images are stored under library/ai/ (see backend aiImageController). */
+const isAiGenerated = (url?: string) => !!url && url.includes("/library/ai/");
 
 interface LibraryAsset {
   id: string;
@@ -48,6 +52,7 @@ export default function MediaLibraryPage() {
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
 
   useEffect(() => {
     const fetchUserContext = async () => {
@@ -205,6 +210,14 @@ export default function MediaLibraryPage() {
           <p className="text-[var(--foreground-muted)]">Browse and pick assets uploaded by Creators to start publishing.</p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-3">
+        <button
+          onClick={() => setAiOpen(true)}
+          className="bg-info-text/15 hover:bg-info-text/25 border border-info-border/40 text-[var(--foreground)] px-6 py-3 rounded-2xl font-medium transition-all flex items-center gap-2"
+        >
+          <Sparkles className="w-5 h-5 text-info-text" />
+          Generate with AI
+        </button>
         <button
           onClick={() => router.push('/library/upload')}
           className="bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] px-6 py-3 rounded-2xl font-medium transition-all flex items-center gap-2"
@@ -212,7 +225,17 @@ export default function MediaLibraryPage() {
           <ImageIcon className="w-5 h-5" />
           Add New Media
         </button>
+        </div>
       </div>
+
+      <AiImageModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onSaved={(msg) => { setNotice(msg); fetchLibrary(); }}
+        references={assets
+          .filter((a) => !a.file_type?.startsWith('video'))
+          .map((a) => ({ url: (a.urls?.length ? a.urls[0] : a.url), title: a.title }))}
+      />
 
       {/* Search & Filter Bar */}
       <div className="flex flex-col md:flex-row gap-4 mb-8">
@@ -347,6 +370,11 @@ export default function MediaLibraryPage() {
                           className="absolute inset-0 w-full h-full group-hover:scale-110 transition-transform duration-500"
                           fit="cover"
                         />
+                      )}
+                      {isAiGenerated(primary) && (
+                        <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 z-10">
+                          <Sparkles className="w-3 h-3" /> AI-generated
+                        </div>
                       )}
                       {allUrls.length > 1 && (
                         <div className={`absolute top-3 ${canDelete(asset) ? 'left-14' : 'left-3'} bg-black/70 backdrop-blur-sm text-foreground text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1`}>
