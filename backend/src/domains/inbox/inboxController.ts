@@ -8,6 +8,7 @@ import { env } from '../../config/env';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
 import { classifyMessage } from './inboxClassifier';
 import { syncLinkedInComments } from '../channels/linkedinCommunityController';
+import { createComment } from '../channels/linkedinApi';
 import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
 
 export interface AutoReplyRule {
@@ -656,29 +657,18 @@ export const createReply = async (req: AuthRequest, res: Response, next: NextFun
             numericCommentId = parseInt(commentId, 10);
           }
 
-          // Try REST first — Community Management API product is now added to app.
-          // REST uses the full comment URN as "object" for nested replies.
-          const restObjectUrn = commentId.startsWith('urn:li:comment:') ? commentId : postUrn;
-          const restRes = await fetch('https://api.linkedin.com/rest/comments', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${liAccount.access_token}`,
-              'LinkedIn-Version': '202406',
-              'X-Restli-Protocol-Version': '2.0.0',
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              actor:   liAccount.account_handle,
-              object:  restObjectUrn,
-              message: { text: reply_body },
-            }),
-          });
+          // Versioned REST (Community Management API): reply nested under the comment when we have its URN.
+          const restRes = await createComment({
+            orgUrn: liAccount.account_handle,
+            postUrn,
+            text: reply_body,
+            parentCommentUrn: commentId.startsWith('urn:li:comment:') ? commentId : undefined,
+          }, liAccount.access_token);
 
-          if (restRes.ok || restRes.status === 201) {
+          if (restRes.ok) {
             replyStatus = 'sent';
           } else {
-            const restErr = await restRes.text().catch(() => '');
-            console.warn(`[Inbox] LinkedIn REST reply failed (${restRes.status}), trying v2 fallback: ${restErr}`);
+            console.warn(`[Inbox] LinkedIn REST reply failed (${restRes.error.status}), trying v2 fallback: ${restRes.error.message}`);
 
             // v2 fallback — uses parentComment field for nested reply instead of "object" URN
             const v2Body: Record<string, unknown> = {
