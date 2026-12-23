@@ -269,6 +269,9 @@ export default function KnowledgeBasePage() {
   const [sources, setSources] = useState<KBSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  // Which source action is running, so only the clicked button shows a spinner
+  // (Approve and Block share the same busy source id).
+  const [busyAction, setBusyAction] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
@@ -568,6 +571,7 @@ export default function KnowledgeBasePage() {
     reason?: string,
   ) => {
     setBusy(source.id);
+    setBusyAction(action);
     try {
       switch (action) {
         case "approve":
@@ -602,6 +606,7 @@ export default function KnowledgeBasePage() {
       flash("err", `Could not ${action} the source.`);
     } finally {
       setBusy(null);
+      setBusyAction(null);
     }
   };
 
@@ -1025,23 +1030,32 @@ export default function KnowledgeBasePage() {
                       <ArrowLeftRight className="w-3.5 h-3.5" /> Transfer
                     </button>
                   ))}
-                {isApprover && (
-                  <>
-                    {!isApproved(selectedSource) && !isBlocked(selectedSource) && (
-                      <ActionBtn tone="emerald" label="Approve" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => runSourceAction(selectedSource, "approve")} />
-                    )}
-                    {isApproved(selectedSource) && (
-                      <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30 bg-emerald-500/10">
-                        <ShieldCheck className="w-3.5 h-3.5" /> Approved
-                      </span>
-                    )}
-                    {isBlocked(selectedSource) ? (
-                      <ActionBtn tone="emerald" label="Unblock" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => runSourceAction(selectedSource, "activate")} />
-                    ) : (
-                      <ActionBtn tone="rose" label="Block" icon={<Ban className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => confirmBlock(selectedSource)} />
-                    )}
-                  </>
-                )}
+                {isApprover && (() => {
+                  // Only the clicked button spins; the others are just disabled
+                  // while that request runs.
+                  const sourceBusy = busy === selectedSource.id;
+                  const spinning = (action: string) => sourceBusy && busyAction === action;
+                  const approved = isApproved(selectedSource);
+                  return (
+                    <>
+                      {!approved && !isBlocked(selectedSource) && (
+                        <ActionBtn tone="emerald" label="Approve" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("approve")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "approve")} />
+                      )}
+                      {approved && (
+                        // A status, not a button: pill shape, no hover, default cursor.
+                        <span title="Approved — agents may use and cite this source" className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Approved
+                        </span>
+                      )}
+                      {isBlocked(selectedSource) ? (
+                        <ActionBtn tone="emerald" label="Unblock" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("activate")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "activate")} />
+                      ) : (
+                        // Once approved, Block is a secondary action: outline, not solid red.
+                        <ActionBtn tone="rose" variant={approved ? "outline" : "solid"} label="Block" icon={<Ban className="w-3.5 h-3.5" />} busy={spinning("block")} disabled={sourceBusy} onClick={() => confirmBlock(selectedSource)} />
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             )}
 
@@ -1451,10 +1465,13 @@ function IconBtn({ children, title, onClick, danger }: { children: React.ReactNo
   );
 }
 
-function ActionBtn({ tone, label, icon, onClick, busy, disabled }: { tone: "emerald" | "amber" | "rose" | "zinc"; label: string; icon: React.ReactNode; onClick: () => void; busy?: boolean; disabled?: boolean }) {
-  const tones = { emerald: "bg-emerald-600 hover:bg-emerald-500", amber: "bg-amber-600 hover:bg-amber-500", rose: "bg-rose-600 hover:bg-rose-500", zinc: "bg-zinc-600 hover:bg-zinc-500" };
+function ActionBtn({ tone, label, icon, onClick, busy, disabled, variant = "solid" }: { tone: "emerald" | "amber" | "rose" | "zinc"; label: string; icon: React.ReactNode; onClick: () => void; busy?: boolean; disabled?: boolean; variant?: "solid" | "outline" }) {
+  const solid = { emerald: "bg-emerald-600 hover:bg-emerald-500 text-white", amber: "bg-amber-600 hover:bg-amber-500 text-white", rose: "bg-rose-600 hover:bg-rose-500 text-white", zinc: "bg-zinc-600 hover:bg-zinc-500 text-white" };
+  // Outline: secondary actions next to a status (e.g. Block on an approved source).
+  const outline = { emerald: "border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10", amber: "border border-amber-500/40 text-amber-400 hover:bg-amber-500/10", rose: "border border-rose-500/40 text-rose-400 hover:bg-rose-500/10", zinc: "border border-zinc-500/40 text-zinc-300 hover:bg-zinc-500/10" };
+  const tones = variant === "outline" ? outline : solid;
   return (
-    <button onClick={onClick} disabled={busy || disabled} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition disabled:opacity-40 disabled:cursor-not-allowed ${tones[tone]}`}>
+    <button onClick={onClick} disabled={busy || disabled} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed ${tones[tone]}`}>
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : icon}
       {label}
     </button>
