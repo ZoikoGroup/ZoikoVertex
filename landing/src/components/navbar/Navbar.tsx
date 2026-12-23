@@ -3,6 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
+import {
+  ChevronDown,
+  CircleCheck,
+  Globe,
+  Headphones,
+  LayoutGrid,
+  Menu,
+  Search,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+
+type MenuItem = { label: string; desc: string; href: string };
 
 const PLATFORM_ITEMS = [
   {
@@ -106,7 +119,7 @@ const SOLUTION_ITEMS = [
   },
 ];
 
-const ABOUT_ITEMS = [
+const COMPANY_ITEMS = [
   {
     label: "About\nZoikoVertex",
     desc: "Our mission\nand product story",
@@ -132,194 +145,220 @@ const ABOUT_ITEMS = [
     desc: "News, coverage,\nand press resources",
     href: "/press",
   },
+  {
+    label: "Careers",
+    desc: "Join the team\nbuilding governed AI",
+    href: "/careers",
+  },
+  {
+    label: "Partnerships",
+    desc: "Work with\nZoikoVertex",
+    href: "/partnerships",
+  },
+  {
+    label: "Contact Sales",
+    desc: "Talk to\nour team",
+    href: "/contact-sales",
+  },
 ];
 
-const NAV_ITEMS = [
-  { label: "Platform", hasDropdown: true, href: "/platform" },
-  { label: "AI Agents", hasDropdown: false, href: "/ai-agents" },
-  { label: "Solutions", hasDropdown: true, href: "/solution" },
-  { label: "Resources", hasDropdown: false, href: "/resources-hub" },
-  { label: "Blog", hasDropdown: false, href: "/blog" },
-  { label: "About Us", hasDropdown: true, href: "/about" },
-  { label: "Pricing", hasDropdown: false, href: "/pricing" },
+const AGENT_ITEMS: MenuItem[] = [
+  { label: "Overview", desc: "Meet the governed\nAI agents", href: "/ai-agents" },
+  {
+    label: "Agentic\nArchitecture",
+    desc: "How agents run\nwithin policy",
+    href: "/agentic-architecture",
+  },
+  {
+    label: "AI Workflow\nOrchestration",
+    desc: "Cross-channel\nexecution control",
+    href: "/ai-workflow-orchestration",
+  },
+  {
+    label: "Responsible AI",
+    desc: "Human oversight\nand safeguards",
+    href: "/responsible-ai",
+  },
 ];
 
-function IconBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        width: 30,
-        height: 30,
-        borderRadius: 7,
-        background: "rgba(32,231,242,0.08)",
-        border: "1px solid rgba(32,231,242,0.15)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
+const GOVERNANCE_ITEMS: MenuItem[] = [
+  { label: "Overview", desc: "Enterprise AI\ngovernance", href: "/governance" },
+  {
+    label: "Approval\nWorkflows",
+    desc: "Role-based, evidence-\nlinked approvals",
+    href: "/approval-workflows",
+  },
+  {
+    label: "Auditability",
+    desc: "Traceable actions\nand decisions",
+    href: "/auditability",
+  },
+  {
+    label: "Brand\nCompliance",
+    desc: "Policy-bound\ncontent execution",
+    href: "/brand-compliance",
+  },
+  {
+    label: "ROI Governance\nAudit",
+    desc: "Review spend\nand ROI controls",
+    href: "/roi-governance-audit",
+  },
+  {
+    label: "Trust Center",
+    desc: "Security, privacy,\nand evidence",
+    href: "/trust",
+  },
+];
 
-function PlaceholderIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-      <rect
-        x="1.75"
-        y="1.75"
-        width="4.08"
-        height="4.08"
-        rx="1"
-        fill="rgba(32,231,242,0.6)"
-      />
-      <rect
-        x="8.17"
-        y="1.75"
-        width="4.08"
-        height="4.08"
-        rx="1"
-        fill="rgba(32,231,242,0.6)"
-      />
-      <rect
-        x="8.17"
-        y="8.17"
-        width="4.08"
-        height="4.08"
-        rx="1"
-        fill="rgba(32,231,242,0.6)"
-      />
-      <rect
-        x="1.75"
-        y="8.17"
-        width="4.08"
-        height="4.08"
-        rx="1"
-        fill="rgba(32,231,242,0.6)"
-      />
-    </svg>
-  );
-}
+const RESOURCE_ITEMS: MenuItem[] = [
+  { label: "Resources Hub", desc: "Guides, toolkits,\nand more", href: "/resources-hub" },
+  { label: "Blog", desc: "Articles and\ninsights", href: "/blog" },
+  { label: "Buyer Guides", desc: "Evaluate governed\nAI platforms", href: "/buyer-guides" },
+  { label: "Demo Library", desc: "See the platform\nin action", href: "/demo-library" },
+  { label: "Use Cases", desc: "How teams use\nZoikoVertex", href: "/use-cases" },
+  { label: "Product Updates", desc: "What's new\nin ZoikoVertex", href: "/product-updates" },
+  { label: "FAQs", desc: "Answers to\ncommon questions", href: "/faqs" },
+];
+
+const NAV_ITEMS: {
+  label: string;
+  href: string;
+  items?: MenuItem[];
+  viewAll?: string;
+  alignRight?: boolean;
+}[] = [
+  { label: "Platform", href: "/platform", items: PLATFORM_ITEMS, viewAll: "Platform Overview →" },
+  { label: "AI Agents", href: "/ai-agents", items: AGENT_ITEMS, viewAll: "View AI Agents →" },
+  { label: "Solutions", href: "/solution", items: SOLUTION_ITEMS, viewAll: "View All Solutions →" },
+  { label: "Governance", href: "/governance", items: GOVERNANCE_ITEMS, viewAll: "Governance Overview →" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Resources", href: "/resources-hub", items: RESOURCE_ITEMS, viewAll: "Resources Hub →", alignRight: true },
+  { label: "Company", href: "/about", items: COMPANY_ITEMS, viewAll: "About ZoikoVertex →", alignRight: true },
+];
+
+const UTILITY_LINKS = [
+  { label: "Security & Trust", href: "/trust", icon: ShieldCheck },
+  { label: "Compliance", href: "/governance", icon: CircleCheck },
+  { label: "Support", href: "/support", icon: Headphones },
+];
+
+const LOGIN_URL = "https://getzoikovertex.com/login";
+const SIGNUP_URL = "https://getzoikovertex.com/signup";
+
+/** Every page reachable from the menus, de-duplicated by URL, for search. */
+const SEARCH_PAGES = Array.from(
+  new Map(
+    [
+      ...NAV_ITEMS.map(({ label, href }) => ({ label, href, desc: "" })),
+      ...UTILITY_LINKS.map(({ label, href }) => ({ label, href, desc: "" })),
+      { label: "Request a Demo", href: "/request-demo", desc: "" },
+      ...NAV_ITEMS.flatMap((nav) =>
+        (nav.items ?? []).map((item) => ({
+          label:
+            item.label === "Overview"
+              ? `${nav.label} Overview`
+              : item.label.replace(/\n/g, " "),
+          href: item.href,
+          desc: item.desc.replace(/-\n/g, "-").replace(/\n/g, " "),
+        })),
+      ),
+    ].map((page) => [page.href, page]),
+  ).values(),
+);
 
 function DropdownMenu({
-  items,
-  viewAllLabel,
-  viewAllHref,
-  title,
+  nav,
   onClose,
 }: {
-  items: typeof PLATFORM_ITEMS;
-  viewAllLabel: string;
-  viewAllHref: string;
-  title: string;
+  nav: (typeof NAV_ITEMS)[number];
   onClose: () => void;
 }) {
   return (
     <div
-      style={{
-        position: "absolute",
-        left: -120,
-        top: 68,
-        width: items.length > 5 ? 680 : 620,
-        background: "#152238",
-        border: "1px solid rgba(32,231,242,0.12)",
-        borderRadius: 14,
-        boxShadow:
-          "0px 0px 0px 1px rgba(32,231,242,0.05), 0px 20px 60px 0px rgba(0,0,0,0.55)",
-        zIndex: 100,
-        overflow: "hidden",
-      }}
+      className={`absolute top-full z-[100] w-[680px] overflow-hidden rounded-[14px] border border-[#20E7F2]/15 bg-[#0d1f45] shadow-[0_20px_60px_rgba(0,0,0,0.55)] ${
+        nav.alignRight ? "right-0" : "left-0"
+      }`}
     >
-      <div
-        style={{
-          height: 44,
-          background: "rgba(32,231,242,0.04)",
-          borderBottom: "0.8px solid rgba(32,231,242,0.12)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 20px",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-jetbrains), 'JetBrains Mono', monospace",
-            fontWeight: 500,
-            fontSize: 10.4,
-            letterSpacing: "12%",
-            textTransform: "uppercase" as const,
-            color: "#20E7F2",
-          }}
-        >
-          {title}
+      <div className="flex h-11 items-center justify-between border-b border-[#20E7F2]/15 bg-[#20E7F2]/5 px-5">
+        <span className="font-[family-name:var(--font-jetbrains)] text-[10.4px] font-medium uppercase tracking-[0.12em] text-[#20E7F2]">
+          {nav.label}
         </span>
         <Link
-          href={viewAllHref}
+          href={nav.href}
           onClick={onClose}
-          style={{
-            fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif",
-            fontWeight: 600,
-            fontSize: 12.5,
-            color: "#20E7F2",
-            textDecoration: "none",
-          }}
+          className="text-[12.5px] font-semibold text-[#20E7F2]"
         >
-          {viewAllLabel}
+          {nav.viewAll}
         </Link>
       </div>
-      <div
-        style={{
-          padding: "24px 28.8px 28px",
-          display: "grid",
-          gridTemplateColumns: `repeat(${items.length > 5 ? 4 : 3}, 1fr)`,
-          rowGap: 28,
-          columnGap: 16,
-        }}
-      >
-        {items.map((item) => (
+      <div className="grid grid-cols-4 gap-x-4 gap-y-7 px-7 py-6">
+        {nav.items?.map((item) => (
           <Link
-            key={item.label}
+            key={item.href}
             href={item.href}
             onClick={onClose}
-            style={{ textDecoration: "none" }}
+            className="group flex flex-col gap-2.5"
           >
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: 10.8 }}
-            >
-              <IconBox>
-                <PlaceholderIcon />
-              </IconBox>
-              <span
-                style={{
-                  fontFamily:
-                    "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif",
-                  fontWeight: 600,
-                  fontSize: 13,
-                  lineHeight: "15.6px",
-                  color: "#FFFFFF",
-                  whiteSpace: "pre-line",
-                }}
-              >
-                {item.label}
-              </span>
-              <span
-                style={{
-                  fontFamily:
-                    "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif",
-                  fontWeight: 300,
-                  fontSize: 11.8,
-                  lineHeight: "17.17px",
-                  color: "#5E7A92",
-                  whiteSpace: "pre-line",
-                }}
-              >
-                {item.desc}
-              </span>
-            </div>
+            <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border border-[#20E7F2]/15 bg-[#20E7F2]/10">
+              <LayoutGrid className="h-3.5 w-3.5 text-[#20E7F2]/70" aria-hidden />
+            </span>
+            <span className="whitespace-pre-line text-[13px] font-semibold leading-tight text-white group-hover:text-[#20E7F2]">
+              {item.label}
+            </span>
+            <span className="whitespace-pre-line text-[11.8px] font-light leading-[1.45] text-slate-400">
+              {item.desc}
+            </span>
           </Link>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function SearchPanel({ onClose }: { onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const results = term
+    ? SEARCH_PAGES.filter((page) =>
+        `${page.label} ${page.desc}`.toLowerCase().includes(term),
+      ).slice(0, 8)
+    : [];
+
+  return (
+    <div className="absolute inset-x-0 top-full border-t border-white/10 bg-[#071a42] px-5 py-5 shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
+      <div className="mx-auto max-w-2xl">
+        <input
+          type="search"
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search pages"
+          aria-label="Search pages"
+          className="w-full rounded-full border border-white/25 bg-white/5 px-5 py-3 text-white outline-none focus:border-[#22d3ee]"
+        />
+        {term && (
+          <ul className="mt-3 max-h-[50vh] overflow-y-auto" aria-live="polite">
+            {results.length === 0 && (
+              <li className="px-5 py-2 text-sm text-slate-300">
+                No matching pages
+              </li>
+            )}
+            {results.map((page) => (
+              <li key={page.href}>
+                <Link
+                  href={page.href}
+                  onClick={onClose}
+                  className="block rounded-lg px-5 py-2 text-sm text-white hover:bg-white/10"
+                >
+                  {page.label}
+                  {page.desc && (
+                    <span className="ml-3 text-slate-400">{page.desc}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -328,418 +367,231 @@ function DropdownMenu({
 export default function Navbar() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
+  const closeAll = () => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    setSearchOpen(false);
+  };
+
   useEffect(() => {
+    function closePopups() {
+      setOpenMenu(null);
+      setSearchOpen(false);
+    }
     function handleClickOutside(e: MouseEvent) {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
+        closePopups();
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") closePopups();
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
-    if (mobileOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
 
-  const fontJakarta = "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif";
-
-  const closeDropdowns = () => setOpenMenu(null);
-
   return (
+    // On desktop the 36px utility bar scrolls away and the 68px main bar sticks.
     <nav
       ref={navRef}
-      style={{
-        position: "sticky",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 50,
-        background: "rgba(4,10,23,0.95)",
-        backdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(255,255,255,0.05)",
-      }}
+      aria-label="Main"
+      className="sticky top-0 z-50 border-b border-white/10 bg-[#04112f] font-[family-name:var(--font-jakarta)] text-white xl:-top-9"
     >
-      <div
-        style={{
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "0 20px",
-          height: 68,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        {/* Logo */}
-        <Link
-          href="/"
-          onClick={closeDropdowns}
-          style={{ display: "flex", alignItems: "center", flexShrink: 0 }}
-        >
-          <Image
-            src="/images/logos/logo-wordmark.svg"
-            alt="ZoikoVertex"
-            width={180}
-            height={28}
-            priority
-          />
-        </Link>
+      <div className="hidden h-9 bg-[#030b22] xl:block">
+        <div className="mx-auto flex h-full max-w-[1536px] items-center justify-end gap-8 px-8 text-sm">
+          {UTILITY_LINKS.map(({ label, href, icon: Icon }) => (
+            <Link
+              key={label}
+              href={href}
+              onClick={closeAll}
+              className="flex items-center gap-2.5 transition-colors hover:text-[#22d3ee]"
+            >
+              <Icon className="h-[18px] w-[18px] text-[#22d3ee]" aria-hidden />
+              {label}
+            </Link>
+          ))}
+          <span className="flex items-center gap-2 border-l border-white/20 pl-8">
+            <Globe className="h-[18px] w-[18px]" aria-hidden />
+            <span aria-hidden>EN</span>
+            <span className="sr-only">Language: English</span>
+          </span>
+        </div>
+      </div>
 
-        {/* Desktop nav links */}
-        <div
-          className="hidden lg:flex"
-          style={{ alignItems: "center", gap: 0 }}
-        >
-          {NAV_ITEMS.map((item) => {
-            const chevron = (
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                fill="none"
-                style={{
-                  transform:
-                    openMenu === item.label ? "rotate(180deg)" : "rotate(0deg)",
-                  transition: "transform 0.2s",
-                  opacity: 0.6,
-                }}
-              >
-                <path
-                  d="M2 3.5l3 3 3-3"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            );
-            const linkStyle = {
-              fontFamily: fontJakarta,
-              fontWeight: 400,
-              fontSize: 13.4,
-              letterSpacing: "0.01em",
-              color: "#A9B8C7",
-              textDecoration: "none",
-              height: 68,
-              display: "flex",
-              alignItems: "center",
-              transition: "color 0.15s",
-            };
+      <div className="mx-auto flex h-[68px] max-w-[1536px] items-center justify-between px-5 xl:px-8">
+        <div className="flex items-center">
+          <Link
+            href="/"
+            onClick={closeAll}
+            className="flex shrink-0 items-center rounded-xl bg-white px-2 py-2"
+          >
+            <Image
+              src="/images/logos/zoikovertex-logo.svg"
+              alt="ZoikoVertex"
+              width={235}
+              height={36}
+              className="h-auto w-[140px] sm:w-[170px] 2xl:w-[210px]"
+              priority
+            />
+          </Link>
 
-            return (
-              <div
-                key={item.label}
-                style={{ position: "relative" }}
-                onMouseEnter={() => item.hasDropdown && setOpenMenu(item.label)}
-                onMouseLeave={() => item.hasDropdown && setOpenMenu(null)}
-              >
-                {item.hasDropdown ? (
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    {/* Primary Clickable Link Header */}
-                    <Link
-                      href={item.href}
-                      onClick={closeDropdowns}
-                      style={{
-                        ...linkStyle,
-                        paddingLeft: 14,
-                        paddingRight: 4,
-                        color: openMenu === item.label ? "#FFFFFF" : "#A9B8C7",
-                      }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.color = "#FFFFFF")
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.color =
-                          openMenu === item.label ? "#FFFFFF" : "#A9B8C7")
-                      }
-                    >
-                      {item.label}
-                    </Link>
-
-                    {/* Chevron Toggle Button */}
+          <div className="ml-4 hidden items-center border-l border-white/20 pl-2 xl:flex 2xl:ml-5 2xl:pl-4">
+            {NAV_ITEMS.map((nav) => {
+              const open = openMenu === nav.label;
+              return (
+                <div
+                  key={nav.label}
+                  className="relative flex h-[68px] items-center px-2 text-sm 2xl:px-3.5 2xl:text-[15px]"
+                  onMouseEnter={() => nav.items && setOpenMenu(nav.label)}
+                  onMouseLeave={() => nav.items && setOpenMenu(null)}
+                >
+                  <Link
+                    href={nav.href}
+                    onClick={closeAll}
+                    className="whitespace-nowrap transition-colors hover:text-[#22d3ee]"
+                  >
+                    {nav.label}
+                  </Link>
+                  {nav.items && (
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenMenu(
-                          openMenu === item.label ? null : item.label,
-                        );
-                      }}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: "0 14px 0 2px",
-                        height: 68,
-                        display: "flex",
-                        alignItems: "center",
-                        color: openMenu === item.label ? "#FFFFFF" : "#A9B8C7",
-                      }}
-                      aria-label={`Toggle ${item.label} menu`}
+                      onClick={() => setOpenMenu(open ? null : nav.label)}
+                      aria-label={`Toggle ${nav.label} menu`}
+                      aria-expanded={open}
+                      className="cursor-pointer py-2 pl-1.5"
                     >
-                      {chevron}
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+                        aria-hidden
+                      />
                     </button>
-                  </div>
-                ) : (
-                  <Link
-                    href={item.href}
-                    onClick={closeDropdowns}
-                    style={{ ...linkStyle, padding: "0 14px" }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.color = "#FFFFFF")
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.color = "#A9B8C7")
-                    }
-                  >
-                    {item.label}
-                  </Link>
-                )}
-
-                {openMenu === item.label && item.label === "Platform" && (
-                  <DropdownMenu
-                    items={PLATFORM_ITEMS}
-                    title="Platform"
-                    viewAllLabel="Platform Overview →"
-                    viewAllHref="/platform"
-                    onClose={closeDropdowns}
-                  />
-                )}
-                {openMenu === item.label && item.label === "Solutions" && (
-                  <DropdownMenu
-                    items={SOLUTION_ITEMS}
-                    title="Solutions"
-                    viewAllLabel="View All Solutions →"
-                    viewAllHref="/solution"
-                    onClose={closeDropdowns}
-                  />
-                )}
-                {openMenu === item.label && item.label === "About Us" && (
-                  <DropdownMenu
-                    items={ABOUT_ITEMS}
-                    title="About Us"
-                    viewAllLabel="About ZoikoVertex →"
-                    viewAllHref="/about"
-                    onClose={closeDropdowns}
-                  />
-                )}
-              </div>
-            );
-          })}
+                  )}
+                  {open && <DropdownMenu nav={nav} onClose={closeAll} />}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Desktop CTAs */}
-        <div
-          className="hidden lg:flex"
-          style={{ alignItems: "center", gap: 20 }}
-        >
-          <Link
-            href="https://getzoikovertex.com/login"
-            style={{
-              fontFamily: fontJakarta,
-              fontWeight: 400,
-              fontSize: 13.4,
-              color: "#A9B8C7",
-              textDecoration: "none",
-              transition: "color 0.15s",
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileOpen(false);
+              setSearchOpen(!searchOpen);
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#A9B8C7")}
+            aria-label={searchOpen ? "Close search" : "Open search"}
+            aria-expanded={searchOpen}
+            className="cursor-pointer p-2 hover:text-[#22d3ee]"
           >
-            Sign in
+            {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+          </button>
+          <Link
+            href={LOGIN_URL}
+            className="hidden whitespace-nowrap rounded-full border border-white/70 px-4 py-2 text-sm transition-colors hover:bg-white/10 xl:block 2xl:text-[15px]"
+          >
+            Sign In
           </Link>
           <Link
             href="/request-demo"
-            style={{
-              fontFamily: fontJakarta,
-              fontWeight: 600,
-              fontSize: 13.4,
-              color: "#FFFFFF",
-              background: "transparent",
-              padding: "9px 22px",
-              borderRadius: 24,
-              border: "1.5px solid rgba(255,255,255,0.3)",
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.borderColor = "rgba(255,255,255,0.6)")
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)")
-            }
+            onClick={closeAll}
+            className="hidden whitespace-nowrap rounded-full bg-[#22d3ee] px-4 py-2 text-sm font-medium text-[#06142f] shadow-[0_0_14px_rgba(34,211,238,0.35)] transition-colors hover:bg-[#67e8f9] sm:block 2xl:text-[15px]"
           >
             Request a Demo
           </Link>
-          <Link
-            href="https://getzoikovertex.com/signup"
-            style={{
-              fontFamily: fontJakarta,
-              fontWeight: 700,
-              fontSize: 13.4,
-              color: "#000000",
-              background: "#20E7F2",
-              padding: "9px 22px",
-              borderRadius: 24,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "#4AECF5")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "#20E7F2")}
-          >
-            Get Started
-          </Link>
-        </div>
-
-        {/* Mobile: CTA + hamburger */}
-        <div className="flex lg:hidden items-center gap-3">
-          <Link
-            href="/request-demo"
-            style={{
-              fontFamily: fontJakarta,
-              fontWeight: 700,
-              fontSize: 13,
-              color: "#000000",
-              background: "#20E7F2",
-              padding: "8px 18px",
-              borderRadius: 24,
-              textDecoration: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Request Demo
-          </Link>
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            style={{
-              padding: "6px",
-              background: "none",
-              border: "1px solid rgba(255,255,255,0.15)",
-              borderRadius: 8,
-              cursor: "pointer",
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+            type="button"
+            onClick={() => {
+              setSearchOpen(false);
+              setMobileOpen(!mobileOpen);
             }}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="cursor-pointer rounded-lg border border-white/20 p-1.5 xl:hidden"
           >
-            {mobileOpen ? (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path
-                  d="M1 1l16 16M17 1L1 17"
-                  stroke="white"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path
-                  d="M1 4h16M1 9h16M1 14h16"
-                  stroke="white"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      {searchOpen && <SearchPanel onClose={closeAll} />}
+
       {mobileOpen && (
-        <div
-          className="lg:hidden"
-          style={{
-            background: "#040A17",
-            borderTop: "1px solid rgba(255,255,255,0.08)",
-            padding: "8px 20px 24px",
-            maxHeight: "calc(100vh - 68px)",
-            overflowY: "auto",
-          }}
-        >
-          {NAV_ITEMS.map((item, i) => (
+        <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-white/10 px-5 pt-2 pb-6 xl:hidden">
+          {NAV_ITEMS.map((nav) =>
+            nav.items ? (
+              <details key={nav.label} className="group border-b border-white/10">
+                <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+                  {nav.label}
+                  <ChevronDown
+                    className="h-4 w-4 transition-transform group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <div className="grid gap-1 pb-3 pl-4">
+                  {nav.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeAll}
+                      className="py-2 text-sm text-slate-300"
+                    >
+                      {item.label.replace(/\n/g, " ")}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <Link
+                key={nav.label}
+                href={nav.href}
+                onClick={closeAll}
+                className="block border-b border-white/10 py-3.5 text-[15px] font-medium"
+              >
+                {nav.label}
+              </Link>
+            ),
+          )}
+          <div className="flex flex-wrap gap-x-6 gap-y-3 py-5 text-sm text-slate-300">
+            {UTILITY_LINKS.map(({ label, href, icon: Icon }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={closeAll}
+                className="flex items-center gap-2"
+              >
+                <Icon className="h-4 w-4 text-[#22d3ee]" aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </div>
+          <div className="grid gap-2.5 text-center text-sm font-medium">
             <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 0",
-                fontFamily: fontJakarta,
-                fontSize: 15,
-                fontWeight: 500,
-                color: "#A9B8C7",
-                textDecoration: "none",
-                borderBottom:
-                  i < NAV_ITEMS.length - 1
-                    ? "1px solid rgba(255,255,255,0.06)"
-                    : "none",
-              }}
+              href="/request-demo"
+              onClick={closeAll}
+              className="rounded-full bg-[#22d3ee] px-6 py-3 text-[#06142f]"
             >
-              {item.label}
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path
-                  d="M3 7h8M7 3l4 4-4 4"
-                  stroke="#A9B8C7"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              Request a Demo
             </Link>
-          ))}
-          <div
-            style={{
-              marginTop: 20,
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <Link
-              href="https://getzoikovertex.com/login"
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                textAlign: "center",
-                padding: "12px 24px",
-                fontFamily: fontJakarta,
-                color: "#A9B8C7",
-                border: "1px solid rgba(255,255,255,0.15)",
-                borderRadius: 24,
-                fontSize: 14,
-                textDecoration: "none",
-              }}
-            >
-              Sign in
+            <Link href={LOGIN_URL} className="rounded-full border border-white/40 px-6 py-3">
+              Sign In
             </Link>
-            <Link
-              href="https://getzoikovertex.com/signup"
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                textAlign: "center",
-                padding: "12px 24px",
-                fontFamily: fontJakarta,
-                color: "#000",
-                background: "#20E7F2",
-                borderRadius: 24,
-                fontSize: 14,
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
+            <Link href={SIGNUP_URL} className="py-2 text-[#22d3ee]">
               Get Started
             </Link>
           </div>
