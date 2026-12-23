@@ -168,14 +168,15 @@ const NAV_GROUPS: NavGroup[] = [
         roles: ["ADMIN","WORKSPACE_OWNER","CAMPAIGN_MANAGER","MANAGER","CREATOR","PUBLISHER","VIEWER"],
         plan: "calendar" as Feature,
       },
-      {
-        name: "Inbox & Engagement",
-        href: "/inbox",
-        icon: Inbox,
-        // Social inbox — publishers, workspace owners, and governance admins
-        roles: ["ADMIN","WORKSPACE_OWNER","PUBLISHER"],
-        plan: "inbox" as Feature,
-      },
+      // Hidden for now — uncomment to show Inbox & Engagement in the sidebar again.
+      // {
+      //   name: "Inbox & Engagement",
+      //   href: "/inbox",
+      //   icon: Inbox,
+      //   // Social inbox — publishers, workspace owners, and governance admins
+      //   roles: ["ADMIN","WORKSPACE_OWNER","PUBLISHER"],
+      //   plan: "inbox" as Feature,
+      // },
       {
         name: "Publishing Hub",
         href: "/publish",
