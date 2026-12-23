@@ -446,7 +446,11 @@ export default function ChatPage() {
           onLangChange={setLang}
           openPanel={openPanel}
           onTogglePanel={(panel) =>
-            setOpenPanel((prev) => (prev === panel ? null : panel))
+            setOpenPanel((prev) => {
+              const next = prev === panel ? null : panel;
+              if (next === "history") refreshSessions();
+              return next;
+            })
           }
           onClosePanel={() => setOpenPanel(null)}
           sessions={sessions}

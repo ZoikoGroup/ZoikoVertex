@@ -3,6 +3,7 @@ import {
   HiOutlineGlobeAlt,
   HiOutlineMoon,
   HiOutlineSun,
+  HiOutlineClock,
 } from "react-icons/hi2";
 import {
   HiOutlineTicket,
@@ -198,6 +199,22 @@ export default function ChatHeader({
               >
                 <HiOutlineChatAlt2 className="h-4 w-4 shrink-0" /> New
                 Conversation
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActionOpen(false);
+                  onTogglePanel("history");
+                }}
+                className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
+                  isDark
+                    ? "text-[#a8c8e8] hover:bg-[rgba(43,154,217,0.08)] hover:text-[#d8eeff]"
+                    : "text-[#1a5fa8] hover:bg-[rgba(43,154,217,0.12)] hover:text-[#17337c]"
+                }`}
+              >
+                <HiOutlineClock className="h-4 w-4 shrink-0" /> Chat History
               </button>
 
               <button
