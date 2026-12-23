@@ -18,6 +18,7 @@ const PROTECTED_PREFIXES = [
   "/projects",
   "/campaigns",
   "/inbox",
+  "/linkedin",
   "/analytics",
   "/operations",
   "/resources",

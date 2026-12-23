@@ -1,5 +1,6 @@
  
 import { supabaseAdmin } from '../../shared/supabase';
+import { createAuditEvent } from '../../services/auditTrail.service';
 import { logger } from '../../shared/logger';
 import { internalEventBus } from '../../shared/internalEventBus';
 import { broadcastWebhookEvent } from '../integrations/apiWebhookController';
@@ -154,6 +155,20 @@ export class ExecutionService {
         AutoCampaignBoostService.triggerPostBoost(intentId, intent.campaign_id, intent.workspace_id)
           .catch((err: any) => logger.warn({ err, intentId }, '[Execution] Auto-boost trigger failed (non-fatal)'));
       }
+
+      // 5b. Audit: who/when/what was published and the platform result (incl. post IDs).
+      createAuditEvent({
+        workspace_id: intent.workspace_id, tenant_id: intent.workspace_id,
+        event_category: 'content_lifecycle',
+        event_type: allSuccessful ? 'content.published' : 'content.publish_failed',
+        event_title: allSuccessful ? 'Post published' : 'Post publishing failed',
+        event_summary: results.map(r => r.success ? `${r.platform}: published (${r.postId || r.id || 'no id'})` : `${r.platform}: failed — ${r.error || 'unknown error'}`).join('; ').slice(0, 1000),
+        actor: { actor_id: intent.creator_id || null, actor_type: 'system', actor_name: 'Publishing service' },
+        object: { object_type: 'publish_intent', object_id: intentId, object_name: (intent.content || '').slice(0, 120) },
+        risk_level: allSuccessful ? 'low' : 'medium',
+        status: allSuccessful ? 'success' : 'failed',
+        evidence_state: 'preserved', retention_class: 'STANDARD',
+      } as any).catch((err: any) => logger.warn({ err, intentId }, '[Execution] Publish audit write failed (non-fatal)'));
 
       // 6. Broadcast webhook event
       broadcastWebhookEvent(intent.workspace_id, allSuccessful ? 'post.published' : 'post.failed', {
