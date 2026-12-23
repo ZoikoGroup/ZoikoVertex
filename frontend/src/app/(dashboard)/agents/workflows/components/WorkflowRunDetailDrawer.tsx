@@ -20,7 +20,9 @@ import {
   UserCheck,
   MessageSquare,
   Info,
+  PowerOff,
 } from "lucide-react";
+import { isKbAgentOff, isOffResult } from "@/lib/agentSwitch";
 
 interface RunData {
   id: string;
@@ -272,6 +274,9 @@ export default function WorkflowRunDetailDrawer({
   const outcome = OUTCOME_MAP[run.status] || "Pending";
   const showFailure = run.status === "Blocked" || run.status === "Failed";
   const noKb = !run.knowledgeBaseSource || run.knowledgeBaseSource === "—";
+  // Evidence / KB Agent turned off in Agent Studio — the KB was never consulted.
+  const kbOff = noKb && isKbAgentOff(run.validationAgents);
+  const offCount = (run.validationAgents || []).filter((a) => isOffResult(a.result)).length;
   const visibleTabs = TABS.filter((t) => !t.hidden || (t.key === "failure" && showFailure));
 
   const tabContent = (() => {
@@ -304,22 +309,35 @@ export default function WorkflowRunDetailDrawer({
                 <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5 mb-2">
                   <Bot className="w-3.5 h-3.5 text-success-text" />
                   Validation Agents ({run.validationAgents.length}) — every agent the post passed through
+                  {offCount > 0 && (
+                    <span className="ml-auto text-[10px] font-semibold text-warning-text">
+                      {offCount} turned off
+                    </span>
+                  )}
                 </div>
                 <ol className="space-y-1.5">
                   {run.validationAgents.map((a, i) => {
                     const verdict = (a.result || "").trim().toUpperCase();
-                    const tone = verdict.startsWith("BLOCK")
-                      ? "text-error-text"
-                      : verdict.startsWith("REVIEW")
-                        ? "text-warning-text"
-                        : verdict.startsWith("SKIPPED")
-                          ? "text-[var(--text-muted)]"
-                          : "text-success-text";
+                    const off = isOffResult(a.result);
+                    const tone = off
+                      ? "text-[var(--text-muted)] italic"
+                      : verdict.startsWith("BLOCK")
+                        ? "text-error-text"
+                        : verdict.startsWith("REVIEW")
+                          ? "text-warning-text"
+                          : verdict.startsWith("SKIPPED")
+                            ? "text-[var(--text-muted)]"
+                            : "text-success-text";
                     return (
                       <li key={i} className="flex items-start justify-between gap-3 text-xs">
-                        <span className="text-[var(--text-primary)] font-medium flex items-center gap-1.5">
+                        <span className={`font-medium flex items-center gap-1.5 ${off ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]"}`}>
                           <span className="text-[var(--text-muted)]">{i + 1}.</span>
                           {a.name}
+                          {off && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full border border-warning-border/30 bg-warning-text/10 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-warning-text not-italic">
+                              <PowerOff className="w-2.5 h-2.5" />Off
+                            </span>
+                          )}
                         </span>
                         <span className={`text-right max-w-[55%] break-words ${tone}`}>{a.result}</span>
                       </li>
@@ -333,12 +351,18 @@ export default function WorkflowRunDetailDrawer({
             <DetailRow label="Prompt Linked" value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
             <DetailRow
               label="Knowledge Base Source"
-              value={noKb ? <span className="text-[var(--text-muted)] italic flex items-center gap-1"><AlertCircle className="w-3 h-3" />No relevant KB source</span> : safeStr(run.knowledgeBaseSource)}
+              value={
+                kbOff
+                  ? <span className="text-warning-text italic flex items-center gap-1"><PowerOff className="w-3 h-3" />Not checked — Evidence / KB Agent is off</span>
+                  : noKb
+                    ? <span className="text-[var(--text-muted)] italic flex items-center gap-1"><AlertCircle className="w-3 h-3" />No relevant KB source</span>
+                    : safeStr(run.knowledgeBaseSource)
+              }
               icon={<BookOpen className="w-3.5 h-3.5 text-violet-400" />}
             />
             <DetailRow
               label="KB Collection"
-              value={run.kbCollection ? safeStr(run.kbCollection) : <span className="text-[var(--text-muted)] italic">Not available</span>}
+              value={run.kbCollection ? safeStr(run.kbCollection) : <span className="text-[var(--text-muted)] italic">{kbOff ? "Not checked" : "Not available"}</span>}
               icon={<BookOpen className="w-3.5 h-3.5 text-violet-400" />}
             />
             {run.post?.excerpt && (
@@ -384,7 +408,9 @@ export default function WorkflowRunDetailDrawer({
                 {run.status === "Blocked" || run.status === "Failed" ? <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> : run.status === "Completed" ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <Info className="w-4 h-4 shrink-0 mt-0.5" />}
                 <p className="text-xs leading-relaxed">{getOutcomeReason(run)}</p>
               </div>
-              {noKb && run.status !== "Completed" && (
+              {kbOff ? (
+                <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">The Evidence / KB Agent was turned off in Agent Studio, so the Knowledge Base was not checked.</p>
+              ) : noKb && run.status !== "Completed" && (
                 <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">The workflow required knowledge verification, but no relevant approved KB source was found.</p>
               )}
             </div>
@@ -411,7 +437,7 @@ export default function WorkflowRunDetailDrawer({
         return (
           <div className="rounded-xl border border-[var(--border)] p-4 space-y-0.5 bg-[var(--surface-hover)]/20">
             <DetailRow label="Prompt Used" value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
-            <DetailRow label="KB Source Used" value={noKb ? <span className="text-[var(--text-muted)] italic">Not used</span> : safeStr(run.knowledgeBaseSource)} />
+            <DetailRow label="KB Source Used" value={noKb ? <span className="text-[var(--text-muted)] italic">{kbOff ? "Not used — Evidence / KB Agent is off" : "Not used"}</span> : safeStr(run.knowledgeBaseSource)} />
             <DetailRow label="Source Citation" value={<span className="text-[var(--text-muted)] italic">Not available</span>} />
             <DetailRow
               label="Policy Result"
@@ -451,7 +477,7 @@ export default function WorkflowRunDetailDrawer({
               label="Recommended Action"
               value={
                 <span className="text-info-text text-[11px] font-medium">
-                  {noKb ? "Add an approved KB source or send this item to review queue." : run.status === "Blocked" ? "Route to authorized reviewer or update the content." : run.prompt ? "Check linked agent or prompt configuration." : "Review workflow logs and evidence."}
+                  {kbOff ? "Turn the Evidence / KB Agent back on in Agent Studio, or send this item to review queue." : noKb ? "Add an approved KB source or send this item to review queue." : run.status === "Blocked" ? "Route to authorized reviewer or update the content." : run.prompt ? "Check linked agent or prompt configuration." : "Review workflow logs and evidence."}
                 </span>
               }
             />

@@ -14,6 +14,7 @@ import { logger } from '../shared/logger';
 import { moderate } from '../modules/safety/moderationService';
 import { PostGovernanceService } from '../modules/prompts/PostGovernanceService';
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
+import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
 
@@ -51,8 +52,15 @@ async function runAgentChecks(
   // (e.g. a drug photo with no text) must still be scanned, not short-circuited.
   if ((!content || !content.trim()) && !(imageUrls && imageUrls.length)) return null;
   try {
+    // Agents an admin turned off in Agent Studio. The safety moderation below
+    // belongs to the Policy Check Agent, so it is skipped while that agent is off.
+    const disabledAgents = await loadDisabledAgentKeys(workspaceId);
+
     // 1. Safety moderation (existing)
-    const m = await moderate({ content, subjectId: postId, workspaceId, platform });
+    const m: { verdict: PublishCheck['verdict']; overallRisk?: number; severity: string; matches?: any[] } =
+      disabledAgents.has('policy_check')
+        ? { verdict: 'safe', overallRisk: 0, severity: 'none', matches: [] }
+        : await moderate({ content, subjectId: postId, workspaceId, platform });
     const seen = new Set<string>();
     const flags = (m.matches || [])
       .map((x: any) => ({ category: x.category, text: x.matchedText || x.pattern, severity: x.severity }))
@@ -67,7 +75,7 @@ async function runAgentChecks(
     // 2. Run full governance classification pipeline
     let governanceResult = null;
     try {
-      governanceResult = await PostGovernanceService.classify(content, platform || 'linkedin', workspaceId, { imageUrls: imageUrls || [] });
+      governanceResult = await PostGovernanceService.classify(content, platform || 'linkedin', workspaceId, { imageUrls: imageUrls || [], disabledAgents });
     } catch (govErr) {
       logger.warn({ err: govErr instanceof Error ? govErr.message : String(govErr) }, '[publish-link] governance classification failed (non-blocking)');
     }

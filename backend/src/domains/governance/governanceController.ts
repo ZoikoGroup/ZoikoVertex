@@ -16,6 +16,7 @@ import { recordPublishIntentRun, syncAgentRunFromIntent } from '../../services/o
 import { linkPublishToWorkflow } from '../../services/workflowPublishLink.service';
 import { moderate } from '../../modules/safety/moderationService';
 import { PostGovernanceService } from '../../modules/prompts/PostGovernanceService';
+import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 
 const SubmitIntentSchema = z.object({
   content: z.object({
@@ -188,6 +189,12 @@ export const submitIntent = async (
       { decision: 'APPROVE' | 'REVIEW' | 'BLOCK'; riskScore: number; riskLevel: string; reason: string; safeRisk: number }
     >();
 
+    // Agents an admin turned off in Agent Studio — loaded once for the batch.
+    // The safety backstop belongs to the Policy Check Agent and is skipped
+    // while that agent is off.
+    const disabledAgents = await loadDisabledAgentKeys(targetWorkspaceId);
+    const safetyBackstopOff = disabledAgents.has('policy_check');
+
     const runGovernance = async (row: any) => {
       const mediaKey = (row.media_urls || []).join(',');
       const key = `${row.platform}::${row.content || ''}::${mediaKey}`;
@@ -197,7 +204,7 @@ export const submitIntent = async (
       // Extra safety backstop (local dict + Groq). Fail-safe to high on error.
       let safeRisk = 0;
       try {
-        if ((row.content || '').trim()) {
+        if (!safetyBackstopOff && (row.content || '').trim()) {
           const m = await moderate({ content: row.content, workspaceId: targetWorkspaceId });
           safeRisk = m.overallRisk || 0;
         }
@@ -212,7 +219,7 @@ export const submitIntent = async (
           row.content || '',
           row.platform,
           targetWorkspaceId,
-          { imageUrls: row.media_urls || [] },
+          { imageUrls: row.media_urls || [], disabledAgents },
         );
         out = {
           decision: gov.decision,

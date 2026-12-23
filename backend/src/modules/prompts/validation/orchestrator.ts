@@ -19,10 +19,15 @@
 //   • else any REVIEW → REVIEW (HIGH_RISK_CLAIM / FACTUAL_CLAIM_NO_KB / POLICY_VIOLATION)
 //   • else claim + KB support → APPROVE (FACTUAL_CLAIM_KB_FOUND)
 //   • else → APPROVE (BASIC_POST)
+//
+// Agent Studio switch: an agent an admin turned off (see agentSwitch.ts) still
+// takes its place in the chain but runs no check and casts no verdict; its
+// finding is marked `disabled` and the trace reads "Off — …".
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { AgentFinding, AgentKey, PostInput, ValidationAgent } from './types';
 import { skippedFinding } from './types';
+import { AGENT_OFF_REASON, loadDisabledAgentKeys } from './agentSwitch';
 import {
   generalContentAgent,
   imageValidationAgent,
@@ -125,11 +130,26 @@ function notApplicableReason(key: AgentKey): string {
   }
 }
 
-export async function runPostValidation(post: PostInput): Promise<OrchestrationOutcome> {
+function disabledFinding(agent: Pick<ValidationAgent, 'key' | 'label' | 'artifact'>): AgentFinding {
+  return { ...skippedFinding(agent, AGENT_OFF_REASON), disabled: true };
+}
+
+export async function runPostValidation(
+  post: PostInput,
+  options?: { disabledAgents?: Set<AgentKey> },
+): Promise<OrchestrationOutcome> {
   const findings: AgentFinding[] = [];
+  // Agents an admin turned off in Agent Studio for this workspace.
+  const disabled = options?.disabledAgents ?? (await loadDisabledAgentKeys(post.workspaceId));
 
   // ── Sequential chain: the post visits every agent, one after another ──
   for (const agent of VALIDATION_CHAIN) {
+    // Turned off in Agent Studio: keep its slot in the trace, run nothing.
+    if (disabled.has(agent.key)) {
+      findings.push(disabledFinding(agent));
+      continue;
+    }
+
     // The Evidence / KB Agent only has something to verify once the General
     // Content Agent (earlier in the chain) has flagged a claim. It still takes
     // its turn — it just reports "nothing to verify" instead of calling the KB.
@@ -149,7 +169,9 @@ export async function runPostValidation(post: PostInput): Promise<OrchestrationO
           artifact: agent.artifact,
           verdict: 'PASS',
           score: 0,
-          reason: 'No claim to verify — Knowledge Base check not needed.',
+          reason: general?.disabled
+            ? 'General Content Agent is off, so no claim was detected — Knowledge Base check not needed.'
+            : 'No claim to verify — Knowledge Base check not needed.',
           skipped: true,
         });
         continue;
@@ -196,7 +218,17 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
         status: (evidence?.details?.kbStatus as string) || (kbMatches.length ? 'Evidence found' : 'No evidence found'),
         matches: kbMatches,
       }
-    : { checked: false, status: hasClaim ? 'Not checked' : 'Not needed' };
+    : {
+        checked: false,
+        status: evidence?.disabled
+          ? 'Evidence / KB Agent is off'
+          : hasClaim ? 'Not checked' : 'Not needed',
+      };
+
+  // Agents turned off in Agent Studio — named in an APPROVE reason so a pass
+  // with checks switched off never reads as "all agents passed".
+  const offLabels = findings.filter((f) => f.disabled).map((f) => f.label);
+  const offNote = offLabels.length ? ` Turned off in Agent Studio: ${offLabels.join(', ')}.` : '';
 
   const realBlocks = findings.filter((f) => f.verdict === 'BLOCK' && !f.skipped);
   const realReviews = findings.filter((f) => f.verdict === 'REVIEW' && !f.skipped);
@@ -277,7 +309,9 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
     return {
       decision: 'APPROVE',
       possibilityKey: 'FACTUAL_CLAIM_KB_FOUND',
-      reason: 'All agents passed. Claim is supported by the Knowledge Base.',
+      reason: offLabels.length
+        ? `All active agents passed. Claim is supported by the Knowledge Base.${offNote}`
+        : 'All agents passed. Claim is supported by the Knowledge Base.',
       risk: { level: 'Low', score: 20, categories },
       knowledge,
       findings,
@@ -287,7 +321,9 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
   return {
     decision: 'APPROVE',
     possibilityKey: 'BASIC_POST',
-    reason: 'All agents passed — no policy, safety, approval-rule, image, claim, or platform issues.',
+    reason: offLabels.length
+      ? `All active agents passed — no issues found by the checks that ran.${offNote}`
+      : 'All agents passed — no policy, safety, approval-rule, image, claim, or platform issues.',
     risk: { level: 'Low', score: 10, categories },
     knowledge,
     findings,
@@ -299,6 +335,10 @@ export function findingsToSteps(findings: AgentFinding[]): { step: number; name:
   return findings.map((f, i) => ({
     step: i + 1,
     name: f.label,
-    result: f.skipped ? `Skipped — ${f.reason}` : `${f.verdict} — ${f.reason}`,
+    // "Off — …" marks an agent an admin turned off; the Workflows run detail
+    // keys its styling on this prefix.
+    result: f.disabled
+      ? `Off — ${f.reason}`
+      : f.skipped ? `Skipped — ${f.reason}` : `${f.verdict} — ${f.reason}`,
   }));
 }
