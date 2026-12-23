@@ -6,6 +6,7 @@ import ActiveOrchestrations from "./components/ActiveOrchestrations";
 import WorkflowRunDetailDrawer from "./components/WorkflowRunDetailDrawer";
 import PublishedContentPanel, { type PublishedContentItem } from "./components/PublishedContentPanel";
 import PostDetailModal from "./components/PostDetailModal";
+import ValidationAgentsStatus from "./components/ValidationAgentsStatus";
 import {
   RefreshCw,
   GitBranch,
@@ -248,9 +249,12 @@ export default function WorkflowsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedRun, setSelectedRun] = useState<any>(null);
   const [selectedPost, setSelectedPost] = useState<PublishedContentItem | null>(null);
+  // Bumped on every refresh so the validation-agent status re-reads on/off state.
+  const [agentsRefresh, setAgentsRefresh] = useState(0);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
+    setAgentsRefresh((n) => n + 1);
     const responses = await Promise.allSettled([
       api.get("/api/v1/agents/workflows/stats"),
       api.get("/api/v1/agents/workflows/active"),
@@ -352,6 +356,9 @@ export default function WorkflowsPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Validation agents on/off (Agent Studio switch) ── */}
+      <ValidationAgentsStatus refreshToken={agentsRefresh} />
 
       {/* ── Indicators ── */}
       <ControlStrip data={stats} posts={publishedContent} />
