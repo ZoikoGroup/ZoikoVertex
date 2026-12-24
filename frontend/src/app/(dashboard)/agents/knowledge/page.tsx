@@ -22,6 +22,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import AgentToast, { type AgentToastData } from "@/components/agents/AgentToast";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { api } from "@/lib/api";
@@ -272,7 +273,7 @@ export default function KnowledgeBasePage() {
   // Which source action is running, so only the clicked button shows a spinner
   // (Approve and Block share the same busy source id).
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [toast, setToast] = useState<AgentToastData | null>(null);
 
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
@@ -293,10 +294,12 @@ export default function KnowledgeBasePage() {
     onConfirm: (reason?: string) => void;
   } | null>(null);
 
+  // Shown top-right below the app header (AgentToast), clear of the chatbot
+  // button in the bottom-right corner. The toast dismisses itself.
   const flash = useCallback((kind: "ok" | "err", text: string) => {
-    setToast({ kind, text });
-    setTimeout(() => setToast(null), 4000);
+    setToast({ id: Date.now(), title: text, tone: kind === "ok" ? "success" : "error" });
   }, []);
+  const closeToast = useCallback(() => setToast(null), []);
 
   // ── Data fetch ────────────────────────────────────────────
   const refreshAll = useCallback(async () => {
@@ -1163,11 +1166,7 @@ export default function KnowledgeBasePage() {
       </div>
 
       {/* Toast */}
-      {toast && (
-        <div className={`fixed bottom-6 right-6 z-[120] rounded-xl px-4 py-3 text-sm font-medium shadow-lg border ${toast.kind === "ok" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-rose-500/10 border-rose-500/30 text-rose-300"}`}>
-          {toast.text}
-        </div>
-      )}
+      {toast && <AgentToast key={toast.id} toast={toast} onClose={closeToast} duration={4000} />}
 
       {/* Modals */}
       {collectionModal.open && <CollectionModal edit={collectionModal.edit} busy={busy === "collection"} onClose={() => setCollectionModal({ open: false })} onSave={saveCollection} />}

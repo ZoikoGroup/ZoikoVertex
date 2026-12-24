@@ -56,6 +56,37 @@ describe('PublishedContentPanel scheduled time', () => {
   });
 });
 
+describe('PublishedContentPanel Knowledge Base proof', () => {
+  const claimFlag = { category: 'regulated_claims', text: 'Contains unverified medical claim about a cancer treatment.', severity: 'high' };
+
+  it('names the proving KB file and the lowered risk instead of the unverified-claim flag', () => {
+    const proven: PublishedContentItem = {
+      ...post('kb', 'instagram', 'nefx is a best medicine for cancer'),
+      check: {
+        verdict: 'review', severity: 'medium', risk: 40, flags: [claimFlag],
+        kb_proof: { sources: ['medical which is a new cure'], risk_before: 74 },
+      },
+    };
+    render(<PublishedContentPanel data={[proven]} />);
+    const note = screen.getByTestId('kb-proof');
+    expect(note.textContent).toContain('Proven by Knowledge Base: medical which is a new cure');
+    expect(note.textContent).toContain('Risk lowered 74% → 40% · human review required');
+    expect(screen.getByText('Review').parentElement?.textContent).toContain('40%');
+    expect(screen.queryByText(claimFlag.text)).toBeNull();
+  });
+
+  it('keeps the blocked badge and the flag when there is no proof', () => {
+    const unproven: PublishedContentItem = {
+      ...post('no-kb', 'instagram', 'nefx is a best medicine for cancer'),
+      check: { verdict: 'block', severity: 'high', risk: 74, flags: [claimFlag] },
+    };
+    render(<PublishedContentPanel data={[unproven]} />);
+    expect(screen.queryByTestId('kb-proof')).toBeNull();
+    expect(screen.getByText(claimFlag.text)).toBeTruthy();
+    expect(screen.getByText('Blocked').parentElement?.textContent).toContain('74%');
+  });
+});
+
 describe('platformKey', () => {
   it('normalises case, suffixes and aliases', () => {
     expect(platformKey('Threads')).toBe('threads');
