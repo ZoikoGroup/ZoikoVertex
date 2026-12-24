@@ -78,3 +78,14 @@ describe('toWebpWithinLimit', () => {
     expect(out.width).toBeGreaterThanOrEqual(512);
   }, 60_000);
 });
+
+describe('publicStorageUrl', () => {
+  it('rewrites the backend internal storage URL onto the public gateway', async () => {
+    process.env.PUBLIC_STORAGE_HOSTS = 'gateway.example.com,other.example.com';
+    const { publicStorageUrl, validateStorageUrls } = await import('../../domains/content/libraryController');
+    const out = publicStorageUrl('http://localhost:3010/storage/v1/object/public/media/library/ai/u1/x.webp');
+    expect(out).toBe('https://gateway.example.com/storage/v1/object/public/media/library/ai/u1/x.webp');
+    expect(publicStorageUrl(out)).toBe(out);
+    expect(validateStorageUrls([out]).ok).toBe(true);
+  }, 60_000);
+});
