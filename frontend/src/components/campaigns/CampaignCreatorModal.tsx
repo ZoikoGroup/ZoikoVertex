@@ -791,7 +791,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         optimization_goal:  optimize || "REACH",
       }).then(r => {
         if (r.success && r.data?.estimate) setTmpReach(r.data.estimate);
-        else setTmpReach("Unavailable");
+        else { setTmpReach("Unavailable"); if (r.data?.error) console.warn("[reach-estimate]", r.data.error); }
       }).catch(() => setTmpReach("Unavailable"))
       .finally(() => setTmpReachLoading(false));
     }, 400);
