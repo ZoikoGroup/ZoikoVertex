@@ -10,6 +10,7 @@ import {
   saveSession,
 } from "../services/desktop";
 import { clearAuthToken, fetchHistory } from "../services/api";
+import { allows } from "../consent/consentManager";
 
 const defaultAssistantContext = {
   assistantName: "Custos",
@@ -82,6 +83,9 @@ function loadMailSent() {
 
 function persistMailSent(value) {
   try {
+    // Clearing (false) is always allowed; persisting the flag is a Functional
+    // preference, gated by consent (deny-by-default, fail closed).
+    if (value && !allows("functional")) return;
     localStorage.setItem("mailSent", String(value));
   } catch {
     // ignore

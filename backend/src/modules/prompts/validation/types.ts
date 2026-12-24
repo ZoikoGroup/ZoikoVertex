@@ -84,6 +84,8 @@ export interface AgentFinding {
   details?: Record<string, unknown>;
   /** True when the agent did not apply to this post (e.g. no image). */
   skipped?: boolean;
+  /** True when an admin turned the agent off in Agent Studio (implies skipped). */
+  disabled?: boolean;
 }
 
 /** The contract every validation agent implements. */

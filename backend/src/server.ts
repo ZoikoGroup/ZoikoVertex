@@ -192,7 +192,7 @@ import {
   runAgentSandbox, getAgentTestHistory,
   getAgentLinkedResources, updateLinkedResources,
   getChecklist, getAgentEvidence, getEvidence,
-  cloneAgent, deployAgent, pauseAgent, resumeAgent, retireAgent, hardDeleteAgent, requestApproval,
+  cloneAgent, deployAgent, pauseAgent, resumeAgent, setAgentEnabled, setAllAgentsEnabled, retireAgent, hardDeleteAgent, requestApproval,
   approveAgent, rejectAgentApproval, updateRuntimeControls,
   updateAgent, listAgentTemplates, getAgentTemplate, createAgentFromTemplate,
   getAgentProfile, getAgentGovernanceGates,
@@ -527,6 +527,8 @@ const knowledgeBaseGuard     = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN
 const agentReadGuard         = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','KNOWLEDGE_MANAGER','AGENT_ARCHITECT','AGENT_OPERATOR');
 const agentStudioGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','AGENT_ARCHITECT');
 const agentOpsGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','AGENT_OPERATOR');
+// Turning an agent on/off (incl. pause/resume) — owners and admins only.
+const agentToggleGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN');
 const promptsGuard           = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','GOVERNANCE_ADMIN','AGENT_ARCHITECT');
 const govRulesGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','GOVERNANCE_ADMIN');
 const teamMgmtGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','SECURITY_ADMIN');
@@ -1184,8 +1186,10 @@ app.get('/api/v1/agents/evidence/:bundleId', authenticate, scopeGuard('read:agen
 
 // Agent Lifecycle — Deployment & Retirement
 app.post('/api/v1/agents/:id/deploy', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), deployAgent);
-app.post('/api/v1/agents/:id/pause', authenticate, agentOpsGuard, scopeGuard('write:agents', '*'), pauseAgent);
-app.post('/api/v1/agents/:id/resume', authenticate, agentOpsGuard, scopeGuard('write:agents', '*'), resumeAgent);
+app.post('/api/v1/agents/:id/pause', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), pauseAgent);
+app.post('/api/v1/agents/:id/resume', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), resumeAgent);
+app.patch('/api/v1/agents/:id/enabled', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), setAgentEnabled);
+app.post('/api/v1/agents/kill-switch', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), setAllAgentsEnabled);
 app.post('/api/v1/agents/:id/retire', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), retireAgent);
 app.delete('/api/v1/agents/:id', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), hardDeleteAgent);
 app.post('/api/v1/agents/:id/clone', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), cloneAgent);
@@ -1869,14 +1873,15 @@ try {
       }
     })();
 
-    // Governed validation agents must always be ACTIVE (Live).
-    // If any were paused via the UI restore them automatically on every boot.
+    // Governed validation agents are restored to ACTIVE (Live) on every boot —
+    // except PAUSED, which is an admin's deliberate "off" from the Agent Studio
+    // switch and must survive restarts.
     const governedNames = AGENT_CATALOG.map((a) => a.name);
     supabaseAdmin
       .from('agents')
       .update({ status: 'ACTIVE', updated_at: new Date().toISOString() })
       .in('name', governedNames)
-      .neq('status', 'ACTIVE')
+      .not('status', 'in', '(ACTIVE,PAUSED)')
       .then(({ error }) => {
         if (error) logger.warn({ err: error.message }, '[startup] Could not restore governed agents to ACTIVE');
         else logger.info('[startup] Governed validation agents verified ACTIVE');

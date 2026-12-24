@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  HiOutlineClock,
   HiOutlineGlobeAlt,
   HiOutlineMoon,
   HiOutlineSun,
+  HiOutlineClock,
 } from "react-icons/hi2";
 import {
   HiOutlineTicket,
@@ -13,6 +13,36 @@ import { TiThMenu } from "react-icons/ti";
 
 import LangPanel, { LANGS } from "./LangPanel";
 import HistoryPanel from "../panels/HistoryPanel";
+import { useConsent } from "../../consent/ConsentContext";
+
+// Inline cookie icon for the persistent "Cookie Settings" control.
+const CookieIcon = ({ className = "h-4 w-4 shrink-0" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5 3 3 0 0 1-3.6-3.6A3 3 0 0 1 14.3 4 9.6 9.6 0 0 0 12 2.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <circle cx="9" cy="10" r="1" fill="currentColor" />
+    <circle cx="13.5" cy="14.5" r="1" fill="currentColor" />
+    <circle cx="8.5" cy="15" r="1" fill="currentColor" />
+  </svg>
+);
+
+// Inline speaker icons for the icon-only voice mute toggle.
+const SpeakerOnIcon = ({ className = "h-[17px] w-[17px]" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
+    <path d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6.2a8 8 0 0 1 0 11.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+const SpeakerOffIcon = ({ className = "h-[17px] w-[17px]" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
+    <path d="M17 9.5l4 5M21 9.5l-4 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
 
 export default function ChatHeader({
   theme,
@@ -26,10 +56,15 @@ export default function ChatHeader({
   onSelectSession,
   onNewChat,
   onSupportTicketClick,
+  // Voice mute toggle (icon-only) — replaces the old history/clock button.
+  muted = false,
+  onToggleMute,
+  ttsAvailable = false,
 }) {
   const isDark = theme === "dark";
   const panelRef = useRef(null);
   const [actionOpen, setActionOpen] = useState(false);
+  const { openPreferences } = useConsent();
 
   const currentLanguage = LANGS.find((item) => item.code === lang) || LANGS[0];
 
@@ -76,13 +111,13 @@ export default function ChatHeader({
           {/* Desktop Logo */}
           <div className="hidden lg:flex h-12 w-12 items-center justify-center overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/images/chatbot/logo.png" alt="Logo" className="h-full w-full object-contain" />
+<img src="/images/chatbot/zoikovertex-favicon.png" alt="ZoikoVertex" className="h-full w-full object-contain" />
           </div>
 
           {/* Mobile / Tablet Logo */}
           <div className="block lg:hidden h-12 w-12 rounded-full overflow-hidden border-2 border-[#2b9ad9] flex items-center justify-center shadow-md shadow-[rgba(43,154,217,0.2)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/images/chatbot/logo.png" alt="Logo" className="h-full w-full object-contain" />
+<img src="/images/chatbot/zoikovertex-favicon.png" alt="ZoikoVertex" className="h-full w-full object-contain" />
           </div>
 
           {/* Indicator */}
@@ -119,13 +154,14 @@ export default function ChatHeader({
       >
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onTogglePanel("history");
-          }}
-          className={iconButton}
+          onClick={onToggleMute}
+          aria-label={muted ? "Unmute voice" : "Mute voice"}
+          aria-pressed={muted}
+          title={muted ? "Unmute spoken replies" : "Mute spoken replies"}
+          disabled={!ttsAvailable && !muted}
+          className={`${iconButton} disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          <HiOutlineClock className="h-[17px] w-[17px]" />
+          {muted ? <SpeakerOffIcon /> : <SpeakerOnIcon />}
         </button>
 
         <button type="button" onClick={onToggleTheme} className={iconButton}>
@@ -180,6 +216,38 @@ export default function ChatHeader({
               >
                 <HiOutlineChatAlt2 className="h-4 w-4 shrink-0" /> New
                 Conversation
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActionOpen(false);
+                  onTogglePanel("history");
+                }}
+                className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
+                  isDark
+                    ? "text-[#a8c8e8] hover:bg-[rgba(43,154,217,0.08)] hover:text-[#d8eeff]"
+                    : "text-[#1a5fa8] hover:bg-[rgba(43,154,217,0.12)] hover:text-[#17337c]"
+                }`}
+              >
+                <HiOutlineClock className="h-4 w-4 shrink-0" /> Chat History
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActionOpen(false);
+                  openPreferences();
+                }}
+                className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
+                  isDark
+                    ? "text-[#a8c8e8] hover:bg-[rgba(43,154,217,0.08)] hover:text-[#d8eeff]"
+                    : "text-[#1a5fa8] hover:bg-[rgba(43,154,217,0.12)] hover:text-[#17337c]"
+                }`}
+              >
+                <CookieIcon /> Cookie Settings
               </button>
 
               <button

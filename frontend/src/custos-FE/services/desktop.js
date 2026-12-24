@@ -1,3 +1,5 @@
+import { allows } from "../consent/consentManager";
+
 function isBrowser() {
   return typeof window !== "undefined" && typeof localStorage !== "undefined";
 }
@@ -46,6 +48,8 @@ export async function clearSession() {
 
 export function saveDraft(draft) {
   if (!isBrowser()) return;
+  // Functional & Preferences — deny-by-default until consent (fail closed).
+  if (!allows("functional")) return;
   localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 }
 
@@ -68,5 +72,7 @@ export function loadPrefs() {
 
 export function savePrefs(prefs) {
   if (!isBrowser()) return;
+  // Functional & Preferences — deny-by-default until consent (fail closed).
+  if (!allows("functional")) return;
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 }

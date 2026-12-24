@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { GitMerge, Loader2, Clock, CheckCircle2, AlertCircle, XCircle, Pause, Copy, Check } from 'lucide-react';
+import { isKbAgentOff } from '@/lib/agentSwitch';
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -26,6 +27,7 @@ interface Orchestration {
   riskScore?: number;
   prompt?: string;
   knowledgeBaseSource?: string;
+  validationAgents?: { name: string; result: string }[];
   nextStep?: string;
   currentStep?: string;
   owner?: string;
@@ -210,7 +212,10 @@ export default function ActiveOrchestrations({
                 </td>
                 <td className="px-5 py-4">
                   <span className="text-xs text-[var(--text-secondary)] max-w-[140px] block truncate">
-                    {orch.knowledgeBaseSource || '—'}
+                    {orch.knowledgeBaseSource
+                      || (isKbAgentOff(orch.validationAgents)
+                        ? <span className="italic text-warning-text">KB agent off</span>
+                        : '—')}
                   </span>
                 </td>
                 <td className="px-5 py-4">

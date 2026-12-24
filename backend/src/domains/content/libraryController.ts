@@ -4,6 +4,7 @@ import { logger } from '../../shared/logger';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { moderate } from '../../modules/safety/moderationService';
 import { scanImage, type KeywordRule } from '../../modules/safety/imageScanner';
+import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 import { scanAudioVideo } from '../../modules/safety/audioVideoScanner';
 import { v4 as uuidv4 } from 'uuid';
 import { trackUsage } from '../monitoring/usageController';
@@ -1067,6 +1068,17 @@ export const scanMediaUrl = async (req: AuthRequest, res: Response, next: NextFu
     const isVideoUrl = /\.(mp4|mov|webm|ogg|avi|mkv)(\?|$)/i.test(checkedUrl);
     if (isVideoUrl) {
       return res.status(200).json({ safe: false, status: 'pending_review', reason: 'Video content requires human review before publishing.' });
+    }
+
+    // Image Validation Agent turned off in Agent Studio — no image scan.
+    const disabledAgents = await loadDisabledAgentKeys(workspaceId);
+    if (disabledAgents.has('image_validation')) {
+      return res.status(200).json({
+        safe: true,
+        status: 'available',
+        skipped: true,
+        reason: 'Image Validation Agent is turned off in Agent Studio.',
+      });
     }
 
     // Load workspace keyword rules

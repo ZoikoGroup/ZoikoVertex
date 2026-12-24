@@ -386,6 +386,17 @@ export const deployAgent = async (req: Request, res: Response, next: NextFunctio
   }
 };
 
+/**
+ * True when the caller may not touch this agent: it belongs to another
+ * workspace. Superadmins act across workspaces. Pausing an agent turns its
+ * validation check off, so a cross-workspace pause must never get through.
+ */
+function agentOutsideCallerWorkspace(req: Request, agent: { workspace_id?: string | null }): boolean {
+  const user = (req as AuthRequest).user;
+  if (user?.is_superadmin) return false;
+  return !user?.workspace_id || agent.workspace_id !== user.workspace_id;
+}
+
 export const pauseAgent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = getParam(req, 'id');
@@ -399,6 +410,10 @@ export const pauseAgent = async (req: Request, res: Response, next: NextFunction
       .single();
 
     if (fetchError) throw fetchError;
+
+    if (agentOutsideCallerWorkspace(req, agent)) {
+      return res.status(404).json({ success: false, message: 'Agent not found.' });
+    }
 
     if (!['ACTIVE', 'APPROVED', 'IN_REVIEW'].includes(agent.status)) {
       return res.status(400).json({
@@ -464,7 +479,11 @@ export const resumeAgent = async (req: Request, res: Response, next: NextFunctio
       .single();
     
     if (fetchError) throw fetchError;
-    
+
+    if (agentOutsideCallerWorkspace(req, agent)) {
+      return res.status(404).json({ success: false, message: 'Agent not found.' });
+    }
+
     // Resume covers both a manual pause and a kill-switch SUSPENDED state,
     // so an operator can restart an agent the Global Kill Switch halted.
     if (!['PAUSED', 'SUSPENDED'].includes(agent.status)) {
@@ -492,11 +511,214 @@ export const resumeAgent = async (req: Request, res: Response, next: NextFunctio
     }
     
     await logToDatabase('info', AGENT_SERVICE, `Agent ${id} resumed`, { reason });
-    
+
     res.status(200).json({
       success: true,
       message: 'Agent resumed and is now active.',
       data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const setAgentEnabledSchema = z.object({
+  enabled: z.boolean(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+/**
+ * PATCH /api/v1/agents/:id/enabled — the Agent Studio on/off switch.
+ *
+ * Off = status PAUSED, on = status ACTIVE. Only a live agent can be turned off
+ * and only a turned-off agent can be turned on; every other lifecycle state
+ * (draft, in review, suspended, retired, …) is left to its own flow. A
+ * validation agent that is off is skipped by the post-validation chain
+ * (see modules/prompts/validation/agentSwitch.ts). Route guard limits this to
+ * workspace owners and admins.
+ */
+export const setAgentEnabled = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = getParam(req, 'id');
+    const parsed = setAgentEnabledSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: '`enabled` (boolean) is required.' });
+    }
+    const { enabled, reason } = parsed.data;
+    const userId = (req as AuthRequest).user?.id;
+
+    const { data: agent, error: fetchError } = await supabaseAdmin
+      .from('agents')
+      .select('id, name, status, workspace_id, runtime_controls')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
+    if (!agent || agentOutsideCallerWorkspace(req, agent)) {
+      return res.status(404).json({ success: false, message: 'Agent not found.' });
+    }
+
+    const current = String(agent.status || '').toUpperCase();
+    const target = enabled ? 'ACTIVE' : 'PAUSED';
+
+    // Already in the requested state — report success without a new version.
+    if (current === target) {
+      return res.status(200).json({
+        success: true,
+        message: `"${agent.name}" is already ${enabled ? 'on' : 'off'}.`,
+        data: agent,
+      });
+    }
+
+    const allowedFrom = enabled ? 'PAUSED' : 'ACTIVE';
+    if (current !== allowedFrom) {
+      return res.status(409).json({
+        success: false,
+        message: enabled
+          ? `"${agent.name}" is ${current} — only an agent that was turned off can be turned on here.`
+          : `"${agent.name}" is ${current} — only a live agent can be turned off.`,
+      });
+    }
+
+    // Conditional on the status we read, so two admins toggling at once cannot
+    // both win; the loser gets a 409 and refreshes.
+    const { data: updatedRows, error } = await supabaseAdmin
+      .from('agents')
+      .update({ status: target, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('status', agent.status)
+      .select();
+
+    if (error) throw error;
+    const updated = Array.isArray(updatedRows) ? updatedRows[0] : null;
+    if (!updated) {
+      return res.status(409).json({
+        success: false,
+        message: `"${agent.name}" was changed by someone else. Refresh and try again.`,
+      });
+    }
+
+    const note = reason || (enabled ? 'Turned on from Agent Studio' : 'Turned off from Agent Studio');
+
+    if (!enabled) {
+      try {
+        await supabaseAdmin.from('agent_deployments').insert([{
+          agent_id: id,
+          environment: agent.runtime_controls?.environment || 'production',
+          status: 'PAUSED',
+          deployed_by: userId,
+          deployed_at: new Date().toISOString(),
+          deployment_notes: note,
+        }]);
+      } catch (deployErr) {
+        await logToDatabase('warn', AGENT_SERVICE, 'Turn-off deployment record not written', { error: deployErr });
+      }
+    }
+
+    if (userId) {
+      try {
+        await createAgentVersion(id, userId, enabled ? 'Agent turned on' : 'Agent turned off', note);
+      } catch (versionErr) {
+        await logToDatabase('warn', AGENT_SERVICE, 'Agent toggle version not recorded', { error: versionErr });
+      }
+    }
+
+    await logAgentEvent(enabled ? 'agent.enabled' : 'agent.disabled', id, userId, {
+      from: current,
+      to: target,
+      reason: note,
+      role: (req as AuthRequest).user?.role || null,
+    });
+    await logToDatabase('info', AGENT_SERVICE, `Agent ${id} turned ${enabled ? 'on' : 'off'}`, { reason: note });
+
+    res.status(200).json({
+      success: true,
+      message: `"${agent.name}" turned ${enabled ? 'on' : 'off'}.`,
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const killSwitchSchema = z.object({
+  enabled: z.boolean(),
+  workspaceId: z.string().trim().min(1).optional(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+/**
+ * POST /api/v1/agents/kill-switch — turn every agent in a workspace off (or
+ * back on) at once.
+ *
+ * enabled=false moves every ACTIVE agent to PAUSED; enabled=true moves every
+ * PAUSED agent back to ACTIVE. Other lifecycle states are untouched. Scoped
+ * to the caller's workspace; a superadmin may name another via workspaceId.
+ * Route guard limits this to workspace owners and admins.
+ */
+export const setAllAgentsEnabled = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const parsed = killSwitchSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: '`enabled` (boolean) is required.' });
+    }
+    const { enabled, reason } = parsed.data;
+    const user = (req as AuthRequest).user;
+    const workspaceId = user?.is_superadmin
+      ? parsed.data.workspaceId || user.workspace_id
+      : user?.workspace_id;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'No workspace selected.' });
+    }
+
+    const from = enabled ? 'PAUSED' : 'ACTIVE';
+    const to = enabled ? 'ACTIVE' : 'PAUSED';
+    const now = new Date().toISOString();
+
+    const { data: updatedRows, error } = await supabaseAdmin
+      .from('agents')
+      .update({ status: to, updated_at: now })
+      .eq('workspace_id', workspaceId)
+      .eq('status', from)
+      .select('id, name, status, runtime_controls');
+
+    if (error) throw error;
+    const updated: Array<{ id: string; name: string; status: string; runtime_controls?: { environment?: string } | null }> =
+      Array.isArray(updatedRows) ? updatedRows : [];
+
+    const note = reason || (enabled ? 'Kill switch released — all agents turned on' : 'Kill switch — all agents turned off');
+
+    // Per-agent audit trail, best-effort: a failed record never undoes the switch.
+    await Promise.allSettled(updated.flatMap((a) => {
+      const jobs: Promise<unknown>[] = [
+        logAgentEvent(enabled ? 'agent.enabled' : 'agent.disabled', a.id, user?.id, {
+          from, to, reason: note, kill_switch: true, role: user?.role || null,
+        }),
+      ];
+      if (user?.id) jobs.push(createAgentVersion(a.id, user.id, enabled ? 'Agent turned on' : 'Agent turned off', note));
+      if (!enabled) {
+        jobs.push(Promise.resolve(supabaseAdmin.from('agent_deployments').insert([{
+          agent_id: a.id,
+          environment: a.runtime_controls?.environment || 'production',
+          status: 'PAUSED',
+          deployed_by: user?.id,
+          deployed_at: now,
+          deployment_notes: note,
+        }])));
+      }
+      return jobs;
+    }));
+
+    await logToDatabase('info', AGENT_SERVICE, `Kill switch: ${updated.length} agent(s) turned ${enabled ? 'on' : 'off'}`, {
+      workspaceId, enabled, agentIds: updated.map((a) => a.id),
+    });
+
+    res.status(200).json({
+      success: true,
+      message: updated.length
+        ? `${updated.length} agent(s) turned ${enabled ? 'on' : 'off'}.`
+        : `No agents to turn ${enabled ? 'on' : 'off'}.`,
+      data: { workspace_id: workspaceId, enabled, changed: updated.length, agents: updated },
     });
   } catch (error) {
     next(error);

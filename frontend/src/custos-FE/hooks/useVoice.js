@@ -1,0 +1,320 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Voice hook: browser-only Web Speech API (no external services / keys / backend).
+//   • Speech-to-text  (SpeechRecognition / webkitSpeechRecognition)
+//   • Text-to-speech  (speechSynthesis) — en-GB female voice only, else silent
+// Everything degrades gracefully when a capability is missing.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// A voice is accepted only if its NAME looks female and does NOT look male.
+// `\bmale\b` deliberately does not match "Female" (no word boundary inside it).
+const FEMALE_RE =
+  /\b(female|woman|google uk english female|sonia|libby|hazel|kate|serena|fiona|stephanie|samantha|karen|moira|victoria|aria|jenny|emma|heera|neerja|priya|raveena|kalpana|zira|ava|allison|susan|catherine|amy|clara|olivia|mia)\b/i;
+const MALE_RE =
+  /\b(male|man|daniel|alex|george|oliver|james|ryan|arthur|thomas|paul|mark|david|john|richard|brian|eric|aaron|guy|gordon|rowan|lee|fred|rishi|prabhat|hemant)\b/i;
+
+// Region → which English accent + which named voices to prefer.
+// The logged-in user defaults to "uk" (en-GB British female) per voice policy.
+const REGION_VOICE = {
+  uk: {
+    langs: ["en-GB"],
+    nameHints: /UK|United Kingdom|British|England|Great Britain/i,
+    preferred: [
+      /google uk english female/i,
+      /\bsonia\b/i,
+      /\blibby\b/i,
+      /\bhazel\b/i,
+      /\bkate\b/i,
+      /\bserena\b/i,
+      /\bfiona\b/i,
+      /\bstephanie\b/i,
+    ],
+  },
+  us: {
+    langs: ["en-US"],
+    nameHints: /US|United States|American/i,
+    preferred: [/google us english/i, /\bsamantha\b/i, /\baria\b/i, /\bjenny\b/i, /\bemma\b/i, /\bzira\b/i, /\bava\b/i, /\ballison\b/i],
+  },
+  india: {
+    langs: ["en-IN"],
+    nameHints: /India|Indian/i,
+    preferred: [/google.*english.*india/i, /\bheera\b/i, /\bneerja\b/i, /\bpriya\b/i, /\braveena\b/i, /\bkalpana\b/i],
+  },
+};
+
+// Map the login user to a voice region. No reliable country field exists on the
+// user today, so default to "uk" (the strict en-GB policy). Extensible: pass a
+// user with a `region`/`country` and it will be honoured.
+export function regionFromUser(user) {
+  const raw = String(user?.region || user?.country || "").toLowerCase();
+  if (/\b(us|usa|united states|america)\b/.test(raw)) return "us";
+  if (/\b(in|ind|india)\b/.test(raw)) return "india";
+  if (/\b(uk|gb|united kingdom|britain|england)\b/.test(raw)) return "uk";
+  return "uk";
+}
+
+function pickVoice(voices, region) {
+  const cfg = REGION_VOICE[region] || REGION_VOICE.uk;
+  const langOk = (v) =>
+    cfg.langs.some((l) => (v.lang || "").toLowerCase().startsWith(l.toLowerCase())) ||
+    cfg.nameHints.test(v.name || "");
+  const isFemale = (v) => FEMALE_RE.test(v.name || "") && !MALE_RE.test(v.name || "");
+
+  const candidates = (voices || []).filter((v) => langOk(v) && isFemale(v));
+  if (!candidates.length) return null; // policy: no match → stay silent, no fallback
+
+  for (const re of cfg.preferred) {
+    const hit = candidates.find((v) => re.test(v.name || ""));
+    if (hit) return hit;
+  }
+  return candidates[0];
+}
+
+// Strip HTML, URLs, emoji and symbols; keep letters, digits, spaces and ' , . ! ? £ -
+function cleanForSpeech(text) {
+  if (!text) return "";
+  let t = String(text);
+  t = t.replace(/<[^>]*>/g, " "); // HTML tags
+  t = t.replace(/https?:\/\/[^\s]+/gi, " "); // URLs
+  t = t.replace(/\bwww\.[^\s]+/gi, " ");
+  t = t.replace(/[^\p{L}\p{N}\s',.!?£-]/gu, " "); // drop emoji/symbols, keep allowed set
+  t = t.replace(/\s+/g, " ").trim();
+  return t;
+}
+
+// Friendly, actionable copy for SpeechRecognition error codes.
+function errorMessage(code) {
+  switch (code) {
+    case "no-speech":
+      return "No speech detected.";
+    case "not-allowed":
+    case "service-not-allowed":
+      return "Microphone blocked — allow mic access in your browser (address-bar icon) and Windows mic settings, then retry.";
+    case "audio-capture":
+      return "No microphone found — check it's connected and enabled.";
+    case "network":
+      return "Network error reaching the speech service — check your connection.";
+    case "aborted":
+      return "Voice input stopped.";
+    default:
+      return `Mic error: ${code}`;
+  }
+}
+
+export function useVoice({ onResult, region = "uk" } = {}) {
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [status, setStatus] = useState("");
+  const [muted, setMuted] = useState(false);
+  const [ttsAvailable, setTtsAvailable] = useState(false);
+
+  const recognitionRef = useRef(null);
+  const voiceRef = useRef(null);
+  const statusTimerRef = useRef(null);
+  const speakingRef = useRef(false); // true while the assistant is speaking (TTS)
+  const finalTranscriptRef = useRef(""); // best final transcript for the active mic session
+
+  // Mirrors so the stable callbacks below can read latest state without deps.
+  const onResultRef = useRef(onResult);
+  const listeningRef = useRef(false);
+  const mutedRef = useRef(false);
+  useEffect(() => { onResultRef.current = onResult; }, [onResult]);
+  useEffect(() => { listeningRef.current = isListening; }, [isListening]);
+  useEffect(() => { mutedRef.current = muted; }, [muted]);
+
+  const clearStatusLater = useCallback((ms) => {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    statusTimerRef.current = setTimeout(() => setStatus(""), ms);
+  }, []);
+
+  // Feature-detect STT once on mount.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setSpeechSupported(!!(window.SpeechRecognition || window.webkitSpeechRecognition));
+  }, []);
+
+  // ── Text-to-speech: load + reload the chosen voice (voices arrive async) ──
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    const load = () => {
+      const chosen = pickVoice(window.speechSynthesis.getVoices(), region);
+      if (chosen) {
+        voiceRef.current = chosen;
+        setTtsAvailable(true);
+      } else if (!voiceRef.current) {
+        setTtsAvailable(false);
+      }
+    };
+
+    load();
+    window.speechSynthesis.onvoiceschanged = load;
+    return () => {
+      if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, [region]);
+
+  const speak = useCallback((text) => {
+    if (mutedRef.current) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const voice = voiceRef.current;
+    if (!voice) return; // no matching en-GB female voice → stay silent
+
+    const clean = cleanForSpeech(text);
+    if (!clean) return;
+
+    // Hard-stop the mic so the recogniser can't hear the assistant's own voice
+    // through the speakers (echo / feedback loop). abort() is immediate and
+    // discards any pending result, unlike stop().
+    if (recognitionRef.current) {
+      try { recognitionRef.current.abort(); } catch { /* already stopped */ }
+    }
+    setIsListening(false);
+
+    // Mark TTS active: any speech result that still slips through is ignored
+    // (see onresult), and the mic button cancels TTS before it restarts.
+    speakingRef.current = true;
+
+    window.speechSynthesis.cancel(); // never let replies overlap
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.voice = voice;
+    utterance.lang = voice.lang || "en-GB";
+    utterance.rate = 0.9;
+    utterance.pitch = 1.06;
+    utterance.onend = () => { speakingRef.current = false; };
+    utterance.onerror = () => { speakingRef.current = false; };
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  // ── Speech-to-text: build the recogniser lazily, reuse one instance ──
+  const buildRecognition = useCallback(() => {
+    if (recognitionRef.current) return recognitionRef.current;
+    if (typeof window === "undefined") return null;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+
+    const rec = new SR();
+    rec.lang = "en-GB";
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      finalTranscriptRef.current = ""; // fresh session
+      setIsListening(true);
+      setStatus("🎙️ Listening… speak now");
+    };
+    // Rebuild the transcript from ALL final results each time (overwrite, never
+    // append) so repeated onresult fires for one utterance don't duplicate text.
+    rec.onresult = (event) => {
+      if (speakingRef.current) return; // ignore the assistant's own voice (echo)
+      let finalText = "";
+      for (let i = 0; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        if (result.isFinal) finalText += result[0].transcript;
+      }
+      finalTranscriptRef.current = finalText.replace(/\s+/g, " ").trim();
+    };
+    rec.onerror = (event) => {
+      setIsListening(false);
+      if (event.error === "aborted") return; // intentional stop (e.g. TTS starting)
+      setStatus(errorMessage(event.error));
+      clearStatusLater(event.error === "no-speech" ? 3500 : 6000);
+    };
+    // Deliver the transcript exactly once, when the user pauses and the mic stops.
+    rec.onend = () => {
+      setIsListening(false);
+      const text = finalTranscriptRef.current.trim();
+      finalTranscriptRef.current = "";
+      if (speakingRef.current) return; // stopped because TTS started — drop it
+      if (text) {
+        setStatus("");
+        onResultRef.current?.(text); // drop transcript into the composer input
+      } else {
+        clearStatusLater(3000);
+      }
+    };
+
+    recognitionRef.current = rec;
+    return rec;
+  }, [clearStatusLater]);
+
+  const toggleListening = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setStatus("Speech not supported in this browser.");
+      clearStatusLater(3000);
+      return;
+    }
+    const rec = buildRecognition();
+    if (!rec) {
+      setStatus("Speech not supported in this browser.");
+      clearStatusLater(3000);
+      return;
+    }
+    if (listeningRef.current) {
+      try { rec.stop(); } catch { /* already stopped */ }
+      return;
+    }
+    // Silence any ongoing spoken reply before listening, so the two never
+    // overlap and the mic can't capture the assistant's voice.
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    speakingRef.current = false;
+    try {
+      rec.start();
+    } catch {
+      setStatus("Mic busy — try again.");
+      clearStatusLater(3500);
+    }
+  }, [buildRecognition, clearStatusLater]);
+
+  const toggleMute = useCallback(() => {
+    let nextMuted = false;
+    setMuted((m) => {
+      nextMuted = !m;
+      if (nextMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      return nextMuted;
+    });
+    return nextMuted;
+  }, []);
+
+  // Stop everything — used on close/minimise and unmount.
+  const stopAll = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (recognitionRef.current && listeningRef.current) {
+      try { recognitionRef.current.stop(); } catch { /* ignore */ }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onClose = () => stopAll();
+    window.addEventListener("close-chatbot", onClose);
+    return () => {
+      window.removeEventListener("close-chatbot", onClose);
+      stopAll(); // unmount = panel closed/minimised
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    };
+  }, [stopAll]);
+
+  return {
+    // STT
+    speechSupported,
+    isListening,
+    status,
+    toggleListening,
+    // TTS
+    ttsAvailable,
+    muted,
+    toggleMute,
+    speak,
+    // lifecycle
+    stopAll,
+  };
+}
