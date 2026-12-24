@@ -70,6 +70,7 @@ const EmojiPicker = dynamic(
 );
 import { useDraftGuard } from "@/lib/context/DraftGuardContext";
 import { api } from "@/lib/api";
+import { mediaSizeError } from "@/lib/uploadLimits";
 import { MediaPreview } from "@/components/MediaPreview";
 
 // ── Platform colour map ────────────────────────────────────────────────────────
@@ -660,6 +661,7 @@ function PublishPageInner() {
 
   // Governance State
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [roleError, setRoleError] = useState<string | null>(null);
   const canPublish = ['PUBLISHER','CAMPAIGN_MANAGER','MANAGER','CREATOR','ADMIN','WORKSPACE_OWNER','SUPERADMIN'].includes(userRole ?? '');
   const [revisions, setRevisions] = useState<any[]>([]);
   const [pendingPosts, setPendingPosts] = useState<any[]>([]);
@@ -1001,13 +1003,28 @@ function PublishPageInner() {
       return;
     }
 
-    const { data: member } = await supabase
-      .from("workspace_members")
-      .select("role, workspace_id")
-      .eq("user_id", user.id)
-      .single();
+    // Role + workspace come from the backend (same source as the header). A direct
+    // workspace_members read can return nothing (no row visible yet, or several rows
+    // with .single()), which used to leave this page spinning forever.
+    let member: { role: string; workspace_id: string } | null = null;
+    try {
+      const ctx = await api.get("/api/v1/user/context");
+      if (ctx?.success && ctx.data?.role && ctx.data?.workspace_id) {
+        member = { role: String(ctx.data.role), workspace_id: String(ctx.data.workspace_id) };
+      }
+    } catch { /* fall back to the direct read */ }
+    if (!member) {
+      const { data: rows } = await supabase
+        .from("workspace_members")
+        .select("role, workspace_id")
+        .eq("user_id", user.id)
+        .limit(1);
+      if (rows && rows.length) member = rows[0] as { role: string; workspace_id: string };
+    }
 
-    if (member) {
+    if (!member) {
+      setRoleError("We could not load your workspace role. Please refresh the page; if this continues, contact your workspace admin.");
+    } else {
       setUserRole(member.role);
 
       const queueStatus =
@@ -1152,6 +1169,12 @@ function PublishPageInner() {
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const sizeErr = mediaSizeError(file);
+    if (sizeErr) {
+      setMessage({ type: "error", text: sizeErr });
+      e.target.value = "";
+      return;
+    }
 
     setHasImageAnalysis(false);
     setMedia(file);
@@ -1846,6 +1869,17 @@ function PublishPageInner() {
       ),
     );
   };
+
+  if (!loading && userRole === null && roleError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)] space-y-4 text-center px-6">
+        <p className="text-sm">{roleError}</p>
+        <button onClick={() => window.location.reload()} className="px-4 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--foreground)]">
+          Refresh
+        </button>
+      </div>
+    );
+  }
 
   if (loading || userRole === null) {
     return (
