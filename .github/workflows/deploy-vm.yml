@@ -22,10 +22,19 @@ jobs:
           script: |
             set -e
 
+            # backend/ and frontend/ commit a package-lock.json. `npm install`
+            # rewrote it on this VM (its npm differs from developers' npm), and
+            # the next `git pull` that touched the lockfile then aborted the
+            # deploy. Drop any such local change before pulling, and install
+            # with `npm ci`, which follows the lockfile and never rewrites it.
+            # custos-BE/ and landing/ commit no lockfile, so they keep
+            # `npm install`.
+
             cd /var/www/zoikovertex/app
+            git checkout -- backend/package-lock.json
             git pull origin main
             cd backend
-            npm install
+            npm ci
             npm run build
             sudo systemctl restart zoikovertex-backend
 
@@ -36,9 +45,10 @@ jobs:
             sudo systemctl restart zoikovertex-custos
 
             cd /var/www/zoikovertex-frontend/app
+            git checkout -- frontend/package-lock.json
             git pull origin main
             cd frontend
-            npm install
+            npm ci
             npm run build
             pm2 restart zoikovertex-platform
             pm2 save
