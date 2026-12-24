@@ -29,6 +29,23 @@ const ALLOWED_STORAGE_HOSTS: string[] = [
   ...(process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean),
 ];
 
+/**
+ * A storage URL as browsers must see it. The backend reaches storage over an internal
+ * address (e.g. http://localhost:3010), so URLs it builds (getPublicUrl) point there.
+ * Rewrites such URLs onto the public gateway (first host in PUBLIC_STORAGE_HOSTS).
+ */
+export function publicStorageUrl(url: string): string {
+  const publicHost = (process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean)[0];
+  if (!publicHost) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' && parsed.hostname === publicHost) return url;
+    return `https://${publicHost}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url;
+  }
+}
+
 export function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok: false; error: string } {
   if (!Array.isArray(urls) || urls.length === 0)
     return { ok: false, error: 'urls must be a non-empty array' };
