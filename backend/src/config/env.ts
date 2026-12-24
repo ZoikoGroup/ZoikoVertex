@@ -83,7 +83,7 @@ const envSchema = z.object({
   LEGAL_ENTITY_NAME:        z.string().default('Zoiko Tech Inc'),
   // Logo shown in the email header — must be a public, always-reachable URL (email clients
   // can't load authenticated/app-domain assets). Hosted on Supabase public storage.
-  EMAIL_LOGO_URL:           z.string().default('https://wcudapbmavuyafllfyft.supabase.co/storage/v1/object/public/brand-assets/zoikovertexlogo.png'),
+  EMAIL_LOGO_URL:           z.string().default('https://getzoikovertex.com/images/logos/zoikovertexlogo.png'),
   LEGAL_REGISTERED_ADDRESS: z.string().optional(),
   PRIVACY_URL:              z.string().optional(),
   SECURITY_URL:             z.string().optional(),

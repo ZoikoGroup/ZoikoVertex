@@ -26,6 +26,7 @@ interface LibraryAsset {
   urls: string[];      // all URLs in the pack
   file_type: string;
   status: string;
+  description?: string | null;
   uploader_id: string; // Used for ownership check
   uploader: {
     id: string;
@@ -521,6 +522,9 @@ export default function MediaLibraryPage() {
                 <p className="text-xs text-[#888] mt-1.5 truncate">
                   {previewAsset.file_type.toUpperCase()} • {(previewAsset.urls?.length ?? 1) > 1 ? `${previewAsset.urls.length} images` : ''} Uploaded by {previewAsset.uploader?.full_name || 'Unknown'}
                 </p>
+                {previewAsset.description && (
+                  <p className="text-sm text-[#ccc] mt-3 whitespace-pre-wrap break-words max-h-32 overflow-y-auto">{previewAsset.description}</p>
+                )}
               </div>
               {userRole !== 'VIEWER' && (
                 <button

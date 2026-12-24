@@ -337,6 +337,7 @@ export default function ReviewQueuePage() {
   const isFlagged =
     selectedItem?.status === "BLOCKED" || selectedItem?.status === "REJECTED";
   const snapCopy = selectedItem?.content_snapshot?.copy as string | undefined;
+  const snapDescription = selectedItem?.content_snapshot?.description as string | undefined;
   const snapTopic = selectedItem?.content_snapshot?.topic as string | undefined;
   const platformCaptions = selectedItem?.content_snapshot?.platform_captions as Record<string, string> | undefined;
   const isPostItem = selectedItem?.source_module === 'publish' ||
@@ -622,6 +623,14 @@ export default function ReviewQueuePage() {
                         <p className="text-[10px] text-foreground-muted leading-relaxed">
                           {snapCopy}
                         </p>
+                      </div>
+                    )}
+
+                    {/* Uploader description (media uploads) */}
+                    {snapDescription && (
+                      <div className="bg-background border border-border rounded-lg p-2.5">
+                        <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider mb-1">Description</p>
+                        <p className="text-[10px] text-foreground-muted leading-relaxed whitespace-pre-wrap break-words">{snapDescription}</p>
                       </div>
                     )}
 

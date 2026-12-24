@@ -289,6 +289,7 @@ export default function CreatorUploadPage() {
           urls: newUrls,
           file_type: fileType,
           file_size_bytes: totalSizeBytes,
+          description: description.trim() || undefined,
         });
 
         if (result?.success === false || result?.error) {
@@ -500,7 +501,7 @@ export default function CreatorUploadPage() {
                     <p className="text-[var(--foreground)] font-semibold mb-1">
                       {isDragging ? 'Drop files here' : 'Drag & drop or click to browse'}
                     </p>
-                    <p className="text-[var(--foreground-muted)] text-sm">Images, videos, and audio — up to 500 MB per video</p>
+                    <p className="text-[var(--foreground-muted)] text-sm">Images, videos, and audio — images up to 100 MB, videos up to 250 MB</p>
                     <div className="flex gap-3 mt-4 flex-wrap justify-center">
                       <span className="flex items-center gap-1.5 text-xs bg-sky-500/10 text-sky-400 px-3 py-1.5 rounded-full border border-sky-500/20">
                         <ImageIcon className="w-3.5 h-3.5" /> Images
