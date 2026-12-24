@@ -16,7 +16,8 @@ import { moderate } from '../modules/safety/moderationService';
 import { PostGovernanceService } from '../modules/prompts/PostGovernanceService';
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
 import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
-import { isKbOverridable } from '../modules/safety/riskScoring';
+import { isKbBackedReview, KB_BACKED_RISK_SCORE } from '../modules/safety/riskScoring';
+import { kbBackedReason } from '../modules/prompts/validation/orchestrator';
 import type { SafetyCategory } from '../modules/safety/types';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
@@ -95,15 +96,20 @@ async function runAgentChecks(
     let risk = Math.round((m.overallRisk || 0) * 100);
     let severity = m.severity;
 
+    // A high-risk claim backed by an approved Knowledge Base source — flagged by
+    // Policy Check's words or by the backstop's own regulated-claim score. The
+    // evidence answers the claim, so the post goes to human review at Medium
+    // risk instead of being blocked on the raw claim score.
+    const kbReview = !!governanceResult && isKbBackedReview(
+      { decision: governanceResult.decision, kbBacked: governanceResult.kb_backed },
+      m,
+    );
+
     if (governanceResult) {
-      if (governanceResult.kb_backed && isKbOverridable(m.categoryScores)) {
-        // A high-risk claim backed by an approved Knowledge Base source. The
-        // backstop's only concern is the claim itself (regulated_claims), which
-        // the evidence answers — use the chain's Medium risk and send the post
-        // to human review instead of blocking it on the raw claim score.
+      if (kbReview) {
         verdict = 'review';
         severity = 'medium';
-        risk = governanceResult.risk.score;
+        risk = KB_BACKED_RISK_SCORE;
       } else if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
         verdict = 'block';
         severity = 'high';
@@ -150,10 +156,12 @@ async function runAgentChecks(
         // already clears governed_prompt) — the Live Workflow Runs PROMPT column
         // renders "—".
         governed_prompt: governanceResult.governed_prompt.label,
-        decision: governanceResult.decision,
+        // A KB-backed claim the backstop flagged is a review, even when the
+        // chain itself approved it.
+        decision: kbReview ? 'REVIEW' : governanceResult.decision,
         // Human-readable reason ("Post contains prohibited content: …") so the
         // Workflows run detail can explain WHY a run was blocked / flagged.
-        reason: governanceResult.reason,
+        reason: kbReview ? kbBackedReason(governanceResult.knowledge.matches) : governanceResult.reason,
         kb_checked: governanceResult.knowledge.checked,
         kb_matches: governanceResult.knowledge.matches?.length || 0,
         // Actual matched KB source titles so the Live Workflow Runs table can
