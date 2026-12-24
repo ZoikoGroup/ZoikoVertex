@@ -104,7 +104,7 @@ export const listLibrary = async (req: AuthRequest, res: Response, next: NextFun
     // are intentionally hidden from the vault (reviewers handle them in Review Queue)
     let query = supabaseAdmin
       .from('media_library')
-      .select('id, title, url, urls, file_type, uploader_id, status, created_at, workspace_id')
+      .select('*')
       .eq('status', 'available')
       .order('created_at', { ascending: false });
 
@@ -457,6 +457,7 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
     const mediaAsset = await ingestMediaAsset({
       title, validatedUrls, file_type, userId, workspaceId,
       file_size_bytes: req.body.file_size_bytes,
+      description: typeof req.body.description === 'string' ? req.body.description : null,
     });
     res.status(201).json(mediaAsset);
   } catch (error) {
@@ -477,8 +478,10 @@ export async function ingestMediaAsset(input: {
   userId: string;
   workspaceId: string;
   file_size_bytes?: number | null;
+  description?: string | null;
 }): Promise<any> {
   const { title, validatedUrls, file_type, userId, workspaceId, file_size_bytes } = input;
+  const description = input.description?.trim().slice(0, 2000) || null;
   const urls = validatedUrls;
   const mediaId = uuidv4();
 
@@ -496,21 +499,26 @@ export async function ingestMediaAsset(input: {
       : 'blocked';
 
 
-  const { data: mediaAsset, error } = await supabaseAdmin
-    .from('media_library')
-    .insert({
-      id: mediaId,
-      title,
-      urls: validatedUrls,
-      url: validatedUrls[0],
-      file_type,
-      uploader_id: userId,
-      workspace_id: workspaceId,
-      status: libraryStatus,
-      ...(file_size_bytes != null ? { file_size_bytes } : {}),
-    })
-    .select()
-    .single();
+  const row: Record<string, unknown> = {
+    id: mediaId,
+    title,
+    urls: validatedUrls,
+    url: validatedUrls[0],
+    file_type,
+    uploader_id: userId,
+    workspace_id: workspaceId,
+    status: libraryStatus,
+    ...(file_size_bytes != null ? { file_size_bytes } : {}),
+    ...(description ? { description } : {}),
+  };
+  let { data: mediaAsset, error } = await supabaseAdmin
+    .from('media_library').insert(row).select().single();
+  // Before migration 92 runs the description column does not exist — save without it.
+  if (error && description && /description/i.test(error.message || '')) {
+    delete row.description;
+    ({ data: mediaAsset, error } = await supabaseAdmin
+      .from('media_library').insert(row).select().single());
+  }
 
   if (error) throw error;
 
@@ -539,7 +547,7 @@ export async function ingestMediaAsset(input: {
       source_entity_id: mediaId,
       item_type: 'campaign_asset',
       title: title,
-      content_snapshot: { copy: title, urls, file_type },
+      content_snapshot: { copy: title, urls, file_type, description },
       validation_status: validationStatus,
       risk_level: scan.safe ? 'LOW' : 'HIGH',
       submitted_by: userId,
@@ -578,7 +586,7 @@ export async function ingestMediaAsset(input: {
         source_module: 'media_library',
         source_entity_id: mediaId,
         title: reviewTitle,
-        content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason },
+        content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason, description },
         submitted_by: userId,
         priority: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'NORMAL' : 'HIGH',
         risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
