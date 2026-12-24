@@ -13,6 +13,22 @@ import { TiThMenu } from "react-icons/ti";
 
 import LangPanel, { LANGS } from "./LangPanel";
 import HistoryPanel from "../panels/HistoryPanel";
+import { useConsent } from "../../consent/ConsentContext";
+
+// Inline cookie icon for the persistent "Cookie Settings" control.
+const CookieIcon = ({ className = "h-4 w-4 shrink-0" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5 3 3 0 0 1-3.6-3.6A3 3 0 0 1 14.3 4 9.6 9.6 0 0 0 12 2.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <circle cx="9" cy="10" r="1" fill="currentColor" />
+    <circle cx="13.5" cy="14.5" r="1" fill="currentColor" />
+    <circle cx="8.5" cy="15" r="1" fill="currentColor" />
+  </svg>
+);
 
 // Inline speaker icons for the icon-only voice mute toggle.
 const SpeakerOnIcon = ({ className = "h-[17px] w-[17px]" }) => (
@@ -48,6 +64,7 @@ export default function ChatHeader({
   const isDark = theme === "dark";
   const panelRef = useRef(null);
   const [actionOpen, setActionOpen] = useState(false);
+  const { openPreferences } = useConsent();
 
   const currentLanguage = LANGS.find((item) => item.code === lang) || LANGS[0];
 
@@ -94,13 +111,13 @@ export default function ChatHeader({
           {/* Desktop Logo */}
           <div className="hidden lg:flex h-12 w-12 items-center justify-center overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/images/chatbot/logo.png" alt="Logo" className="h-full w-full object-contain" />
+<img src="/images/chatbot/zoikovertex-favicon.png" alt="ZoikoVertex" className="h-full w-full object-contain" />
           </div>
 
           {/* Mobile / Tablet Logo */}
           <div className="block lg:hidden h-12 w-12 rounded-full overflow-hidden border-2 border-[#2b9ad9] flex items-center justify-center shadow-md shadow-[rgba(43,154,217,0.2)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/images/chatbot/logo.png" alt="Logo" className="h-full w-full object-contain" />
+<img src="/images/chatbot/zoikovertex-favicon.png" alt="ZoikoVertex" className="h-full w-full object-contain" />
           </div>
 
           {/* Indicator */}
@@ -215,6 +232,22 @@ export default function ChatHeader({
                 }`}
               >
                 <HiOutlineClock className="h-4 w-4 shrink-0" /> Chat History
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActionOpen(false);
+                  openPreferences();
+                }}
+                className={`flex items-center gap-2 w-full px-4 py-2.5 text-sm transition-all ${
+                  isDark
+                    ? "text-[#a8c8e8] hover:bg-[rgba(43,154,217,0.08)] hover:text-[#d8eeff]"
+                    : "text-[#1a5fa8] hover:bg-[rgba(43,154,217,0.12)] hover:text-[#17337c]"
+                }`}
+              >
+                <CookieIcon /> Cookie Settings
               </button>
 
               <button

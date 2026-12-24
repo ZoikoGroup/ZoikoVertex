@@ -3,6 +3,9 @@ import toast, { Toaster } from "react-hot-toast";
 import ChatPage from "./pages/ChatPage";
 import { verifyUser, fetchHistory, getAuthToken } from "./services/api";
 import { useStore } from "./store/useStore";
+import { ConsentProvider } from "./consent/ConsentContext";
+import ConsentBanner from "./consent/ConsentBanner";
+import ConsentPreferences from "./consent/ConsentPreferences";
 
 const ACCESS_DENIED_MESSAGE = "You do not have access to that conversation.";
 
@@ -210,27 +213,33 @@ export default function ChatBotRoot() {
   }
 
   return (
-    <>
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: "#0d1f3a",
-            color: "#c8dafc",
-            border: "1px solid rgba(43,154,217,0.25)",
-            fontSize: "13px",
-            borderRadius: "10px",
-          },
-          success: {
-            iconTheme: { primary: "#4db8ff", secondary: "#0d1f3a" },
-          },
-          error: {
-            iconTheme: { primary: "#ef4444", secondary: "#0d1f3a" },
-          },
-        }}
-      />
-      {content}
-    </>
+    <ConsentProvider>
+      <div className="relative h-full w-full">
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: "#0d1f3a",
+              color: "#c8dafc",
+              border: "1px solid rgba(43,154,217,0.25)",
+              fontSize: "13px",
+              borderRadius: "10px",
+            },
+            success: {
+              iconTheme: { primary: "#4db8ff", secondary: "#0d1f3a" },
+            },
+            error: {
+              iconTheme: { primary: "#ef4444", secondary: "#0d1f3a" },
+            },
+          }}
+        />
+        {content}
+        {/* Cookie consent: deny-by-default banner + second-layer preferences,
+            scoped to the Custos widget. */}
+        <ConsentBanner />
+        <ConsentPreferences />
+      </div>
+    </ConsentProvider>
   );
 }
