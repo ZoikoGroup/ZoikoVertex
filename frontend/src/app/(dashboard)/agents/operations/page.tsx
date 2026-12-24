@@ -51,6 +51,7 @@ import {
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import ValidationAgentsStatus from "@/components/agents/ValidationAgentsStatus";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1600,6 +1601,9 @@ export default function AgentOperationsPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Validation agents on/off (Agent Studio switch) ── */}
+      <ValidationAgentsStatus page="operations" refreshToken={lastRefreshed.getTime()} className="mb-5" />
 
       {/* ── Global Search ── */}
       <div className="relative mb-5">

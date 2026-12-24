@@ -8,7 +8,8 @@ import { logToDatabase } from '../../shared/databaseLogger';
 import { GovernedModelGate } from '../../modules/prompts/GovernedModelGate';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 
-import { linkPublishToWorkflow } from '../../services/workflowPublishLink.service';
+import { linkPublishToWorkflow, syncPublishWorkflowStatus } from '../../services/workflowPublishLink.service';
+import { normalizeTimeZone } from '../../shared/timezone';
 import { getSchedulerStats } from '../../workers/schedulerWorker';
 import { trackUsage } from '../monitoring/usageController';
 import { aiCompletion, aiConfigured } from '../../shared/ai/aiRouter';
@@ -314,11 +315,22 @@ const SchedulePostSchema = z.object({
   platform: z.string(),
   scheduledTime: z.string().datetime(),
   campaignId: z.string().uuid().nullable().optional(),
+  // IANA zone the user picked the time in ("America/New_York"). Shown back on the
+  // Workflows page so the post reads in its own zone, not the viewer's.
+  timezone: z.string().max(64).optional().transform((tz, ctx) => {
+    if (tz === undefined) return undefined;
+    const zone = normalizeTimeZone(tz);
+    if (!zone) {
+      ctx.addIssue({ code: 'custom', message: `Unknown timezone: ${tz}` });
+      return z.NEVER;
+    }
+    return zone;
+  }),
 });
 
 export const schedulePost = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { content, mediaUrl, platform, scheduledTime, campaignId } = SchedulePostSchema.parse(req.body);
+    const { content, mediaUrl, platform, scheduledTime, campaignId, timezone } = SchedulePostSchema.parse(req.body);
     const creatorId = req.user?.id;
     if (!creatorId) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -390,6 +402,7 @@ export const schedulePost = async (req: AuthRequest, res: Response, next: NextFu
       postId: post.id,
       scheduled: true,
       scheduledTime,
+      timezone,
       // Scan the attached media on scheduled posts too.
       imageUrls: mediaUrl ? [mediaUrl] : [],
     }).catch((err) => logger.warn({ err }, '[Scheduler] workflow link failed (non-blocking)'));
@@ -451,6 +464,7 @@ export const cancelScheduledPost = async (req: AuthRequest, res: Response, next:
 
     if (error) throw error;
 
+    await syncPublishWorkflowStatus(id, 'cancelled');
     await logToDatabase('info', 'Scheduler', `Cancelled scheduled post ${id}`);
 
     res.status(200).json({ success: true, data });

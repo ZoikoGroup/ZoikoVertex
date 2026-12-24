@@ -66,6 +66,7 @@ const STATUS_ICON: Record<string, React.ReactNode> = {
   "In Progress": <Loader2 className="w-4 h-4 text-info-text animate-spin" />,
   Processing: <Loader2 className="w-4 h-4 text-warning-text animate-spin" />,
   Pending: <Clock className="w-4 h-4 text-error-text" />,
+  Scheduled: <Clock className="w-4 h-4 text-info-text" />,
   Waiting: <Clock className="w-4 h-4 text-orange-400" />,
   Blocked: <XCircle className="w-4 h-4 text-error-text" />,
   Paused: <Pause className="w-4 h-4 text-warning-text" />,
@@ -77,6 +78,7 @@ const STATUS_COLOR: Record<string, string> = {
   "In Progress": "text-info-text",
   Processing: "text-warning-text",
   Pending: "text-error-text",
+  Scheduled: "text-info-text",
   Waiting: "text-orange-400",
   Blocked: "text-error-text",
   Paused: "text-warning-text",
@@ -88,6 +90,7 @@ const OUTCOME_MAP: Record<string, string> = {
   "In Progress": "Running",
   Processing: "Running",
   Pending: "Pending",
+  Scheduled: "Scheduled",
   Waiting: "Review Required",
   Blocked: "Blocked",
   Paused: "Pending",
@@ -99,6 +102,7 @@ const DECISION_SOURCE_MAP: Record<string, string> = {
   "In Progress": "Pending execution",
   Processing: "Pending execution",
   Pending: "Awaiting trigger",
+  Scheduled: "Scheduler — publishes at the scheduled time",
   Waiting: "Awaiting human review",
   Blocked: "Governance Engine — policy or knowledge check failed",
   Failed: "Runtime Engine — step execution failure",
@@ -142,6 +146,9 @@ function resolveActiveIndex(run: RunData): number {
       return journeyIndex("created");
     case "Waiting":
       return journeyIndex("review");
+    case "Scheduled":
+      // Checks are done; only the publish itself is left.
+      return journeyIndex("outcome");
     case "In Progress":
     case "Processing":
     default:
@@ -191,6 +198,7 @@ function getOutcomeReason(run: RunData): string {
   if (status === "Completed") return "The workflow was completed because required checks passed and required evidence was available.";
   if (status === "Waiting") return "The workflow requires human review before proceeding.";
   if (status === "In Progress" || status === "Processing") return "The workflow is currently executing.";
+  if (status === "Scheduled") return run.nextStep ? `The post is scheduled. ${run.nextStep}.` : "The post is scheduled and publishes at its scheduled time.";
   if (status === "Pending" || status === "Paused") return "The workflow is awaiting the next trigger or manual action.";
   return "Reason not available.";
 }

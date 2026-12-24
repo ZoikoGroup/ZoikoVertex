@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Send, Clock, Bot, ImageIcon, FileText, ShieldCheck, ShieldAlert, ShieldX, Trash2, ListFilter, ChevronDown, Check } from "lucide-react";
 import { Popover } from "@/components/ui/primitives";
+import { formatWithZone } from "@/lib/timezone";
 
 export interface PublishCheck {
   verdict: "safe" | "review" | "block";
@@ -20,9 +21,16 @@ export interface PublishedContentItem {
   status: string | null;
   createdAt: string | null;
   scheduledTime: string | null;
+  /** IANA zone the post was scheduled in; null/absent when none was stored. */
+  timezone?: string | null;
   agentName: string | null;
   check: PublishCheck | null;
 }
+
+/** Card time format: `12/24/2026, 12:15:00 AM`. */
+const CARD_TIME_FORMAT: Intl.DateTimeFormatOptions = {
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+};
 
 export const VERDICT_STYLES: Record<string, { cls: string; icon: React.ReactNode; label: string }> = {
   safe: { cls: "bg-success-text/10 text-success-text border-success-border/20", icon: <ShieldCheck className="w-3 h-3" />, label: "Safe" },
@@ -335,7 +343,7 @@ export default function PublishedContentPanel({
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {item.source === "schedule" && item.scheduledTime
-                      ? new Date(item.scheduledTime).toLocaleString()
+                      ? formatWithZone(item.scheduledTime, item.timezone, CARD_TIME_FORMAT)
                       : timeAgo(item.createdAt)}
                   </span>
                 </div>

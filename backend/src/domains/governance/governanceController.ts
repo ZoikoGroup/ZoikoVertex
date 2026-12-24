@@ -15,6 +15,7 @@ import { logAuditEvent } from './evidenceController';
 import { recordPublishIntentRun, syncAgentRunFromIntent } from '../../services/operationsRunRecorder.service';
 import { linkPublishToWorkflow } from '../../services/workflowPublishLink.service';
 import { moderate } from '../../modules/safety/moderationService';
+import { isKbOverridable } from '../../modules/safety/riskScoring';
 import { PostGovernanceService } from '../../modules/prompts/PostGovernanceService';
 import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 
@@ -203,14 +204,19 @@ export const submitIntent = async (
 
       // Extra safety backstop (local dict + Groq). Fail-safe to high on error.
       let safeRisk = 0;
+      // Whether approved KB evidence may answer the backstop's concern (only a
+      // regulated-claim score can be). An errored backstop never is.
+      let safeKbOverridable = true;
       try {
         if (!safetyBackstopOff && (row.content || '').trim()) {
           const m = await moderate({ content: row.content, workspaceId: targetWorkspaceId });
           safeRisk = m.overallRisk || 0;
+          safeKbOverridable = isKbOverridable(m.categoryScores);
         }
       } catch (err) {
         logger.warn({ err: err instanceof Error ? err.message : String(err) }, '[Governance] safety backstop failed — failing safe');
         safeRisk = 1;
+        safeKbOverridable = false;
       }
 
       let out: { decision: 'APPROVE' | 'REVIEW' | 'BLOCK'; riskScore: number; riskLevel: string; reason: string; safeRisk: number };
@@ -221,9 +227,14 @@ export const submitIntent = async (
           targetWorkspaceId,
           { imageUrls: row.media_urls || [], disabledAgents },
         );
+        // A KB-backed high-risk claim keeps the chain's Medium score when the
+        // backstop flagged only the claim itself; otherwise the worse score wins.
+        const kbCapsBackstop = !!gov.kb_backed && safeKbOverridable;
         out = {
           decision: gov.decision,
-          riskScore: Math.max(gov.risk.score || 0, Math.round(safeRisk * 100)),
+          riskScore: kbCapsBackstop
+            ? gov.risk.score || 0
+            : Math.max(gov.risk.score || 0, Math.round(safeRisk * 100)),
           riskLevel: String(gov.risk.level || 'Low').toUpperCase(),
           reason: gov.reason,
           safeRisk,

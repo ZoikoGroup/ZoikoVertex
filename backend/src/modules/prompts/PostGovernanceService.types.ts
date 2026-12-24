@@ -37,6 +37,10 @@ export interface GovernanceResult {
   // For an Approval-Rules block: the customer keyword(s) that matched, surfaced
   // on the post card / run as the blocked word(s). No governed prompt is attached.
   approval_block?: { keywords: string[] };
+  // A high-risk claim backed by an approved Knowledge Base source: routed to
+  // review at Medium risk. Callers must not let the safety backstop's
+  // regulated-claim score raise the risk again.
+  kb_backed?: boolean;
 }
 
 export interface PromptActivationRecord {
