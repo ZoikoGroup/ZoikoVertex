@@ -21,7 +21,7 @@ import { logger } from '../../../shared/logger';
 import { createAuditEvent } from '../../../services/auditTrail.service';
 import { moderate } from '../../../modules/safety/moderationService';
 import { aiChat } from '../../../shared/ai/aiRouter';
-import { validateStorageUrls, extractStoragePath, ingestMediaAsset } from '../libraryController';
+import { validateStorageUrls, extractStoragePath, ingestMediaAsset, publicStorageUrl } from '../libraryController';
 import { generateImage, ImageGenerationError, ASPECT_RATIOS } from './imageGenerator';
 import { toWebpWithinLimit } from './imageProcessing';
 
@@ -136,7 +136,8 @@ export const generateAiImage = async (req: AuthRequest, res: Response, next: Nex
       contentType: 'image/webp', cacheControl: '3600', upsert: false,
     });
     if (upErr) throw new Error(`Storage upload failed: ${upErr.message}`);
-    const { data: { publicUrl } } = supabaseAdmin.storage.from(BUCKET).getPublicUrl(path);
+    const { data: { publicUrl: internalUrl } } = supabaseAdmin.storage.from(BUCKET).getPublicUrl(path);
+    const publicUrl = publicStorageUrl(internalUrl);
 
     await createAuditEvent({
       workspace_id: workspaceId, tenant_id: workspaceId,

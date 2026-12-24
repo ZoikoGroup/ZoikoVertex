@@ -13,6 +13,9 @@ const envSchema = z.object({
   // Optional Gemini fallback for AI classification (used only if Groq is
   // unavailable). Classification degrades gracefully when neither is set.
   GEMINI_API_KEY: z.string().optional(),
+  // AI image generation (Media Vault). Read by domains/content/aiImage/imageGenerator.ts.
+  GEMINI_IMAGE_API_KEY: z.string().optional(),
+  AI_MODELS_IMAGE: z.string().optional(),
   // Claude: backup provider in the AI router (tried after Groq, before Gemini).
   ANTHROPIC_API_KEY: z.string().optional(),
   // Phase 6 — Optional real model validation flag.

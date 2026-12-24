@@ -14,13 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { api } from "@/lib/api";
 
-// Files larger than this threshold use TUS resumable upload (Supabase standard endpoint caps at ~6 MB)
-const TUS_THRESHOLD_BYTES = 6 * 1024 * 1024; // 6 MB
-const TUS_CHUNK_BYTES = 6 * 1024 * 1024;     // 6 MB per chunk
-
-const MAX_IMAGE_MB = 50;
-const MAX_VIDEO_MB = 500;
-const MAX_AUDIO_MB = 50;
+import { TUS_THRESHOLD_BYTES, TUS_CHUNK_BYTES, MAX_IMAGE_MB, MAX_VIDEO_MB, MAX_AUDIO_MB, mediaSizeError } from "@/lib/uploadLimits";
 
 interface FileEntry {
   file: File;
@@ -50,19 +44,7 @@ function isVideoUrl(url: string) { return /\.(mp4|mov|webm|ogg|avi)(\?|$)/i.test
 function formatMB(bytes: number) { return (bytes / (1024 * 1024)).toFixed(1); }
 
 function validateFile(file: File): string | null {
-  if (isVideo(file)) {
-    if (file.size > MAX_VIDEO_MB * 1024 * 1024)
-      return `Video exceeds ${MAX_VIDEO_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else if (isAudio(file)) {
-    if (file.size > MAX_AUDIO_MB * 1024 * 1024)
-      return `Audio exceeds ${MAX_AUDIO_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else if (file.type.startsWith('image/')) {
-    if (file.size > MAX_IMAGE_MB * 1024 * 1024)
-      return `Image exceeds ${MAX_IMAGE_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else {
-    return 'Only images, videos, and audio files are supported';
-  }
-  return null;
+  return mediaSizeError(file);
 }
 
 /**

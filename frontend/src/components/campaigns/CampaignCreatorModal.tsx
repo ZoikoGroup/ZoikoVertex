@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { mediaSizeError } from "@/lib/uploadLimits";
 import MediaVaultPicker from "@/components/MediaVaultPicker";
 
 // —— Types ——————————————————————————————————————————————————————
@@ -655,6 +656,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
 
   const uploadAdImage = async (file: File) => {
+    const sizeErr = mediaSizeError(file);
+    if (sizeErr) { setImageUploadErr(sizeErr); return; }
     setImageUploading(true); setImageUploadErr(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();

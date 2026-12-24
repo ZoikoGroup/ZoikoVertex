@@ -12,6 +12,7 @@ import { createAuditEvent } from '../../services/auditTrail.service';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 import { createApprovalItem } from '../../services/approval.service';
 import { env } from '../../config/env';
+import { storedSizeError } from '../../shared/uploadLimits';
 import { auditDeletion, mediaKind } from '../../services/deletionAudit';
 
 // Derive the Supabase project hostname from SUPABASE_URL for URL origin validation.
@@ -27,6 +28,23 @@ const ALLOWED_STORAGE_HOSTS: string[] = [
   ...(SUPABASE_HOST ? [SUPABASE_HOST] : []),
   ...(process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean),
 ];
+
+/**
+ * A storage URL as browsers must see it. The backend reaches storage over an internal
+ * address (e.g. http://localhost:3010), so URLs it builds (getPublicUrl) point there.
+ * Rewrites such URLs onto the public gateway (first host in PUBLIC_STORAGE_HOSTS).
+ */
+export function publicStorageUrl(url: string): string {
+  const publicHost = (process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean)[0];
+  if (!publicHost) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' && parsed.hostname === publicHost) return url;
+    return `https://${publicHost}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url;
+  }
+}
 
 export function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok: false; error: string } {
   if (!Array.isArray(urls) || urls.length === 0)
@@ -418,6 +436,10 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
 
     const workspaceId = req.user?.workspace_id;
     if (!workspaceId) return res.status(403).json({ error: 'Workspace context missing' });
+
+    // Per-type size limits (images 100 MB, videos 250 MB) on the real stored size.
+    const sizeErr = await storedSizeError(validatedUrls);
+    if (sizeErr) return res.status(413).json({ error: sizeErr });
 
     // Reject corrupted / non-image files before they ever enter the library.
     // The client claims file_type; verify the actual bytes are a real image.

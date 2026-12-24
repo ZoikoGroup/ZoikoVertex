@@ -183,6 +183,7 @@ import { requestBudgetAuth, getBudgetAuthForCampaign, listBudgetAuths, approveBu
 import { getMetaAdAccounts, linkAdAccount, createBoost, listBoosts, syncBoostMetrics, pauseBoost, resumeBoost, cancelBoost, getCampaignInsights, getCampaignBreakdownInsights, getCampaignTrend, getCampaignAdInsights, syncBudgetToMeta, pushCampaignToMetaHandler } from './domains/campaigns/adsController';
 import { getGoogleAdsCustomers, linkGoogleAdsCustomer, createGoogleBoost, syncGoogleBoostMetrics as syncGoogleMetrics, pauseGoogleBoost, resumeGoogleBoost, cancelGoogleBoost } from './domains/campaigns/googleAdsController';
 import { listLibrary, addToLibrary, deleteFromLibrary, listStorageItems, bulkDeleteFromLibrary, scanMediaUrl } from './domains/content/libraryController';
+import { MEDIA_BUCKET_LIMIT_BYTES } from './shared/uploadLimits';
 import { generateAiImage, saveAiImage, discardAiImage } from './domains/content/aiImage/aiImageController';
 import { readRecentScans } from './modules/safety/scanLogger';
 import {
@@ -1844,27 +1845,28 @@ try {
       startTokenRefreshWorker();
     }
 
-    // Ensure the media storage bucket exists with a 500 MB file-size limit.
+    // Ensure the media storage bucket exists with the media file-size limit (250 MB, matching
+    // the storage service's global FILE_SIZE_LIMIT — a bucket limit above it is rejected).
     // Runs fire-and-forget on every boot so the limit is self-healing without
     // requiring a manual SQL migration in the Supabase dashboard.
     (async () => {
       try {
         const { error: updateErr } = await supabaseAdmin.storage.updateBucket('media', {
           public: true,
-          fileSizeLimit: 524288000, // 500 MB
+          fileSizeLimit: MEDIA_BUCKET_LIMIT_BYTES,
         });
         if (updateErr && updateErr.message?.toLowerCase().includes('not found')) {
           // Bucket doesn't exist yet — create it
           const { error: createErr } = await supabaseAdmin.storage.createBucket('media', {
             public: true,
-            fileSizeLimit: 524288000,
+            fileSizeLimit: MEDIA_BUCKET_LIMIT_BYTES,
           });
           if (createErr) logger.warn({ err: createErr.message }, '[startup] Could not create media storage bucket');
-          else logger.info('[startup] media storage bucket created (500 MB limit)');
+          else logger.info('[startup] media storage bucket created (250 MB limit)');
         } else if (updateErr) {
           logger.warn({ err: updateErr.message }, '[startup] Could not update media bucket file_size_limit');
         } else {
-          logger.info('[startup] media storage bucket configured (500 MB limit)');
+          logger.info('[startup] media storage bucket configured (250 MB limit)');
         }
       } catch (err) {
         logger.warn({ err }, '[startup] Storage bucket setup failed (non-fatal)');
