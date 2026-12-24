@@ -11,6 +11,7 @@ import { createAuditEvent } from '../../services/auditTrail.service';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 import { createApprovalItem } from '../../services/approval.service';
 import { env } from '../../config/env';
+import { storedSizeError } from '../../shared/uploadLimits';
 import { auditDeletion, mediaKind } from '../../services/deletionAudit';
 
 // Derive the Supabase project hostname from SUPABASE_URL for URL origin validation.
@@ -417,6 +418,10 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
 
     const workspaceId = req.user?.workspace_id;
     if (!workspaceId) return res.status(403).json({ error: 'Workspace context missing' });
+
+    // Per-type size limits (images 100 MB, videos 250 MB) on the real stored size.
+    const sizeErr = await storedSizeError(validatedUrls);
+    if (sizeErr) return res.status(413).json({ error: sizeErr });
 
     // Reject corrupted / non-image files before they ever enter the library.
     // The client claims file_type; verify the actual bytes are a real image.
