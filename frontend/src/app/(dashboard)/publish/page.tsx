@@ -32,6 +32,17 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
+import {
+  canonicalZone,
+  formatOffset,
+  formatScheduleTime,
+  isValidTimeZone,
+  pastScheduleMessage,
+  todayInZone,
+  zoneCity,
+  zonedWallTimeToUtc,
+} from "@/lib/timezone";
+import TimezoneSelect from "@/components/publish/TimezoneSelect";
 
 import dynamic from "next/dynamic";
 import {
@@ -71,6 +82,9 @@ const EmojiPicker = dynamic(
 import { useDraftGuard } from "@/lib/context/DraftGuardContext";
 import { api } from "@/lib/api";
 import { MediaPreview } from "@/components/MediaPreview";
+
+/** localStorage key: last timezone picked in "Schedule for Later". */
+const SCHEDULE_TIMEZONE_KEY = "publish.scheduleTimezone";
 
 // ── Platform colour map ────────────────────────────────────────────────────────
 const PLATFORM_COLORS: Record<string, string> = {
@@ -694,6 +708,12 @@ function PublishPageInner() {
   // Manual Scheduler State
   const [manualScheduleDate, setManualScheduleDate] = useState<string>('');
   const [manualScheduleTime, setManualScheduleTime] = useState<string>('');
+  // IANA zone the date + time above are read in; defaults to the browser's zone.
+  const [manualScheduleTimezone, setManualScheduleTimezone] = useState<string>('UTC');
+  const changeManualScheduleTimezone = (tz: string) => {
+    setManualScheduleTimezone(tz);
+    try { localStorage.setItem(SCHEDULE_TIMEZONE_KEY, tz); } catch { /* storage blocked: keep for this visit only */ }
+  };
 
   // Edit mode — returned post from review queue
   const [reviewItem, setReviewItem] = useState<any>(null);
@@ -1049,6 +1069,11 @@ function PublishPageInner() {
   useEffect(() => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     setUserTimezone(tz);
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(SCHEDULE_TIMEZONE_KEY); } catch { /* storage blocked */ }
+    setManualScheduleTimezone(
+      saved && isValidTimeZone(saved) ? canonicalZone(saved) : canonicalZone(tz || 'UTC'),
+    );
   }, []);
 
   const fetchRecentPosts = useCallback(async () => {
@@ -1439,6 +1464,21 @@ function PublishPageInner() {
     mediaMeta,
   ]);
 
+  /**
+   * Empty the composer after a post is published or scheduled: caption, media,
+   * accounts and AI times. Also drops the prefill query (assetUrls, caption,
+   * accountIds...) so a reload does not bring the same post back.
+   */
+  const clearComposer = () => {
+    setTopic(""); setDescription(""); setMedia(null); setMediaPreview(null);
+    setMediaUrls([]); setSelectedUrls([]); setCarouselIndex(0);
+    setSuggestedTimes([]); setActiveRevisionId(null);
+    setSelectedAccountIds([]); setPlatformCaptions({}); setPlatformPostTypes({}); setMediaMeta(null);
+    setCustomTime(""); setSelectedTime("immediate"); setScheduledFor("");
+    setIsDirty(false);
+    if (searchParams.toString()) router.replace('/publish', { scroll: false });
+  };
+
   const handleSubmitIntent = async () => {
     if (selectedAccountIds.length === 0) {
       setMessage({
@@ -1565,13 +1605,7 @@ function PublishPageInner() {
           text: `Publishing ${result.count || ""} post${(result.count || 0) > 1 ? "s" : ""} to your selected accounts!`,
         });
 
-        // Cleanup State
-        setTopic(""); setDescription(""); setMedia(null); setMediaPreview(null);
-        setMediaUrls([]); setSelectedUrls([]); setCarouselIndex(0);
-        setSuggestedTimes([]); setActiveRevisionId(null);
-        setSelectedAccountIds([]); setPlatformCaptions({}); setPlatformPostTypes({}); setMediaMeta(null);
-        setCustomTime(""); setSelectedTime("immediate"); setScheduledFor("");
-        setIsDirty(false);
+        clearComposer();
         fetchUserData();
         // Poll for publish result — backend needs a moment to process
         const t1 = setTimeout(() => fetchRecentPosts(), 3000);
@@ -1627,9 +1661,21 @@ function PublishPageInner() {
       return;
     }
 
-    const scheduledTime = new Date(`${manualScheduleDate}T${manualScheduleTime}:00`).toISOString();
-    if (new Date(scheduledTime) <= new Date()) {
-      setMessage({ type: 'error', text: 'Scheduled time must be in the future.' });
+    // Read the date + time in the chosen zone, not the browser's.
+    const converted = zonedWallTimeToUtc(manualScheduleDate, manualScheduleTime, manualScheduleTimezone);
+    if ('error' in converted) {
+      setMessage({
+        type: 'error',
+        text: converted.error === 'nonexistent'
+          ? `${manualScheduleTime} does not exist on ${manualScheduleDate} in ${manualScheduleTimezone} (clocks change). Pick another time.`
+          : 'Pick a valid date, time and timezone.',
+      });
+      return;
+    }
+    const scheduledTime = converted.iso;
+    const pastMessage = pastScheduleMessage(scheduledTime, manualScheduleTimezone);
+    if (pastMessage) {
+      setMessage({ type: 'error', text: `${pastMessage} Pick a later time.` });
       return;
     }
 
@@ -1674,6 +1720,8 @@ function PublishPageInner() {
             mediaUrl: mediaUrl || undefined,
             platform,
             scheduledTime,
+            // Zone the time was picked in; the Workflows page shows the post in it.
+            timezone: manualScheduleTimezone,
           })
         )
       );
@@ -1684,10 +1732,11 @@ function PublishPageInner() {
       if (succeeded > 0) {
         setMessage({
           type: 'success',
-          text: `Scheduled ${succeeded} post${succeeded > 1 ? 's' : ''} for ${new Date(scheduledTime).toLocaleString('en', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${failed > 0 ? ` (${failed} failed)` : ''}!`,
+          text: `Scheduled ${succeeded} post${succeeded > 1 ? 's' : ''} for ${formatScheduleTime(scheduledTime, manualScheduleTimezone)} ${zoneCity(manualScheduleTimezone)} time${failed > 0 ? ` (${failed} failed)` : ''}!`,
         });
         setManualScheduleDate('');
         setManualScheduleTime('');
+        clearComposer();
         fetchScheduledPosts();
       } else {
         setMessage({ type: 'error', text: 'Failed to schedule posts. Please try again.' });
@@ -1864,13 +1913,14 @@ function PublishPageInner() {
       {/* Decent Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4 border-b border-[var(--border)] pb-8">
         <div className="flex items-center gap-4">
-          <div className="relative w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center shadow-2xl shadow-info-text/20">
+          {/* Square brand mark (the circle-V), not the wide wordmark, so nothing is cropped. */}
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-white ring-1 ring-[var(--border)] flex items-center justify-center shadow-lg shadow-info-text/20">
             <Image
-              src="/images/logos/zoikovertexlogo.png"
-              alt="Logo"
-              fill
-              sizes="48px"
-              className="object-cover"
+              src="/images/logos/vertex-mark.svg"
+              alt="ZoikoVertex"
+              width={36}
+              height={36}
+              priority
             />
           </div>
           <div>
@@ -2963,6 +3013,8 @@ function PublishPageInner() {
                         const [datePart, timePart] = rec.time.split('T');
                         setManualScheduleDate(datePart || '');
                         setManualScheduleTime((timePart || '').slice(0, 5));
+                        // AI slots are in the viewer's own zone; read them in that zone.
+                        setManualScheduleTimezone(canonicalZone(userTimezone));
                       }}
                       className={`w-full py-1.5 text-[10px] font-bold rounded-lg transition-colors ${
                         selectedTime === rec.time
@@ -2994,7 +3046,7 @@ function PublishPageInner() {
                   <input
                     type="date"
                     value={manualScheduleDate}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={todayInZone(manualScheduleTimezone)}
                     onChange={e => setManualScheduleDate(e.target.value)}
                     className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-2 py-2 text-[var(--foreground)] text-xs outline-none focus:border-info-border/60 transition-colors"
                   />
@@ -3010,17 +3062,49 @@ function PublishPageInner() {
                 </div>
               </div>
 
-              {manualScheduleDate && manualScheduleTime && (
-                <div className="bg-info-text/8 border border-info-border/20 rounded-lg px-3 py-2 flex items-center gap-2">
-                  <Calendar className="w-3 h-3 text-info-text shrink-0" />
-                  <p className="text-[10px] text-info-text font-medium">
-                    {new Date(`${manualScheduleDate}T${manualScheduleTime}:00`).toLocaleString('en', {
-                      weekday: 'short', month: 'short', day: 'numeric',
-                      hour: '2-digit', minute: '2-digit',
-                    })}
-                  </p>
-                </div>
-              )}
+              <div>
+                <label htmlFor="schedule-timezone" className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">Timezone</label>
+                <TimezoneSelect
+                  id="schedule-timezone"
+                  value={manualScheduleTimezone}
+                  onChange={changeManualScheduleTimezone}
+                  browserZone={userTimezone}
+                />
+              </div>
+
+              {manualScheduleDate && manualScheduleTime && (() => {
+                const converted = zonedWallTimeToUtc(manualScheduleDate, manualScheduleTime, manualScheduleTimezone);
+                if ('error' in converted) {
+                  return (
+                    <div className="bg-warning-text/8 border border-warning-text/20 rounded-lg px-3 py-2 flex items-center gap-2">
+                      <AlertTriangle className="w-3 h-3 text-warning-text shrink-0" />
+                      <p className="text-[10px] text-warning-text font-medium">
+                        {converted.error === 'nonexistent'
+                          ? `This time does not exist in ${zoneCity(manualScheduleTimezone)} (clocks change). Pick another time.`
+                          : 'Pick a valid date and time.'}
+                      </p>
+                    </div>
+                  );
+                }
+                // Warn before Schedule is pressed. The time box is 24-hour, so 11:50 means 11:50 AM.
+                const pastMessage = pastScheduleMessage(converted.iso, manualScheduleTimezone);
+                if (pastMessage) {
+                  return (
+                    <div className="bg-warning-text/8 border border-warning-text/20 rounded-lg px-3 py-2 flex items-center gap-2">
+                      <AlertTriangle className="w-3 h-3 text-warning-text shrink-0" />
+                      <p className="text-[10px] text-warning-text font-medium">{pastMessage} Pick a later time.</p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="bg-info-text/8 border border-info-border/20 rounded-lg px-3 py-2 flex items-center gap-2">
+                    <Calendar className="w-3 h-3 text-info-text shrink-0" />
+                    <p className="text-[10px] text-info-text font-medium">
+                      {formatScheduleTime(converted.iso, manualScheduleTimezone)} · {zoneCity(manualScheduleTimezone)} ({formatOffset(manualScheduleTimezone, new Date(converted.iso))})
+                    </p>
+                  </div>
+                );
+              })()}
 
               {selectedAccountIds.length === 0 && (
                 <p className="text-[10px] text-warning-text/80 flex items-center gap-1">

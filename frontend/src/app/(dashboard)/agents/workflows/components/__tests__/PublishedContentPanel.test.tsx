@@ -42,6 +42,20 @@ const data = [
 
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /filter posts by platform/i }));
 
+describe('PublishedContentPanel scheduled time', () => {
+  it('shows a scheduled post in the zone it was scheduled in, with that zone named', () => {
+    const scheduled: PublishedContentItem = {
+      ...post('ny', 'instagram', 'new york post'),
+      source: 'schedule',
+      status: 'SCHEDULED',
+      scheduledTime: '2026-12-24T05:15:00.000Z',
+      timezone: 'America/New_York',
+    };
+    const { container } = render(<PublishedContentPanel data={[scheduled]} />);
+    expect(container.textContent?.replace(/\s/g, ' ')).toContain('New York (UTC-05:00) · 12/24/2026, 12:15:00 AM');
+  });
+});
+
 describe('platformKey', () => {
   it('normalises case, suffixes and aliases', () => {
     expect(platformKey('Threads')).toBe('threads');
