@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { Send, Clock, Bot, ImageIcon, FileText, ShieldCheck, ShieldAlert, ShieldX, Trash2, ListFilter, ChevronDown, Check } from "lucide-react";
+import { Send, Clock, Bot, ImageIcon, FileText, ShieldCheck, ShieldAlert, ShieldX, Trash2, ListFilter, ChevronDown, Check, BookCheck } from "lucide-react";
 import { Popover } from "@/components/ui/primitives";
 import { formatWithZone } from "@/lib/timezone";
 
@@ -10,6 +10,9 @@ export interface PublishCheck {
   severity: string;
   risk: number;
   flags: { category: string; text: string; severity: string }[];
+  /** Set when an approved Knowledge Base source proved a high-risk claim: the
+   *  proving source titles and the risk before the proof lowered it to `risk`. */
+  kb_proof?: { sources: string[]; risk_before: number };
 }
 
 export interface PublishedContentItem {
@@ -37,6 +40,39 @@ export const VERDICT_STYLES: Record<string, { cls: string; icon: React.ReactNode
   review: { cls: "bg-warning-text/10 text-warning-text border-warning-border/20", icon: <ShieldAlert className="w-3 h-3" />, label: "Review" },
   block: { cls: "bg-error-text/10 text-error-text border-error-border/20", icon: <ShieldX className="w-3 h-3" />, label: "Blocked" },
 };
+
+/**
+ * "Proven by Knowledge Base" note for a post whose high-risk claim an approved
+ * KB source proved. Shown instead of the raw "unverified claim" flags, with the
+ * risk before and after the proof. Used by the post card and the post detail.
+ */
+export function KbProofNote({
+  proof,
+  risk,
+  className = "",
+}: {
+  proof: NonNullable<PublishCheck["kb_proof"]>;
+  risk: number;
+  className?: string;
+}) {
+  const sources = proof.sources.length ? proof.sources.join(", ") : "an approved source";
+  return (
+    <div
+      data-testid="kb-proof"
+      className={`rounded-md border border-success-border/20 bg-success-text/10 px-2 py-1 text-success-text ${className}`}
+    >
+      <p className="flex items-start gap-1 font-semibold leading-snug">
+        <BookCheck className="w-3 h-3 shrink-0 mt-px" />
+        <span className="min-w-0">
+          Proven by Knowledge Base: <span className="font-bold" title={sources}>{sources}</span>
+        </span>
+      </p>
+      <p className="mt-0.5 opacity-80">
+        Risk lowered {proof.risk_before}% → {risk}% · human review required
+      </p>
+    </div>
+  );
+}
 
 // Known social platforms, in the order they appear in the platform menu.
 const PLATFORM_LABELS: Record<string, string> = {
@@ -315,8 +351,13 @@ export default function PublishedContentPanel({
                   {item.content || <span className="text-[var(--text-muted)] italic">No caption</span>}
                 </p>
 
+                {/* A high-risk claim proven by an approved KB source: name the source
+                    and the lowered risk instead of the raw "unverified claim" flags. */}
+                {item.check?.kb_proof && (
+                  <KbProofNote proof={item.check.kb_proof} risk={item.check.risk} className="mt-1.5 text-[9px]" />
+                )}
                 {/* Agent check: flagged terms (offensive / banned / PII / etc.) */}
-                {item.check && item.check.verdict !== "safe" && item.check.flags.length > 0 && (
+                {item.check && !item.check.kb_proof && item.check.verdict !== "safe" && item.check.flags.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {item.check.flags.slice(0, 6).map((f, i) => (
                       <span

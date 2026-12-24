@@ -98,3 +98,29 @@ export function isKbOverridable(
   }
   return true;
 }
+
+/** Risk score (Medium) of a high-risk claim backed by approved Knowledge Base evidence. */
+export const KB_BACKED_RISK_SCORE = 40;
+
+/**
+ * True when approved Knowledge Base evidence answers a post's high-risk claim,
+ * so the post goes to human review at KB_BACKED_RISK_SCORE (Medium) instead of
+ * being blocked or scored on the raw claim. It never auto-publishes. Needs all of:
+ *   - chain.kbBacked: an approved KB source semantically SUPPORTS the claim;
+ *   - a safety backstop result (null = the backstop failed) that flagged
+ *     nothing evidence cannot answer (see isKbOverridable);
+ *   - a high-risk flag on the claim: the validation chain asked for review
+ *     (Policy Check's regulated-domain words), or the chain passed the post
+ *     and the backstop's own score reached review. The second case covers a
+ *     regulated claim the keyword list does not know ("best medicine for cancer").
+ */
+export function isKbBackedReview(
+  chain: { decision: string; kbBacked?: boolean },
+  backstop: { overallRisk?: number; categoryScores?: Partial<Record<SafetyCategory, number>> } | null,
+  thresholds: { review: number; block: number } = DEFAULT_THRESHOLDS,
+): boolean {
+  if (!chain.kbBacked || !backstop) return false;
+  if (!isKbOverridable(backstop.categoryScores, thresholds)) return false;
+  if (chain.decision === 'REVIEW') return true;
+  return chain.decision === 'APPROVE' && (backstop.overallRisk || 0) >= thresholds.review;
+}

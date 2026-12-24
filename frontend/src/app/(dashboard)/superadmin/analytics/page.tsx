@@ -621,8 +621,13 @@ export default function PlatformAnalytics() {
         document.body
       )}
 
-      {/* Toasts */}
-      <div className="fixed bottom-6 right-6 flex flex-col gap-2 z-50 pointer-events-none">
+      {/* Toasts: top-right below the app header, clear of the chatbot button
+          in the bottom-right corner. Portaled so no page wrapper hides them. */}
+      {(error || success) && createPortal(
+      <div
+        className="fixed right-4 sm:right-6 flex flex-col gap-2 z-[9999] pointer-events-none"
+        style={{ top: "calc(var(--app-header-height, 64px) + 16px)" }}
+      >
         {error && (
           <div className="bg-error-bg text-error-text dark:text-red-200 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm pointer-events-auto border border-error-border">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -637,7 +642,9 @@ export default function PlatformAnalytics() {
             <button onClick={() => setSuccess(null)} className="ml-2"><X className="w-3.5 h-3.5" /></button>
           </div>
         )}
-      </div>
+      </div>,
+      document.body
+      )}
     </div>
   );
 }

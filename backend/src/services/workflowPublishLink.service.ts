@@ -16,7 +16,8 @@ import { moderate } from '../modules/safety/moderationService';
 import { PostGovernanceService } from '../modules/prompts/PostGovernanceService';
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
 import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
-import { isKbOverridable } from '../modules/safety/riskScoring';
+import { isKbBackedReview, KB_BACKED_RISK_SCORE } from '../modules/safety/riskScoring';
+import { kbBackedReason, kbProofTitles } from '../modules/prompts/validation/orchestrator';
 import type { SafetyCategory } from '../modules/safety/types';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
@@ -26,6 +27,10 @@ export interface PublishCheck {
   severity: string;
   risk: number; // 0..100
   flags: { category: string; text: string; severity: string }[];
+  // Set when approved Knowledge Base evidence proved a high-risk claim: the
+  // proving source titles and the risk before the proof lowered it to `risk`.
+  // The post card shows it in place of the raw "unverified claim" flags.
+  kb_proof?: { sources: string[]; risk_before: number };
   governance?: {
     possibility_key: string;
     possibility_label: string;
@@ -95,15 +100,27 @@ async function runAgentChecks(
     let risk = Math.round((m.overallRisk || 0) * 100);
     let severity = m.severity;
 
+    // A high-risk claim backed by an approved Knowledge Base source — flagged by
+    // Policy Check's words or by the backstop's own regulated-claim score. The
+    // evidence answers the claim, so the post goes to human review at Medium
+    // risk instead of being blocked on the raw claim score.
+    const kbReview = !!governanceResult && isKbBackedReview(
+      { decision: governanceResult.decision, kbBacked: governanceResult.kb_backed },
+      m,
+    );
+
+    let kbProof: PublishCheck['kb_proof'];
+
     if (governanceResult) {
-      if (governanceResult.kb_backed && isKbOverridable(m.categoryScores)) {
-        // A high-risk claim backed by an approved Knowledge Base source. The
-        // backstop's only concern is the claim itself (regulated_claims), which
-        // the evidence answers — use the chain's Medium risk and send the post
-        // to human review instead of blocking it on the raw claim score.
+      if (kbReview) {
+        // The risk without the proof: the backstop's score or the chain's, whichever is worse.
+        kbProof = {
+          sources: kbProofTitles(governanceResult.knowledge.matches),
+          risk_before: Math.max(risk, governanceResult.risk_without_kb ?? 0),
+        };
         verdict = 'review';
         severity = 'medium';
-        risk = governanceResult.risk.score;
+        risk = KB_BACKED_RISK_SCORE;
       } else if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
         verdict = 'block';
         severity = 'high';
@@ -141,6 +158,7 @@ async function runAgentChecks(
       severity,
       risk,
       flags: flags.slice(0, 8),
+      ...(kbProof ? { kb_proof: kbProof } : {}),
       governance: governanceResult ? {
         possibility_key: governanceResult.possibility.key,
         // An Approval-Rules block is the customer's keyword rule, not a governed
@@ -150,10 +168,12 @@ async function runAgentChecks(
         // already clears governed_prompt) — the Live Workflow Runs PROMPT column
         // renders "—".
         governed_prompt: governanceResult.governed_prompt.label,
-        decision: governanceResult.decision,
+        // A KB-backed claim the backstop flagged is a review, even when the
+        // chain itself approved it.
+        decision: kbReview ? 'REVIEW' : governanceResult.decision,
         // Human-readable reason ("Post contains prohibited content: …") so the
         // Workflows run detail can explain WHY a run was blocked / flagged.
-        reason: governanceResult.reason,
+        reason: kbProof ? kbBackedReason(governanceResult.knowledge.matches, kbProof.risk_before) : governanceResult.reason,
         kb_checked: governanceResult.knowledge.checked,
         kb_matches: governanceResult.knowledge.matches?.length || 0,
         // Actual matched KB source titles so the Live Workflow Runs table can
