@@ -327,30 +327,27 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
     if (flowType === 'page') {
       logger.info('[Social] LinkedIn page flow — fetching admin organizations');
 
-      const aclRes = await fetch(
-        'https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50',
-        { headers: { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' } }
-      );
-      const aclData = await aclRes.json();
-      logger.info({ status: aclRes.status, count: (aclData.elements || []).length }, '[Social] organizationAcls response');
-
-      let elements: any[] = aclData.elements || [];
-
-      // Fallback: try REST API if v2 returned empty or error
-      if (elements.length === 0) {
-        const restAclRes = await fetch(
-          'https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50',
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'LinkedIn-Version': LI_VERSION,
-              'X-Restli-Protocol-Version': '2.0.0',
-            },
-          }
-        );
-        const restAclData = await restAclRes.json();
-        logger.info({ status: restAclRes.status, count: (restAclData.elements || []).length }, '[Social] REST organizationAcls response');
-        elements = restAclData.elements || [];
+      // Query every approved role (no role filter) — Content admins and other
+      // page roles are excluded by role=ADMINISTRATOR, then keep the roles that can post.
+      const POSTING_ROLES = new Set(['ADMINISTRATOR', 'CONTENT_ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER']);
+      let elements: any[] = [];
+      let aclError: string | null = null;
+      for (const [url, headers] of [
+        ['https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
+          { Authorization: `Bearer ${accessToken}`, 'LinkedIn-Version': LI_VERSION, 'X-Restli-Protocol-Version': '2.0.0' }],
+        ['https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
+          { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' }],
+      ] as const) {
+        const r = await fetch(url, { headers: headers as Record<string, string> });
+        const d = await r.json().catch(() => ({})) as any;
+        logger.info({ status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role) }, '[Social] organizationAcls response');
+        if (!r.ok) { aclError = d.message || `LinkedIn returned ${r.status}`; continue; }
+        elements = (d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role));
+        aclError = null;
+        break;
+      }
+      if (aclError) {
+        return liFail(`Could not read your LinkedIn page roles: ${aclError}. Reconnect and approve all requested permissions.`);
       }
 
       // Extract org IDs from URNs like "urn:li:organization:12345"
