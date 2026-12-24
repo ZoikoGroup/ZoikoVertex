@@ -14,6 +14,7 @@ import {
   Bot,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatWithZone } from "@/lib/timezone";
 import { type PublishedContentItem, VERDICT_STYLES, platformKey, platformLabel } from "./PublishedContentPanel";
 
 // Shape returned by GET /api/v1/agents/workflows/published-content/:id/meta
@@ -81,11 +82,14 @@ function isVideoMedia(type: string | null | undefined, url: string | null | unde
   return t === "VIDEO" || t === "REELS" || (!!url && VIDEO_EXT.test(url));
 }
 
-/** Meta returns "+0000" offsets, which not every browser's Date parser accepts. */
-function formatTimestamp(iso: string | null | undefined): string | null {
+/**
+ * `iso` read in the post's zone, zone named first: `New York (UTC-05:00) · Dec 24, 2026, 12:13 AM`.
+ * No zone stored -> the viewer's zone, still named. Meta returns "+0000"
+ * offsets, which not every browser's Date parser accepts.
+ */
+function formatTimestamp(iso: string | null | undefined, tz?: string | null): string | null {
   if (!iso) return null;
-  const d = new Date(iso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatWithZone(iso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"), tz, { dateStyle: "medium", timeStyle: "short" });
 }
 
 // ── Small pieces ─────────────────────────────────────────────────────────────
@@ -313,7 +317,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
     : item.mediaUrl
       ? (VIDEO_EXT.test(item.mediaUrl) ? "Video" : "Image")
       : "Text";
-  const publishedAt = formatTimestamp(meta?.timestamp);
+  const publishedAt = formatTimestamp(meta?.timestamp, item.timezone);
   const account = meta?.username ? `@${meta.username}` : entry?.account_name ?? null;
 
   return createPortal(
@@ -423,7 +427,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                   <span title={meta?.timestamp ?? undefined}>{publishedAt}</span>
                 ) : item.createdAt ? (
                   <span>
-                    {formatTimestamp(item.createdAt)}{" "}
+                    {formatTimestamp(item.createdAt, item.timezone)}{" "}
                     <span className="text-xs text-[var(--text-muted)]">(created in ZoikoVertex)</span>
                   </span>
                 ) : (

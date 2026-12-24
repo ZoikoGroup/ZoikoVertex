@@ -49,6 +49,16 @@ function splitTop(expr: string): string[] {
   return parts;
 }
 
+// SQL LIKE / ILIKE pattern ("%" any run, "_" one char) → predicate on a column.
+function likePred(col: string, pattern: string, flags: string): Pred {
+  const body = pattern
+    .split('')
+    .map((ch) => (ch === '%' ? '.*' : ch === '_' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  const re = new RegExp(`^${body}$`, `s${flags}`);
+  return (r) => r[col] != null && re.test(String(r[col]));
+}
+
 // Parse "col.op.val" → predicate. Supports eq and is.null.
 function condToPred(cond: string): Pred {
   const idx1 = cond.indexOf('.');
@@ -117,6 +127,8 @@ class QueryBuilder {
     return this;
   }
   or(expr: string) { this.preds.push(parseOr(expr)); return this; }
+  like(col: string, pattern: string) { this.preds.push(likePred(col, pattern, '')); return this; }
+  ilike(col: string, pattern: string) { this.preds.push(likePred(col, pattern, 'i')); return this; }
   order(col: string, opts?: { ascending?: boolean }) { this._order = { col, asc: opts?.ascending !== false }; return this; }
   limit(n: number) { this._limit = n; return this; }
   range(from: number, to: number) { this._from = from; this._to = to; return this; }

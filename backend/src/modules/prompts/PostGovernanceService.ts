@@ -124,6 +124,7 @@ export class PostGovernanceService {
       steps: findingsToSteps(outcome.findings),
       blocking_agent_key: outcome.blockingAgentKey,
       approval_block: isApprovalBlock ? { keywords: approvalKeywords } : undefined,
+      kb_backed: outcome.kbBacked || undefined,
     };
 
     // Approval-Rules blocks bypass the governed-prompt lifecycle entirely — do not

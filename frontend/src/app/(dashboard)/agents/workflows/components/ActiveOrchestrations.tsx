@@ -58,6 +58,11 @@ const STATUS_MAP: Record<string, { cls: string; icon: React.ReactNode }> = {
     cls: 'bg-error-text/10 text-error-text border-error-border/20',
     icon: <Clock className="w-3 h-3" />,
   },
+  // Publish Hub "Schedule for Later": waiting for its publish time.
+  Scheduled: {
+    cls: 'bg-info-text/10 text-info-text border-info-border/20',
+    icon: <Clock className="w-3 h-3" />,
+  },
   Waiting: {
     cls: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
     icon: <Clock className="w-3 h-3" />,
@@ -84,6 +89,7 @@ const NEXT_STEP_MAP: Record<string, string> = {
   'In Progress': 'Monitor',
   Processing: 'Monitor',
   Pending: 'Queue for Review',
+  Scheduled: 'Publishes at its scheduled time',
   Waiting: 'Awaiting Approval',
   Blocked: 'Resolve Block',
   Paused: 'Resume',
