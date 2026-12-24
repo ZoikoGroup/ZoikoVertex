@@ -86,16 +86,39 @@ describe('KB evidence answers a regulated claim that only the safety backstop fl
     expect(check.severity).toBe('medium');
     expect(check.risk).toBe(KB_BACKED_RISK_SCORE);
     expect(check.governance.decision).toBe('REVIEW');
-    expect(check.governance.reason).toContain('medical which is a new cure');
   });
 
-  it('keeps Blocked 74% when the KB source contradicts the post', async () => {
+  it('names the proving KB file and how far it lowered the risk', async () => {
+    relation('SUPPORT');
+    moderate.mockResolvedValue(REGULATED_CLAIM_BLOCK);
+
+    const check = await publish();
+    expect(check.kb_proof).toEqual({ sources: ['medical which is a new cure'], risk_before: 74 });
+    expect(check.governance.reason).toBe(
+      'High-risk claim proven by approved Knowledge Base source "medical which is a new cure".' +
+      ' Risk lowered from 74% to 40% — human review required.',
+    );
+  });
+
+  it('keeps Blocked 74% with no proof note when the KB source contradicts the post', async () => {
     relation('CONTRADICT');
     moderate.mockResolvedValue(REGULATED_CLAIM_BLOCK);
 
     const check = await publish();
     expect(check.verdict).toBe('block');
     expect(check.risk).toBe(74);
+    expect(check.kb_proof).toBeUndefined();
+    expect(check.flags[0].text).toBe('Contains unverified medical claim about a cancer treatment.');
+  });
+
+  it('keeps Blocked 74% with no proof note when the KB has no matching source', async () => {
+    setFixtures({ knowledge_sources: [], prompts: [], agents: [], workflow_instances: [] });
+    moderate.mockResolvedValue(REGULATED_CLAIM_BLOCK);
+
+    const check = await publish();
+    expect(check.verdict).toBe('block');
+    expect(check.risk).toBe(74);
+    expect(check.kb_proof).toBeUndefined();
   });
 
   it('keeps Blocked when the source is not approved yet', async () => {
@@ -125,6 +148,7 @@ describe('KB evidence answers a regulated claim that only the safety backstop fl
 
     const check = await publish();
     expect(check.verdict).toBe('safe');
+    expect(check.kb_proof).toBeUndefined();
   });
 });
 

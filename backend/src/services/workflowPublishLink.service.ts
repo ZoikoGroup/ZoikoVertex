@@ -17,7 +17,7 @@ import { PostGovernanceService } from '../modules/prompts/PostGovernanceService'
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
 import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
 import { isKbBackedReview, KB_BACKED_RISK_SCORE } from '../modules/safety/riskScoring';
-import { kbBackedReason } from '../modules/prompts/validation/orchestrator';
+import { kbBackedReason, kbProofTitles } from '../modules/prompts/validation/orchestrator';
 import type { SafetyCategory } from '../modules/safety/types';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
@@ -27,6 +27,10 @@ export interface PublishCheck {
   severity: string;
   risk: number; // 0..100
   flags: { category: string; text: string; severity: string }[];
+  // Set when approved Knowledge Base evidence proved a high-risk claim: the
+  // proving source titles and the risk before the proof lowered it to `risk`.
+  // The post card shows it in place of the raw "unverified claim" flags.
+  kb_proof?: { sources: string[]; risk_before: number };
   governance?: {
     possibility_key: string;
     possibility_label: string;
@@ -105,8 +109,15 @@ async function runAgentChecks(
       m,
     );
 
+    let kbProof: PublishCheck['kb_proof'];
+
     if (governanceResult) {
       if (kbReview) {
+        // The risk without the proof: the backstop's score or the chain's, whichever is worse.
+        kbProof = {
+          sources: kbProofTitles(governanceResult.knowledge.matches),
+          risk_before: Math.max(risk, governanceResult.risk_without_kb ?? 0),
+        };
         verdict = 'review';
         severity = 'medium';
         risk = KB_BACKED_RISK_SCORE;
@@ -147,6 +158,7 @@ async function runAgentChecks(
       severity,
       risk,
       flags: flags.slice(0, 8),
+      ...(kbProof ? { kb_proof: kbProof } : {}),
       governance: governanceResult ? {
         possibility_key: governanceResult.possibility.key,
         // An Approval-Rules block is the customer's keyword rule, not a governed
@@ -161,7 +173,7 @@ async function runAgentChecks(
         decision: kbReview ? 'REVIEW' : governanceResult.decision,
         // Human-readable reason ("Post contains prohibited content: …") so the
         // Workflows run detail can explain WHY a run was blocked / flagged.
-        reason: kbReview ? kbBackedReason(governanceResult.knowledge.matches) : governanceResult.reason,
+        reason: kbProof ? kbBackedReason(governanceResult.knowledge.matches, kbProof.risk_before) : governanceResult.reason,
         kb_checked: governanceResult.knowledge.checked,
         kb_matches: governanceResult.knowledge.matches?.length || 0,
         // Actual matched KB source titles so the Live Workflow Runs table can

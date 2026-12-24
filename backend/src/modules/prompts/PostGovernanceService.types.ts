@@ -42,6 +42,8 @@ export interface GovernanceResult {
   // (safety/riskScoring): a high-risk claim then goes to review at Medium risk,
   // and the backstop's regulated-claim score must not raise the risk again.
   kb_backed?: boolean;
+  // With kb_backed: the chain's risk score without the KB evidence.
+  risk_without_kb?: number;
 }
 
 export interface PromptActivationRecord {

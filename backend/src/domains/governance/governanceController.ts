@@ -239,7 +239,8 @@ export const submitIntent = async (
               decision: 'REVIEW',
               riskScore: KB_BACKED_RISK_SCORE,
               riskLevel: 'MEDIUM',
-              reason: kbBackedReason(gov.knowledge.matches),
+              // Names the proving source and the risk without it (the worse of the chain's and the backstop's).
+              reason: kbBackedReason(gov.knowledge.matches, Math.max(gov.risk_without_kb ?? 0, Math.round(safeRisk * 100))),
               safeRisk,
             }
           : {

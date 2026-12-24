@@ -62,6 +62,8 @@ describe('High-risk claim backed by approved Knowledge Base evidence', () => {
     expect(out.risk).toMatchObject({ level: 'Medium', score: 40 });
     expect(out.kbBacked).toBe(true);
     expect(out.reason).toContain('Nefx clinical study');
+    expect(out.riskWithoutKb).toBe(75);
+    expect(out.reason).toContain('Risk lowered from 75% to 40%');
     expect(out.knowledge).toMatchObject({ checked: true, status: 'Evidence found' });
   });
 

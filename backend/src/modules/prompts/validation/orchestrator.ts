@@ -77,15 +77,29 @@ export interface OrchestrationOutcome {
   // isKbBackedReview (safety/riskScoring), so the backstop's regulated-claim
   // score does not push the risk back up.
   kbBacked?: boolean;
+  // With kbBacked: the risk score the chain would have given without the KB
+  // evidence. Callers show it as "risk lowered from X% to 40%".
+  riskWithoutKb?: number;
 }
 
-/** Reason for a high-risk claim that approved Knowledge Base evidence supports. */
-export function kbBackedReason(matches: KnowledgeMatch[] | undefined): string {
-  const titles = (matches || []).map((m) => m.title).filter(Boolean).join(', ');
-  return (
-    `High-risk claim supported by approved Knowledge Base evidence${titles ? ` (${titles})` : ''}` +
-    ' — human review required.'
-  );
+/** Titles of the Knowledge Base sources that prove a claim. */
+export function kbProofTitles(matches: KnowledgeMatch[] | undefined): string[] {
+  return (matches || []).map((m) => m.title).filter(Boolean);
+}
+
+/**
+ * Reason for a high-risk claim that approved Knowledge Base evidence proves.
+ * Names the proving source(s) and, given the risk without the evidence, how
+ * far the evidence lowered it.
+ */
+export function kbBackedReason(matches: KnowledgeMatch[] | undefined, riskBefore?: number): string {
+  const titles = kbProofTitles(matches).map((t) => `"${t}"`).join(', ');
+  const source = titles ? `approved Knowledge Base source ${titles}` : 'an approved Knowledge Base source';
+  const lowered =
+    riskBefore && riskBefore > KB_BACKED_RISK_SCORE
+      ? ` Risk lowered from ${riskBefore}% to ${KB_BACKED_RISK_SCORE}%`
+      : ` Risk ${KB_BACKED_RISK_SCORE}%`;
+  return `High-risk claim proven by ${source}.${lowered} — human review required.`;
 }
 
 /** Policy Check flagged a regulated high-risk domain (medical, legal, …). */
@@ -320,14 +334,17 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
       (r) => r.agentKey === 'policy_check' && isPolicyHighRisk(r),
     );
     if (onlyPolicyHighRisk && kbVerified) {
+      // Without the evidence this is the high-risk review scored below.
+      const riskWithoutKb = Math.max(55, ...realReviews.map((r) => r.score));
       return {
         decision: 'REVIEW',
         possibilityKey: 'FACTUAL_CLAIM_KB_FOUND',
-        reason: kbBackedReason(kbMatches),
+        reason: kbBackedReason(kbMatches, riskWithoutKb),
         risk: { level: 'Medium', score: KB_BACKED_RISK_SCORE, categories },
         knowledge,
         findings,
         kbBacked: true,
+        riskWithoutKb,
       };
     }
 
@@ -371,6 +388,8 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
       // flag the claim (e.g. "best medicine for cancer"); callers then route
       // it to Medium review through isKbBackedReview.
       kbBacked: kbVerified || undefined,
+      // Without the evidence the Evidence / KB Agent asks for review at 55.
+      riskWithoutKb: kbVerified ? 55 : undefined,
     };
   }
 

@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatWithZone } from "@/lib/timezone";
-import { type PublishedContentItem, VERDICT_STYLES, platformKey, platformLabel } from "./PublishedContentPanel";
+import { type PublishedContentItem, VERDICT_STYLES, KbProofNote, platformKey, platformLabel } from "./PublishedContentPanel";
 
 // Shape returned by GET /api/v1/agents/workflows/published-content/:id/meta
 interface MetaPostMedia {
@@ -483,7 +483,10 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                     {item.agentName || "Agent"}
                   </span>
                 </div>
-                {item.check && item.check.verdict !== "safe" && item.check.flags.length > 0 && (
+                {item.check?.kb_proof && (
+                  <KbProofNote proof={item.check.kb_proof} risk={item.check.risk} className="mt-2 text-[11px]" />
+                )}
+                {item.check && !item.check.kb_proof && item.check.verdict !== "safe" && item.check.flags.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {item.check.flags.map((f, i) => (
                       <span
