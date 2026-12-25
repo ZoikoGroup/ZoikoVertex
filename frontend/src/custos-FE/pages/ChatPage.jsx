@@ -339,12 +339,16 @@ export default function ChatPage() {
     speak,
   } = useVoice({ onResult: applyVoiceText, onLive: applyVoiceText, region: voiceRegion });
 
-  // Capture the current input as the base before each mic session, so dictation
-  // continues after existing text and across repeated sessions.
+  // Each new dictation starts from an empty box — one question per mic session,
+  // never a running history of previous questions. Clearing the base + input on
+  // start means the live transcript writes fresh text, not an accumulation.
   const onMicClick = useCallback(() => {
-    if (!isListening) voiceBaseRef.current = input;
+    if (!isListening) {
+      voiceBaseRef.current = "";
+      setInput("");
+    }
     toggleListening();
-  }, [isListening, input, toggleListening]);
+  }, [isListening, toggleListening]);
 
   const handleToggleMute = useCallback(() => {
     const nowMuted = toggleMute();

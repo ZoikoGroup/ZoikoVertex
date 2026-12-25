@@ -482,12 +482,16 @@ function CustosPanelInner({ context, open, onClose }: Props) {
     stopAll: stopVoice,
   } = useVoice({ onResult: handleVoiceTranscript, onLive: handleVoiceLive, region: "uk" });
 
-  // Capture the current input as the base before each mic session, so dictation
-  // continues after existing text and across repeated sessions.
+  // Each new dictation starts from an empty box — one question per mic session,
+  // never a running history of previous questions. Clearing the base + input on
+  // start means the live transcript writes fresh text, not an accumulation.
   const onMicClick = useCallback(() => {
-    if (!isListening) voiceBaseRef.current = input;
+    if (!isListening) {
+      voiceBaseRef.current = "";
+      setInput("");
+    }
     toggleListening();
-  }, [isListening, input, toggleListening]);
+  }, [isListening, toggleListening]);
 
   // Read newly-arrived assistant answers aloud (never restored history, never
   // errors). The hook stays silent if no en-GB female voice is available.
