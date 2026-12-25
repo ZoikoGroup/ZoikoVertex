@@ -104,7 +104,7 @@ function errorMessage(code) {
   }
 }
 
-export function useVoice({ onResult, region = "uk" } = {}) {
+export function useVoice({ onResult, onLive, region = "uk" } = {}) {
   const [speechSupported, setSpeechSupported] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [status, setStatus] = useState("");
@@ -119,9 +119,11 @@ export function useVoice({ onResult, region = "uk" } = {}) {
 
   // Mirrors so the stable callbacks below can read latest state without deps.
   const onResultRef = useRef(onResult);
+  const onLiveRef = useRef(onLive);
   const listeningRef = useRef(false);
   const mutedRef = useRef(false);
   useEffect(() => { onResultRef.current = onResult; }, [onResult]);
+  useEffect(() => { onLiveRef.current = onLive; }, [onLive]);
   useEffect(() => { listeningRef.current = isListening; }, [isListening]);
   useEffect(() => { mutedRef.current = muted; }, [muted]);
 
@@ -198,8 +200,11 @@ export function useVoice({ onResult, region = "uk" } = {}) {
 
     const rec = new SR();
     rec.lang = "en-GB";
-    rec.continuous = false;
-    rec.interimResults = false;
+    // Continuous dictation + interim results stream words in near real-time.
+    // Single-utterance mode (false) holds the transcript until it detects a
+    // pause and then dumps it all at once, which feels laggy.
+    rec.continuous = true;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
@@ -207,16 +212,18 @@ export function useVoice({ onResult, region = "uk" } = {}) {
       setIsListening(true);
       setStatus("🎙️ Listening… speak now");
     };
-    // Rebuild the transcript from ALL final results each time (overwrite, never
-    // append) so repeated onresult fires for one utterance don't duplicate text.
+    // Rebuild the running transcript from ALL results (interim + final) on every
+    // event — overwrite, never append — so we always hold the best-so-far text,
+    // and stream it live into the composer as the user speaks.
     rec.onresult = (event) => {
       if (speakingRef.current) return; // ignore the assistant's own voice (echo)
-      let finalText = "";
+      let transcript = "";
       for (let i = 0; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        if (result.isFinal) finalText += result[0].transcript;
+        transcript += event.results[i][0].transcript;
       }
-      finalTranscriptRef.current = finalText.replace(/\s+/g, " ").trim();
+      transcript = transcript.replace(/\s+/g, " ").trim();
+      finalTranscriptRef.current = transcript;
+      if (transcript) onLiveRef.current?.(transcript); // live → straight into the input
     };
     rec.onerror = (event) => {
       setIsListening(false);
