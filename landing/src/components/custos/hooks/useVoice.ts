@@ -114,6 +114,40 @@ function fixBrandTerms(text: string): string {
   return text.replace(BRAND_VERTEX_RE, "ZoikoVertex").replace(BRAND_WORD_RE, "Zoiko");
 }
 
+// Why speech-to-text can't run here — returned as a clear, user-facing reason
+// so the mic button never silently does nothing. null = good to go.
+function sttUnavailableReason(): string | null {
+  if (typeof window === "undefined") return "Voice input isn't available here.";
+  const w = window as SpeechWindow;
+  if (!(w.SpeechRecognition || w.webkitSpeechRecognition)) {
+    return "Voice input needs Chrome, Edge or Safari — this browser doesn't support it.";
+  }
+  // SpeechRecognition + getUserMedia both require a secure context. localhost
+  // counts as secure; a plain http:// LAN address (e.g. 192.168.x.x) does not.
+  if (window.isSecureContext === false) {
+    return "Voice input needs a secure (https) connection — it won't run over plain http.";
+  }
+  return null;
+}
+
+// Turn a getUserMedia / mic failure into actionable copy.
+function micPermissionMessage(err: unknown): string {
+  const name = (err as { name?: string } | null)?.name || "";
+  switch (name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Microphone blocked — allow mic access (address-bar icon), then tap the mic again.";
+    case "NotFoundError":
+    case "DevicesNotFoundError":
+      return "No microphone found — connect one and try again.";
+    case "NotReadableError":
+    case "TrackStartError":
+      return "Microphone is busy in another app — close it and try again.";
+    default:
+      return "Couldn't start the microphone — check its permission and try again.";
+  }
+}
+
 // Friendly, actionable copy for SpeechRecognition error codes.
 function errorMessage(code: string): string {
   switch (code) {
@@ -186,20 +220,25 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
   }, []);
 
   // In continuous mode the engine keeps every utterance of the session, so a
-  // user asking several questions gets one long run-on. Auto-stop the mic a
-  // couple of seconds after they stop talking: each pause ends the question,
-  // delivers it, and the next click starts a clean, empty one.
-  const armSilenceTimer = useCallback(() => {
-    clearSilenceTimer();
-    silenceTimerRef.current = window.setTimeout(() => {
-      silenceTimerRef.current = null;
-      try {
-        recognitionRef.current?.stop();
-      } catch {
-        /* already stopped */
-      }
-    }, 2200);
-  }, [clearSilenceTimer]);
+  // user asking several questions gets one long run-on. Auto-stop the mic once
+  // they stop talking: each pause ends the question, delivers it, and the next
+  // click starts a clean, empty one.
+  //   • Before any speech → a generous window so a slow start isn't cut off.
+  //   • After speech is flowing → a short trailing window ends the question.
+  const armSilenceTimer = useCallback(
+    (ms: number) => {
+      clearSilenceTimer();
+      silenceTimerRef.current = window.setTimeout(() => {
+        silenceTimerRef.current = null;
+        try {
+          recognitionRef.current?.stop();
+        } catch {
+          /* already stopped */
+        }
+      }, ms);
+    },
+    [clearSilenceTimer],
+  );
 
   // Feature-detect STT once on mount.
   useEffect(() => {
@@ -290,7 +329,7 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
       finalTranscriptRef.current = ""; // fresh session
       setIsListening(true);
       setStatus("🎙️ Listening… speak now");
-      armSilenceTimer(); // end the session if no speech follows
+      armSilenceTimer(8000); // generous: give the user time to start speaking
     };
     // Rebuild the running transcript from ALL results (interim + final) on every
     // event — overwrite, never append — so we always hold the best-so-far text
@@ -298,7 +337,7 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
     // can see their words being heard.
     rec.onresult = (event) => {
       if (speakingRef.current) return; // ignore the assistant's own voice (echo)
-      armSilenceTimer(); // speech heard → push back the auto-stop
+      armSilenceTimer(2200); // speech heard → short trailing window ends the question
       let transcript = "";
       for (let i = 0; i < event.results.length; i += 1) {
         transcript += event.results[i][0].transcript;
@@ -325,7 +364,8 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
         setStatus("");
         onResultRef.current?.(text); // drop transcript into the composer input
       } else {
-        clearStatusLater(3000);
+        setStatus("Didn't catch that — tap the mic and speak.");
+        clearStatusLater(3500);
       }
     };
 
@@ -333,22 +373,26 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
     return rec;
   }, [clearStatusLater, armSilenceTimer, clearSilenceTimer]);
 
-  const toggleListening = useCallback(() => {
+  const toggleListening = useCallback(async () => {
     if (typeof window === "undefined") return;
-    const w = window as SpeechWindow;
-    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) {
-      setStatus("Speech not supported in this browser.");
-      clearStatusLater(3000);
+
+    // Surface exactly why voice won't run (browser / insecure http) so the
+    // button is never a silent no-op.
+    const reason = sttUnavailableReason();
+    if (reason) {
+      setStatus(reason);
+      clearStatusLater(6000);
       return;
     }
     const rec = buildRecognition();
     if (!rec) {
-      setStatus("Speech not supported in this browser.");
-      clearStatusLater(3000);
+      setStatus("Voice input isn't supported in this browser.");
+      clearStatusLater(4000);
       return;
     }
+    // Second tap = stop. Cancel the pending auto-stop and end the session now.
     if (listeningRef.current) {
+      clearSilenceTimer();
       try {
         rec.stop();
       } catch {
@@ -360,13 +404,31 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
     // overlap and the mic can't capture the assistant's voice.
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     speakingRef.current = false;
+
+    // Preflight the microphone: this gives a reliable permission prompt and a
+    // clear error when it's blocked/missing (the main reason the mic appeared
+    // "dead"), and warms the device before recognition starts.
+    setStatus("🎙️ Starting microphone…");
+    try {
+      const md = window.navigator?.mediaDevices;
+      if (md?.getUserMedia) {
+        const stream = await md.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop()); // release immediately
+      }
+    } catch (err) {
+      setStatus(micPermissionMessage(err));
+      clearStatusLater(6000);
+      return;
+    }
+
     try {
       rec.start();
     } catch {
+      // start() throws only if it's already starting — treat as a no-op retry.
       setStatus("Mic busy — try again.");
       clearStatusLater(3500);
     }
-  }, [buildRecognition, clearStatusLater]);
+  }, [buildRecognition, clearStatusLater, clearSilenceTimer]);
 
   const toggleMute = useCallback(() => {
     let nextMuted = false;
