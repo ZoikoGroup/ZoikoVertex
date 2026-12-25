@@ -85,6 +85,19 @@ function cleanForSpeech(text) {
   return t;
 }
 
+// The speech engine never hears the Zoiko brand correctly — it comes back as
+// "zoicher vertex", "zico vertex", "zeeko" etc. Rewrite the common mishearings
+// to the correct spelling so dictation always writes "ZoikoVertex" / "Zoiko".
+const BRAND_VARIANTS =
+  "zoiko|zoyko|zoico|zoicho|zoicher|zoiker|zocho|zico|zeeko|zeico|zeeco|ziko|zyko|zeko|zoika|zoik|zioco|zeeka";
+const BRAND_VERTEX_RE = new RegExp(`\\b(?:${BRAND_VARIANTS})\\s+vertex\\b`, "gi");
+const BRAND_WORD_RE = new RegExp(`\\b(?:${BRAND_VARIANTS})\\b`, "gi");
+function fixBrandTerms(text) {
+  if (!text) return text;
+  // "<mishearing> vertex" → the product name first, then any stray brand word.
+  return text.replace(BRAND_VERTEX_RE, "ZoikoVertex").replace(BRAND_WORD_RE, "Zoiko");
+}
+
 // Friendly, actionable copy for SpeechRecognition error codes.
 function errorMessage(code) {
   switch (code) {
@@ -114,6 +127,7 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
   const recognitionRef = useRef(null);
   const voiceRef = useRef(null);
   const statusTimerRef = useRef(null);
+  const silenceTimerRef = useRef(null); // auto-stops after a pause
   const speakingRef = useRef(false); // true while the assistant is speaking (TTS)
   const finalTranscriptRef = useRef(""); // best final transcript for the active mic session
 
@@ -131,6 +145,25 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
     if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
     statusTimerRef.current = setTimeout(() => setStatus(""), ms);
   }, []);
+
+  const clearSilenceTimer = useCallback(() => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  }, []);
+
+  // In continuous mode the engine keeps every utterance of the session, so a
+  // user asking several questions gets one long run-on. Auto-stop the mic a
+  // couple of seconds after they stop talking: each pause ends the question,
+  // delivers it, and the next click starts a clean, empty one.
+  const armSilenceTimer = useCallback(() => {
+    clearSilenceTimer();
+    silenceTimerRef.current = setTimeout(() => {
+      silenceTimerRef.current = null;
+      try { recognitionRef.current?.stop(); } catch { /* already stopped */ }
+    }, 2200);
+  }, [clearSilenceTimer]);
 
   // Feature-detect STT once on mount.
   useEffect(() => {
@@ -211,22 +244,25 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
       finalTranscriptRef.current = ""; // fresh session
       setIsListening(true);
       setStatus("🎙️ Listening… speak now");
+      armSilenceTimer(); // end the session if no speech follows
     };
     // Rebuild the running transcript from ALL results (interim + final) on every
     // event — overwrite, never append — so we always hold the best-so-far text,
     // and stream it live into the composer as the user speaks.
     rec.onresult = (event) => {
       if (speakingRef.current) return; // ignore the assistant's own voice (echo)
+      armSilenceTimer(); // speech heard → push back the auto-stop
       let transcript = "";
       for (let i = 0; i < event.results.length; i += 1) {
         transcript += event.results[i][0].transcript;
       }
-      transcript = transcript.replace(/\s+/g, " ").trim();
+      transcript = fixBrandTerms(transcript.replace(/\s+/g, " ").trim());
       finalTranscriptRef.current = transcript;
       if (transcript) onLiveRef.current?.(transcript); // live → straight into the input
     };
     rec.onerror = (event) => {
       setIsListening(false);
+      clearSilenceTimer();
       if (event.error === "aborted") return; // intentional stop (e.g. TTS starting)
       setStatus(errorMessage(event.error));
       clearStatusLater(event.error === "no-speech" ? 3500 : 6000);
@@ -234,6 +270,7 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
     // Deliver the transcript exactly once, when the user pauses and the mic stops.
     rec.onend = () => {
       setIsListening(false);
+      clearSilenceTimer();
       const text = finalTranscriptRef.current.trim();
       finalTranscriptRef.current = "";
       if (speakingRef.current) return; // stopped because TTS started — drop it
@@ -247,7 +284,7 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
 
     recognitionRef.current = rec;
     return rec;
-  }, [clearStatusLater]);
+  }, [clearStatusLater, armSilenceTimer, clearSilenceTimer]);
 
   const toggleListening = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -294,11 +331,12 @@ export function useVoice({ onResult, onLive, region = "uk" } = {}) {
   // Stop everything — used on close/minimise and unmount.
   const stopAll = useCallback(() => {
     if (typeof window === "undefined") return;
+    clearSilenceTimer();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (recognitionRef.current && listeningRef.current) {
       try { recognitionRef.current.stop(); } catch { /* ignore */ }
     }
-  }, []);
+  }, [clearSilenceTimer]);
 
   useEffect(() => {
     const onClose = () => stopAll();
