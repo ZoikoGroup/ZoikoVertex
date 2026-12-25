@@ -104,10 +104,17 @@ function cleanForSpeech(text: string): string {
 // The speech engine never hears the Zoiko brand correctly — it comes back as
 // "zoicher vertex", "zico vertex", "zeeko" etc. Rewrite the common mishearings
 // to the correct spelling so dictation always writes "ZoikoVertex" / "Zoiko".
-const BRAND_VARIANTS =
-  "zoiko|zoyko|zoico|zoicho|zoicher|zoiker|zocho|zico|zeeko|zeico|zeeco|ziko|zyko|zeko|zoika|zoik|zioco|zeeka";
-const BRAND_VERTEX_RE = new RegExp(`\\b(?:${BRAND_VARIANTS})\\s+vertex\\b`, "gi");
-const BRAND_WORD_RE = new RegExp(`\\b(?:${BRAND_VARIANTS})\\b`, "gi");
+// Clear nonsense mishearings (incl. a dropped leading "Z" → "ico"/"iko") —
+// safe to rewrite wherever they appear.
+const BRAND_CORE =
+  "zoiko|zoyko|zoico|zoicho|zoicher|zoiker|zocho|zico|zeeko|zeico|zeeco|ziko|zyko|zeko|zoika|zoik|zioco|zeeka|ico|iko|eico|eeko|eeco|oiko|oico|aiko|ikoh|ikor|eyeko";
+// Real words and two-word splits ("eco", "echo", "i co") — rewrite ONLY when
+// "vertex" follows, so ordinary language ("eco friendly", "I co-operate") is
+// left alone.
+const BRAND_LOOSE =
+  "eco|echo|i\\s+co|e\\s+co|ee\\s+co|zee\\s+co|zy\\s+co|zi\\s+co|oy\\s+co|eye\\s+co|i\\s+ko|zee\\s+ko";
+const BRAND_VERTEX_RE = new RegExp(`\\b(?:${BRAND_CORE}|${BRAND_LOOSE})\\s+vertex\\b`, "gi");
+const BRAND_WORD_RE = new RegExp(`\\b(?:${BRAND_CORE})\\b`, "gi");
 function fixBrandTerms(text: string): string {
   if (!text) return text;
   // "<mishearing> vertex" → the product name first, then any stray brand word.
@@ -186,6 +193,7 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const statusTimerRef = useRef<number | null>(null);
   const silenceTimerRef = useRef<number | null>(null); // auto-stops after a pause
+  const micReadyRef = useRef(false); // mic permission confirmed → skip slow preflight
   const speakingRef = useRef(false); // true while the assistant is speaking (TTS)
   const finalTranscriptRef = useRef(""); // best final transcript for the active mic session
 
@@ -240,11 +248,32 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
     [clearSilenceTimer],
   );
 
-  // Feature-detect STT once on mount.
+  // Feature-detect STT once on mount, and learn the mic permission up front so
+  // the first tap can skip the (slow) getUserMedia preflight when it's already
+  // granted — recognition then starts instantly.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const w = window as SpeechWindow;
     setSpeechSupported(!!(w.SpeechRecognition || w.webkitSpeechRecognition));
+
+    const perms = window.navigator?.permissions;
+    if (!perms?.query) return;
+    let status: PermissionStatus | null = null;
+    perms
+      .query({ name: "microphone" } as unknown as PermissionDescriptor)
+      .then((st) => {
+        status = st;
+        micReadyRef.current = st.state === "granted";
+        st.onchange = () => {
+          micReadyRef.current = st.state === "granted";
+        };
+      })
+      .catch(() => {
+        /* Permissions API or 'microphone' name unsupported — fall back to preflight */
+      });
+    return () => {
+      if (status) status.onchange = null;
+    };
   }, []);
 
   // ── Text-to-speech: load + reload the chosen voice (voices arrive async) ──
@@ -405,9 +434,25 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     speakingRef.current = false;
 
-    // Preflight the microphone: this gives a reliable permission prompt and a
-    // clear error when it's blocked/missing (the main reason the mic appeared
-    // "dead"), and warms the device before recognition starts.
+    const startNow = () => {
+      try {
+        rec.start();
+      } catch {
+        // start() throws only if it's already starting — treat as a no-op retry.
+        setStatus("Mic busy — try again.");
+        clearStatusLater(3500);
+      }
+    };
+
+    // Fast path: permission already granted → start instantly, no preflight.
+    if (micReadyRef.current) {
+      startNow();
+      return;
+    }
+
+    // First use: preflight the mic once for a reliable permission prompt and a
+    // clear error if it's blocked/missing. After this we cache the grant, so the
+    // delay is paid only on the very first tap, never on subsequent ones.
     setStatus("🎙️ Starting microphone…");
     try {
       const md = window.navigator?.mediaDevices;
@@ -415,19 +460,13 @@ export function useVoice({ onResult, onLive, region = "uk" }: UseVoiceOptions = 
         const stream = await md.getUserMedia({ audio: true });
         stream.getTracks().forEach((t) => t.stop()); // release immediately
       }
+      micReadyRef.current = true;
     } catch (err) {
       setStatus(micPermissionMessage(err));
       clearStatusLater(6000);
       return;
     }
-
-    try {
-      rec.start();
-    } catch {
-      // start() throws only if it's already starting — treat as a no-op retry.
-      setStatus("Mic busy — try again.");
-      clearStatusLater(3500);
-    }
+    startNow();
   }, [buildRecognition, clearStatusLater, clearSilenceTimer]);
 
   const toggleMute = useCallback(() => {
