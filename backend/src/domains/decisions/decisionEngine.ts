@@ -1,6 +1,8 @@
 import { supabaseAdmin } from '../../shared/supabase';
 import { logger } from '../../shared/logger';
 import { RiskClassifier } from './riskClassifier';
+import type { AgentKey } from '../../modules/prompts/validation/types';
+import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 
 export interface DecisionResult {
   decision_id: string;
@@ -34,6 +36,11 @@ export interface PolicyRule {
   triggerCondition: (intent: IntentPayload, riskAssessment: RiskContext) => boolean;
   action: 'APPROVE' | 'REJECT' | 'ESCALATE';
   failureReason: string;
+  /**
+   * The Agent Studio validation agent that owns this check. When an admin
+   * turns that agent off, the policy is skipped (see agentSwitch.ts).
+   */
+  ownerAgent: AgentKey;
 }
 
 export const ENTERPRISE_POLICIES: PolicyRule[] = [
@@ -48,7 +55,8 @@ export const ENTERPRISE_POLICIES: PolicyRule[] = [
       return hasFinancialTerms && !hasDisclaimer;
     },
     action: 'ESCALATE',
-    failureReason: 'Regulated financial language detected without mandatory disclosure disclaimer.'
+    failureReason: 'Regulated financial language detected without mandatory disclosure disclaimer.',
+    ownerAgent: 'policy_check',
   },
   {
     id: 'pol-healthcare-claims',
@@ -61,7 +69,8 @@ export const ENTERPRISE_POLICIES: PolicyRule[] = [
       return hasMedicalClaims && !hasEvidenceAnchor;
     },
     action: 'REJECT',
-    failureReason: 'Assertion of medical/health benefit lacking clinical source citations.'
+    failureReason: 'Assertion of medical/health benefit lacking clinical source citations.',
+    ownerAgent: 'policy_check',
   },
   {
     id: 'pol-sovereign-lexicon',
@@ -71,7 +80,8 @@ export const ENTERPRISE_POLICIES: PolicyRule[] = [
       return risk.level === 'RESTRICTED' || !!(risk.factors && risk.factors.some((f: string) => f.includes('Brand Lexicon violated')));
     },
     action: 'ESCALATE',
-    failureReason: 'Critical violation of brand sovereignty vocabulary protocols.'
+    failureReason: 'Critical violation of brand sovereignty vocabulary protocols.',
+    ownerAgent: 'approval_rules',
   },
   {
     id: 'pol-platform-overflow',
@@ -82,7 +92,8 @@ export const ENTERPRISE_POLICIES: PolicyRule[] = [
       return platform === 'twitter' && (intent.content || '').length > 280;
     },
     action: 'REJECT',
-    failureReason: 'Content length (character overflow) violates target social platform guidelines.'
+    failureReason: 'Content length (character overflow) violates target social platform guidelines.',
+    ownerAgent: 'platform_compliance',
   }
 ];
 
@@ -105,15 +116,25 @@ export async function evaluateIntent(
 
   if (intentError || !intent) throw new Error(`Intent ${intentId} not found`);
 
-  // 1. Evaluate Advanced Interconnected Content Safety
-  const safetyResult = await RiskClassifier.assessContentAdvanced(
-    intent.content || '',
-    intent.platform || 'linkedin',
-    workspaceId,
-    intent.creator_id
-  );
-  
-  const riskAssessment = safetyResult.assessment;
+  // Agents an admin turned off in Agent Studio. Their checks are skipped here
+  // too, so turning an agent off is never undone by this second gate.
+  const disabledAgents = await loadDisabledAgentKeys(workspaceId);
+  const safetyOff = disabledAgents.has('policy_check');
+
+  // 1. Evaluate Advanced Interconnected Content Safety (owned by the Policy
+  //    Check Agent — skipped while it is off).
+  const safetyResult = safetyOff
+    ? null
+    : await RiskClassifier.assessContentAdvanced(
+        intent.content || '',
+        intent.platform || 'linkedin',
+        workspaceId,
+        intent.creator_id
+      );
+
+  const riskAssessment: RiskContext & { score: number } = safetyResult
+    ? (safetyResult.assessment as unknown as RiskContext & { score: number })
+    : { level: 'LOW', score: 0, factors: [] };
   const riskScore = Math.max(intent.risk_score ?? 0, riskAssessment.score);
 
   // 1.5 Evaluate AI Faithfulness Score (Accountability Layer Requirement)
@@ -128,7 +149,16 @@ export async function evaluateIntent(
 
   // 2. Evaluate Dynamic Enterprise Policies (Policy Center)
   const policyResults = ENTERPRISE_POLICIES.map(p => {
-    const triggered = p.triggerCondition(intent, riskAssessment as unknown as RiskContext);
+    if (disabledAgents.has(p.ownerAgent)) {
+      return {
+        policy_id: p.id,
+        name: p.name,
+        triggered: false,
+        action: 'SKIPPED',
+        reason: 'Owning agent turned off in Agent Studio.',
+      };
+    }
+    const triggered = p.triggerCondition(intent, riskAssessment);
     return {
       policy_id: p.id,
       name: p.name,
@@ -199,7 +229,8 @@ export async function evaluateIntent(
             evaluated_policies: policyResults,
             active_policies_count: ENTERPRISE_POLICIES.length,
             triggered_policies_count: policyResults.filter(r => r.triggered).length,
-            agent_compliance: safetyResult.agentCompliance
+            agent_compliance: safetyResult?.agentCompliance ?? null,
+            disabled_agents: [...disabledAgents],
           }
         });
       } catch {

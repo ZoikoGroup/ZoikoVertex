@@ -3,29 +3,38 @@ import { Response, NextFunction } from 'express';
 import { supabaseAdmin } from '../../shared/supabase';
 import { logger } from '../../shared/logger';
 import { AuthRequest } from '../../shared/authMiddleware';
+import { createAuditEvent } from '../../services/auditTrail.service';
+import {
+  LiError, liRequest, listOrgPosts, listComments, createComment, deleteComment,
+  socialCounts, postStatistics, lookupOrganizations, actorDisplayName, commentUrnOf, parseCommentUrn,
+} from './linkedinApi';
 
-const LI_REST = 'https://api.linkedin.com/rest';
-const LI_V2   = 'https://api.linkedin.com/v2';
-const LI_VERSION = '202406';
-
-function liHeaders(token: string) {
-  return {
-    Authorization: `Bearer ${token}`,
-    'LinkedIn-Version': LI_VERSION,
-    'X-Restli-Protocol-Version': '2.0.0',
-    'Content-Type': 'application/json',
-  };
+// LinkedIn standardized seniority codes (urn:li:seniority:N).
+const SENIORITY: Record<string, string> = {
+  '1': 'Unpaid', '2': 'Training', '3': 'Entry', '4': 'Senior', '5': 'Manager',
+  '6': 'Director', '7': 'VP', '8': 'CXO', '9': 'Partner', '10': 'Owner',
+};
+function readableLabel(urn: string): string {
+  const sen = /^urn:li:seniority:(\d+)$/.exec(urn);
+  if (sen) return SENIORITY[sen[1]] || `Seniority ${sen[1]}`;
+  const ind = /^urn:li:industry:(\d+)$/.exec(urn);
+  if (ind) return `Industry ${ind[1]}`;
+  return urn;
 }
 
-async function liGet(url: string, token: string): Promise<any> {
-  const res = await fetch(url, { headers: liHeaders(token) });
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    logger.warn({ status: res.status, url, body }, '[LinkedIn] GET failed');
-    const isPerm = res.status === 401 || res.status === 403;
-    return { error: { status: res.status, message: body, permission_denied: isPerm } };
-  }
-  return res.json();
+/** A failed LinkedIn call is reported as a failure — never as success with empty data. */
+function sendLiError(res: Response, e: LiError, what: string) {
+  const status = e.permission_denied ? 403 : e.status === 429 ? 429 : 502;
+  return res.status(status).json({
+    success: false,
+    error: e.permission_denied
+      ? `LinkedIn denied access while loading ${what}. Reconnect the LinkedIn Page and grant all requested permissions.`
+      : e.status === 429
+        ? `LinkedIn rate limit reached while loading ${what}. Please try again later.`
+        : `Could not load ${what} from LinkedIn. ${e.message}`,
+    permission_denied: e.permission_denied,
+    linkedin_status: e.status,
+  });
 }
 
 async function getLinkedInAccount(accountId: string, workspaceId: string) {
@@ -37,267 +46,244 @@ async function getLinkedInAccount(accountId: string, workspaceId: string) {
     .eq('platform', 'linkedin')
     .eq('status', 'active')
     .single();
-  return data as { id: string; account_handle: string; account_name: string; access_token: string } | null;
+  const acct = data as { id: string; account_handle: string; account_name: string; access_token: string } | null;
+  // Community features are for Company Pages only (personal profiles have no page feed/analytics).
+  if (!acct || !String(acct.account_handle || '').startsWith('urn:li:organization:')) return null;
+  return acct;
+}
+
+function audit(req: AuthRequest, workspaceId: string, eventType: string, title: string, objectId: string, objectName: string, extra: Record<string, unknown> = {}) {
+  createAuditEvent({
+    workspace_id: workspaceId, tenant_id: workspaceId,
+    event_category: 'platform_integration', event_type: eventType,
+    event_title: title,
+    event_summary: `${req.user?.full_name || 'A user'} — ${title}`,
+    actor: { actor_id: req.user?.id, actor_type: 'human_user', actor_name: req.user?.full_name },
+    object: { object_type: 'linkedin_comment', object_id: objectId, object_name: objectName },
+    risk_level: 'low', status: 'success', evidence_state: 'preserved', retention_class: 'STANDARD',
+    ...extra,
+  } as any).catch(err => logger.warn({ err }, '[LinkedIn] audit write failed'));
 }
 
 // ── GET /api/v1/linkedin/:accountId/feed ─────────────────────────────────────
-// Returns latest posts from the LinkedIn page with social action counts.
+// Latest Page posts with live counts and (when the token has admin access) lifetime organic stats.
 
 export const getLinkedInPageFeed = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const workspaceId = req.user?.workspace_id;
-    if (!workspaceId) return res.status(403).json({ error: 'No workspace' });
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'No workspace' });
 
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
-    if (!account) return res.status(404).json({ error: 'LinkedIn account not found or expired' });
+    if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
     const { account_handle: orgUrn, access_token: token } = account;
-    const encodedOrg = encodeURIComponent(orgUrn);
 
-    // Fetch recent posts from the page
-    const postsData = await liGet(
-      `${LI_REST}/posts?author=${encodedOrg}&count=20`,
-      token,
-    );
-    if (postsData.error) {
-      return res.json({ success: true, data: { posts: [], error: postsData.error.message, permission_denied: postsData.error.permission_denied } });
-    }
+    const postsRes = await listOrgPosts(orgUrn, token, 20);
+    if (!postsRes.ok) return sendLiError(res, postsRes.error, 'Page posts');
+    const elements: any[] = postsRes.data.elements || [];
 
-    const elements: any[] = postsData.elements || [];
+    const [stats, counts] = await Promise.all([
+      postStatistics(orgUrn, elements.map(e => String(e.id)), token),
+      Promise.all(elements.map(e => socialCounts(String(e.id), token))),
+    ]);
 
-    // Fetch social actions for each post (likes, comments, shares) in parallel
-    const posts = await Promise.all(
-      elements.map(async (el: any) => {
-        const postUrn = el.id as string;
-        let likes = 0, comments = 0, shares = 0; const impressions = 0;
+    const posts = elements.map((el: any, i: number) => {
+      const postUrn = String(el.id);
+      const s = stats?.get(postUrn) ?? null;
+      const c = counts[i];
+      let text = el.commentary || '';
+      if (!text && el.content?.article?.description) text = el.content.article.description;
+      return {
+        urn: postUrn,
+        text: text.slice(0, 500),
+        published_at: el.publishedAt ? new Date(el.publishedAt).toISOString() : (el.createdAt ? new Date(el.createdAt).toISOString() : null),
+        // Live counts (socialActions) are the most current; fall back to statistics; null = not available.
+        likes: c?.likes ?? s?.likes ?? null,
+        comments: c?.comments ?? s?.comments ?? null,
+        shares: s?.shares ?? null,
+        impressions: s?.impressions ?? null,
+        clicks: s?.clicks ?? null,
+        lifecycle: el.lifecycleState || 'PUBLISHED',
+        visibility: el.visibility || 'PUBLIC',
+        post_url: `https://www.linkedin.com/feed/update/${postUrn}/`,
+      };
+    });
 
-        try {
-          const actions = await liGet(
-            `${LI_REST}/socialActions/${encodeURIComponent(postUrn)}`,
-            token,
-          );
-          if (!actions.error) {
-            likes      = actions.likesSummary?.totalLikes ?? 0;
-            comments   = actions.commentsSummary?.totalFirstLevelComments ?? 0;
-            shares     = actions.sharesSummary?.totalShares ?? 0;
-          }
-        } catch { /* ignore */ }
-
-        // Extract text from commentary or specificContent
-        let text = el.commentary || '';
-        if (!text && el.content?.article?.description) text = el.content.article.description;
-
-        // Extract media thumbnail
-        let thumbnail: string | null = null;
-        const mediaArr = el.content?.multiImage?.images || el.content?.media || [];
-        if (Array.isArray(mediaArr) && mediaArr.length > 0) {
-          thumbnail = mediaArr[0]?.id || null;
-        }
-        if (!thumbnail && el.content?.article?.thumbnail) {
-          thumbnail = el.content.article.thumbnail;
-        }
-
-        return {
-          urn:         postUrn,
-          text:        text.slice(0, 500),
-          published_at: el.publishedAt ? new Date(el.publishedAt).toISOString() : null,
-          likes,
-          comments,
-          shares,
-          impressions,
-          lifecycle:   el.lifecycleState || 'PUBLISHED',
-          visibility:  el.visibility || 'PUBLIC',
-          thumbnail,
-          post_url:    `https://www.linkedin.com/feed/update/${encodeURIComponent(postUrn)}/`,
-        };
-      }),
-    );
-
-    return res.json({ success: true, data: { posts, org_urn: orgUrn, account_name: account.account_name } });
+    return res.json({
+      success: true,
+      data: { posts, org_urn: orgUrn, account_name: account.account_name, statistics_available: stats !== null },
+    });
   } catch (err) { next(err); }
 };
 
 // ── GET /api/v1/linkedin/:accountId/analytics ────────────────────────────────
-// Returns page-level analytics: followers, impressions, engagement, share stats.
+// Page-level analytics: followers, lifetime organic share statistics, follower demographics.
 
 export const getLinkedInPageAnalytics = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const workspaceId = req.user?.workspace_id;
-    if (!workspaceId) return res.status(403).json({ error: 'No workspace' });
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'No workspace' });
 
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
-    if (!account) return res.status(404).json({ error: 'LinkedIn account not found' });
+    if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
     const { account_handle: orgUrn, access_token: token } = account;
     const encodedOrg = encodeURIComponent(orgUrn);
 
-    // Parallel: follower count + follower stats + share stats
-    const [sizeData, followerStats, shareStats] = await Promise.all([
-      liGet(`${LI_V2}/networkSizes/${encodedOrg}?edgeType=CompanyFollowedByMember`, token),
-      liGet(`${LI_REST}/organizationalEntityFollowerStatistics?q=organizationalEntity&organizationalEntity=${encodedOrg}`, token),
-      liGet(`${LI_REST}/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${encodedOrg}`, token),
+    const [sizeRes, followerRes, shareRes] = await Promise.all([
+      liRequest('GET', `https://api.linkedin.com/rest/networkSizes/${encodedOrg}?edgeType=COMPANY_FOLLOWED_BY_MEMBER`, token),
+      liRequest('GET', `https://api.linkedin.com/rest/organizationalEntityFollowerStatistics?q=organizationalEntity&organizationalEntity=${encodedOrg}`, token),
+      liRequest('GET', `https://api.linkedin.com/rest/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${encodedOrg}`, token),
     ]);
 
-    const totalFollowers: number = sizeData.firstDegreeSize ?? null;
+    // If every source failed, this is a failure — not an empty dashboard.
+    if (!sizeRes.ok && !followerRes.ok && !shareRes.ok) return sendLiError(res, shareRes.error, 'Page analytics');
 
-    // Aggregate follower gains (last 30 data points)
-    const followerElements: any[] = followerStats.elements || [];
-    const totalOrganicGain  = followerElements.reduce((s: number, e: any) => s + (e.followerGains?.organicFollowerGain ?? 0), 0);
-    const totalPaidGain     = followerElements.reduce((s: number, e: any) => s + (e.followerGains?.paidFollowerGain ?? 0), 0);
+    const totalFollowers: number | null = sizeRes.ok ? (sizeRes.data.firstDegreeSize ?? null) : null;
 
-    // Aggregate share statistics
-    const shareEl = (shareStats.elements || [])[0]?.totalShareStatistics || {};
-    const totalImpressions = shareEl.impressionCount ?? null;
-    const totalClicks      = shareEl.clickCount ?? null;
-    const totalLikes       = shareEl.likeCount ?? null;
-    const totalComments    = shareEl.commentCount ?? null;
-    const totalShares      = shareEl.shareCount ?? null;
-    const engagementRate   = shareEl.engagement ?? null;
+    const followerElements: any[] = followerRes.ok ? (followerRes.data.elements || []) : [];
+    // Gains exist only in time-bound responses; the lifetime query has none — report null, not 0.
+    const hasGains = followerElements.some((e: any) => e?.followerGains);
+    const sumGain = (k: string) => hasGains ? followerElements.reduce((s: number, e: any) => s + (e.followerGains?.[k] ?? 0), 0) : null;
 
-    // Follower demographics (industry, seniority, geo) if available
-    const followerByIndustry: { label: string; count: number }[] = [];
-    const followerBySeniority: { label: string; count: number }[] = [];
-    for (const el of followerElements) {
-      if (el.followerCountsBySeniority) {
-        for (const [k, v] of Object.entries(el.followerCountsBySeniority as Record<string, number>)) {
-          const existing = followerBySeniority.find(x => x.label === k);
-          if (existing) existing.count += v;
-          else followerBySeniority.push({ label: k, count: v });
+    const share = shareRes.ok ? ((shareRes.data.elements || [])[0]?.totalShareStatistics || {}) : null;
+    const pick = (k: string) => (share && typeof share[k] === 'number' ? share[k] : null);
+
+    // Lifetime follower demographics: each element carries arrays like
+    // followerCountsBySeniority: [{ seniority, followerCounts: { organicFollowerCount, paidFollowerCount } }]
+    const demo = (field: string, key: string) => {
+      const totals = new Map<string, number>();
+      for (const el of followerElements) {
+        const arr = el?.[field];
+        if (!Array.isArray(arr)) continue;
+        for (const row of arr) {
+          const label = readableLabel(String(row?.[key] ?? ''));
+          if (!label) continue;
+          const n = (row?.followerCounts?.organicFollowerCount ?? 0) + (row?.followerCounts?.paidFollowerCount ?? 0);
+          totals.set(label, (totals.get(label) ?? 0) + n);
         }
       }
-      if (el.followerCountsByIndustry) {
-        for (const [k, v] of Object.entries(el.followerCountsByIndustry as Record<string, number>)) {
-          const existing = followerByIndustry.find(x => x.label === k);
-          if (existing) existing.count += v;
-          else followerByIndustry.push({ label: k, count: v });
-        }
-      }
-    }
+      return [...totals.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count).slice(0, 8);
+    };
 
     return res.json({
       success: true,
       data: {
         followers: {
-          total:        totalFollowers,
-          organic_gain: totalOrganicGain,
-          paid_gain:    totalPaidGain,
-          by_seniority: followerBySeniority.sort((a, b) => b.count - a.count).slice(0, 8),
-          by_industry:  followerByIndustry.sort((a, b) => b.count - a.count).slice(0, 8),
+          total: totalFollowers,
+          organic_gain: sumGain('organicFollowerGain'),
+          paid_gain: sumGain('paidFollowerGain'),
+          by_seniority: demo('followerCountsBySeniority', 'seniority'),
+          by_industry: demo('followerCountsByIndustry', 'industry'),
         },
         content: {
-          impressions:      totalImpressions,
-          clicks:           totalClicks,
-          likes:            totalLikes,
-          comments:         totalComments,
-          shares:           totalShares,
-          engagement_rate:  engagementRate,
+          impressions: pick('impressionCount'),
+          unique_impressions: pick('uniqueImpressionsCount'),
+          clicks: pick('clickCount'),
+          likes: pick('likeCount'),
+          comments: pick('commentCount'),
+          shares: pick('shareCount'),
+          engagement_rate: pick('engagement'),
         },
+        unavailable: [
+          ...(sizeRes.ok ? [] : ['followers']),
+          ...(followerRes.ok ? [] : ['follower_statistics']),
+          ...(shareRes.ok ? [] : ['share_statistics']),
+        ],
       },
     });
   } catch (err) { next(err); }
 };
 
 // ── GET /api/v1/linkedin/:accountId/comments?postUrn=... ─────────────────────
-// Returns comments on a specific LinkedIn post.
 
 export const getLinkedInPostComments = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const workspaceId = req.user?.workspace_id;
-    if (!workspaceId) return res.status(403).json({ error: 'No workspace' });
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'No workspace' });
 
-    const postUrn = req.query.postUrn as string;
-    if (!postUrn) return res.status(400).json({ error: 'postUrn query param required' });
+    const postUrn = String(req.query.postUrn || '');
+    if (!/^urn:li:(share|ugcPost|activity):\d+$/.test(postUrn)) return res.status(400).json({ success: false, error: 'A valid LinkedIn post reference (postUrn) is required' });
 
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
-    if (!account) return res.status(404).json({ error: 'LinkedIn account not found' });
+    if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
-    const commentsData = await liGet(
-      `${LI_REST}/comments?parentEntity=${encodeURIComponent(postUrn)}&count=50`,
-      account.access_token,
-    );
+    const r = await listComments(postUrn, account.access_token, 50);
+    if (!r.ok) return sendLiError(res, r.error, 'comments');
 
-    if (commentsData.error) {
-      return res.json({ success: true, data: { comments: [], error: commentsData.error.message, permission_denied: commentsData.error.permission_denied } });
-    }
+    const orgNames = await lookupOrganizations(r.data.elements.map((c: any) => String(c.actor || '')), account.access_token);
 
-    const comments = ((commentsData.elements || []) as any[]).map((c: any) => ({
-      urn:          c.id,
-      actor_urn:    c.actor,
-      actor_name:   c.$actor?.localizedFirstName
-        ? `${c.$actor.localizedFirstName} ${c.$actor.localizedLastName || ''}`.trim()
-        : 'LinkedIn Member',
-      actor_image:  c.$actor?.profilePicture?.displayImage || null,
-      text:         c.message?.text || '',
-      created_at:   c.created?.time ? new Date(c.created.time).toISOString() : null,
-      likes:        c.likesSummary?.totalLikes ?? 0,
-      reply_count:  c.commentsSummary?.totalFirstLevelComments ?? 0,
-    }));
+    const comments = r.data.elements.map((c: any) => {
+      const actorUrn = String(c.actor || '');
+      return {
+        urn: commentUrnOf(c, postUrn),
+        actor_urn: actorUrn,
+        actor_name: actorDisplayName(actorUrn, orgNames, c),
+        is_page: actorUrn === account.account_handle,
+        text: c.message?.text || '',
+        created_at: c.created?.time ? new Date(c.created.time).toISOString() : null,
+        likes: c.likesSummary?.totalLikes ?? 0,
+        reply_count: c.commentsSummary?.totalFirstLevelComments ?? 0,
+      };
+    });
 
     return res.json({ success: true, data: { comments } });
   } catch (err) { next(err); }
 };
 
 // ── POST /api/v1/linkedin/:accountId/reply ───────────────────────────────────
-// Posts a comment on a LinkedIn post (as the organization page).
+// Comments on a post as the Page; with parentCommentUrn it replies to that comment.
 
 export const replyToLinkedInPost = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const workspaceId = req.user?.workspace_id;
-    if (!workspaceId) return res.status(403).json({ error: 'No workspace' });
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'No workspace' });
 
-    const { postUrn, text } = req.body as { postUrn: string; text: string };
-    if (!postUrn || !text?.trim()) return res.status(400).json({ error: 'postUrn and text required' });
+    const { postUrn, text, parentCommentUrn } = req.body as { postUrn: string; text: string; parentCommentUrn?: string };
+    const clean = String(text || '').trim();
+    if (!/^urn:li:(share|ugcPost|activity):\d+$/.test(String(postUrn || ''))) return res.status(400).json({ success: false, error: 'A valid LinkedIn post reference (postUrn) is required' });
+    if (!clean) return res.status(400).json({ success: false, error: 'Reply text is required' });
+    if (clean.length > 1250) return res.status(400).json({ success: false, error: 'LinkedIn comments are limited to 1250 characters' });
+    if (parentCommentUrn && !parseCommentUrn(parentCommentUrn)) return res.status(400).json({ success: false, error: 'Invalid comment reference' });
 
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
-    if (!account) return res.status(404).json({ error: 'LinkedIn account not found' });
+    if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
-    const { account_handle: orgUrn, access_token: token } = account;
+    const r = await createComment({ orgUrn: account.account_handle, postUrn, text: clean, parentCommentUrn }, account.access_token);
+    if (!r.ok) return sendLiError(res, r.error, 'the reply');
 
-    const postRes = await fetch(`${LI_REST}/comments`, {
-      method: 'POST',
-      headers: liHeaders(token),
-      body: JSON.stringify({
-        actor:   orgUrn,
-        object:  postUrn,
-        message: { text: text.trim() },
-      }),
-    });
-
-    if (!postRes.ok) {
-      const body = await postRes.text().catch(() => '');
-      logger.warn({ status: postRes.status, body }, '[LinkedIn] Reply failed');
-      return res.status(400).json({ error: `LinkedIn API error: ${postRes.status}`, details: body });
-    }
-
-    const commentUrn = postRes.headers.get('x-restli-id') || '';
-    return res.json({ success: true, data: { comment_urn: commentUrn } });
+    audit(req, workspaceId, 'linkedin.comment.created', 'Replied on LinkedIn as the Page', r.data.commentUrn || postUrn, clean.slice(0, 120),
+      { change: { field_changed: 'comment', previous_value: null, new_value: clean, change_reason: `post=${postUrn}${parentCommentUrn ? ` parent=${parentCommentUrn}` : ''}` } });
+    return res.json({ success: true, data: { comment_urn: r.data.commentUrn } });
   } catch (err) { next(err); }
 };
 
-// ── DELETE /api/v1/linkedin/:accountId/comment ───────────────────────────────
-// Deletes a comment from a LinkedIn post (moderation).
+// ── DELETE /api/v1/linkedin/:accountId/comment?commentUrn=... ────────────────
 
 export const deleteLinkedInComment = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const workspaceId = req.user?.workspace_id;
-    if (!workspaceId) return res.status(403).json({ error: 'No workspace' });
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'No workspace' });
 
-    const commentUrn = (req.query.commentUrn as string) || (req.body as any)?.commentUrn;
-    if (!commentUrn) return res.status(400).json({ error: 'commentUrn query param required' });
+    const commentUrn = String((req.query.commentUrn as string) || (req.body as any)?.commentUrn || '');
+    if (!parseCommentUrn(commentUrn)) return res.status(400).json({ success: false, error: 'A valid commentUrn is required' });
 
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
-    if (!account) return res.status(404).json({ error: 'LinkedIn account not found' });
+    if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
-    const delRes = await fetch(
-      `${LI_REST}/comments/${encodeURIComponent(commentUrn)}`,
-      { method: 'DELETE', headers: liHeaders(account.access_token) },
-    );
-
-    if (!delRes.ok && delRes.status !== 204) {
-      const body = await delRes.text().catch(() => '');
-      return res.status(400).json({ error: `LinkedIn delete failed: ${delRes.status}`, details: body });
+    const r = await deleteComment(commentUrn, account.account_handle, account.access_token);
+    if (!r.ok) {
+      if (r.error.permission_denied) {
+        return res.status(403).json({ success: false, permission_denied: true, error: 'LinkedIn did not allow deleting this comment. A Page can delete its own comments and comments on its own posts only.' });
+      }
+      return sendLiError(res, r.error, 'the comment deletion');
     }
 
+    // Keep the inbox consistent with LinkedIn.
+    await supabaseAdmin.from('inbox_messages').delete()
+      .eq('workspace_id', workspaceId).eq('platform', 'LINKEDIN').eq('platform_message_id', commentUrn);
+
+    audit(req, workspaceId, 'linkedin.comment.deleted', 'Deleted a LinkedIn comment', commentUrn, commentUrn, { risk_level: 'medium' });
     return res.json({ success: true });
   } catch (err) { next(err); }
 };
@@ -334,29 +320,11 @@ export async function syncLinkedInComments(
   }
   _liSyncThrottle.set(throttleKey, Date.now());
 
-  // Fetch recent posts — try REST API first, fall back to v2 ugcPosts.
-  // Only fetch last 5 posts: 5 calls/sync × max 12 syncs/day = 60 calls, within the ~100/day limit.
-  const encodedOrg = encodeURIComponent(orgUrn);
-
-  let postsData = await liGet(`${LI_REST}/posts?author=${encodedOrg}&count=10`, token);
-
-  if (postsData.error) {
-    debug.push(`REST /posts failed (${postsData.error.status}) — trying v2 ugcPosts`);
-    const encodedAuthorList = `List(${encodeURIComponent(orgUrn)})`;
-    const v2Res = await fetch(
-      `${LI_V2}/ugcPosts?q=authors&authors=${encodedAuthorList}&count=10`,
-      { headers: { Authorization: `Bearer ${token}`, 'X-Restli-Protocol-Version': '2.0.0' } },
-    );
-    if (v2Res.ok) {
-      postsData = await v2Res.json();
-      debug.push(`v2 ugcPosts succeeded`);
-    } else {
-      await v2Res.text().catch(() => '');
-      const msg = typeof postsData.error.message === 'string' ? postsData.error.message : JSON.stringify(postsData.error);
-      return { synced: 0, error: `LinkedIn posts fetch failed: REST=${postsData.error.status} v2=${v2Res.status} — ${msg}`, debug };
-    }
+  const postsRes = await listOrgPosts(orgUrn, token, 10);
+  if (!postsRes.ok) {
+    return { synced: 0, error: `LinkedIn posts fetch failed: ${postsRes.error.message}`, debug };
   }
-
+  const postsData = postsRes.data;
   const posts: any[] = postsData.elements || [];
   debug.push(`found ${posts.length} post(s) on page`);
   let synced = 0;
@@ -367,48 +335,39 @@ export async function syncLinkedInComments(
 
     const postUrn = post.id as string;
 
-    // Try REST comments first (requires Community Management API product — now added to app).
-    // Fall back to v2 socialActions if REST returns 404 (token issued before product was added).
-    let commentsData = await liGet(
-      `${LI_REST}/comments?parentEntity=${encodeURIComponent(postUrn)}&count=50`,
-      token,
-    );
-    if (commentsData.error) {
-      debug.push(`REST comments failed for ${postUrn} (${commentsData.error.status}) — trying v2 socialActions`);
-      const v2CommRes = await fetch(
-        `${LI_V2}/socialActions/${encodeURIComponent(postUrn)}/comments?count=50`,
-        { headers: { Authorization: `Bearer ${token}`, 'X-Restli-Protocol-Version': '2.0.0' } },
-      );
-      if (v2CommRes.ok) {
-        commentsData = await v2CommRes.json();
+    const commentsRes = await listComments(postUrn, token, 50);
+    if (!commentsRes.ok) {
+      if (commentsRes.error.status === 429) {
+        rateLimited = true;
+        debug.push('rate limited (429) — will retry on the next sync');
+        _liSyncThrottle.delete(throttleKey);
       } else {
-        if (v2CommRes.status === 429) {
-          rateLimited = true;
-          debug.push(`rate limited (429) — v2 daily quota exhausted. Reconnect LinkedIn account to use Community Management API (already added to app).`);
-          _liSyncThrottle.delete(throttleKey);
-        } else {
-          debug.push(`v2 comments also failed for ${postUrn}: ${v2CommRes.status}`);
-        }
-        continue;
+        debug.push(`comments failed for ${postUrn}: ${commentsRes.error.message}`);
       }
+      continue;
     }
-
+    const commentsData = commentsRes.data;
     const allComments = (commentsData.elements || []) as any[];
     // Filter out comments made by the org itself
     const external = allComments.filter((c: any) => c.actor !== orgUrn);
     debug.push(`post ${postUrn}: ${allComments.length} comment(s), ${external.length} external`);
 
+    const orgNames = await lookupOrganizations(external.map((c: any) => String(c.actor || '')), token);
     for (const c of external) {
       const actorUrn = (c.actor as string) || '';
-      // REST API may include actor expansion via $actor or actor~
-      const actorProfile = c.$actor || c['actor~'];
-      const actorName = actorProfile?.localizedFirstName
-        ? `${actorProfile.localizedFirstName} ${actorProfile.localizedLastName || ''}`.trim()
-        : 'LinkedIn Member';
+      const actorName = actorDisplayName(actorUrn, orgNames, c);
       const text = c.message?.text || '';
       if (!text) {
         debug.push(`  skipping comment ${c.id} — empty text`);
         continue;
+      }
+
+      // Older syncs stored the bare numeric comment id — upgrade those rows to the full URN
+      // so the same comment is not inserted twice.
+      const fullUrn = commentUrnOf(c, postUrn);
+      if (c.id && String(c.id) !== fullUrn) {
+        await supabaseAdmin.from('inbox_messages').update({ platform_message_id: fullUrn })
+          .eq('workspace_id', workspaceId).eq('platform', 'LINKEDIN').eq('platform_message_id', String(c.id));
       }
 
       // c.id from REST API is already a full URN: urn:li:comment:(postUrn,commentId)
@@ -417,7 +376,7 @@ export async function syncLinkedInComments(
         workspaceId,
         {
           platform:            'LINKEDIN',
-          platform_message_id: c.id,
+          platform_message_id: fullUrn,
           sender_name:         actorName,
           sender_handle:       actorUrn,
           message_type:        'COMMENT',

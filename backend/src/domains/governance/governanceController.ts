@@ -15,7 +15,11 @@ import { logAuditEvent } from './evidenceController';
 import { recordPublishIntentRun, syncAgentRunFromIntent } from '../../services/operationsRunRecorder.service';
 import { linkPublishToWorkflow } from '../../services/workflowPublishLink.service';
 import { moderate } from '../../modules/safety/moderationService';
+import { isKbBackedReview, KB_BACKED_RISK_SCORE } from '../../modules/safety/riskScoring';
+import type { ModerationResult } from '../../modules/safety/types';
 import { PostGovernanceService } from '../../modules/prompts/PostGovernanceService';
+import { kbBackedReason } from '../../modules/prompts/validation/orchestrator';
+import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 
 const SubmitIntentSchema = z.object({
   content: z.object({
@@ -188,6 +192,12 @@ export const submitIntent = async (
       { decision: 'APPROVE' | 'REVIEW' | 'BLOCK'; riskScore: number; riskLevel: string; reason: string; safeRisk: number }
     >();
 
+    // Agents an admin turned off in Agent Studio — loaded once for the batch.
+    // The safety backstop belongs to the Policy Check Agent and is skipped
+    // while that agent is off.
+    const disabledAgents = await loadDisabledAgentKeys(targetWorkspaceId);
+    const safetyBackstopOff = disabledAgents.has('policy_check');
+
     const runGovernance = async (row: any) => {
       const mediaKey = (row.media_urls || []).join(',');
       const key = `${row.platform}::${row.content || ''}::${mediaKey}`;
@@ -196,14 +206,20 @@ export const submitIntent = async (
 
       // Extra safety backstop (local dict + Groq). Fail-safe to high on error.
       let safeRisk = 0;
+      // The backstop result approved KB evidence is weighed against (see
+      // isKbBackedReview). null = the backstop errored, and evidence never
+      // answers an errored backstop.
+      let backstop: { overallRisk?: number; categoryScores?: ModerationResult['categoryScores'] } | null = { overallRisk: 0, categoryScores: {} };
       try {
-        if ((row.content || '').trim()) {
+        if (!safetyBackstopOff && (row.content || '').trim()) {
           const m = await moderate({ content: row.content, workspaceId: targetWorkspaceId });
           safeRisk = m.overallRisk || 0;
+          backstop = m;
         }
       } catch (err) {
         logger.warn({ err: err instanceof Error ? err.message : String(err) }, '[Governance] safety backstop failed — failing safe');
         safeRisk = 1;
+        backstop = null;
       }
 
       let out: { decision: 'APPROVE' | 'REVIEW' | 'BLOCK'; riskScore: number; riskLevel: string; reason: string; safeRisk: number };
@@ -212,15 +228,28 @@ export const submitIntent = async (
           row.content || '',
           row.platform,
           targetWorkspaceId,
-          { imageUrls: row.media_urls || [] },
+          { imageUrls: row.media_urls || [], disabledAgents },
         );
-        out = {
-          decision: gov.decision,
-          riskScore: Math.max(gov.risk.score || 0, Math.round(safeRisk * 100)),
-          riskLevel: String(gov.risk.level || 'Low').toUpperCase(),
-          reason: gov.reason,
-          safeRisk,
-        };
+        // A high-risk claim backed by approved KB evidence — flagged by Policy
+        // Check's words or by the backstop's own regulated-claim score — goes to
+        // review at Medium risk; otherwise the worse score wins.
+        const kbReview = isKbBackedReview({ decision: gov.decision, kbBacked: gov.kb_backed }, backstop);
+        out = kbReview
+          ? {
+              decision: 'REVIEW',
+              riskScore: KB_BACKED_RISK_SCORE,
+              riskLevel: 'MEDIUM',
+              // Names the proving source and the risk without it (the worse of the chain's and the backstop's).
+              reason: kbBackedReason(gov.knowledge.matches, Math.max(gov.risk_without_kb ?? 0, Math.round(safeRisk * 100))),
+              safeRisk,
+            }
+          : {
+              decision: gov.decision,
+              riskScore: Math.max(gov.risk.score || 0, Math.round(safeRisk * 100)),
+              riskLevel: String(gov.risk.level || 'Low').toUpperCase(),
+              reason: gov.reason,
+              safeRisk,
+            };
       } catch (err) {
         // Fail safe: if the chain errors, route to human review — never auto-publish.
         logger.warn({ err: err instanceof Error ? err.message : String(err) }, '[Governance] 6-agent chain failed — routing to review (fail-safe)');

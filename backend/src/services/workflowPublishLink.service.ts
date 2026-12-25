@@ -11,9 +11,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { supabaseAdmin } from '../shared/supabase';
 import { logger } from '../shared/logger';
+import { normalizeTimeZone } from '../shared/timezone';
 import { moderate } from '../modules/safety/moderationService';
 import { PostGovernanceService } from '../modules/prompts/PostGovernanceService';
 import { syncAgentRunFromCheck } from './operationsRunRecorder.service';
+import { loadDisabledAgentKeys } from '../modules/prompts/validation/agentSwitch';
+import { isKbBackedReview, KB_BACKED_RISK_SCORE } from '../modules/safety/riskScoring';
+import { kbBackedReason, kbProofTitles } from '../modules/prompts/validation/orchestrator';
+import type { SafetyCategory } from '../modules/safety/types';
 
 const PUBLISHING_WORKFLOW_NAME = 'Publishing Workflow';
 
@@ -22,6 +27,10 @@ export interface PublishCheck {
   severity: string;
   risk: number; // 0..100
   flags: { category: string; text: string; severity: string }[];
+  // Set when approved Knowledge Base evidence proved a high-risk claim: the
+  // proving source titles and the risk before the proof lowered it to `risk`.
+  // The post card shows it in place of the raw "unverified claim" flags.
+  kb_proof?: { sources: string[]; risk_before: number };
   governance?: {
     possibility_key: string;
     possibility_label: string;
@@ -51,8 +60,21 @@ async function runAgentChecks(
   // (e.g. a drug photo with no text) must still be scanned, not short-circuited.
   if ((!content || !content.trim()) && !(imageUrls && imageUrls.length)) return null;
   try {
+    // Agents an admin turned off in Agent Studio. The safety moderation below
+    // belongs to the Policy Check Agent, so it is skipped while that agent is off.
+    const disabledAgents = await loadDisabledAgentKeys(workspaceId);
+
     // 1. Safety moderation (existing)
-    const m = await moderate({ content, subjectId: postId, workspaceId, platform });
+    const m: {
+      verdict: PublishCheck['verdict'];
+      overallRisk?: number;
+      severity: string;
+      matches?: any[];
+      categoryScores?: Partial<Record<SafetyCategory, number>>;
+    } =
+      disabledAgents.has('policy_check')
+        ? { verdict: 'safe', overallRisk: 0, severity: 'none', matches: [], categoryScores: {} }
+        : await moderate({ content, subjectId: postId, workspaceId, platform });
     const seen = new Set<string>();
     const flags = (m.matches || [])
       .map((x: any) => ({ category: x.category, text: x.matchedText || x.pattern, severity: x.severity }))
@@ -67,7 +89,7 @@ async function runAgentChecks(
     // 2. Run full governance classification pipeline
     let governanceResult = null;
     try {
-      governanceResult = await PostGovernanceService.classify(content, platform || 'linkedin', workspaceId, { imageUrls: imageUrls || [] });
+      governanceResult = await PostGovernanceService.classify(content, platform || 'linkedin', workspaceId, { imageUrls: imageUrls || [], disabledAgents });
     } catch (govErr) {
       logger.warn({ err: govErr instanceof Error ? govErr.message : String(govErr) }, '[publish-link] governance classification failed (non-blocking)');
     }
@@ -78,8 +100,28 @@ async function runAgentChecks(
     let risk = Math.round((m.overallRisk || 0) * 100);
     let severity = m.severity;
 
+    // A high-risk claim backed by an approved Knowledge Base source — flagged by
+    // Policy Check's words or by the backstop's own regulated-claim score. The
+    // evidence answers the claim, so the post goes to human review at Medium
+    // risk instead of being blocked on the raw claim score.
+    const kbReview = !!governanceResult && isKbBackedReview(
+      { decision: governanceResult.decision, kbBacked: governanceResult.kb_backed },
+      m,
+    );
+
+    let kbProof: PublishCheck['kb_proof'];
+
     if (governanceResult) {
-      if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
+      if (kbReview) {
+        // The risk without the proof: the backstop's score or the chain's, whichever is worse.
+        kbProof = {
+          sources: kbProofTitles(governanceResult.knowledge.matches),
+          risk_before: Math.max(risk, governanceResult.risk_without_kb ?? 0),
+        };
+        verdict = 'review';
+        severity = 'medium';
+        risk = KB_BACKED_RISK_SCORE;
+      } else if (governanceResult.decision === 'BLOCK' && m.verdict !== 'block') {
         verdict = 'block';
         severity = 'high';
         risk = Math.max(risk, 90);
@@ -116,6 +158,7 @@ async function runAgentChecks(
       severity,
       risk,
       flags: flags.slice(0, 8),
+      ...(kbProof ? { kb_proof: kbProof } : {}),
       governance: governanceResult ? {
         possibility_key: governanceResult.possibility.key,
         // An Approval-Rules block is the customer's keyword rule, not a governed
@@ -125,10 +168,12 @@ async function runAgentChecks(
         // already clears governed_prompt) — the Live Workflow Runs PROMPT column
         // renders "—".
         governed_prompt: governanceResult.governed_prompt.label,
-        decision: governanceResult.decision,
+        // A KB-backed claim the backstop flagged is a review, even when the
+        // chain itself approved it.
+        decision: kbReview ? 'REVIEW' : governanceResult.decision,
         // Human-readable reason ("Post contains prohibited content: …") so the
         // Workflows run detail can explain WHY a run was blocked / flagged.
-        reason: governanceResult.reason,
+        reason: kbProof ? kbBackedReason(governanceResult.knowledge.matches, kbProof.risk_before) : governanceResult.reason,
         kb_checked: governanceResult.knowledge.checked,
         kb_matches: governanceResult.knowledge.matches?.length || 0,
         // Actual matched KB source titles so the Live Workflow Runs table can
@@ -324,6 +369,8 @@ export interface LinkPublishParams {
   postId?: string;
   scheduled?: boolean;
   scheduledTime?: string;
+  // IANA zone the post was scheduled in, already checked by the caller.
+  timezone?: string;
   // Media (image/clip) URLs attached to the post. Passed to the Image Validation
   // Agent so it actually scans the attached media instead of reporting "no images
   // attached" and skipping — every attached image is rated for unsafe content.
@@ -337,7 +384,7 @@ export interface LinkPublishParams {
  * the workflows "active" endpoint for display (no schema change required).
  */
 export async function linkPublishToWorkflow(params: LinkPublishParams): Promise<string | null> {
-  const { workspaceId, startedBy, platform, content, postId, scheduled, scheduledTime, imageUrls } = params;
+  const { workspaceId, startedBy, platform, content, postId, scheduled, scheduledTime, timezone, imageUrls } = params;
   if (!workspaceId) return null;
 
   try {
@@ -365,6 +412,7 @@ export async function linkPublishToWorkflow(params: LinkPublishParams): Promise<
       excerpt,
       step: stepDesc,
       scheduled: !!scheduled,
+      timezone: timezone || null,
       check,
       governance: check?.governance || null,
     });
@@ -448,6 +496,34 @@ export async function linkPublishToWorkflow(params: LinkPublishParams): Promise<
   }
 }
 
+const FINAL_INSTANCE_STATUSES = new Set(['completed', 'failed', 'cancelled']);
+
+/**
+ * Move the workflow run(s) linked to a Publish Hub post (trigger_source.post_id)
+ * to `status`, stamping completed_at for a final state. Used by the scheduler
+ * so a scheduled post's run in Active Workflows follows the post. Never throws.
+ */
+export async function syncPublishWorkflowStatus(postId: string, status: string): Promise<void> {
+  try {
+    const { data } = await supabaseAdmin
+      .from('workflow_instances')
+      .select('id, trigger_source')
+      .like('trigger_source', `%"post_id":"${postId}"%`);
+    const ids = (data || [])
+      .filter((r: any) => {
+        try { return JSON.parse(r.trigger_source)?.post_id === postId; } catch { return false; }
+      })
+      .map((r: any) => r.id);
+    if (ids.length === 0) return;
+    const now = new Date().toISOString();
+    const update: Record<string, unknown> = { status, updated_at: now };
+    if (FINAL_INSTANCE_STATUSES.has(status)) update.completed_at = now;
+    await supabaseAdmin.from('workflow_instances').update(update).in('id', ids);
+  } catch (err) {
+    logger.warn({ err: err instanceof Error ? err.message : String(err), postId }, '[publish-link] workflow status sync failed (non-blocking)');
+  }
+}
+
 export interface PublishedContentItem {
   id: string;
   source: 'publish' | 'schedule';
@@ -457,6 +533,8 @@ export interface PublishedContentItem {
   status: string | null;
   createdAt: string | null;
   scheduledTime: string | null;
+  /** IANA zone the post was scheduled in; null when none was stored. */
+  timezone: string | null;
   agentName: string | null;
   check: PublishCheck | null;
 }
@@ -521,13 +599,17 @@ export async function getRecentPublishedContent(
   if (scheduledRes.error) logger.warn({ err: scheduledRes.error.message }, '[published-content] scheduled_posts query error');
 
   // post_id -> { check, agentName } from the agent's run on that post.
-  const linkedByPost = new Map<string, { check: PublishCheck | null; agentName: string | null }>();
+  const linkedByPost = new Map<string, { check: PublishCheck | null; agentName: string | null; timezone: string | null }>();
   for (const inst of instancesRes.data || []) {
     if (typeof inst.trigger_source !== 'string') continue;
     try {
       const meta = JSON.parse(inst.trigger_source);
       if (meta?.src === 'publish_hub' && meta.post_id && !linkedByPost.has(meta.post_id)) {
-        linkedByPost.set(meta.post_id, { check: meta.check || null, agentName: meta.agent_name || null });
+        linkedByPost.set(meta.post_id, {
+          check: meta.check || null,
+          agentName: meta.agent_name || null,
+          timezone: normalizeTimeZone(meta.timezone),
+        });
       }
     } catch { /* not our JSON */ }
   }
@@ -545,6 +627,7 @@ export async function getRecentPublishedContent(
       status: r.status ?? null,
       createdAt: r.created_at ?? null,
       scheduledTime: null,
+      timezone: linked?.timezone ?? null,
       agentName: linked?.agentName || agentFor(r.platform),
       check: linked?.check ?? null,
     });
@@ -560,6 +643,7 @@ export async function getRecentPublishedContent(
       status: r.status ?? null,
       createdAt: r.created_at ?? null,
       scheduledTime: r.scheduled_time ?? null,
+      timezone: linked?.timezone ?? null,
       agentName: linked?.agentName || agentFor(r.platform),
       check: linked?.check ?? null,
     });
@@ -684,9 +768,11 @@ export function enrichPublishInstance(instance: any): any {
   // status is the source of truth — do NOT override it with the verdict frozen
   // at creation (that's what left approved runs stuck on "Waiting"). Only derive
   // the display status from the verdict while the run is still unresolved.
+  // A run with an end time has really finished (e.g. a scheduled post the
+  // scheduler failed): keep that status too.
   const decided = ['completed', 'cancelled', 'blocked', 'running'].includes(
     String(instance.status),
-  );
+  ) || !!instance.completed_at;
   if (!decided) {
     if (verdict === 'block') displayStatus = 'blocked';
     else if (verdict === 'review') displayStatus = 'waiting_review';
@@ -725,6 +811,10 @@ export function enrichPublishInstance(instance: any): any {
           ? meta.check.risk
           : instance.risk_score,
     post: { id: meta.post_id, platform: meta.platform, excerpt: meta.excerpt },
+    // Scheduled from the Publish Hub ("Schedule for Later"): due_at is when it
+    // publishes, read in `timezone` (the zone it was scheduled in; null if none).
+    scheduled: !!meta.scheduled,
+    timezone: normalizeTimeZone(meta.timezone),
     // Explain a blocked/flagged run so the Failure tab shows a real reason
     // instead of "Not available". Only set when the verdict is non-safe so safe
     // runs keep any pre-existing blocker untouched.

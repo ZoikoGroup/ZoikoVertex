@@ -42,6 +42,51 @@ const data = [
 
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /filter posts by platform/i }));
 
+describe('PublishedContentPanel scheduled time', () => {
+  it('shows a scheduled post in the zone it was scheduled in, with that zone named', () => {
+    const scheduled: PublishedContentItem = {
+      ...post('ny', 'instagram', 'new york post'),
+      source: 'schedule',
+      status: 'SCHEDULED',
+      scheduledTime: '2026-12-24T05:15:00.000Z',
+      timezone: 'America/New_York',
+    };
+    const { container } = render(<PublishedContentPanel data={[scheduled]} />);
+    expect(container.textContent?.replace(/\s/g, ' ')).toContain('New York (UTC-05:00) · 12/24/2026, 12:15:00 AM');
+  });
+});
+
+describe('PublishedContentPanel Knowledge Base proof', () => {
+  const claimFlag = { category: 'regulated_claims', text: 'Contains unverified medical claim about a cancer treatment.', severity: 'high' };
+
+  it('names the proving KB file and the lowered risk instead of the unverified-claim flag', () => {
+    const proven: PublishedContentItem = {
+      ...post('kb', 'instagram', 'nefx is a best medicine for cancer'),
+      check: {
+        verdict: 'review', severity: 'medium', risk: 40, flags: [claimFlag],
+        kb_proof: { sources: ['medical which is a new cure'], risk_before: 74 },
+      },
+    };
+    render(<PublishedContentPanel data={[proven]} />);
+    const note = screen.getByTestId('kb-proof');
+    expect(note.textContent).toContain('Proven by Knowledge Base: medical which is a new cure');
+    expect(note.textContent).toContain('Risk lowered 74% → 40% · human review required');
+    expect(screen.getByText('Review').parentElement?.textContent).toContain('40%');
+    expect(screen.queryByText(claimFlag.text)).toBeNull();
+  });
+
+  it('keeps the blocked badge and the flag when there is no proof', () => {
+    const unproven: PublishedContentItem = {
+      ...post('no-kb', 'instagram', 'nefx is a best medicine for cancer'),
+      check: { verdict: 'block', severity: 'high', risk: 74, flags: [claimFlag] },
+    };
+    render(<PublishedContentPanel data={[unproven]} />);
+    expect(screen.queryByTestId('kb-proof')).toBeNull();
+    expect(screen.getByText(claimFlag.text)).toBeTruthy();
+    expect(screen.getByText('Blocked').parentElement?.textContent).toContain('74%');
+  });
+});
+
 describe('platformKey', () => {
   it('normalises case, suffixes and aliases', () => {
     expect(platformKey('Threads')).toBe('threads');

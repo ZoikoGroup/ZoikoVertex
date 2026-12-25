@@ -14,13 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { api } from "@/lib/api";
 
-// Files larger than this threshold use TUS resumable upload (Supabase standard endpoint caps at ~6 MB)
-const TUS_THRESHOLD_BYTES = 6 * 1024 * 1024; // 6 MB
-const TUS_CHUNK_BYTES = 6 * 1024 * 1024;     // 6 MB per chunk
-
-const MAX_IMAGE_MB = 50;
-const MAX_VIDEO_MB = 500;
-const MAX_AUDIO_MB = 50;
+import { TUS_THRESHOLD_BYTES, TUS_CHUNK_BYTES, MAX_IMAGE_MB, MAX_VIDEO_MB, MAX_AUDIO_MB, mediaSizeError } from "@/lib/uploadLimits";
 
 interface FileEntry {
   file: File;
@@ -50,19 +44,7 @@ function isVideoUrl(url: string) { return /\.(mp4|mov|webm|ogg|avi)(\?|$)/i.test
 function formatMB(bytes: number) { return (bytes / (1024 * 1024)).toFixed(1); }
 
 function validateFile(file: File): string | null {
-  if (isVideo(file)) {
-    if (file.size > MAX_VIDEO_MB * 1024 * 1024)
-      return `Video exceeds ${MAX_VIDEO_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else if (isAudio(file)) {
-    if (file.size > MAX_AUDIO_MB * 1024 * 1024)
-      return `Audio exceeds ${MAX_AUDIO_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else if (file.type.startsWith('image/')) {
-    if (file.size > MAX_IMAGE_MB * 1024 * 1024)
-      return `Image exceeds ${MAX_IMAGE_MB} MB limit (${formatMB(file.size)} MB)`;
-  } else {
-    return 'Only images, videos, and audio files are supported';
-  }
-  return null;
+  return mediaSizeError(file);
 }
 
 /**
@@ -307,6 +289,7 @@ export default function CreatorUploadPage() {
           urls: newUrls,
           file_type: fileType,
           file_size_bytes: totalSizeBytes,
+          description: description.trim() || undefined,
         });
 
         if (result?.success === false || result?.error) {
@@ -518,7 +501,7 @@ export default function CreatorUploadPage() {
                     <p className="text-[var(--foreground)] font-semibold mb-1">
                       {isDragging ? 'Drop files here' : 'Drag & drop or click to browse'}
                     </p>
-                    <p className="text-[var(--foreground-muted)] text-sm">Images, videos, and audio — up to 500 MB per video</p>
+                    <p className="text-[var(--foreground-muted)] text-sm">Images, videos, and audio — images up to 100 MB, videos up to 250 MB</p>
                     <div className="flex gap-3 mt-4 flex-wrap justify-center">
                       <span className="flex items-center gap-1.5 text-xs bg-sky-500/10 text-sky-400 px-3 py-1.5 rounded-full border border-sky-500/20">
                         <ImageIcon className="w-3.5 h-3.5" /> Images

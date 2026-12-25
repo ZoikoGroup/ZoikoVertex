@@ -168,6 +168,13 @@ const NAV_GROUPS: NavGroup[] = [
         roles: ["ADMIN","WORKSPACE_OWNER","CAMPAIGN_MANAGER","MANAGER","CREATOR","PUBLISHER","VIEWER"],
         plan: "calendar" as Feature,
       },
+      {
+        name: "LinkedIn Community",
+        href: "/linkedin",
+        icon: Building2,
+        // LinkedIn Page feed, comments and analytics — same roles as the /api/v1/linkedin routes
+        roles: ["ADMIN","WORKSPACE_OWNER","PUBLISHER"],
+      },
       // Hidden for now — uncomment to show Inbox & Engagement in the sidebar again.
       // {
       //   name: "Inbox & Engagement",

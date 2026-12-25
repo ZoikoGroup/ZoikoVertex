@@ -19,10 +19,15 @@
 //   • else any REVIEW → REVIEW (HIGH_RISK_CLAIM / FACTUAL_CLAIM_NO_KB / POLICY_VIOLATION)
 //   • else claim + KB support → APPROVE (FACTUAL_CLAIM_KB_FOUND)
 //   • else → APPROVE (BASIC_POST)
+//
+// Agent Studio switch: an agent an admin turned off (see agentSwitch.ts) still
+// takes its place in the chain but runs no check and casts no verdict; its
+// finding is marked `disabled` and the trace reads "Off — …".
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { AgentFinding, AgentKey, PostInput, ValidationAgent } from './types';
 import { skippedFinding } from './types';
+import { AGENT_OFF_REASON, loadDisabledAgentKeys } from './agentSwitch';
 import {
   generalContentAgent,
   imageValidationAgent,
@@ -41,6 +46,7 @@ import type {
   KnowledgeMatch,
 } from '../PostGovernanceService.types';
 import { logger } from '../../../shared/logger';
+import { KB_BACKED_RISK_SCORE } from '../../safety/riskScoring';
 
 // The fixed order the post travels through. Evidence/KB is last because it
 // depends on whether the General Content Agent (upstream) detected a claim.
@@ -64,6 +70,41 @@ export interface OrchestrationOutcome {
   // (PostGovernanceService / Workflows) special-case an Approval-Rules block —
   // the customer's own keyword rule — and NOT attach a governed prompt to it.
   blockingAgentKey?: AgentKey;
+  // True when an approved Knowledge Base source semantically SUPPORTS the
+  // post's claim. On a REVIEW it is a high-risk claim lowered to Medium; on an
+  // APPROVE the chain saw no high-risk words, but the safety backstop may still
+  // flag the claim. Callers combine it with the backstop through
+  // isKbBackedReview (safety/riskScoring), so the backstop's regulated-claim
+  // score does not push the risk back up.
+  kbBacked?: boolean;
+  // With kbBacked: the risk score the chain would have given without the KB
+  // evidence. Callers show it as "risk lowered from X% to 40%".
+  riskWithoutKb?: number;
+}
+
+/** Titles of the Knowledge Base sources that prove a claim. */
+export function kbProofTitles(matches: KnowledgeMatch[] | undefined): string[] {
+  return (matches || []).map((m) => m.title).filter(Boolean);
+}
+
+/**
+ * Reason for a high-risk claim that approved Knowledge Base evidence proves.
+ * Names the proving source(s) and, given the risk without the evidence, how
+ * far the evidence lowered it.
+ */
+export function kbBackedReason(matches: KnowledgeMatch[] | undefined, riskBefore?: number): string {
+  const titles = kbProofTitles(matches).map((t) => `"${t}"`).join(', ');
+  const source = titles ? `approved Knowledge Base source ${titles}` : 'an approved Knowledge Base source';
+  const lowered =
+    riskBefore && riskBefore > KB_BACKED_RISK_SCORE
+      ? ` Risk lowered from ${riskBefore}% to ${KB_BACKED_RISK_SCORE}%`
+      : ` Risk ${KB_BACKED_RISK_SCORE}%`;
+  return `High-risk claim proven by ${source}.${lowered} — human review required.`;
+}
+
+/** Policy Check flagged a regulated high-risk domain (medical, legal, …). */
+function isPolicyHighRisk(f: AgentFinding | undefined): boolean {
+  return !!f && !f.skipped && f.verdict === 'REVIEW' && f.details?.kind === 'high_risk';
 }
 
 /** Build a normalized PostInput from loosely-typed publish payloads. */
@@ -125,11 +166,26 @@ function notApplicableReason(key: AgentKey): string {
   }
 }
 
-export async function runPostValidation(post: PostInput): Promise<OrchestrationOutcome> {
+function disabledFinding(agent: Pick<ValidationAgent, 'key' | 'label' | 'artifact'>): AgentFinding {
+  return { ...skippedFinding(agent, AGENT_OFF_REASON), disabled: true };
+}
+
+export async function runPostValidation(
+  post: PostInput,
+  options?: { disabledAgents?: Set<AgentKey> },
+): Promise<OrchestrationOutcome> {
   const findings: AgentFinding[] = [];
+  // Agents an admin turned off in Agent Studio for this workspace.
+  const disabled = options?.disabledAgents ?? (await loadDisabledAgentKeys(post.workspaceId));
 
   // ── Sequential chain: the post visits every agent, one after another ──
   for (const agent of VALIDATION_CHAIN) {
+    // Turned off in Agent Studio: keep its slot in the trace, run nothing.
+    if (disabled.has(agent.key)) {
+      findings.push(disabledFinding(agent));
+      continue;
+    }
+
     // The Evidence / KB Agent only has something to verify once the General
     // Content Agent (earlier in the chain) has flagged a claim. It still takes
     // its turn — it just reports "nothing to verify" instead of calling the KB.
@@ -142,14 +198,20 @@ export async function runPostValidation(post: PostInput): Promise<OrchestrationO
       // so we no longer skip the KB check for an image-blocked post even if its
       // caption wasn't detected as a formal "claim".
       const imageBlocked = image?.verdict === 'BLOCK' && !image.skipped;
-      if (!general?.details?.hasClaim && !imageBlocked) {
+      // A regulated high-risk statement ("X is a cure for cancer") is a claim
+      // too, even when it uses none of the General Content claim words. Check
+      // the KB for it so approved evidence can lower the risk.
+      const policyHighRisk = isPolicyHighRisk(findings.find((f) => f.agentKey === 'policy_check'));
+      if (!general?.details?.hasClaim && !imageBlocked && !policyHighRisk) {
         findings.push({
           agentKey: 'evidence_kb',
           label: agent.label,
           artifact: agent.artifact,
           verdict: 'PASS',
           score: 0,
-          reason: 'No claim to verify — Knowledge Base check not needed.',
+          reason: general?.disabled
+            ? 'General Content Agent is off, so no claim was detected — Knowledge Base check not needed.'
+            : 'No claim to verify — Knowledge Base check not needed.',
           skipped: true,
         });
         continue;
@@ -185,9 +247,14 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
   const approval = byKey('approval_rules');
   const evidence = byKey('evidence_kb');
 
-  const hasClaim = Boolean(general?.details?.hasClaim);
+  // A high-risk Policy REVIEW counts as a claim: it is what sent the post to
+  // the Evidence / KB Agent.
+  const hasClaim = Boolean(general?.details?.hasClaim) || isPolicyHighRisk(policy);
   const evidenceRan = !!evidence && !evidence.skipped;
   const kbMatches = evidence?.evidence || [];
+  // Only semantically verified SUPPORT counts as proof: a keyword-overlap
+  // fallback (Groq unavailable) never lowers the risk of a claim.
+  const kbVerified = evidenceRan && evidence?.details?.kbVerified === true && kbMatches.length > 0;
   // Reflect the KB result whenever the Evidence agent actually ran — which now
   // includes the image-blocked path, not just the claim path.
   const knowledge = evidenceRan
@@ -196,7 +263,17 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
         status: (evidence?.details?.kbStatus as string) || (kbMatches.length ? 'Evidence found' : 'No evidence found'),
         matches: kbMatches,
       }
-    : { checked: false, status: hasClaim ? 'Not checked' : 'Not needed' };
+    : {
+        checked: false,
+        status: evidence?.disabled
+          ? 'Evidence / KB Agent is off'
+          : hasClaim ? 'Not checked' : 'Not needed',
+      };
+
+  // Agents turned off in Agent Studio — named in an APPROVE reason so a pass
+  // with checks switched off never reads as "all agents passed".
+  const offLabels = findings.filter((f) => f.disabled).map((f) => f.label);
+  const offNote = offLabels.length ? ` Turned off in Agent Studio: ${offLabels.join(', ')}.` : '';
 
   const realBlocks = findings.filter((f) => f.verdict === 'BLOCK' && !f.skipped);
   const realReviews = findings.filter((f) => f.verdict === 'REVIEW' && !f.skipped);
@@ -247,6 +324,30 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
 
   // ── REVIEW: any agent asked for review ────────────────────────────────
   if (realReviews.length > 0) {
+    // ── KB-backed high-risk claim ──────────────────────────────────────
+    // The only review is Policy Check's regulated-domain flag, and an approved
+    // Knowledge Base source SUPPORTS the claim. The evidence lowers the risk to
+    // Medium, but a human still signs off — the post is never auto-published.
+    // Only semantically verified SUPPORT counts: a keyword-overlap fallback
+    // (Groq unavailable) is not proof for a regulated claim.
+    const onlyPolicyHighRisk = realReviews.every(
+      (r) => r.agentKey === 'policy_check' && isPolicyHighRisk(r),
+    );
+    if (onlyPolicyHighRisk && kbVerified) {
+      // Without the evidence this is the high-risk review scored below.
+      const riskWithoutKb = Math.max(55, ...realReviews.map((r) => r.score));
+      return {
+        decision: 'REVIEW',
+        possibilityKey: 'FACTUAL_CLAIM_KB_FOUND',
+        reason: kbBackedReason(kbMatches, riskWithoutKb),
+        risk: { level: 'Medium', score: KB_BACKED_RISK_SCORE, categories },
+        knowledge,
+        findings,
+        kbBacked: true,
+        riskWithoutKb,
+      };
+    }
+
     const isHighRisk =
       (policy?.verdict === 'REVIEW' && policy.details?.kind === 'high_risk') ||
       image?.verdict === 'REVIEW';
@@ -277,17 +378,27 @@ function aggregate(findings: AgentFinding[]): OrchestrationOutcome {
     return {
       decision: 'APPROVE',
       possibilityKey: 'FACTUAL_CLAIM_KB_FOUND',
-      reason: 'All agents passed. Claim is supported by the Knowledge Base.',
+      reason: offLabels.length
+        ? `All active agents passed. Claim is supported by the Knowledge Base.${offNote}`
+        : 'All agents passed. Claim is supported by the Knowledge Base.',
       risk: { level: 'Low', score: 20, categories },
       knowledge,
       findings,
+      // The chain saw no high-risk words, but the safety backstop may still
+      // flag the claim (e.g. "best medicine for cancer"); callers then route
+      // it to Medium review through isKbBackedReview.
+      kbBacked: kbVerified || undefined,
+      // Without the evidence the Evidence / KB Agent asks for review at 55.
+      riskWithoutKb: kbVerified ? 55 : undefined,
     };
   }
 
   return {
     decision: 'APPROVE',
     possibilityKey: 'BASIC_POST',
-    reason: 'All agents passed — no policy, safety, approval-rule, image, claim, or platform issues.',
+    reason: offLabels.length
+      ? `All active agents passed — no issues found by the checks that ran.${offNote}`
+      : 'All agents passed — no policy, safety, approval-rule, image, claim, or platform issues.',
     risk: { level: 'Low', score: 10, categories },
     knowledge,
     findings,
@@ -299,6 +410,10 @@ export function findingsToSteps(findings: AgentFinding[]): { step: number; name:
   return findings.map((f, i) => ({
     step: i + 1,
     name: f.label,
-    result: f.skipped ? `Skipped — ${f.reason}` : `${f.verdict} — ${f.reason}`,
+    // "Off — …" marks an agent an admin turned off; the Workflows run detail
+    // keys its styling on this prefix.
+    result: f.disabled
+      ? `Off — ${f.reason}`
+      : f.skipped ? `Skipped — ${f.reason}` : `${f.verdict} — ${f.reason}`,
   }));
 }

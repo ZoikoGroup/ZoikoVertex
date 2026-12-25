@@ -183,6 +183,7 @@ import { requestBudgetAuth, getBudgetAuthForCampaign, listBudgetAuths, approveBu
 import { getMetaAdAccounts, linkAdAccount, createBoost, listBoosts, syncBoostMetrics, pauseBoost, resumeBoost, cancelBoost, getCampaignInsights, getCampaignBreakdownInsights, getCampaignTrend, getCampaignAdInsights, syncBudgetToMeta, pushCampaignToMetaHandler } from './domains/campaigns/adsController';
 import { getGoogleAdsCustomers, linkGoogleAdsCustomer, createGoogleBoost, syncGoogleBoostMetrics as syncGoogleMetrics, pauseGoogleBoost, resumeGoogleBoost, cancelGoogleBoost } from './domains/campaigns/googleAdsController';
 import { listLibrary, addToLibrary, deleteFromLibrary, listStorageItems, bulkDeleteFromLibrary, scanMediaUrl } from './domains/content/libraryController';
+import { MEDIA_BUCKET_LIMIT_BYTES } from './shared/uploadLimits';
 import { generateAiImage, saveAiImage, discardAiImage } from './domains/content/aiImage/aiImageController';
 import { readRecentScans } from './modules/safety/scanLogger';
 import {
@@ -191,7 +192,7 @@ import {
   runAgentSandbox, getAgentTestHistory,
   getAgentLinkedResources, updateLinkedResources,
   getChecklist, getAgentEvidence, getEvidence,
-  cloneAgent, deployAgent, pauseAgent, resumeAgent, retireAgent, hardDeleteAgent, requestApproval,
+  cloneAgent, deployAgent, pauseAgent, resumeAgent, setAgentEnabled, setAllAgentsEnabled, retireAgent, hardDeleteAgent, requestApproval,
   approveAgent, rejectAgentApproval, updateRuntimeControls,
   updateAgent, listAgentTemplates, getAgentTemplate, createAgentFromTemplate,
   getAgentProfile, getAgentGovernanceGates,
@@ -526,6 +527,8 @@ const knowledgeBaseGuard     = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN
 const agentReadGuard         = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','KNOWLEDGE_MANAGER','AGENT_ARCHITECT','AGENT_OPERATOR');
 const agentStudioGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','AGENT_ARCHITECT');
 const agentOpsGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','AGENT_OPERATOR');
+// Turning an agent on/off (incl. pause/resume) — owners and admins only.
+const agentToggleGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN');
 const promptsGuard           = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','GOVERNANCE_ADMIN','AGENT_ARCHITECT');
 const govRulesGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','GOVERNANCE_ADMIN');
 const teamMgmtGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','SECURITY_ADMIN');
@@ -1183,8 +1186,10 @@ app.get('/api/v1/agents/evidence/:bundleId', authenticate, scopeGuard('read:agen
 
 // Agent Lifecycle — Deployment & Retirement
 app.post('/api/v1/agents/:id/deploy', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), deployAgent);
-app.post('/api/v1/agents/:id/pause', authenticate, agentOpsGuard, scopeGuard('write:agents', '*'), pauseAgent);
-app.post('/api/v1/agents/:id/resume', authenticate, agentOpsGuard, scopeGuard('write:agents', '*'), resumeAgent);
+app.post('/api/v1/agents/:id/pause', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), pauseAgent);
+app.post('/api/v1/agents/:id/resume', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), resumeAgent);
+app.patch('/api/v1/agents/:id/enabled', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), setAgentEnabled);
+app.post('/api/v1/agents/kill-switch', authenticate, agentToggleGuard, scopeGuard('write:agents', '*'), setAllAgentsEnabled);
 app.post('/api/v1/agents/:id/retire', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), retireAgent);
 app.delete('/api/v1/agents/:id', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), hardDeleteAgent);
 app.post('/api/v1/agents/:id/clone', authenticate, agentStudioGuard, scopeGuard('write:agents', '*'), cloneAgent);
@@ -1840,41 +1845,43 @@ try {
       startTokenRefreshWorker();
     }
 
-    // Ensure the media storage bucket exists with a 500 MB file-size limit.
+    // Ensure the media storage bucket exists with the media file-size limit (250 MB, matching
+    // the storage service's global FILE_SIZE_LIMIT — a bucket limit above it is rejected).
     // Runs fire-and-forget on every boot so the limit is self-healing without
     // requiring a manual SQL migration in the Supabase dashboard.
     (async () => {
       try {
         const { error: updateErr } = await supabaseAdmin.storage.updateBucket('media', {
           public: true,
-          fileSizeLimit: 524288000, // 500 MB
+          fileSizeLimit: MEDIA_BUCKET_LIMIT_BYTES,
         });
         if (updateErr && updateErr.message?.toLowerCase().includes('not found')) {
           // Bucket doesn't exist yet — create it
           const { error: createErr } = await supabaseAdmin.storage.createBucket('media', {
             public: true,
-            fileSizeLimit: 524288000,
+            fileSizeLimit: MEDIA_BUCKET_LIMIT_BYTES,
           });
           if (createErr) logger.warn({ err: createErr.message }, '[startup] Could not create media storage bucket');
-          else logger.info('[startup] media storage bucket created (500 MB limit)');
+          else logger.info('[startup] media storage bucket created (250 MB limit)');
         } else if (updateErr) {
           logger.warn({ err: updateErr.message }, '[startup] Could not update media bucket file_size_limit');
         } else {
-          logger.info('[startup] media storage bucket configured (500 MB limit)');
+          logger.info('[startup] media storage bucket configured (250 MB limit)');
         }
       } catch (err) {
         logger.warn({ err }, '[startup] Storage bucket setup failed (non-fatal)');
       }
     })();
 
-    // Governed validation agents must always be ACTIVE (Live).
-    // If any were paused via the UI restore them automatically on every boot.
+    // Governed validation agents are restored to ACTIVE (Live) on every boot —
+    // except PAUSED, which is an admin's deliberate "off" from the Agent Studio
+    // switch and must survive restarts.
     const governedNames = AGENT_CATALOG.map((a) => a.name);
     supabaseAdmin
       .from('agents')
       .update({ status: 'ACTIVE', updated_at: new Date().toISOString() })
       .in('name', governedNames)
-      .neq('status', 'ACTIVE')
+      .not('status', 'in', '(ACTIVE,PAUSED)')
       .then(({ error }) => {
         if (error) logger.warn({ err: error.message }, '[startup] Could not restore governed agents to ACTIVE');
         else logger.info('[startup] Governed validation agents verified ACTIVE');

@@ -6,6 +6,8 @@ import ActiveOrchestrations from "./components/ActiveOrchestrations";
 import WorkflowRunDetailDrawer from "./components/WorkflowRunDetailDrawer";
 import PublishedContentPanel, { type PublishedContentItem } from "./components/PublishedContentPanel";
 import PostDetailModal from "./components/PostDetailModal";
+import ValidationAgentsStatus from "@/components/agents/ValidationAgentsStatus";
+import { scheduledRunView } from "./components/scheduledRun";
 import {
   RefreshCw,
   GitBranch,
@@ -63,6 +65,8 @@ function formatRelativeMinutes(date?: string | null) {
 }
 
 function mapActiveInstance(instance: any) {
+  // A Publish Hub scheduled post waiting for its time reads "Scheduled" with its publish time.
+  const scheduled = scheduledRunView(instance);
   return {
     id: instance.id,
     workflowId: instance.workflow_id,
@@ -86,7 +90,7 @@ function mapActiveInstance(instance: any) {
       ? instance.validationAgents
       : [],
     owner: safeStr(instance.owner || instance.started_by) || undefined,
-    status: INSTANCE_STATUS_MAP[instance.status] || safeStr(instance.status, "Pending"),
+    status: scheduled?.status || INSTANCE_STATUS_MAP[instance.status] || safeStr(instance.status, "Pending"),
     timeInStep: formatRelativeMinutes(
       instance.started_at || instance.created_at,
     ),
@@ -114,6 +118,7 @@ function mapActiveInstance(instance: any) {
       instance.knowledge_source ||
       undefined,
     nextStep:
+      scheduled?.nextStep ||
       instance.nextStep || instance.next_step || instance.nextAction || instance.next_action || undefined,
     kbCollection: instance.kbCollection || instance.kb_collection || undefined,
     reviewerName: instance.reviewerName || undefined,
@@ -248,9 +253,12 @@ export default function WorkflowsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedRun, setSelectedRun] = useState<any>(null);
   const [selectedPost, setSelectedPost] = useState<PublishedContentItem | null>(null);
+  // Bumped on every refresh so the validation-agent status re-reads on/off state.
+  const [agentsRefresh, setAgentsRefresh] = useState(0);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
+    setAgentsRefresh((n) => n + 1);
     const responses = await Promise.allSettled([
       api.get("/api/v1/agents/workflows/stats"),
       api.get("/api/v1/agents/workflows/active"),
@@ -352,6 +360,9 @@ export default function WorkflowsPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Validation agents on/off (Agent Studio switch) ── */}
+      <ValidationAgentsStatus refreshToken={agentsRefresh} />
 
       {/* ── Indicators ── */}
       <ControlStrip data={stats} posts={publishedContent} />

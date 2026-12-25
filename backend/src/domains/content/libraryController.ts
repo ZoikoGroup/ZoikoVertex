@@ -4,6 +4,7 @@ import { logger } from '../../shared/logger';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { moderate } from '../../modules/safety/moderationService';
 import { scanImage, type KeywordRule } from '../../modules/safety/imageScanner';
+import { loadDisabledAgentKeys } from '../../modules/prompts/validation/agentSwitch';
 import { scanAudioVideo } from '../../modules/safety/audioVideoScanner';
 import { v4 as uuidv4 } from 'uuid';
 import { trackUsage } from '../monitoring/usageController';
@@ -11,6 +12,7 @@ import { createAuditEvent } from '../../services/auditTrail.service';
 import { preserveEvidence } from '../../services/evidenceVault.service';
 import { createApprovalItem } from '../../services/approval.service';
 import { env } from '../../config/env';
+import { storedSizeError } from '../../shared/uploadLimits';
 import { auditDeletion, mediaKind } from '../../services/deletionAudit';
 
 // Derive the Supabase project hostname from SUPABASE_URL for URL origin validation.
@@ -26,6 +28,23 @@ const ALLOWED_STORAGE_HOSTS: string[] = [
   ...(SUPABASE_HOST ? [SUPABASE_HOST] : []),
   ...(process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean),
 ];
+
+/**
+ * A storage URL as browsers must see it. The backend reaches storage over an internal
+ * address (e.g. http://localhost:3010), so URLs it builds (getPublicUrl) point there.
+ * Rewrites such URLs onto the public gateway (first host in PUBLIC_STORAGE_HOSTS).
+ */
+export function publicStorageUrl(url: string): string {
+  const publicHost = (process.env.PUBLIC_STORAGE_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean)[0];
+  if (!publicHost) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' && parsed.hostname === publicHost) return url;
+    return `https://${publicHost}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return url;
+  }
+}
 
 export function validateStorageUrls(urls: unknown): { ok: true; list: string[] } | { ok: false; error: string } {
   if (!Array.isArray(urls) || urls.length === 0)
@@ -85,7 +104,7 @@ export const listLibrary = async (req: AuthRequest, res: Response, next: NextFun
     // are intentionally hidden from the vault (reviewers handle them in Review Queue)
     let query = supabaseAdmin
       .from('media_library')
-      .select('id, title, url, urls, file_type, uploader_id, status, created_at, workspace_id')
+      .select('*')
       .eq('status', 'available')
       .order('created_at', { ascending: false });
 
@@ -418,6 +437,10 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
     const workspaceId = req.user?.workspace_id;
     if (!workspaceId) return res.status(403).json({ error: 'Workspace context missing' });
 
+    // Per-type size limits (images 100 MB, videos 250 MB) on the real stored size.
+    const sizeErr = await storedSizeError(validatedUrls);
+    if (sizeErr) return res.status(413).json({ error: sizeErr });
+
     // Reject corrupted / non-image files before they ever enter the library.
     // The client claims file_type; verify the actual bytes are a real image.
     if (file_type && (String(file_type).startsWith('image/') || file_type === 'image')) {
@@ -434,6 +457,7 @@ export const addToLibrary = async (req: AuthRequest, res: Response, next: NextFu
     const mediaAsset = await ingestMediaAsset({
       title, validatedUrls, file_type, userId, workspaceId,
       file_size_bytes: req.body.file_size_bytes,
+      description: typeof req.body.description === 'string' ? req.body.description : null,
     });
     res.status(201).json(mediaAsset);
   } catch (error) {
@@ -454,8 +478,10 @@ export async function ingestMediaAsset(input: {
   userId: string;
   workspaceId: string;
   file_size_bytes?: number | null;
+  description?: string | null;
 }): Promise<any> {
   const { title, validatedUrls, file_type, userId, workspaceId, file_size_bytes } = input;
+  const description = input.description?.trim().slice(0, 2000) || null;
   const urls = validatedUrls;
   const mediaId = uuidv4();
 
@@ -473,21 +499,26 @@ export async function ingestMediaAsset(input: {
       : 'blocked';
 
 
-  const { data: mediaAsset, error } = await supabaseAdmin
-    .from('media_library')
-    .insert({
-      id: mediaId,
-      title,
-      urls: validatedUrls,
-      url: validatedUrls[0],
-      file_type,
-      uploader_id: userId,
-      workspace_id: workspaceId,
-      status: libraryStatus,
-      ...(file_size_bytes != null ? { file_size_bytes } : {}),
-    })
-    .select()
-    .single();
+  const row: Record<string, unknown> = {
+    id: mediaId,
+    title,
+    urls: validatedUrls,
+    url: validatedUrls[0],
+    file_type,
+    uploader_id: userId,
+    workspace_id: workspaceId,
+    status: libraryStatus,
+    ...(file_size_bytes != null ? { file_size_bytes } : {}),
+    ...(description ? { description } : {}),
+  };
+  let { data: mediaAsset, error } = await supabaseAdmin
+    .from('media_library').insert(row).select().single();
+  // Before migration 92 runs the description column does not exist — save without it.
+  if (error && description && /description/i.test(error.message || '')) {
+    delete row.description;
+    ({ data: mediaAsset, error } = await supabaseAdmin
+      .from('media_library').insert(row).select().single());
+  }
 
   if (error) throw error;
 
@@ -516,7 +547,7 @@ export async function ingestMediaAsset(input: {
       source_entity_id: mediaId,
       item_type: 'campaign_asset',
       title: title,
-      content_snapshot: { copy: title, urls, file_type },
+      content_snapshot: { copy: title, urls, file_type, description },
       validation_status: validationStatus,
       risk_level: scan.safe ? 'LOW' : 'HIGH',
       submitted_by: userId,
@@ -555,7 +586,7 @@ export async function ingestMediaAsset(input: {
         source_module: 'media_library',
         source_entity_id: mediaId,
         title: reviewTitle,
-        content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason },
+        content_snapshot: { title, urls: validatedUrls, file_type, reason: scan.reason, description },
         submitted_by: userId,
         priority: (scan.isVideo || (scan.isAudio && scan.needsReview)) ? 'NORMAL' : 'HIGH',
         risk_level: scan.needsReview ? 'MEDIUM' : 'HIGH',
@@ -1062,6 +1093,17 @@ export const scanMediaUrl = async (req: AuthRequest, res: Response, next: NextFu
     const isVideoUrl = /\.(mp4|mov|webm|ogg|avi|mkv)(\?|$)/i.test(checkedUrl);
     if (isVideoUrl) {
       return res.status(200).json({ safe: false, status: 'pending_review', reason: 'Video content requires human review before publishing.' });
+    }
+
+    // Image Validation Agent turned off in Agent Studio — no image scan.
+    const disabledAgents = await loadDisabledAgentKeys(workspaceId);
+    if (disabledAgents.has('image_validation')) {
+      return res.status(200).json({
+        safe: true,
+        status: 'available',
+        skipped: true,
+        reason: 'Image Validation Agent is turned off in Agent Studio.',
+      });
     }
 
     // Load workspace keyword rules

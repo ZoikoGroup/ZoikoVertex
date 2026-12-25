@@ -9,6 +9,7 @@ import {
   POSSIBILITY_BY_KEY,
   PROMPT_LABELS,
 } from './PostGovernanceService.types';
+import type { AgentKey } from './validation/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Post Governance Service
@@ -87,10 +88,13 @@ export class PostGovernanceService {
       links?: string[];
       imageUrls?: string[];
       tenantId?: string;
+      /** Agents turned off in Agent Studio, when the caller already loaded them. */
+      disabledAgents?: Set<AgentKey>;
     },
   ): Promise<GovernanceResult> {
-    const post = toPostInput({ description, platform, workspaceId, ...(extra || {}) });
-    const outcome = await runPostValidation(post);
+    const { disabledAgents, ...postExtra } = extra || {};
+    const post = toPostInput({ description, platform, workspaceId, ...postExtra });
+    const outcome = await runPostValidation(post, disabledAgents ? { disabledAgents } : undefined);
 
     const possibility =
       POSSIBILITY_BY_KEY[outcome.possibilityKey] || POSSIBILITY_BY_KEY.BASIC_POST;
@@ -120,6 +124,8 @@ export class PostGovernanceService {
       steps: findingsToSteps(outcome.findings),
       blocking_agent_key: outcome.blockingAgentKey,
       approval_block: isApprovalBlock ? { keywords: approvalKeywords } : undefined,
+      kb_backed: outcome.kbBacked || undefined,
+      risk_without_kb: outcome.riskWithoutKb,
     };
 
     // Approval-Rules blocks bypass the governed-prompt lifecycle entirely — do not

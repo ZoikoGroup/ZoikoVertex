@@ -13,6 +13,9 @@ const envSchema = z.object({
   // Optional Gemini fallback for AI classification (used only if Groq is
   // unavailable). Classification degrades gracefully when neither is set.
   GEMINI_API_KEY: z.string().optional(),
+  // AI image generation (Media Vault). Read by domains/content/aiImage/imageGenerator.ts.
+  GEMINI_IMAGE_API_KEY: z.string().optional(),
+  AI_MODELS_IMAGE: z.string().optional(),
   // Claude: backup provider in the AI router (tried after Groq, before Gemini).
   ANTHROPIC_API_KEY: z.string().optional(),
   // Phase 6 — Optional real model validation flag.
@@ -80,7 +83,7 @@ const envSchema = z.object({
   LEGAL_ENTITY_NAME:        z.string().default('Zoiko Tech Inc'),
   // Logo shown in the email header — must be a public, always-reachable URL (email clients
   // can't load authenticated/app-domain assets). Hosted on Supabase public storage.
-  EMAIL_LOGO_URL:           z.string().default('https://wcudapbmavuyafllfyft.supabase.co/storage/v1/object/public/brand-assets/zoikovertexlogo.png'),
+  EMAIL_LOGO_URL:           z.string().default('https://getzoikovertex.com/images/logos/zoikovertexlogo.png'),
   LEGAL_REGISTERED_ADDRESS: z.string().optional(),
   PRIVACY_URL:              z.string().optional(),
   SECURITY_URL:             z.string().optional(),

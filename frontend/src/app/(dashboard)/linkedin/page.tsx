@@ -31,19 +31,21 @@ interface LIPost {
   urn: string;
   text: string;
   published_at: string | null;
-  likes: number;
-  comments: number;
-  shares: number;
-  impressions: number;
+  // null = LinkedIn did not provide this metric (never shown as 0)
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  impressions: number | null;
+  clicks: number | null;
   post_url: string;
-  thumbnail: string | null;
+  thumbnail?: string | null;
 }
 
 interface LIComment {
   urn: string;
   actor_urn: string;
   actor_name: string;
-  actor_image: string | null;
+  is_page: boolean;
   text: string;
   created_at: string | null;
   likes: number;
@@ -53,8 +55,8 @@ interface LIComment {
 interface LIAnalytics {
   followers: {
     total: number | null;
-    organic_gain: number;
-    paid_gain: number;
+    organic_gain: number | null;
+    paid_gain: number | null;
     by_seniority: { label: string; count: number }[];
     by_industry: { label: string; count: number }[];
   };
@@ -107,6 +109,10 @@ export default function LinkedInCommunityPage() {
   const [comments, setComments]         = useState<LIComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [replyText, setReplyText]       = useState("");
+  const [replyTo, setReplyTo]           = useState<LIComment | null>(null);
+  const [commentsError, setCommentsError] = useState<string | null>(null);
+  const [actionError, setActionError]   = useState<string | null>(null);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
   const [replying, setReplying]         = useState(false);
   const [deletingUrn, setDeletingUrn]   = useState<string | null>(null);
 
@@ -134,13 +140,12 @@ export default function LinkedInCommunityPage() {
     setPermissionDenied(false);
     try {
       const res = await api.get(`/api/v1/linkedin/${selectedId}/feed`);
-      if (res.data?.success) {
-        setPosts(res.data.data.posts || []);
-        if (res.data.data.permission_denied) {
-          setPermissionDenied(true);
-        } else if (res.data.data.error) {
-          setFeedError(res.data.data.error);
-        }
+      if (res?.success) {
+        setPosts(res.data?.posts || []);
+      } else {
+        setPosts([]);
+        if (res?.data?.permission_denied) setPermissionDenied(true);
+        setFeedError(res?.error || "Failed to load posts from LinkedIn");
       }
     } catch {
       setFeedError("Failed to load feed");
@@ -152,10 +157,12 @@ export default function LinkedInCommunityPage() {
   const loadAnalytics = useCallback(async () => {
     if (!selectedId) return;
     setAnalyticsLoading(true);
+    setAnalyticsError(null);
     try {
       const res = await api.get(`/api/v1/linkedin/${selectedId}/analytics`);
-      if (res.data?.success) setAnalytics(res.data.data);
-    } catch { /* non-blocking */ }
+      if (res?.success) setAnalytics(res.data);
+      else { setAnalytics(null); setAnalyticsError(res?.error || "Failed to load LinkedIn analytics"); }
+    } catch { setAnalytics(null); setAnalyticsError("Failed to load LinkedIn analytics"); }
     finally { setAnalyticsLoading(false); }
   }, [selectedId]);
 
@@ -168,26 +175,35 @@ export default function LinkedInCommunityPage() {
   const loadComments = useCallback(async (post: LIPost) => {
     setSelectedPost(post);
     setComments([]);
+    setCommentsError(null);
+    setReplyTo(null);
     setCommentsLoading(true);
     try {
       const res = await api.get(`/api/v1/linkedin/${selectedId}/comments?postUrn=${encodeURIComponent(post.urn)}`);
-      if (res.data?.success) setComments(res.data.data.comments || []);
-    } catch { /* non-blocking */ }
+      if (res?.success) setComments(res.data?.comments || []);
+      else setCommentsError(res?.error || "Failed to load comments from LinkedIn");
+    } catch { setCommentsError("Failed to load comments from LinkedIn"); }
     finally { setCommentsLoading(false); }
   }, [selectedId]);
 
   const handleReply = async () => {
     if (!selectedPost || !replyText.trim() || !selectedId) return;
     setReplying(true);
+    setActionError(null);
     try {
-      await api.post(`/api/v1/linkedin/${selectedId}/reply`, {
+      const res = await api.post(`/api/v1/linkedin/${selectedId}/reply`, {
         postUrn: selectedPost.urn,
         text: replyText.trim(),
+        ...(replyTo ? { parentCommentUrn: replyTo.urn } : {}),
       });
+      if (!res?.success) {
+        setActionError(res?.error || "LinkedIn did not accept the reply.");
+        return;
+      }
       setReplyText("");
       await loadComments(selectedPost);
     } catch {
-      alert("Failed to post reply. Check your LinkedIn permissions.");
+      setActionError("Failed to post reply. Please try again.");
     } finally {
       setReplying(false);
     }
@@ -196,11 +212,16 @@ export default function LinkedInCommunityPage() {
   const handleDeleteComment = async (commentUrn: string) => {
     if (!window.confirm("Delete this comment? This cannot be undone.")) return;
     setDeletingUrn(commentUrn);
+    setActionError(null);
     try {
-      await api.delete(`/api/v1/linkedin/${selectedId}/comment?commentUrn=${encodeURIComponent(commentUrn)}`);
+      const res = await api.delete(`/api/v1/linkedin/${selectedId}/comment?commentUrn=${encodeURIComponent(commentUrn)}`);
+      if (!res?.success) {
+        setActionError(res?.error || "LinkedIn did not delete the comment.");
+        return;
+      }
       setComments((prev) => prev.filter((c) => c.urn !== commentUrn));
     } catch {
-      alert("Failed to delete comment. Check your LinkedIn permissions.");
+      setActionError("Failed to delete comment. Please try again.");
     } finally {
       setDeletingUrn(null);
     }
@@ -324,9 +345,9 @@ export default function LinkedInCommunityPage() {
                   <LinkedInIcon className="w-5 h-5 text-[#0077B5]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">Community Management API — Standard Tier Pending</p>
+                  <p className="text-sm font-semibold text-foreground">LinkedIn denied access to this Page&apos;s data</p>
                   <p className="text-xs text-foreground-muted mt-0.5">
-                    LinkedIn has not yet approved your app for Standard tier access. Reading posts, comments, and analytics requires this approval.
+                    {feedError || "Reconnect the LinkedIn Page and grant all requested permissions."} If the app does not yet have Community Management API access, follow the steps below.
                   </p>
                 </div>
               </div>
@@ -396,7 +417,7 @@ export default function LinkedInCommunityPage() {
                 <span className="flex items-center gap-1.5 text-xs text-foreground-muted">
                   <Share2 className="w-3.5 h-3.5" />{fmt(post.shares)}
                 </span>
-                {post.impressions > 0 && (
+                {post.impressions !== null && (
                   <span className="flex items-center gap-1.5 text-xs text-foreground-muted">
                     <Eye className="w-3.5 h-3.5" />{fmt(post.impressions)}
                   </span>
@@ -470,9 +491,25 @@ export default function LinkedInCommunityPage() {
                 </div>
               </div>
 
+              {actionError && (
+                <div className="flex items-center gap-2 p-3 rounded-xl border border-error-border/30 bg-error-text/10 text-sm text-error-text">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{actionError}</span>
+                </div>
+              )}
+
               {/* Reply composer */}
               <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-                <p className="text-xs font-medium text-foreground-muted uppercase tracking-widest">Reply as Page</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-foreground-muted uppercase tracking-widest">
+                    {replyTo ? `Reply to ${replyTo.actor_name} as Page` : "Comment on this post as Page"}
+                  </p>
+                  {replyTo && (
+                    <button onClick={() => setReplyTo(null)} className="text-[11px] text-foreground-muted hover:text-foreground underline">
+                      Cancel reply
+                    </button>
+                  )}
+                </div>
                 <textarea
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
@@ -499,7 +536,14 @@ export default function LinkedInCommunityPage() {
                 </div>
               )}
 
-              {!commentsLoading && comments.length === 0 && (
+              {!commentsLoading && commentsError && (
+                <div className="flex items-center gap-2 p-4 rounded-xl border border-border bg-surface text-sm text-foreground-muted">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-error-text" />
+                  <span>{commentsError}</span>
+                </div>
+              )}
+
+              {!commentsLoading && !commentsError && comments.length === 0 && (
                 <div className="text-center py-10 text-sm text-foreground-muted">No comments on this post yet.</div>
               )}
 
@@ -507,22 +551,22 @@ export default function LinkedInCommunityPage() {
                 <div key={c.urn} className="rounded-xl border border-border bg-surface p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1 min-w-0">
-                      {c.actor_image ? (
-                        <Image src={c.actor_image} alt={c.actor_name} width={32} height={32} className="rounded-full object-cover shrink-0" unoptimized />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-[#0077B5]/15 flex items-center justify-center shrink-0">
-                          <span className="text-[11px] font-bold text-[#0077B5]">{c.actor_name.charAt(0)}</span>
-                        </div>
-                      )}
+                      <div className="w-8 h-8 rounded-full bg-[#0077B5]/15 flex items-center justify-center shrink-0">
+                        <span className="text-[11px] font-bold text-[#0077B5]">{c.actor_name.charAt(0)}</span>
+                      </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground">{c.actor_name}</span>
+                          {c.is_page && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#0077B5]/15 text-[#0077B5]">Your Page</span>}
                           <span className="text-[10px] text-foreground-muted">{timeAgo(c.created_at)}</span>
                         </div>
                         <p className="text-sm text-foreground mt-1 leading-relaxed">{c.text}</p>
                         <div className="flex items-center gap-3 mt-1.5 text-[10px] text-foreground-muted">
                           {c.likes > 0 && <span className="flex items-center gap-1"><ThumbsUp className="w-3 h-3" />{c.likes}</span>}
                           {c.reply_count > 0 && <span>{c.reply_count} repl{c.reply_count === 1 ? "y" : "ies"}</span>}
+                          {!c.is_page && (
+                            <button onClick={() => setReplyTo(c)} className="text-[#0077B5] hover:underline font-semibold">Reply</button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -553,8 +597,7 @@ export default function LinkedInCommunityPage() {
 
           {!analyticsLoading && !analytics && (
             <div className="rounded-xl border border-[#0077B5]/25 bg-[#0077B5]/5 p-6 text-sm text-foreground-muted text-center">
-              Analytics unavailable — LinkedIn Community Management API (Standard tier) approval required.
-              Once approved, reconnect your LinkedIn page to activate analytics.
+              {analyticsError || "Analytics unavailable."}
             </div>
           )}
 
@@ -564,7 +607,7 @@ export default function LinkedInCommunityPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: "Followers",       value: fmt(analytics.followers.total),          icon: Users,             color: "#0077B5" },
-                  { label: "Follower Gain",   value: `+${fmt(analytics.followers.organic_gain + analytics.followers.paid_gain)}`, icon: TrendingUp, color: "#10b981" },
+                  { label: "Follower Gain",   value: analytics.followers.organic_gain === null && analytics.followers.paid_gain === null ? "--" : `+${fmt((analytics.followers.organic_gain ?? 0) + (analytics.followers.paid_gain ?? 0))}`, icon: TrendingUp, color: "#10b981" },
                   { label: "Impressions",     value: fmt(analytics.content.impressions),       icon: Eye,               color: "#8b5cf6" },
                   { label: "Engagement Rate", value: analytics.content.engagement_rate != null ? `${(analytics.content.engagement_rate * 100).toFixed(2)}%` : "--", icon: BarChart2, color: "#f59e0b" },
                 ].map(({ label, value, icon: Icon, color }) => (

@@ -11,6 +11,7 @@ import { supabaseAdmin } from '../../shared/supabase';
 import { logger } from '../../shared/logger';
 import { env } from '../../config/env';
 import { hasMetaAdsAccess } from './metaAdsCapability';
+import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
 
 const META_GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -58,28 +59,20 @@ export const getReachEstimate = async (req: AuthRequest, res: Response) => {
   };
 
   try {
-    const token = await getClientToken(workspaceId);
-    if (!token) return res.json({ success: true, data: { estimate: null } });
+    // Token and ad account must come from the SAME connected account —
+    // mixing rows makes Meta reject delivery_estimate (no access to act_).
+    const resolved = await resolveCampaignMetaAccount(null, workspaceId);
+    if (!resolved?.token || !resolved.adAccountId) {
+      return res.json({ success: true, data: { estimate: null, error: "No Meta ad account connected" } });
+    }
+    const token = resolved.token;
+    const adAccountId = resolved.adAccountId;
 
     // Skip the ads-scoped delivery_estimate call when the token lacks ads access
     // (it would 400 and inflate the Marketing API error rate).
     if (!(await hasMetaAdsAccess(workspaceId, token))) {
       return res.json({ success: true, data: { estimate: null } });
     }
-
-    const { data: accs } = await supabaseAdmin
-      .from('connected_accounts')
-      .select('ad_account_id, agency_ad_account_id')
-      .eq('workspace_id', workspaceId)
-      .in('platform', ['facebook', 'instagram'])
-      .not('ad_account_id', 'is', null)
-      .limit(1);
-
-    const acc = accs?.[0];
-    if (!acc) return res.json({ success: true, data: { estimate: null } });
-
-    const rawId = acc.agency_ad_account_id || acc.ad_account_id;
-    const adAccountId = rawId.startsWith('act_') ? rawId : `act_${rawId}`;
 
     const genderNums = gender === 'MALE' ? [1] : gender === 'FEMALE' ? [2] : [1, 2];
     const geoLocations: Record<string, any> = {};
@@ -121,14 +114,18 @@ export const getReachEstimate = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    const goal = optimization_goal || 'REACH';
-    const url  = metaUrl(`/${adAccountId}/delivery_estimate`, token, {
-      optimization_goal: goal,
-      targeting_spec:    JSON.stringify(targetingSpec),
-    });
-    const r = await fetch(url);
-
-    const data = await r.json() as any;
+    const callEstimate = async (goal: string) => {
+      const url = metaUrl(`/${adAccountId}/delivery_estimate`, token, {
+        optimization_goal: goal,
+        targeting_spec:    JSON.stringify(targetingSpec),
+      });
+      const r = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      return await r.json() as any;
+    };
+    const goal = (optimization_goal || 'REACH').toUpperCase();
+    let data = await callEstimate(goal);
+    // The ad-set optimization goal may not be valid for delivery_estimate — retry with REACH.
+    if (data.error && goal !== 'REACH') data = await callEstimate('REACH');
     if (data.error) {
       logger.warn({ err: data.error.message }, '[ReachEstimate] Meta API error');
       return res.json({ success: true, data: { estimate: null, error: data.error.message } });

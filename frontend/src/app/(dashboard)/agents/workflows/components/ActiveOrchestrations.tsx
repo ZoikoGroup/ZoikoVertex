@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { GitMerge, Loader2, Clock, CheckCircle2, AlertCircle, XCircle, Pause, Copy, Check } from 'lucide-react';
+import { isKbAgentOff } from '@/lib/agentSwitch';
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -26,6 +27,7 @@ interface Orchestration {
   riskScore?: number;
   prompt?: string;
   knowledgeBaseSource?: string;
+  validationAgents?: { name: string; result: string }[];
   nextStep?: string;
   currentStep?: string;
   owner?: string;
@@ -56,6 +58,11 @@ const STATUS_MAP: Record<string, { cls: string; icon: React.ReactNode }> = {
     cls: 'bg-error-text/10 text-error-text border-error-border/20',
     icon: <Clock className="w-3 h-3" />,
   },
+  // Publish Hub "Schedule for Later": waiting for its publish time.
+  Scheduled: {
+    cls: 'bg-info-text/10 text-info-text border-info-border/20',
+    icon: <Clock className="w-3 h-3" />,
+  },
   Waiting: {
     cls: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
     icon: <Clock className="w-3 h-3" />,
@@ -82,6 +89,7 @@ const NEXT_STEP_MAP: Record<string, string> = {
   'In Progress': 'Monitor',
   Processing: 'Monitor',
   Pending: 'Queue for Review',
+  Scheduled: 'Publishes at its scheduled time',
   Waiting: 'Awaiting Approval',
   Blocked: 'Resolve Block',
   Paused: 'Resume',
@@ -210,7 +218,10 @@ export default function ActiveOrchestrations({
                 </td>
                 <td className="px-5 py-4">
                   <span className="text-xs text-[var(--text-secondary)] max-w-[140px] block truncate">
-                    {orch.knowledgeBaseSource || '—'}
+                    {orch.knowledgeBaseSource
+                      || (isKbAgentOff(orch.validationAgents)
+                        ? <span className="italic text-warning-text">KB agent off</span>
+                        : '—')}
                   </span>
                 </td>
                 <td className="px-5 py-4">

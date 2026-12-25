@@ -2,6 +2,7 @@ import { logger } from '../shared/logger';
 import { supabaseAdmin } from '../shared/supabase';
 import { logToDatabase } from '../shared/databaseLogger';
 import { ExecutionService } from '../domains/channels/executionService';
+import { syncPublishWorkflowStatus } from '../services/workflowPublishLink.service';
 
 const POLL_INTERVAL_MS        = 60_000;
 const MAX_RETRY_ATTEMPTS      = 3;
@@ -52,7 +53,8 @@ async function resetOrphanedPosts(): Promise<void> {
 }
 
 // --- Per-post publish -------------------------------------------------------
-async function publishPost(post: {
+// Exported for tests.
+export async function publishPost(post: {
   id: string;
   platform: string;
   content: string;
@@ -78,6 +80,7 @@ async function publishPost(post: {
     logger.warn(`[Scheduler] Post ${post.id} is ${ageHours}h overdue — marking EXPIRED`);
     await supabaseAdmin.from('scheduled_posts').update({ status: 'EXPIRED' }).eq('id', post.id);
     await supabaseAdmin.from('scheduler_jobs').update({ execution_status: 'EXPIRED' }).eq('post_id', post.id);
+    await syncPublishWorkflowStatus(post.id, 'failed');
     await logToDatabase('warn', 'Scheduler', `Post ${post.id} expired (${ageHours}h overdue)`, { platform: post.platform });
     _todayStats.expired++;
     return;
@@ -100,6 +103,7 @@ async function publishPost(post: {
       .from('scheduler_jobs')
       .update({ execution_status: 'COMPLETED' })
       .eq('post_id', post.id);
+    await syncPublishWorkflowStatus(post.id, 'completed');
 
     await logToDatabase('info', 'Scheduler', `Published post ${post.id}`, { platform: post.platform });
     logger.info(`[Scheduler] Published post ${post.id} (${post.platform})`);
@@ -141,6 +145,7 @@ async function publishPost(post: {
         .from('scheduler_jobs')
         .update({ execution_status: 'FAILED', retry_count: attempt })
         .eq('post_id', post.id);
+      await syncPublishWorkflowStatus(post.id, 'failed');
 
       logger.error({ err }, `[Scheduler] Post ${post.id} permanently failed after ${MAX_RETRY_ATTEMPTS} retries`);
       await logToDatabase('error', 'Scheduler', `Post ${post.id} permanently failed after ${MAX_RETRY_ATTEMPTS} retries`, { error: err.message });

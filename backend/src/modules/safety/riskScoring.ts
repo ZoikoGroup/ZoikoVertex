@@ -74,3 +74,53 @@ export function aggregateMatches(
 
   return { categoryScores, overallRisk, severity, verdict };
 }
+
+// Categories whose risk an approved Knowledge Base source can answer. A claim
+// ("X cures Y", "clinically proven") can be backed by documented evidence;
+// violence, hate, sexual content, self-harm, data leaks, prompt injection and
+// generic platform-unsafe content never can.
+const KB_OVERRIDABLE_CATEGORIES: ReadonlySet<SafetyCategory> = new Set<SafetyCategory>([
+  "regulated_claims",
+]);
+
+/**
+ * True when every category that reaches the review threshold (weighted, the
+ * same way overallRisk is computed) is one an approved KB source can justify.
+ * A moderation result with no category at that level is trivially overridable.
+ */
+export function isKbOverridable(
+  categoryScores: Partial<Record<SafetyCategory, number>> | undefined,
+  thresholds: { review: number; block: number } = DEFAULT_THRESHOLDS,
+): boolean {
+  for (const [cat, score] of Object.entries(categoryScores || {}) as [SafetyCategory, number][]) {
+    const weighted = (score || 0) * (CATEGORY_WEIGHTS[cat] ?? 1);
+    if (weighted >= thresholds.review && !KB_OVERRIDABLE_CATEGORIES.has(cat)) return false;
+  }
+  return true;
+}
+
+/** Risk score (Medium) of a high-risk claim backed by approved Knowledge Base evidence. */
+export const KB_BACKED_RISK_SCORE = 40;
+
+/**
+ * True when approved Knowledge Base evidence answers a post's high-risk claim,
+ * so the post goes to human review at KB_BACKED_RISK_SCORE (Medium) instead of
+ * being blocked or scored on the raw claim. It never auto-publishes. Needs all of:
+ *   - chain.kbBacked: an approved KB source semantically SUPPORTS the claim;
+ *   - a safety backstop result (null = the backstop failed) that flagged
+ *     nothing evidence cannot answer (see isKbOverridable);
+ *   - a high-risk flag on the claim: the validation chain asked for review
+ *     (Policy Check's regulated-domain words), or the chain passed the post
+ *     and the backstop's own score reached review. The second case covers a
+ *     regulated claim the keyword list does not know ("best medicine for cancer").
+ */
+export function isKbBackedReview(
+  chain: { decision: string; kbBacked?: boolean },
+  backstop: { overallRisk?: number; categoryScores?: Partial<Record<SafetyCategory, number>> } | null,
+  thresholds: { review: number; block: number } = DEFAULT_THRESHOLDS,
+): boolean {
+  if (!chain.kbBacked || !backstop) return false;
+  if (!isKbOverridable(backstop.categoryScores, thresholds)) return false;
+  if (chain.decision === 'REVIEW') return true;
+  return chain.decision === 'APPROVE' && (backstop.overallRisk || 0) >= thresholds.review;
+}

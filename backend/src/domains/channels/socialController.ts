@@ -8,6 +8,8 @@ import { broadcastWebhookEvent } from '../integrations/apiWebhookController';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { createNotifications, getWorkspaceAdmins } from '../../services/inAppNotification.service';
 import { withRedis } from '../../shared/redis';
+import { LI_VERSION } from './linkedinApi';
+import { createAuditEvent } from '../../services/auditTrail.service';
 import { checkWorkspaceCapacity } from '../../shared/commercialState';
 
 // ── OAuth CSRF nonce + PKCE store (5-min TTL) ────────────────────────────────
@@ -258,9 +260,19 @@ export const handleFacebookCallback = async (req: Request, res: Response, next: 
 export const handleLinkedInCallback = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { code, state: stateParam } = req.query;
+    const liFail = (reason: string) =>
+      res.redirect(`${env.FRONTEND_URL}/accounts?status=error&platform=linkedin&reason=${encodeURIComponent(reason)}`);
 
+    // User cancelled or LinkedIn refused (e.g. error=user_cancelled_authorize / user_cancelled_login).
+    if (req.query.error) {
+      const desc = String(req.query.error_description || req.query.error);
+      logger.info({ error: req.query.error }, '[Social] LinkedIn authorization not granted');
+      return liFail(/cancel/i.test(String(req.query.error))
+        ? 'LinkedIn connection was cancelled. No permissions were granted.'
+        : `LinkedIn did not authorize the connection: ${desc}`);
+    }
     if (!code) {
-      return res.status(400).json({ error: 'No code provided from LinkedIn' });
+      return liFail('LinkedIn did not return an authorization code. Please try connecting again.');
     }
 
     let workspaceId: string;
@@ -277,7 +289,7 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
 
     if (!nonce || !(await consumeNonce(nonce, workspaceId))) {
       logger.warn(`[Social] LinkedIn callback with invalid/expired nonce — possible CSRF attack`);
-      return res.status(403).json({ error: 'Invalid state parameter. Please reconnect your account.' });
+      return liFail('This LinkedIn connection link has expired. Please click Connect again.');
     }
 
     logger.info(`[Social] Handling LinkedIn callback for workspace: ${workspaceId}, flow: ${flowType || 'personal'}`);
@@ -305,7 +317,8 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
 
     const tokenData = await tokenResponse.json();
     if (tokenData.error) {
-      throw new Error(`LinkedIn Token Error: ${tokenData.error_description || tokenData.error}`);
+      logger.warn({ error: tokenData.error }, '[Social] LinkedIn token exchange failed');
+      return liFail(`LinkedIn sign-in could not be completed: ${tokenData.error_description || tokenData.error}`);
     }
 
     const accessToken = tokenData.access_token;
@@ -314,30 +327,27 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
     if (flowType === 'page') {
       logger.info('[Social] LinkedIn page flow — fetching admin organizations');
 
-      const aclRes = await fetch(
-        'https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50',
-        { headers: { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' } }
-      );
-      const aclData = await aclRes.json();
-      logger.info({ status: aclRes.status, count: (aclData.elements || []).length }, '[Social] organizationAcls response');
-
-      let elements: any[] = aclData.elements || [];
-
-      // Fallback: try REST API if v2 returned empty or error
-      if (elements.length === 0) {
-        const restAclRes = await fetch(
-          'https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50',
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'LinkedIn-Version': '202406',
-              'X-Restli-Protocol-Version': '2.0.0',
-            },
-          }
-        );
-        const restAclData = await restAclRes.json();
-        logger.info({ status: restAclRes.status, count: (restAclData.elements || []).length }, '[Social] REST organizationAcls response');
-        elements = restAclData.elements || [];
+      // Query every approved role (no role filter) — Content admins and other
+      // page roles are excluded by role=ADMINISTRATOR, then keep the roles that can post.
+      const POSTING_ROLES = new Set(['ADMINISTRATOR', 'CONTENT_ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER']);
+      let elements: any[] = [];
+      let aclError: string | null = null;
+      for (const [url, headers] of [
+        ['https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
+          { Authorization: `Bearer ${accessToken}`, 'LinkedIn-Version': LI_VERSION, 'X-Restli-Protocol-Version': '2.0.0' }],
+        ['https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
+          { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' }],
+      ] as const) {
+        const r = await fetch(url, { headers: headers as Record<string, string> });
+        const d = await r.json().catch(() => ({})) as any;
+        logger.info({ status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role) }, '[Social] organizationAcls response');
+        if (!r.ok) { aclError = d.message || `LinkedIn returned ${r.status}`; continue; }
+        elements = (d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role));
+        aclError = null;
+        break;
+      }
+      if (aclError) {
+        return liFail(`Could not read your LinkedIn page roles: ${aclError}. Reconnect and approve all requested permissions.`);
       }
 
       // Extract org IDs from URNs like "urn:li:organization:12345"
@@ -439,6 +449,14 @@ export const saveLinkedInPages = async (req: Request, res: Response, next: NextF
     if (!raw) return res.status(400).json({ success: false, error: 'Session expired — please reconnect LinkedIn' });
 
     const { accessToken, workspaceId, pages } = JSON.parse(raw);
+    // The pending-pages session belongs to the workspace that started the connection.
+    const callerWs = (req as any).user?.workspace_id;
+    if (!callerWs || callerWs !== workspaceId) {
+      return res.status(403).json({ success: false, error: 'This LinkedIn connection belongs to a different workspace.' });
+    }
+    if (!Array.isArray(selectedPageIds) || selectedPageIds.length === 0) {
+      return res.status(400).json({ success: false, error: 'Select at least one LinkedIn Page.' });
+    }
     const selectedPages = pages.filter((p: any) => selectedPageIds.includes(p.id));
 
     for (const page of selectedPages) {
@@ -461,8 +479,18 @@ export const saveLinkedInPages = async (req: Request, res: Response, next: NextF
     await deleteSession(`lp_session:${session}`);
     logger.info(`[Social] Saved ${selectedPages.length} LinkedIn pages for workspace ${workspaceId}`);
     // Notify admins about LinkedIn page connections
+    const u = (req as any).user;
     for (const page of selectedPages) {
       notifyAccountConnected(workspaceId, 'LinkedIn', page.name).catch(() => {});
+      createAuditEvent({
+        workspace_id: workspaceId, tenant_id: workspaceId,
+        event_category: 'platform_integration', event_type: 'account.connected',
+        event_title: `LinkedIn Page connected: ${page.name}`,
+        event_summary: `${u?.full_name || 'A user'} connected the LinkedIn Page "${page.name}" via LinkedIn OAuth`,
+        actor: { actor_id: u?.id, actor_type: 'human_user', actor_name: u?.full_name },
+        object: { object_type: 'connected_account', object_id: page.urn, object_name: page.name },
+        risk_level: 'medium', status: 'success', evidence_state: 'preserved', retention_class: 'STANDARD',
+      } as any).catch(err => logger.warn({ err }, '[Social] audit write failed'));
     }
     res.json({ success: true, count: selectedPages.length });
   } catch (error) {
@@ -1090,7 +1118,7 @@ export const disconnectAccount = async (req: any, res: Response, next: NextFunct
 
     const { data: account, error: fetchError } = await supabaseAdmin
       .from('connected_accounts')
-      .select('id')
+      .select('id, platform, account_name, account_handle, workspace_id')
       .eq('id', id)
       .single();
 
@@ -1116,6 +1144,32 @@ export const disconnectAccount = async (req: any, res: Response, next: NextFunct
     const { error: deleteError } = await query;
 
     if (deleteError) throw deleteError;
+
+    // Data deletion: when the last LinkedIn account of the workspace is removed, delete the
+    // LinkedIn comments synced into the inbox (replies/escalations cascade).
+    let deletedMessages = 0;
+    if (account.platform === 'linkedin' && account.workspace_id) {
+      const { count: remaining } = await supabaseAdmin.from('connected_accounts')
+        .select('id', { count: 'exact', head: true })
+        .eq('workspace_id', account.workspace_id).eq('platform', 'linkedin');
+      if (!remaining) {
+        const { count, error: msgErr } = await supabaseAdmin.from('inbox_messages')
+          .delete({ count: 'exact' })
+          .eq('workspace_id', account.workspace_id).eq('platform', 'LINKEDIN');
+        if (msgErr) logger.error({ err: msgErr.message }, '[Social] LinkedIn data deletion failed');
+        else deletedMessages = count ?? 0;
+      }
+    }
+
+    createAuditEvent({
+      workspace_id: account.workspace_id || member.workspace_id, tenant_id: account.workspace_id || member.workspace_id,
+      event_category: 'platform_integration', event_type: 'account.disconnected',
+      event_title: `${account.platform} account disconnected: ${account.account_name || account.account_handle}`,
+      event_summary: `${req.user?.full_name || 'A user'} disconnected ${account.platform} account "${account.account_name || account.account_handle}"${deletedMessages ? ` and ${deletedMessages} synced message(s) were deleted` : ''}`,
+      actor: { actor_id: userId, actor_type: 'human_user', actor_name: req.user?.full_name },
+      object: { object_type: 'connected_account', object_id: account.account_handle || id, object_name: account.account_name },
+      risk_level: 'medium', status: 'success', evidence_state: 'preserved', retention_class: 'STANDARD',
+    } as any).catch(err => logger.warn({ err }, '[Social] audit write failed'));
 
     broadcastWebhookEvent(member.workspace_id, 'account.disconnected', { account_id: id, disconnected_by: userId, disconnected_at: new Date().toISOString() }).catch(() => {});
 

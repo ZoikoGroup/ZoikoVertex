@@ -37,6 +37,13 @@ export interface GovernanceResult {
   // For an Approval-Rules block: the customer keyword(s) that matched, surfaced
   // on the post card / run as the blocked word(s). No governed prompt is attached.
   approval_block?: { keywords: string[] };
+  // An approved Knowledge Base source semantically SUPPORTS the post's claim.
+  // Callers combine it with the safety backstop through isKbBackedReview
+  // (safety/riskScoring): a high-risk claim then goes to review at Medium risk,
+  // and the backstop's regulated-claim score must not raise the risk again.
+  kb_backed?: boolean;
+  // With kb_backed: the chain's risk score without the KB evidence.
+  risk_without_kb?: number;
 }
 
 export interface PromptActivationRecord {
