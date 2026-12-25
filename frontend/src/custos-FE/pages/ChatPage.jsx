@@ -320,10 +320,12 @@ export default function ChatPage() {
   // ── Voice I/O (browser Web Speech API only) ──
   const voiceRegion = useMemo(() => regionFromUser(user), [user]);
 
-  // When the user pauses speaking, drop the transcript INTO the text area
-  // (appending to anything already typed). The user reviews it and submits.
-  const handleVoiceTranscript = useCallback((text) => {
-    setInput((prev) => (prev && prev.trim() ? `${prev.trim()} ` : "") + text);
+  // Voice dictation streams the transcript INTO the text area live, inserting it
+  // after whatever was already typed. The base is captured when the mic starts.
+  const voiceBaseRef = useRef("");
+  const applyVoiceText = useCallback((text) => {
+    const base = voiceBaseRef.current;
+    setInput(base && base.trim() ? `${base.trim()} ${text}` : text);
   }, []);
 
   const {
@@ -335,7 +337,14 @@ export default function ChatPage() {
     muted,
     toggleMute,
     speak,
-  } = useVoice({ onResult: handleVoiceTranscript, region: voiceRegion });
+  } = useVoice({ onResult: applyVoiceText, onLive: applyVoiceText, region: voiceRegion });
+
+  // Capture the current input as the base before each mic session, so dictation
+  // continues after existing text and across repeated sessions.
+  const onMicClick = useCallback(() => {
+    if (!isListening) voiceBaseRef.current = input;
+    toggleListening();
+  }, [isListening, input, toggleListening]);
 
   const handleToggleMute = useCallback(() => {
     const nowMuted = toggleMute();
@@ -495,7 +504,7 @@ export default function ChatPage() {
           speechSupported={speechSupported}
           isListening={isListening}
           voiceStatus={voiceStatus}
-          onMicToggle={toggleListening}
+          onMicToggle={onMicClick}
           ttsAvailable={ttsAvailable}
           muted={muted}
           onToggleMute={handleToggleMute}

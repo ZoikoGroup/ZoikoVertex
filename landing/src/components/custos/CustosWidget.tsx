@@ -10,6 +10,7 @@ import {
   writeSession,
   type CustosContext,
 } from "./custosClient";
+import { allows as consentAllows } from "./consent/consentManager";
 import { trackCustos } from "./analytics";
 
 // The chat panel is only downloaded when a visitor first opens it, so the
@@ -81,7 +82,10 @@ export default function CustosWidget() {
   useEffect(() => {
     if (!isCustosConfigured) return;
 
-    const cached = readSession(CONTEXT_KEY);
+    // Caching the assistant setup is a Functional purpose. With optional
+    // storage denied we skip the cache and fetch fresh each time (the chat
+    // itself still works — that needs only the strictly-necessary token).
+    const cached = consentAllows("functional") ? readSession(CONTEXT_KEY) : null;
     if (cached) {
       try {
         setContext(JSON.parse(cached));
@@ -96,7 +100,7 @@ export default function CustosWidget() {
       fetchCustosContext()
         .then((result) => {
           if (cancelled) return;
-          writeSession(CONTEXT_KEY, JSON.stringify(result));
+          if (consentAllows("functional")) writeSession(CONTEXT_KEY, JSON.stringify(result));
           setContext(result);
         })
         .catch(() => {

@@ -46,6 +46,11 @@ import {
   type CustosQuickAction,
 } from "./custosClient";
 import { trackCustos } from "./analytics";
+import { ConsentProvider, useConsent } from "./consent/ConsentContext";
+import { allows as consentAllows } from "./consent/consentManager";
+import ConsentBanner from "./consent/ConsentBanner";
+import ConsentPreferences from "./consent/ConsentPreferences";
+import { useVoice } from "./hooks/useVoice";
 
 // Public website Custos (PUBLIC_WEB). Answers come only from the approved
 // public knowledge served by custos-BE; this component is presentation only.
@@ -95,8 +100,41 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// Inline SVGs keep the voice + cookie controls dependency-free (no reliance on
+// any particular lucide-react icon being present across versions).
+const MicGlyph = ({ className = "h-[18px] w-[18px]" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="22" />
+  </svg>
+);
+const SpeakerOnGlyph = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);
+const SpeakerOffGlyph = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+    <line x1="22" y1="9" x2="16" y2="15" />
+    <line x1="16" y1="9" x2="22" y2="15" />
+  </svg>
+);
+const CookieGlyph = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" />
+    <path d="M8.5 8.5h.01M15 10h.01M11 13.5h.01M8 16h.01M15.5 15h.01" />
+  </svg>
+);
+
 function loadMessages(): ChatMessage[] {
   try {
+    // Restoring the conversation across reloads is a Functional purpose; with
+    // optional storage denied, start fresh (deny-by-default).
+    if (!consentAllows("functional")) return [];
     const parsed = JSON.parse(readSession(MESSAGES_KEY) || "[]");
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -265,8 +303,10 @@ type Props = {
   onClose: () => void;
 };
 
-export default function CustosPanel({ context, open, onClose }: Props) {
+function CustosPanelInner({ context, open, onClose }: Props) {
   const pathname = usePathname() || "/";
+  const { openPreferences, purposes } = useConsent();
+  const functionalOk = purposes.functional;
   const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
   const [menuOpen, setMenuOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -280,10 +320,14 @@ export default function CustosPanel({ context, open, onClose }: Props) {
   const noticeId = useId();
   const quickActions = normalizeQuickActions(context.quickActions);
 
-  // Persist the conversation for this browser tab session only.
+  // Persist the conversation for this browser tab session only — and only with
+  // Functional consent. When consent is granted mid-session this re-runs and
+  // saves the current thread; when it is withdrawn the manager purges storage
+  // and we stop writing.
   useEffect(() => {
+    if (!functionalOk) return;
     writeSession(MESSAGES_KEY, JSON.stringify(messages.slice(-MAX_STORED_MESSAGES)));
-  }, [messages]);
+  }, [messages, functionalOk]);
 
   useEffect(() => {
     const query = window.matchMedia(MOBILE_QUERY);
@@ -399,6 +443,79 @@ export default function CustosPanel({ context, open, onClose }: Props) {
     inputRef.current?.focus();
   }, []);
 
+  // ── Voice: browser-only Web Speech (no keys, no backend). STT streams the
+  // transcript into the composer live as you speak; TTS reads new answers in an
+  // en-GB female voice, honouring mute. ──
+  const voiceBaseRef = useRef(""); // input text captured when the mic starts
+
+  // Insert dictated text after whatever was already typed, replacing (not
+  // appending) on each update so growing interim results don't duplicate.
+  const applyVoiceText = useCallback(
+    (text: string, focus: boolean) => {
+      const base = voiceBaseRef.current;
+      const combined = (base ? `${base} ${text}` : text).slice(0, context.maxMessageLength);
+      setInput(combined);
+      const el = inputRef.current;
+      if (el) {
+        el.style.height = "auto";
+        el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
+        if (focus) el.focus();
+      }
+    },
+    [context.maxMessageLength],
+  );
+
+  // Live (interim) results stream straight into the input; the final result
+  // (on pause) confirms the same text and restores focus.
+  const handleVoiceLive = useCallback((text: string) => applyVoiceText(text, false), [applyVoiceText]);
+  const handleVoiceTranscript = useCallback((text: string) => applyVoiceText(text, true), [applyVoiceText]);
+
+  const {
+    speechSupported,
+    isListening,
+    status: voiceStatus,
+    toggleListening,
+    ttsAvailable,
+    muted,
+    toggleMute,
+    speak,
+    stopAll: stopVoice,
+  } = useVoice({ onResult: handleVoiceTranscript, onLive: handleVoiceLive, region: "uk" });
+
+  // Capture the current input as the base before each mic session, so dictation
+  // continues after existing text and across repeated sessions.
+  const onMicClick = useCallback(() => {
+    if (!isListening) voiceBaseRef.current = input;
+    toggleListening();
+  }, [isListening, input, toggleListening]);
+
+  // Read newly-arrived assistant answers aloud (never restored history, never
+  // errors). The hook stays silent if no en-GB female voice is available.
+  const spokenRef = useRef<string | null>(null);
+  const voiceInitRef = useRef(false);
+  useEffect(() => {
+    if (!voiceInitRef.current) {
+      voiceInitRef.current = true;
+      const lastA = [...messages].reverse().find((m) => m.role === "assistant");
+      spokenRef.current = lastA ? lastA.id : null;
+      return;
+    }
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant" || last.isError) return;
+    if (spokenRef.current === last.id) return;
+    spokenRef.current = last.id;
+    speak(last.text);
+  }, [messages, speak]);
+
+  // Stop any mic/spoken reply when the panel is minimised (it stays mounted).
+  useEffect(() => {
+    if (!open) stopVoice();
+  }, [open, stopVoice]);
+
+  const onToggleMute = useCallback(() => {
+    toggleMute();
+  }, [toggleMute]);
+
   const onPanelKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
       if (event.key === "Escape") {
@@ -461,25 +578,31 @@ export default function CustosPanel({ context, open, onClose }: Props) {
           className="h-12 w-12 shrink-0 rounded-2xl object-contain"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[20px] font-extrabold leading-tight tracking-wide text-[#0B1B3F]" aria-hidden="true">
-            CUSTOS
-          </p>
-          <p className="truncate text-[13px] text-[#4B5563]">ZoikoVertex Assistant</p>
-          <p className="flex items-center gap-1.5 text-[12px] text-[#4B5563]">
-            <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
-            Online
-          </p>
+          <div className="flex items-center gap-2.5">
+            <p className="text-[20px] font-extrabold leading-tight tracking-wide text-[#0B1B3F]" aria-hidden="true">
+              Custos<sup className="align-super text-[10px]">™</sup>
+            </p>
+            <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-[#4B5563]">
+              <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+              Online
+            </span>
+          </div>
+          <p className="truncate text-[13px] text-[#4B5563]">ZoikoVertex public assistant</p>
         </div>
 
-        <Image
-          src="/images/logos/logo-wordmark.svg"
-          alt="ZoikoVertex"
-          width={235}
-          height={36}
-          className="hidden h-[14px] w-auto shrink-0 min-[400px]:block"
-        />
-
         <div className="flex shrink-0 items-center gap-1.5" ref={menuRef}>
+          {ttsAvailable && (
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className={iconButton}
+              aria-pressed={muted}
+              aria-label={muted ? "Turn voice replies on" : "Mute voice replies"}
+              title={muted ? "Voice off — tap for spoken answers" : "Voice on — tap to mute"}
+            >
+              {muted ? <SpeakerOffGlyph className="h-4 w-4" /> : <SpeakerOnGlyph className="h-4 w-4" />}
+            </button>
+          )}
           <button type="button" onClick={close} className={iconButton} aria-label="Minimize chat" title="Minimize">
             <Minus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -518,6 +641,17 @@ export default function CustosPanel({ context, open, onClose }: Props) {
                 <a role="menuitem" href={context.privacyUrl} className={menuItem}>
                   <Lock className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" /> Privacy Policy
                 </a>
+                <button
+                  role="menuitem"
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openPreferences();
+                  }}
+                  className={menuItem}
+                >
+                  <CookieGlyph className="h-4 w-4 shrink-0 text-[#2563EB]" /> Cookie Settings
+                </button>
               </div>
             )}
           </div>
@@ -662,6 +796,22 @@ export default function CustosPanel({ context, open, onClose }: Props) {
             placeholder="Ask anything about ZoikoVertex..."
             className="max-h-24 min-h-[24px] flex-1 resize-none self-center bg-transparent py-2 text-base leading-snug text-[#0B1B3F] outline-none placeholder:text-[#6B7280] sm:text-[14px]"
           />
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={onMicClick}
+              aria-pressed={isListening}
+              aria-label={isListening ? "Stop voice input" : "Speak your message"}
+              title={isListening ? "Stop listening" : "Voice input"}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
+                isListening
+                  ? "border-transparent bg-[#DC2626] text-white shadow-[0_4px_12px_rgba(220,38,38,0.35)] motion-safe:animate-pulse"
+                  : "border-[#D6E2F3] bg-white text-[#1F6FEB] hover:bg-[#F1F6FD]"
+              }`}
+            >
+              <MicGlyph className="h-[18px] w-[18px]" />
+            </button>
+          )}
           <button
             type="submit"
             disabled={sending || !input.trim()}
@@ -672,6 +822,12 @@ export default function CustosPanel({ context, open, onClose }: Props) {
             <Send className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         </div>
+
+        {voiceStatus && (
+          <p role="status" aria-live="polite" className="mt-2 px-1 text-[12px] font-medium text-[#1D4ED8]">
+            {voiceStatus}
+          </p>
+        )}
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] text-[#4B5563]">
           <span className="flex items-center gap-1.5">
@@ -700,6 +856,20 @@ export default function CustosPanel({ context, open, onClose }: Props) {
           )}
         </div>
       </form>
+
+      {/* Consent is scoped to this widget: both render absolutely within the
+          fixed, overflow-hidden panel, so they never cover the rest of the
+          website. */}
+      <ConsentBanner privacyUrl={context.privacyUrl} />
+      <ConsentPreferences />
     </div>
+  );
+}
+
+export default function CustosPanel(props: Props) {
+  return (
+    <ConsentProvider>
+      <CustosPanelInner {...props} />
+    </ConsentProvider>
   );
 }
