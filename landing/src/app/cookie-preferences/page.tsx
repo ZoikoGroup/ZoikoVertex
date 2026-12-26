@@ -8,7 +8,7 @@ export default function CookiePreferencesPage() {
     <main className="min-h-screen bg-[#f5f6f8]">
       <CookieConsentProvider>
         <CookiePreferencesHero />
-        <CookiePreferencesNotice />
+        {/* <CookiePreferencesNotice /> */}
         <CookiePreferencesBody />
       </CookieConsentProvider>
     </main>
