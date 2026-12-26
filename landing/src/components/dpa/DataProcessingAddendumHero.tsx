@@ -28,34 +28,32 @@ const itemVariants = {
 } as const;
 
 const META = [
-  { label: "DOCUMENT", value: "ZV-DPA-001" },
-  { label: "VERSION", value: "v1.0 • [TBC — legal review]" },
-  { label: "EFFECTIVE", value: "[Date — TBC by legal]" },
-  { label: "ENTITY", value: "Zoiko Tech Inc. • Zoiko Group" },
+  { label: "Document", value: "ZV-DPA-001" },
+  { label: "Version", value: "v1.0 · [TBC — legal review]" },
+  { label: "Effective", value: "[Date — TBC by legal]" },
+  { label: "Entity", value: "Zoiko Tech Inc. · Zoiko Group" },
 ];
 
 export default function DataProcessingAddendumHero() {
   return (
-    <section className="w-full bg-[#080E1A] py-12 sm:py-16 lg:py-20 px-4 sm:px-8 md:px-12 lg:px-20 font-sans text-white border-b border-[#FFFFFF14]">
+    <section className="w-full border-b border-white/[0.08] bg-[#080d1a] px-4 py-10 font-sans text-white sm:px-8 sm:py-12 md:px-12 lg:px-20">
       <motion.div
-        className="max-w-6xl w-full mx-auto"
+        className="mx-auto w-full max-w-6xl"
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-50px" }}
       >
-        {/* Main Title */}
         <motion.h1
           variants={itemVariants}
-          className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-4 sm:mb-6"
+          className="break-words text-[clamp(1.75rem,7vw,2.75rem)] font-extrabold leading-[1.12] tracking-tight text-white font-[family-name:var(--font-bricolage)]"
         >
           Data Processing Addendum
         </motion.h1>
 
-        {/* Subtitle / Description */}
         <motion.p
           variants={itemVariants}
-          className="text-sm sm:text-base text-[#FFFFFF66] font-normal leading-relaxed max-w-[600px] mb-8 sm:mb-12"
+          className="mt-3 max-w-[560px] text-[13.5px] font-light leading-[1.75] text-white/40 sm:text-[14px]"
         >
           Enterprise data processing terms for accountable AI workflows. Review
           how ZoikoVertex structures customer data processing, subprocessors,
@@ -64,44 +62,43 @@ export default function DataProcessingAddendumHero() {
           enterprise deployments.
         </motion.p>
 
-        {/* Legal Metadata Strip */}
-        <motion.div
+        {/* Meta strip: stacked on mobile, divided inline row from sm up */}
+        <motion.dl
           variants={itemVariants}
-          className="w-full border-t border-b border-[#FFFFFF12] py-4 mb-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-3 font-mono text-xs"
+          className="mt-8 flex flex-col gap-3 border-y border-white/[0.07] py-3 font-[family-name:var(--font-jetbrains)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-0"
         >
           {META.map(({ label, value }) => (
             <div
               key={label}
-              className="flex xl:flex-col gap-2 xl:gap-1 min-w-0"
+              className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:border-l sm:border-white/10 sm:px-6 sm:first:border-l-0 sm:first:pl-0"
             >
-              <span className="w-24 xl:w-auto shrink-0 uppercase font-medium tracking-[1px] text-[#FFFFFF40]">
+              <dt className="text-[9.5px] font-medium uppercase tracking-[0.14em] text-white/25">
                 {label}
-              </span>
-              <span className="min-w-0 break-words tracking-[1px] text-[#FFFFFF8C]">
+              </dt>
+              <dd className="min-w-0 break-words text-[11.5px] font-medium text-white/60">
                 {value}
-              </span>
+              </dd>
             </div>
           ))}
-        </motion.div>
+        </motion.dl>
 
-        {/* Action Buttons */}
         <motion.div
           variants={itemVariants}
-          className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
+          className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center"
         >
           <button
             type="button"
-            className="w-full sm:w-auto justify-center bg-[#20E7F2] hover:bg-[#1CD0DA] text-[#06090F] font-bold text-xs sm:text-sm px-6 sm:px-10 py-3.5 rounded-full inline-flex items-center gap-2 transition-all duration-150 shadow-lg shadow-[#20E7F2]/10 cursor-pointer"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20E7F2] px-6 py-2.5 text-[13px] font-bold text-[#06090F] transition-colors duration-150 hover:bg-[#1CD0DA] sm:w-auto"
           >
-            <Download className="w-4 h-4 shrink-0 stroke-[2.5]" />
+            <Download className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
             <span>Download DPA</span>
           </button>
 
           <Link
             href="/privacy"
-            className="w-full sm:w-auto justify-center text-center hover:bg-[#142036] border border-[#FFFFFF14] text-[#FFFFFF8C] font-medium text-xs sm:text-sm px-6 sm:px-10 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/10 px-6 py-2.5 text-center text-[13px] font-medium text-white/55 transition-colors duration-150 hover:bg-[#142036] sm:w-auto"
           >
-            <Mail className="w-4 h-4 shrink-0 text-[#FFFFFF8C]" />
+            <Mail className="h-3.5 w-3.5 shrink-0" />
             <span>Contact Privacy & Security Team</span>
           </Link>
         </motion.div>

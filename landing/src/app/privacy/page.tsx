@@ -16,6 +16,7 @@ import {
   Cpu,
   Shield,
   ChevronRight,
+  AlertTriangle,
 } from "lucide-react";
 
 const TOC = [
@@ -411,67 +412,79 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-[#f5f6f8]">
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section className="bg-[#080d1a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 sm:py-16">
-          <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-white/30 mb-6 sm:mb-8 flex-wrap">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-12">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-5 flex flex-wrap items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/25 font-[family-name:var(--font-jetbrains)]"
+          >
             <span>ZoikoVertex</span>
-            <ChevronRight className="w-3 h-3 shrink-0" />
+            <ChevronRight className="h-3 w-3 shrink-0" />
             <span>Trust &amp; Legal</span>
-            <ChevronRight className="w-3 h-3 shrink-0" />
-            <span className="text-white/60">Privacy Policy</span>
-          </div>
-          <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-black text-white tracking-tight leading-tight mb-3">
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <span aria-current="page" className="text-white/60">
+              Privacy Policy
+            </span>
+          </nav>
+
+          <h1 className="break-words text-[clamp(1.75rem,7vw,2.75rem)] font-extrabold leading-[1.12] tracking-tight text-white font-[family-name:var(--font-bricolage)]">
             Privacy Policy
           </h1>
-          <p className="text-[14px] sm:text-[15px] text-white/50 max-w-[520px] leading-relaxed mb-8">
+
+          <p className="mt-3 max-w-[560px] text-[13.5px] font-light leading-[1.75] text-white/40 sm:text-[14px]">
             How ZoikoVertex collects, uses, shares, and protects personal
             information — and your choices.
           </p>
-          <div className="border-t border-white/10 mb-6" />
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-y-2 mb-8">
+
+          <dl className="mt-8 flex flex-col gap-3 border-y border-white/[0.07] py-3 font-[family-name:var(--font-jetbrains)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-0">
             {[
-              { label: "EFFECTIVE", value: "[Date — TBC by legal]" },
-              { label: "UPDATED", value: "[Date — TBC by legal]" },
-              { label: "ENTITY", value: "Zoiko Tech Inc. · Zoiko Group" },
-              { label: "CONTACT", value: "[privacy@zoikovertex.com]" },
-            ].map((m, i, arr) => (
+              { label: "Effective", value: "[Date — TBC by legal]" },
+              { label: "Updated", value: "[Date — TBC by legal]" },
+              { label: "Entity", value: "Zoiko Tech Inc. · Zoiko Group" },
+              { label: "Contact", value: "[privacy@zoikovertex.com]" },
+            ].map((m) => (
               <div
                 key={m.label}
-                className="flex flex-wrap items-center gap-2 text-[11px]"
+                className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:border-l sm:border-white/10 sm:px-6 sm:first:border-l-0 sm:first:pl-0"
               >
-                <span className="font-mono font-bold text-white/30 tracking-wider">
+                <dt className="text-[9.5px] font-medium uppercase tracking-[0.14em] text-white/25">
                   {m.label}
-                </span>
-                <span className="text-white/65 break-all sm:break-normal">
+                </dt>
+                <dd className="min-w-0 break-words text-[11.5px] font-medium text-white/60">
                   {m.value}
-                </span>
-                {i < arr.length - 1 && (
-                  <span className="hidden sm:inline text-white/15 mx-2">|</span>
-                )}
+                </dd>
               </div>
             ))}
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 mb-8">
+          </dl>
+
+          <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <button
               type="button"
-              className="inline-flex items-center justify-center gap-2 bg-[#20E7F2] text-[#080d1a] font-bold px-6 py-3 rounded-full text-[13px] hover:bg-[#20E7F2]/90 transition-colors"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20E7F2] px-6 py-2.5 text-[13px] font-bold text-[#06090F] transition-colors hover:bg-[#1CD0DA]"
             >
-              <FileText className="w-4 h-4 shrink-0" />
+              <FileText className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
               Submit a Privacy Request
             </button>
             <Link
               href="/cookie-preferences"
-              className="inline-flex items-center justify-center gap-2 border border-white/25 text-white/80 font-semibold px-6 py-3 rounded-full text-[13px] hover:border-white/50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 px-6 py-2.5 text-[13px] font-medium text-white/55 transition-colors hover:bg-[#142036]"
             >
-              <Cookie className="w-4 h-4 shrink-0" />
+              <Cookie className="h-3.5 w-3.5 shrink-0" />
               Manage Cookie Preferences
             </Link>
           </div>
-          <div className="border border-amber-400/30 bg-amber-400/[0.08] rounded-xl px-4 sm:px-5 py-4 flex gap-3">
-            <span className="text-amber-400 shrink-0 mt-0.5 text-base">⚠</span>
-            <p className="min-w-0 text-[12px] font-mono leading-relaxed text-amber-300/80">
-              <span className="font-bold text-amber-300">
+        </div>
+
+        {/* Pre-publication notice */}
+        <div role="note" className="bg-[#1c1705]">
+          <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3.5 sm:px-6 lg:px-12">
+            <AlertTriangle
+              aria-hidden="true"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#d4a72c]"
+            />
+            <p className="min-w-0 text-[11px] leading-[1.7] text-[#a88a2a] font-[family-name:var(--font-jetbrains)]">
+              <strong className="font-bold text-[#d4a72c]">
                 Pre-publication notice for legal and product review.
-              </span>{" "}
+              </strong>{" "}
               This Privacy Policy must reflect actual implemented data
               practices. Legal counsel and product owners must confirm the legal
               entity, data flows, cookie inventory, AI model providers,
