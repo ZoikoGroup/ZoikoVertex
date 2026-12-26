@@ -27,9 +27,16 @@ const itemVariants = {
   },
 } as const;
 
+const META = [
+  { label: "DOCUMENT", value: "ZV-DPA-001" },
+  { label: "VERSION", value: "v1.0 • [TBC — legal review]" },
+  { label: "EFFECTIVE", value: "[Date — TBC by legal]" },
+  { label: "ENTITY", value: "Zoiko Tech Inc. • Zoiko Group" },
+];
+
 export default function DataProcessingAddendumHero() {
   return (
-    <section className="w-full bg-[#080E1A] py-20 px-4 sm:px-8 md:px-12 lg:px-20 font-sans text-white border-b border-[#FFFFFF14]/80">
+    <section className="w-full bg-[#080E1A] py-12 sm:py-16 lg:py-20 px-4 sm:px-8 md:px-12 lg:px-20 font-sans text-white border-b border-[#FFFFFF14]">
       <motion.div
         className="max-w-6xl w-full mx-auto"
         variants={containerVariants}
@@ -40,7 +47,7 @@ export default function DataProcessingAddendumHero() {
         {/* Main Title */}
         <motion.h1
           variants={itemVariants}
-          className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-6"
+          className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-4 sm:mb-6"
         >
           Data Processing Addendum
         </motion.h1>
@@ -48,7 +55,7 @@ export default function DataProcessingAddendumHero() {
         {/* Subtitle / Description */}
         <motion.p
           variants={itemVariants}
-          className="text-[#FFFFFF66] font-normal leading-relaxed max-w-150 mb-12"
+          className="text-sm sm:text-base text-[#FFFFFF66] font-normal leading-relaxed max-w-[600px] mb-8 sm:mb-12"
         >
           Enterprise data processing terms for accountable AI workflows. Review
           how ZoikoVertex structures customer data processing, subprocessors,
@@ -60,67 +67,41 @@ export default function DataProcessingAddendumHero() {
         {/* Legal Metadata Strip */}
         <motion.div
           variants={itemVariants}
-          className="w-full border-t border-b border-[#FFFFFF12] py-4 mb-8 flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-xs text-[#64748B]"
+          className="w-full border-t border-b border-[#FFFFFF12] py-4 mb-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-3 font-mono text-xs"
         >
-          {/* Document Reference */}
-          <div className="flex items-center gap-2">
-            <span className="uppercase tracking-wider font-medium text-[#FFFFFF40] tracking-[1px]">
-              DOCUMENT
-            </span>
-            <span className="text-[#FFFFFF8C] tracking-[1px] font-semibold">ZV-DPA-001</span>
-          </div>
-
-          <span className="hidden sm:inline text-[#FFFFFF14]">|</span>
-
-          {/* Version */}
-          <div className="flex items-center gap-2">
-            <span className="uppercase tracking-wider font-medium text-[#FFFFFF40] tracking-[1px]">
-              VERSION
-            </span>
-            <span className="text-[#FFFFFF8C] tracking-[1px]">v1.0 • [TBC — legal review]</span>
-          </div>
-
-          <span className="hidden sm:inline text-[#FFFFFF14]">|</span>
-
-          {/* Effective Date */}
-          <div className="flex items-center gap-2">
-            <span className="uppercase tracking-wider font-medium text-[#FFFFFF40] tracking-[1px]">
-              EFFECTIVE
-            </span>
-            <span className="text-[#FFFFFF8C] tracking-[1px]">[Date — TBC by legal]</span>
-          </div>
-
-          <span className="hidden lg:inline text-[#FFFFFF14]">|</span>
-
-          {/* Legal Entity */}
-          <div className="flex items-center gap-2">
-            <span className="uppercase tracking-wider font-medium text-[#FFFFFF40] tracking-[1px]">
-              ENTITY
-            </span>
-            <span className="text-[#FFFFFF8C] tracking-[1px]">
-              Zoiko Tech Inc. • Zoiko Group
-            </span>
-          </div>
+          {META.map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex xl:flex-col gap-2 xl:gap-1 min-w-0"
+            >
+              <span className="w-24 xl:w-auto shrink-0 uppercase font-medium tracking-[1px] text-[#FFFFFF40]">
+                {label}
+              </span>
+              <span className="min-w-0 break-words tracking-[1px] text-[#FFFFFF8C]">
+                {value}
+              </span>
+            </div>
+          ))}
         </motion.div>
 
         {/* Action Buttons */}
         <motion.div
           variants={itemVariants}
-          className="flex flex-wrap items-center gap-4"
+          className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
         >
           <button
             type="button"
-            className="bg-[#20E7F2] hover:bg-[#1CD0DA] text-[#06090F] font-bold text-xs sm:text-sm px-10 py-3.5 rounded-full inline-flex items-center gap-2 transition-all duration-150 shadow-lg shadow-[#20E7F2]/10 cursor-pointer"
+            className="w-full sm:w-auto justify-center bg-[#20E7F2] hover:bg-[#1CD0DA] text-[#06090F] font-bold text-xs sm:text-sm px-6 sm:px-10 py-3.5 rounded-full inline-flex items-center gap-2 transition-all duration-150 shadow-lg shadow-[#20E7F2]/10 cursor-pointer"
           >
-            <Download className="w-4 h-4 stroke-[2.5]" />
+            <Download className="w-4 h-4 shrink-0 stroke-[2.5]" />
             <span>Download DPA</span>
           </button>
 
           <Link
             href="/privacy"
-            className="hover:bg-[#142036] border border-[#FFFFFF14] text-[#FFFFFF8C] font-medium text-xs sm:text-sm px-15 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer"
+            className="w-full sm:w-auto justify-center text-center hover:bg-[#142036] border border-[#FFFFFF14] text-[#FFFFFF8C] font-medium text-xs sm:text-sm px-6 sm:px-10 py-3.5 rounded-full inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer"
           >
-            <Mail className="w-4 h-4 text-[#FFFFFF8C]" />
+            <Mail className="w-4 h-4 shrink-0 text-[#FFFFFF8C]" />
             <span>Contact Privacy & Security Team</span>
           </Link>
         </motion.div>
