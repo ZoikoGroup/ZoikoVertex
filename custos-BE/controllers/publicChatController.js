@@ -6,6 +6,7 @@
 //   • answered only from data/publicKnowledge.json, after the shared guardrails
 //   • never persisted to the platform conversation tables, and its text is
 //     never written to logs or the unknown-prompt tracker
+const { randomUUID } = require("crypto");
 const knowledgeDocument = require("../data/knowledge.json");
 const publicKnowledge = require("../data/publicKnowledge.json");
 const { signVisitorToken, PUBLIC_MODE } = require("../middlewares/auth");
@@ -22,13 +23,34 @@ const pageLabels = new Map(
 );
 
 const presentation = publicKnowledge.presentation || {};
-const PUBLIC_QUICK_ACTIONS = (presentation.quick_actions || []).map(({ label, prompt, icon }) => ({
-  label,
-  prompt,
-  icon,
-}));
+const PUBLIC_QUICK_ACTIONS = (presentation.quick_actions || []).map(
+  ({ label, prompt, icon, description }) => ({ label, prompt, icon, description }),
+);
+const PUBLIC_MODE_BADGE = presentation.public_mode || null;
+const GREETING = presentation.greeting || null;
+const SAFETY_NOTE = presentation.safety_note || "";
+const SPECIALISTS = presentation.specialists || null;
+// Optional per-answer action buttons, keyed by intent id (or by FAQ question via
+// highlight_aliases). Content-owner-curated; empty until authored.
+const ANSWER_ACTIONS = presentation.answer_actions || {};
 const HIGHLIGHTS = presentation.highlights || {};
 const HIGHLIGHT_ALIASES = presentation.highlight_aliases || {};
+
+// Build a {label,url} list from an array of {label,route}, keeping only safe,
+// same-site relative routes.
+function buildRouteLinks(options) {
+  return (options || [])
+    .filter((o) => o && typeof o.route === "string" && /^\/[\w\-/]*$/.test(o.route))
+    .map((o) => ({ label: o.label, url: `${PUBLIC_SITE_URL}${o.route}` }));
+}
+
+const SPECIALIST_CARD = SPECIALISTS
+  ? {
+      title: SPECIALISTS.title || "Need a specialist?",
+      subtitle: SPECIALISTS.subtitle || "Get expert help from our team.",
+      options: buildRouteLinks(SPECIALISTS.options),
+    }
+  : null;
 
 // Feature-card rows for an answer, keyed by intent id (or by FAQ question via
 // highlight_aliases). Only title/description/icon reach the browser.
@@ -41,6 +63,20 @@ function buildLinks(route) {
   if (!route || typeof route !== "string" || route === "/") return [];
   if (!/^\/[\w\-/]*$/.test(route)) return [];
   return [{ label: pageLabels.get(route) || "Learn more", url: `${PUBLIC_SITE_URL}${route}` }];
+}
+
+// The primary citation for an answer — the page the reply was grounded in.
+// Rendered as "View source: <label> →".
+function buildSource(route) {
+  if (!route || typeof route !== "string" || route === "/" || !/^\/[\w\-/]*$/.test(route)) return null;
+  return { label: pageLabels.get(route) || "Learn more", url: `${PUBLIC_SITE_URL}${route}` };
+}
+
+// Optional curated action buttons for an answer (e.g. "See approval controls",
+// "Open Trust Center"), keyed by intent or matched FAQ question.
+function buildActions(reply) {
+  const key = ANSWER_ACTIONS[reply.intent] ? reply.intent : ANSWER_ACTIONS[reply.matchedQuestion];
+  return buildRouteLinks(ANSWER_ACTIONS[key]);
 }
 
 // Page context is advisory only (WEB-UX-002): it is validated and logged as a
@@ -73,6 +109,10 @@ function getPublicContext(_req, res) {
       welcomeMessage:
         presentation.welcome?.message ||
         "I'm Custos, the ZoikoVertex assistant. I can help you explore the platform, governance features, pricing, and demos.",
+      publicMode: PUBLIC_MODE_BADGE,
+      greeting: GREETING,
+      safetyNote: SAFETY_NOTE,
+      specialists: SPECIALIST_CARD,
       quickActions: PUBLIC_QUICK_ACTIONS,
       privacyNotice:
         "Custos is an automated assistant that answers from approved ZoikoVertex public information. Please don't share passwords, payment details, or other sensitive information.",
@@ -126,9 +166,12 @@ async function sendPublicMessage(req, res) {
     return res.json({
       success: true,
       message: {
+        id: randomUUID(),
         answer: reply.answer,
         suggestions: (reply.suggestions || []).slice(0, MAX_SUGGESTIONS),
         links: buildLinks(reply.route),
+        source: buildSource(reply.route),
+        actions: buildActions(reply),
         highlights: buildHighlights(reply),
         intent: reply.intent,
       },
@@ -143,4 +186,23 @@ async function sendPublicMessage(req, res) {
   }
 }
 
-module.exports = { createVisitorSession, getPublicContext, sendPublicMessage };
+// Thumbs up/down on an answer. Content-free: we record only the opaque message
+// id and the vote — never the question or answer text — and it is not persisted
+// to the platform conversation tables.
+function submitPublicFeedback(req, res) {
+  const { messageId, vote } = req.body || {};
+
+  if (typeof messageId !== "string" || !messageId.trim() || messageId.length > 100) {
+    return res.status(400).json({ success: false, message: "Missing message reference." });
+  }
+  if (vote !== "up" && vote !== "down") {
+    return res.status(400).json({ success: false, message: "Invalid vote." });
+  }
+
+  console.log(
+    JSON.stringify({ event: "custos_public_feedback", mode: PUBLIC_MODE, messageId, vote }),
+  );
+  return res.json({ success: true });
+}
+
+module.exports = { createVisitorSession, getPublicContext, sendPublicMessage, submitPublicFeedback };

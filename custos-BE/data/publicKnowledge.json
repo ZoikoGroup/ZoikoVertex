@@ -9,36 +9,60 @@
       "title": "Welcome to ZoikoVertex",
       "message": "I'm Custos, the ZoikoVertex assistant. I can help you explore the platform, AI agents, governance features, pricing, and demos."
     },
+    "public_mode": {
+      "label": "Public mode · No account required",
+      "note": "Answers use approved public knowledge only."
+    },
+    "greeting": {
+      "title": "How can I help with ZoikoVertex?",
+      "subtitle": "Ask about governed AI workflows, plans, integrations, security, or support."
+    },
+    "safety_note": "Do not share passwords, API keys, or sensitive data.",
+    "specialists": {
+      "title": "Need a specialist?",
+      "subtitle": "Get expert help from our team.",
+      "options": [
+        { "label": "Sales", "route": "/contact-sales" },
+        { "label": "Product Support", "route": "/support" },
+        { "label": "Security & Privacy", "route": "/security" }
+      ]
+    },
     "quick_actions": [
       {
-        "label": "Platform Overview",
+        "label": "Explore ZoikoVertex",
+        "description": "Overview and key benefits",
         "prompt": "What is ZoikoVertex?",
-        "icon": "box"
+        "icon": "book"
       },
       {
-        "label": "AI Agents",
-        "prompt": "What is Agent Studio?",
-        "icon": "users"
+        "label": "Find My Use Case",
+        "description": "Solutions by role or industry",
+        "prompt": "What use cases does ZoikoVertex support?",
+        "icon": "compass"
+      },
+      {
+        "label": "Compare Plans",
+        "description": "Features and options",
+        "prompt": "Compare plans",
+        "icon": "chart"
       },
       {
         "label": "Governance & Security",
+        "description": "Responsible and secure AI",
         "prompt": "What security controls does ZoikoVertex have?",
         "icon": "shield"
       },
       {
-        "label": "Pricing",
-        "prompt": "Compare plans",
-        "icon": "tag"
-      },
-      {
-        "label": "Book a Demo",
-        "prompt": "Book a demo",
-        "icon": "calendar"
-      },
-      {
-        "label": "API & Webhooks",
+        "label": "Integrations & APIs",
+        "description": "Connect your tools",
         "prompt": "API and Webhooks",
         "icon": "link"
+      },
+      {
+        "label": "Get Support",
+        "description": "Help and next steps",
+        "prompt": "How do I get support?",
+        "icon": "headset"
       }
     ],
     "highlights": {
