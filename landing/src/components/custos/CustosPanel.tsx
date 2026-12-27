@@ -4,11 +4,15 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  BookOpen,
   Box,
   CalendarDays,
+  Compass,
   Ellipsis,
   ExternalLink,
   FileText,
+  Headset,
+  Info,
   Link2,
   LogIn,
   Lock,
@@ -19,6 +23,8 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
+  ThumbsDown,
+  ThumbsUp,
   User,
   UserRound,
   Users,
@@ -38,6 +44,7 @@ import {
 import {
   readSession,
   resetCustosSession,
+  sendCustosFeedback,
   sendCustosMessage,
   writeSession,
   type CustosContext,
@@ -60,8 +67,11 @@ type ChatMessage = {
   role: "user" | "assistant";
   text: string;
   links?: CustosLink[];
+  source?: CustosLink | null;
+  actions?: CustosLink[];
   suggestions?: string[];
   highlights?: CustosHighlight[];
+  feedbackId?: string; // backend message id, for Helpful / Not helpful
   isError?: boolean;
 };
 
@@ -71,6 +81,9 @@ const MOBILE_QUERY = "(max-width: 639px)";
 
 const ICONS: Record<string, LucideIcon> = {
   box: Box,
+  book: BookOpen,
+  compass: Compass,
+  headset: Headset,
   users: Users,
   shield: ShieldCheck,
   tag: Tag,
@@ -294,8 +307,6 @@ const iconButton =
   "flex h-9 w-9 items-center justify-center rounded-xl border border-[#E1E7F0] bg-white text-[#0B1B3F] transition-colors hover:bg-[#F1F6FD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]";
 const menuItem =
   "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-[#0B1B3F] hover:bg-[#F1F6FD] focus-visible:bg-[#F1F6FD] focus-visible:outline-none";
-const chipClass =
-  "inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#D6E2F3] bg-white px-3.5 text-[13px] font-medium text-[#0B1B3F] transition-colors hover:border-[#2563EB] hover:bg-[#F1F6FD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]";
 
 type Props = {
   context: CustosContext;
@@ -311,6 +322,7 @@ function CustosPanelInner({ context, open, onClose }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [votes, setVotes] = useState<Record<string, "up" | "down">>({});
   const [isMobile, setIsMobile] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -408,8 +420,11 @@ function CustosPanelInner({ context, open, onClose }: Props) {
             role: "assistant",
             text: reply.answer,
             links: reply.links,
+            source: reply.source,
+            actions: reply.actions,
             suggestions: reply.suggestions,
             highlights: reply.highlights,
+            feedbackId: reply.id,
           },
         ]);
         trackCustos("custos_answer", { intent: reply.intent });
@@ -519,6 +534,17 @@ function CustosPanelInner({ context, open, onClose }: Props) {
   const onToggleMute = useCallback(() => {
     toggleMute();
   }, [toggleMute]);
+
+  // Thumbs up/down on an answer — recorded once per message, best-effort.
+  const onFeedback = useCallback(
+    (feedbackId: string | undefined, vote: "up" | "down") => {
+      if (!feedbackId || votes[feedbackId]) return;
+      setVotes((current) => ({ ...current, [feedbackId]: vote }));
+      void sendCustosFeedback(feedbackId, vote);
+      trackCustos("custos_feedback", { vote });
+    },
+    [votes],
+  );
 
   const onPanelKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -664,21 +690,44 @@ function CustosPanelInner({ context, open, onClose }: Props) {
 
       {/* ── Conversation ── */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
-        <div className="mb-4 flex gap-3.5 rounded-2xl bg-[#F1F6FD] p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E3EDFB] text-[#2563EB]">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-[16px] font-bold text-[#0B1B3F]">{context.welcomeTitle || "Welcome to ZoikoVertex"}</h2>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#4B5563]">{context.welcomeMessage}</p>
-            <p id={noticeId} className="mt-2 text-[11.5px] leading-snug text-[#6B7280]">
-              {context.privacyNotice}{" "}
-              <a href={context.privacyUrl} className={LINK_CLASS}>
-                Privacy Policy
-              </a>
-            </p>
+        {/* Trust badge: public mode (persistent) */}
+        {context.publicMode && (
+          <div className="mb-3 flex items-start gap-2.5 rounded-xl bg-[#EEF2FE] px-3.5 py-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#1E3A8A]">
+                {context.publicMode.label}
+                <Info className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" aria-hidden="true" />
+              </p>
+              {context.publicMode.note && (
+                <p className="mt-0.5 text-[12px] leading-snug text-[#4B5563]">{context.publicMode.note}</p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Greeting (empty state only) */}
+        {messages.length === 0 && (
+          <div className="mb-4 flex gap-3.5 rounded-2xl bg-[#F1F6FD] p-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E3EDFB] text-[#2563EB]">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-bold text-[#0B1B3F]">
+                {context.greeting?.title || context.welcomeTitle || "How can I help with ZoikoVertex?"}
+              </h2>
+              <p className="mt-1 text-[14px] leading-relaxed text-[#4B5563]">
+                {context.greeting?.subtitle || context.welcomeMessage}
+              </p>
+              <p className="mt-2 text-[11.5px] leading-snug text-[#6B7280]">
+                {context.privacyNotice}{" "}
+                <a href={context.privacyUrl} className={LINK_CLASS}>
+                  Privacy Policy
+                </a>
+              </p>
+            </div>
+          </div>
+        )}
 
         <div role="log" aria-live="polite" aria-relevant="additions">
           {messages.map((message) =>
@@ -706,19 +755,74 @@ function CustosPanelInner({ context, open, onClose }: Props) {
                     <AssistantAnswer message={message} />
                   </div>
 
-                  {message.links && message.links.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {message.links.map((link) => (
-                        <a
-                          key={link.url}
-                          href={link.url}
-                          onClick={() => trackCustos("custos_link_click", { destination: linkPathForAnalytics(link.url) })}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#D6E2F3] bg-white px-3 py-1 text-[12px] font-medium text-[#1D4ED8] hover:border-[#2563EB]"
-                        >
-                          {link.label}
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      ))}
+                  {message.source && (
+                    <a
+                      href={message.source.url}
+                      onClick={() =>
+                        trackCustos("custos_link_click", { destination: linkPathForAnalytics(message.source!.url) })
+                      }
+                      className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1D4ED8] hover:text-[#1E40AF]"
+                    >
+                      <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      View source: {message.source.label}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+
+                  {(() => {
+                    const actions =
+                      message.actions && message.actions.length > 0 ? message.actions : message.links || [];
+                    if (actions.length === 0) return null;
+                    return (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {actions.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            onClick={() =>
+                              trackCustos("custos_link_click", { destination: linkPathForAnalytics(link.url) })
+                            }
+                            className="inline-flex items-center gap-1 rounded-full border border-[#D6E2F3] bg-white px-3 py-1 text-[12px] font-medium text-[#1D4ED8] hover:border-[#2563EB]"
+                          >
+                            {link.label}
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {!message.isError && message.feedbackId && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Was this answer helpful?">
+                      <button
+                        type="button"
+                        onClick={() => onFeedback(message.feedbackId, "up")}
+                        disabled={!!votes[message.feedbackId]}
+                        aria-pressed={votes[message.feedbackId] === "up"}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition disabled:cursor-default ${
+                          votes[message.feedbackId] === "up"
+                            ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
+                            : "border-[#E5EAF2] text-[#4B5563] hover:border-[#16A34A] hover:text-[#15803D] disabled:opacity-60"
+                        }`}
+                      >
+                        <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" /> Helpful
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onFeedback(message.feedbackId, "down")}
+                        disabled={!!votes[message.feedbackId]}
+                        aria-pressed={votes[message.feedbackId] === "down"}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition disabled:cursor-default ${
+                          votes[message.feedbackId] === "down"
+                            ? "border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C]"
+                            : "border-[#E5EAF2] text-[#4B5563] hover:border-[#DC2626] hover:text-[#B91C1C] disabled:opacity-60"
+                        }`}
+                      >
+                        <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" /> Not helpful
+                      </button>
+                      {votes[message.feedbackId] && (
+                        <span className="text-[12px] text-[#6B7280]">Thanks for the feedback.</span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -751,17 +855,54 @@ function CustosPanelInner({ context, open, onClose }: Props) {
           </div>
         )}
 
-        {!sending && quickActions.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested topics">
+        {!sending && messages.length === 0 && quickActions.length > 0 && (
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2" role="group" aria-label="Suggested topics">
             {quickActions.map((action) => {
               const Icon = iconFor(action.icon);
               return (
-                <button key={action.label} type="button" onClick={() => send(action.prompt)} className={chipClass}>
-                  <Icon className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
-                  {action.label}
+                <button
+                  key={action.label}
+                  type="button"
+                  onClick={() => send(action.prompt)}
+                  className="flex items-start gap-2.5 rounded-xl border border-[#E5EAF2] bg-white px-3 py-2.5 text-left transition hover:border-[#2563EB] hover:bg-[#F7FAFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2563EB]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF3FB] text-[#2563EB]">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13.5px] font-semibold leading-tight text-[#0B1B3F]">{action.label}</span>
+                    {action.description && (
+                      <span className="mt-0.5 block text-[12px] leading-snug text-[#6B7280]">{action.description}</span>
+                    )}
+                  </span>
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* Human escalation — shown once a conversation is under way */}
+        {context.specialists && context.specialists.options.length > 0 && messages.length > 0 && (
+          <div className="mt-4 rounded-2xl border border-[#E5EAF2] bg-[#F7FAFF] p-3.5">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+              <p className="text-[14px] font-semibold text-[#0B1B3F]">{context.specialists.title}</p>
+            </div>
+            {context.specialists.subtitle && (
+              <p className="mt-0.5 text-[12.5px] text-[#4B5563]">{context.specialists.subtitle}</p>
+            )}
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {context.specialists.options.map((opt) => (
+                <a
+                  key={opt.url}
+                  href={opt.url}
+                  onClick={() => trackCustos("custos_link_click", { destination: linkPathForAnalytics(opt.url) })}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D6E2F3] bg-white px-3 py-1 text-[12px] font-medium text-[#1D4ED8] hover:border-[#2563EB]"
+                >
+                  {opt.label}
+                </a>
+              ))}
+            </div>
           </div>
         )}
 
@@ -859,6 +1000,11 @@ function CustosPanelInner({ context, open, onClose }: Props) {
             </span>
           )}
         </div>
+
+        <p id={noticeId} className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11.5px] text-[#6B7280]">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {context.safetyNote || "Do not share passwords, API keys, or sensitive data."}
+        </p>
       </form>
 
       {/* Consent is scoped to this widget: both render absolutely within the

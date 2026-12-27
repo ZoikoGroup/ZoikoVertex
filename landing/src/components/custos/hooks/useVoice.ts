@@ -112,7 +112,7 @@ const BRAND_CORE =
 // "vertex" follows, so ordinary language ("eco friendly", "I co-operate") is
 // left alone.
 const BRAND_LOOSE =
-  "eco|echo|i\\s+co|e\\s+co|ee\\s+co|zee\\s+co|zy\\s+co|zi\\s+co|oy\\s+co|eye\\s+co|i\\s+ko|zee\\s+ko";
+  "eco|echo|psycho|sycho|psaiko|syko|psych\\s+o|i\\s+co|e\\s+co|ee\\s+co|zee\\s+co|zy\\s+co|zi\\s+co|oy\\s+co|eye\\s+co|i\\s+ko|zee\\s+ko";
 const BRAND_VERTEX_RE = new RegExp(`\\b(?:${BRAND_CORE}|${BRAND_LOOSE})\\s+vertex\\b`, "gi");
 const BRAND_WORD_RE = new RegExp(`\\b(?:${BRAND_CORE})\\b`, "gi");
 function fixBrandTerms(text: string): string {
