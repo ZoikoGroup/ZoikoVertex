@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-  Bricolage_Grotesque,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "./providers";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -11,25 +7,26 @@ import CustosWidget from "@/components/custos/CustosWidget";
 import Script from "next/script";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+// Self-hosted (latin, variable-weight woff2) instead of next/font/google, so
+// builds and dev don't depend on reaching fonts.googleapis.com at compile time.
+const jakarta = localFont({
+  src: [
+    { path: "./fonts/PlusJakartaSans-latin.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/PlusJakartaSans-latin-italic.woff2", weight: "200 800", style: "italic" },
+  ],
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = localFont({
+  src: [{ path: "./fonts/JetBrainsMono-latin.woff2", weight: "400 700", style: "normal" }],
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const bricolage = Bricolage_Grotesque({
+const bricolage = localFont({
+  src: [{ path: "./fonts/BricolageGrotesque-latin.woff2", weight: "200 800", style: "normal" }],
   variable: "--font-bricolage",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 

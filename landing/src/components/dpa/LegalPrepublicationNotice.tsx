@@ -18,26 +18,24 @@ const containerVariants = {
 
 export default function LegalPrepublicationNotice() {
   return (
-    <section className="w-full bg-[#C9A84C40] border-y border-[#C9A84CB2]/20 py-4 px-4 sm:px-8 font-mono">
+    <section
+      role="note"
+      className="w-full bg-[#1c1705] px-4 py-3.5 font-[family-name:var(--font-jetbrains)] sm:px-8 md:px-12 lg:px-20"
+    >
       <motion.div
-        className="max-w-6xl w-full mx-auto flex items-start gap-3.5"
+        className="mx-auto flex w-full max-w-6xl items-start gap-3"
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
       >
-        {/* Warning Icon */}
         <AlertTriangle
-          className="w-4 h-4 shrink-0 mt-0.5"
-          style={{ color: "#C9A84C" }}
+          aria-hidden="true"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#d4a72c]"
         />
 
-        {/* Legal Disclaimer Text */}
-        <p
-          className="text-xs leading-relaxed tracking-[0.3px] font-medium"
-          style={{ color: "#C9A84C" }}
-        >
-          <strong className="font-bold">
+        <p className="min-w-0 text-[11px] leading-[1.7] text-[#a88a2a]">
+          <strong className="font-bold text-[#d4a72c]">
             Pre-publication notice for legal and product review.
           </strong>{" "}
           This DPA page reflects intended contractual positions and must be

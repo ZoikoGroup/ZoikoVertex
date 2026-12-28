@@ -16,12 +16,21 @@ export type CustosLink = { label: string; url: string };
 
 export type CustosHighlight = { icon: string; title: string; description: string };
 
-export type CustosQuickAction = { label: string; prompt: string; icon: string };
+export type CustosQuickAction = { label: string; prompt: string; icon: string; description?: string };
+
+export type CustosPublicMode = { label: string; note?: string };
+
+export type CustosGreeting = { title: string; subtitle?: string };
+
+export type CustosSpecialists = { title: string; subtitle?: string; options: CustosLink[] };
 
 export type CustosReply = {
+  id?: string;
   answer: string;
   suggestions: string[];
   links: CustosLink[];
+  source?: CustosLink | null;
+  actions?: CustosLink[];
   highlights?: CustosHighlight[];
   intent: string;
 };
@@ -30,6 +39,10 @@ export type CustosContext = {
   assistantName: string;
   welcomeTitle?: string;
   welcomeMessage: string;
+  publicMode?: CustosPublicMode | null;
+  greeting?: CustosGreeting | null;
+  safetyNote?: string;
+  specialists?: CustosSpecialists | null;
   // Older backends sent plain strings; current ones send label/prompt/icon.
   quickActions: Array<string | CustosQuickAction>;
   privacyNotice: string;
@@ -116,6 +129,22 @@ export async function sendCustosMessage(message: string, pagePath: string): Prom
       return (await send(await getVisitorToken(true))).message;
     }
     throw error;
+  }
+}
+
+// Record a thumbs up/down on an answer. Best-effort: never block or disrupt the
+// UI if it fails, and never retry aggressively (the visitor may have no token).
+export async function sendCustosFeedback(messageId: string, vote: "up" | "down"): Promise<void> {
+  const token = readSession(TOKEN_KEY);
+  if (!token || !messageId) return;
+  try {
+    await request("/feedback", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messageId, vote }),
+    });
+  } catch {
+    // Feedback is non-critical — swallow errors silently.
   }
 }
 

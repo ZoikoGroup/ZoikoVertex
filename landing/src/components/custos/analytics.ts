@@ -12,6 +12,7 @@ export type CustosEvent =
   | "custos_answer"
   | "custos_link_click"
   | "custos_restart"
+  | "custos_feedback"
   | "custos_error";
 
 export function trackCustos(event: CustosEvent, params: Record<string, string | number> = {}) {

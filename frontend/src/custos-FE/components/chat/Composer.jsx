@@ -1,11 +1,21 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { HiOutlinePaperAirplane } from "react-icons/hi2";
 
-// Inline SVG keeps the mic icon dependency-free (no icon package needed).
+// Inline mic glyph (outline style) — matches the public-site chatbot's mic.
 const MicIcon = ({ className = "h-4 w-4" }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" fill="currentColor" />
-    <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="22" />
   </svg>
 );
 
@@ -22,6 +32,15 @@ export default function Composer({
 }) {
   const textareaRef = useRef(null);
   const isDark = theme === "dark";
+
+  // Grow the textarea when the value changes programmatically too (e.g. live
+  // voice dictation), not only on manual typing.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 80)}px`;
+  }, [input]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -78,18 +97,18 @@ export default function Composer({
         <button
           type="button"
           onClick={onMicToggle}
-          aria-label="Voice input"
+          aria-label={isListening ? "Stop voice input" : "Speak your message"}
           aria-pressed={isListening}
           title={isListening ? "Stop listening" : "Voice input"}
-          className={`voice-mic-button orbit-icon-button mb-0.5 h-8 w-8 flex-shrink-0 rounded-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4db8ff] ${
-            isListening ? "voice-listening text-white" : ""
-          } ${
-            isDark
-              ? "text-[#7ac8f0] hover:bg-[rgba(23,51,124,0.3)]"
-              : "text-[#1a5fa8] hover:bg-[rgba(43,154,217,0.12)]"
+          className={`voice-mic-button mb-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[11px] border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4db8ff] ${
+            isListening
+              ? "voice-listening border-transparent text-white"
+              : isDark
+                ? "border-[rgba(43,154,217,0.35)] bg-[rgba(10,22,40,0.55)] text-[#7ac8f0] hover:bg-[rgba(23,51,124,0.45)]"
+                : "border-[rgba(43,154,217,0.3)] bg-white text-[#1f6feb] hover:bg-[rgba(43,154,217,0.08)]"
           }`}
         >
-          <MicIcon className="h-4 w-4" />
+          <MicIcon className="h-[17px] w-[17px]" />
         </button>
 
         <button
@@ -108,8 +127,8 @@ export default function Composer({
         <p
           role="status"
           aria-live="polite"
-          className={`mt-1.5 truncate text-center text-[0.68rem] font-medium tracking-wide ${
-            isDark ? "text-[#7ac8f0]" : "text-[#1a5fa8]"
+          className={`mt-2 truncate px-1 text-[12px] font-medium ${
+            isDark ? "text-[#8ccdff]" : "text-[#1D4ED8]"
           }`}
         >
           {voiceStatus}
