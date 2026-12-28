@@ -2314,6 +2314,16 @@ function PublishPageInner() {
                   setSelectedUrls([]);
                   setMediaMeta(null);
                 }}
+                onPickFromVault={(urls) => {
+                  // Pick in place — navigating to /library would drop the returned-post
+                  // context and unsaved edits, and the original media would come back.
+                  setMedia(null);
+                  setMediaMeta(null);
+                  setMediaUrls(urls);
+                  setSelectedUrls(urls);
+                  setMediaPreview(urls[0] || null);
+                  setCarouselIndex(0);
+                }}
               />
             )}
           </div>
