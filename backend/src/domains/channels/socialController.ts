@@ -328,26 +328,34 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
     if (flowType === 'page') {
       logger.info('[Social] LinkedIn page flow — fetching admin organizations');
 
-      // Query every approved role (no role filter) — Content admins and other
-      // page roles are excluded by role=ADMINISTRATOR, then keep the roles that can post.
+      // LinkedIn rejects some query shapes for some tokens, so try several and MERGE
+      // whatever succeeds: all approved roles (includes Content admins) on REST and v2,
+      // plus the classic Super-admin query that has always worked. Fail only if all fail.
       const POSTING_ROLES = new Set(['ADMINISTRATOR', 'CONTENT_ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER']);
-      let elements: any[] = [];
+      const restHeaders = { Authorization: `Bearer ${accessToken}`, 'LinkedIn-Version': LI_VERSION, 'X-Restli-Protocol-Version': '2.0.0' };
+      const v2Headers   = { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' };
+      const queries: Array<[string, Record<string, string>]> = [
+        ['https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50', v2Headers],
+        ['https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED&count=50', restHeaders],
+        ['https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&state=APPROVED&count=50', v2Headers],
+        ['https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&state=APPROVED&count=50', restHeaders],
+      ];
+      const elements: any[] = [];
+      let anyOk = false;
       let aclError: string | null = null;
-      for (const [url, headers] of [
-        ['https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
-          { Authorization: `Bearer ${accessToken}`, 'LinkedIn-Version': LI_VERSION, 'X-Restli-Protocol-Version': '2.0.0' }],
-        ['https://api.linkedin.com/v2/organizationAcls?q=roleAssignee&state=APPROVED&count=100',
-          { Authorization: `Bearer ${accessToken}`, 'X-Restli-Protocol-Version': '2.0.0' }],
-      ] as const) {
-        const r = await fetch(url, { headers: headers as Record<string, string> });
-        const d = await r.json().catch(() => ({})) as any;
-        logger.info({ status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role) }, '[Social] organizationAcls response');
-        if (!r.ok) { aclError = d.message || `LinkedIn returned ${r.status}`; continue; }
-        elements = (d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role));
-        aclError = null;
-        break;
+      for (const [url, headers] of queries) {
+        try {
+          const r = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+          const d = await r.json().catch(() => ({})) as any;
+          logger.info({ url: url.replace(/^https:\/\/api\.linkedin\.com/, ''), status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role), message: r.ok ? undefined : d.message }, '[Social] organizationAcls response');
+          if (!r.ok) { aclError = d.message || `LinkedIn returned ${r.status}`; continue; }
+          anyOk = true;
+          elements.push(...(d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role)));
+        } catch (e) {
+          aclError = e instanceof Error ? e.message : String(e);
+        }
       }
-      if (aclError) {
+      if (!anyOk) {
         return liFail(`Could not read your LinkedIn page roles: ${aclError}. Reconnect and approve all requested permissions.`);
       }
 
@@ -357,7 +365,8 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
           const org = el.organization || el.organizationalTarget || '';
           return org.match(/\d+$/)?.[0];
         })
-        .filter(Boolean);
+        .filter(Boolean)
+        .filter((id: string, i: number, arr: string[]) => arr.indexOf(id) === i);
 
       let pages: { id: string; name: string; urn: string }[] = [];
 
