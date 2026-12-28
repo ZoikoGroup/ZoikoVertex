@@ -344,16 +344,21 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
       let anyOk = false;
       let aclError: string | null = null;
       let lastStatus = 0;
+      // Hard cap: the browser is waiting on this redirect, so never hold it > ~30s.
+      const deadline = Date.now() + 30_000;
       // A freshly issued LinkedIn token can be rejected with 401 "Could not authenticate"
       // for a few seconds until it propagates — retry the whole round with backoff.
       for (let attempt = 0; attempt < 4 && !anyOk; attempt++) {
         if (attempt > 0) {
           if (lastStatus !== 401) break; // only token-propagation errors are worth retrying
+          if (Date.now() + attempt * 2000 > deadline) break;
           await new Promise((r) => setTimeout(r, attempt * 2000));
         }
         for (const [url, headers] of queries) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 1000) { aclError = aclError || 'LinkedIn did not respond in time'; break; }
           try {
-            const r = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+            const r = await fetch(url, { headers, signal: AbortSignal.timeout(Math.min(8_000, remaining)) });
             const d = await r.json().catch(() => ({})) as any;
             logger.info({ attempt, url: url.replace(/^https:\/\/api\.linkedin\.com/, ''), status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role), message: r.ok ? undefined : d.message }, '[Social] organizationAcls response');
             if (!r.ok) { lastStatus = r.status; aclError = `${d.message || 'LinkedIn error'} (HTTP ${r.status})`; continue; }
