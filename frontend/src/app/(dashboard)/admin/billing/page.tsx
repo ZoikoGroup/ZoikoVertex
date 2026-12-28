@@ -400,16 +400,8 @@ export default function BillingPage() {
       }
 
       if (errMsg) {
-        // Dev mode: Stripe not configured
-        if (errMsg.includes("not configured") || errMsg.includes("STRIPE_SECRET_KEY")) {
-          await api.post("/api/v1/billing/deposit/simulate", { amount: fees.net_credits });
-          showToast(`Credits added (dev mode) — $${fees.net_credits} queued as Processing`, "success");
-          setShowTopUpModal(false); resetDeposit();
-          const walletRes = await api.get('/api/v1/billing/wallet');
-          if (walletRes.success) { setWallet(walletRes.data?.wallet || wallet); setTransactions(walletRes.data?.transactions || []); }
-        } else {
-          setDepositError(errMsg);
-        }
+        // Credits are only ever added after a real Stripe payment — no simulated fallback.
+        setDepositError(errMsg);
         return;
       }
 
@@ -589,7 +581,7 @@ export default function BillingPage() {
     }
   };
 
-  // ZV-COM-BILL-001 §6.2 — 14-day no-card Growth trial, no auto-convert.
+  // 14-day card-backed Growth trial — charged automatically after 14 days unless cancelled.
   const handleStartTrial = async () => {
     setTrialStarting(true);
     setSubscribeError(null);
@@ -597,8 +589,12 @@ export default function BillingPage() {
       const r = await api.post('/api/v1/billing/trial/start', {});
       if (r.success) {
         setActivePlanId('growth');
-        showToast(r.data?.message || 'Trial started — no card required. You will not be charged automatically.', 'success');
+        showToast(r.data?.message || 'Trial started. Your card will be charged after 14 days unless you cancel.', 'success');
         await refreshRole();
+      } else if ((r as { card_required?: boolean; data?: { card_required?: boolean } }).card_required || r.data?.card_required) {
+        // No card on file — send the user to Stripe to add one, then they start the trial.
+        showToast('Add a card to start your free trial. You will not be charged today.', 'success');
+        await handleAddCard();
       } else {
         setSubscribeError(r.error || 'Could not start the trial. Please try again.');
       }
@@ -994,6 +990,11 @@ export default function BillingPage() {
                       {trialStarting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                       Start 14-day Growth Trial
                     </button>
+                  )}
+                  {activePlan.id === 'starter' && (
+                    <p className="text-[10px] text-foreground-muted md:text-right leading-snug">
+                      Card required. Free for 14 days, then $299/month — cancel anytime before the trial ends and you will not be charged.
+                    </p>
                   )}
                   <button
                     onClick={() => setShowUpgradeModal(true)}

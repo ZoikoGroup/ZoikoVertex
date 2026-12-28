@@ -45,7 +45,7 @@ export function requireBillingExecution(action: BillingAction) {
           .single(),
         supabaseAdmin
           .from('wallets')
-          .select('last_payment_failed_at')
+          .select('last_payment_failed_at, stripe_subscription_id')
           .eq('workspace_id', workspaceId)
           .maybeSingle(),
       ]);

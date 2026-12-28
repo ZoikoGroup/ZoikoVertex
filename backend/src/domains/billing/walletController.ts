@@ -304,6 +304,16 @@ export const syncDepositSession = async (req: AuthRequest, res: Response, _next:
     const meta      = session.metadata || {};
     const walletId  = meta.wallet_id;
     if (!walletId) return res.status(400).json({ error: 'Session missing wallet metadata' });
+    // IDOR guard — the session must belong to the caller's workspace AND wallet.
+    const { data: ownWallet } = await supabaseAdmin
+      .from('wallets').select('id').eq('workspace_id', workspaceId).maybeSingle();
+    if (session.mode !== 'payment' || meta.workspace_id !== workspaceId || ownWallet?.id !== walletId) {
+      return res.status(403).json({ error: 'This payment session does not belong to your workspace' });
+    }
+    if (!depositAmountMatches(session, meta)) {
+      logger.error({ sessionId: session.id, amount_total: session.amount_total }, '[Wallet] Deposit amount mismatch — not credited');
+      return res.status(400).json({ error: 'Payment amount does not match the credit request' });
+    }
 
     // Idempotency — skip if already recorded
     const { data: existing } = await supabaseAdmin
@@ -378,6 +388,13 @@ export const syncDepositSession = async (req: AuthRequest, res: Response, _next:
   }
 };
 
+/** Credits granted must equal what Stripe actually charged (within 1 cent). */
+function depositAmountMatches(session: any, meta: Record<string, string>): boolean {
+  const gross = parseFloat(meta.net_credits || '0') + parseFloat(meta.stripe_fee || '0') + parseFloat(meta.tax_amount || '0');
+  const paidCents = Number(session.amount_total ?? -1);
+  return gross > 0 && paidCents >= 0 && Math.abs(Math.round(gross * 100) - paidCents) <= 1;
+}
+
 // —— POST /api/v1/billing/webhook — Stripe webhook ————————————
 // Must use raw body (registered before express.json() in server.ts)
 
@@ -430,6 +447,17 @@ export const stripeWebhook = async (req: Request, res: Response) => {
 
     if (!walletId || session.payment_status !== 'paid') {
       return res.json({ received: true });
+    }
+    if (!depositAmountMatches(session, meta)) {
+      logger.error({ sessionId: session.id, amount_total: session.amount_total }, '[Wallet] Webhook deposit amount mismatch — not credited');
+      return res.json({ received: true });
+    }
+    {
+      const { data: w } = await supabaseAdmin.from('wallets').select('workspace_id').eq('id', walletId).maybeSingle();
+      if (!w || w.workspace_id !== meta.workspace_id) {
+        logger.error({ sessionId: session.id, walletId }, '[Wallet] Webhook wallet/workspace mismatch — not credited');
+        return res.json({ received: true });
+      }
     }
 
     try {
@@ -511,9 +539,10 @@ export const stripeWebhook = async (req: Request, res: Response) => {
     if (customerId && subscriptionId) {
       try {
         const { data: wallet } = await supabaseAdmin
-          .from('wallets').select('id, workspace_id').eq('stripe_customer_id', customerId).single();
-        if (wallet) {
-          const sub = await stripeClient.subscriptions.retrieve(subscriptionId) as any;
+          .from('wallets').select('id, workspace_id, stripe_subscription_id').eq('stripe_customer_id', customerId).single();
+        const sub = wallet ? await stripeClient.subscriptions.retrieve(subscriptionId) as any : null;
+        // Ignore invoices for subscriptions that are not (or no longer) the workspace's plan.
+        if (wallet && sub && sub.status === 'active' && (!wallet.stripe_subscription_id || wallet.stripe_subscription_id === subscriptionId)) {
           const renewalDate = new Date(sub.current_period_end * 1000).toISOString();
           await supabaseAdmin.from('wallets').update({
             stripe_subscription_id: subscriptionId,
@@ -529,6 +558,7 @@ export const stripeWebhook = async (req: Request, res: Response) => {
             subscription_status: 'ACTIVE',
             billing_classification: 'COMMERCIAL',
             commercial_effective_at: new Date().toISOString(),
+            trial_ends_at: null, // trial converted to paid
             updated_at: new Date().toISOString(),
           }).eq('id', wallet.workspace_id);
           logger.info({ customerId, subscriptionId, renewalDate }, '[Billing] Subscription renewed');
@@ -588,8 +618,10 @@ export const stripeWebhook = async (req: Request, res: Response) => {
     if (customerId) {
       try {
         const { data: wallet } = await supabaseAdmin
-          .from('wallets').select('id, workspace_id').eq('stripe_customer_id', customerId).single();
-        if (wallet) {
+          .from('wallets').select('id, workspace_id, stripe_subscription_id').eq('stripe_customer_id', customerId).single();
+        // Only the workspace's CURRENT subscription ending downgrades it. A replaced
+        // (plan change) or never-paid (declined upgrade) subscription must not.
+        if (wallet && wallet.stripe_subscription_id === sub.id) {
           await supabaseAdmin.from('wallets').update({
             stripe_subscription_id: null,
             plan_renewal_date: null,
@@ -623,7 +655,10 @@ export const stripeWebhook = async (req: Request, res: Response) => {
 // Allows testing the deposit flow without real Stripe in development.
 
 export const simulateDeposit = async (req: AuthRequest, res: Response, _next: NextFunction) => {
-  if (env.NODE_ENV === 'production') return res.status(404).json({ error: 'Not found' });
+  // Fake money: only in an explicit local dev setup, never on a deployed server.
+  if (env.NODE_ENV !== 'development' || process.env.ALLOW_SIMULATED_DEPOSITS !== 'true') {
+    return res.status(404).json({ error: 'Not found' });
+  }
 
   const workspaceId = req.user?.workspace_id;
   const userId      = req.user?.id;
@@ -933,14 +968,11 @@ export const createSetupCheckout = async (req: AuthRequest, res: Response, _next
   try {
     const frontendUrl = env.FRONTEND_URL || 'http://localhost:3000';
 
-    // Try to get/create Stripe customer — fall back to customerless session if it fails
-    let customerId: string | undefined;
-    try {
-      const ctx = await ensureStripeCustomer(workspaceId);
-      customerId = ctx?.stripeCustomerId;
-    } catch (custErr: unknown) {
-      logger.warn({ err: custErr instanceof Error ? custErr.message : custErr }, '[Billing] ensureStripeCustomer failed — creating session without customer');
-    }
+    // Always bind the session to THIS workspace's Stripe customer — a customerless
+    // session could later be linked to any workspace (card-linking IDOR).
+    const ctx = await ensureStripeCustomer(workspaceId);
+    const customerId = ctx?.stripeCustomerId;
+    if (!customerId) return res.status(503).json({ error: 'Payment processing not configured' });
 
     const sessionParams: Record<string, unknown> = {
       mode:                 'setup',
@@ -948,8 +980,10 @@ export const createSetupCheckout = async (req: AuthRequest, res: Response, _next
       // {CHECKOUT_SESSION_ID} is replaced by Stripe with the actual session ID
       success_url: `${frontendUrl}/admin/billing?card=added&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${frontendUrl}/admin/billing?card=cancelled`,
+      customer:    customerId,
+      metadata:    { workspace_id: workspaceId },
+      setup_intent_data: { metadata: { workspace_id: workspaceId } },
     };
-    if (customerId) sessionParams.customer = customerId;
 
     const session = await stripeClient.checkout.sessions.create(sessionParams as any);
     return res.json({ success: true, data: { url: session.url } });
@@ -991,6 +1025,9 @@ export const syncCardSession = async (req: AuthRequest, res: Response, _next: Ne
       : session.customer?.id;
 
     if (!stripeCustomerId) return res.status(400).json({ error: 'No customer found in session' });
+    if (session.mode !== 'setup' || session.metadata?.workspace_id !== workspaceId) {
+      return res.status(403).json({ error: 'This card session does not belong to your workspace' });
+    }
 
     // Get or create wallet and save customer ID
     let { data: wallet } = await supabaseAdmin
@@ -1011,6 +1048,8 @@ export const syncCardSession = async (req: AuthRequest, res: Response, _next: Ne
         .from('wallets')
         .update({ stripe_customer_id: stripeCustomerId })
         .eq('id', wallet.id);
+    } else if (wallet.stripe_customer_id !== stripeCustomerId) {
+      return res.status(403).json({ error: 'This card session does not belong to your workspace' });
     }
 
     // Set the new card as default if no default yet
@@ -1140,6 +1179,11 @@ export const setDefaultPaymentMethod = async (req: AuthRequest, res: Response, _
 
     if (!wallet?.stripe_customer_id) return res.status(404).json({ error: 'No payment account found' });
 
+    const pm = await stripeClient.paymentMethods.retrieve(pmId);
+    if (pm.customer !== wallet.stripe_customer_id) {
+      return res.status(403).json({ error: 'Payment method does not belong to this workspace' });
+    }
+
     await stripeClient.customers.update(wallet.stripe_customer_id, {
       invoice_settings: { default_payment_method: pmId },
     });
@@ -1205,12 +1249,9 @@ export const createSubscription = async (req: AuthRequest, res: Response, _next:
     if (!pmId) {
       return res.status(400).json({ error: 'No payment card selected. Add a card first.' });
     }
-
-    // Cancel existing subscription if any
-    if (wallet.stripe_subscription_id) {
-      try {
-        await stripeClient.subscriptions.cancel(wallet.stripe_subscription_id);
-      } catch { /* subscription may already be cancelled */ }
+    const pmObj = await stripeClient.paymentMethods.retrieve(pmId).catch(() => null);
+    if (!pmObj || pmObj.customer !== wallet.stripe_customer_id) {
+      return res.status(403).json({ error: 'Payment method does not belong to this workspace' });
     }
 
     const subscription = await stripeClient.subscriptions.create({
@@ -1219,6 +1260,29 @@ export const createSubscription = async (req: AuthRequest, res: Response, _next:
       default_payment_method: pmId,
       expand:                 ['latest_invoice.payment_intent'],
     }) as any;
+
+    // Grant the plan ONLY when Stripe actually collected the first payment.
+    // incomplete = card declined or 3-D Secure needed → no upgrade, no dangling subscription.
+    const invoicePaid = subscription.latest_invoice?.status === 'paid'
+      || subscription.latest_invoice?.payment_intent?.status === 'succeeded';
+    if (subscription.status !== 'active' || !invoicePaid) {
+      try { await stripeClient.subscriptions.cancel(subscription.id); } catch { /* already gone */ }
+      const piStatus = subscription.latest_invoice?.payment_intent?.status;
+      logger.warn({ workspaceId, plan, status: subscription.status, piStatus }, '[Billing] Subscription payment not completed — plan not granted');
+      return res.status(402).json({
+        success: false,
+        error: piStatus === 'requires_action'
+          ? 'Your bank requires extra verification for this card. Please use a different card or add the card again with verification.'
+          : 'Payment was declined. Your plan was not changed — please try another card.',
+      });
+    }
+
+    // Only now that the new subscription is paid, cancel the previous one (plan change).
+    if (wallet.stripe_subscription_id && wallet.stripe_subscription_id !== subscription.id) {
+      try {
+        await stripeClient.subscriptions.cancel(wallet.stripe_subscription_id);
+      } catch { /* subscription may already be cancelled */ }
+    }
 
     const renewalDate = new Date(subscription.current_period_end * 1000).toISOString();
 
@@ -1334,10 +1398,12 @@ export const cancelSubscription = async (req: AuthRequest, res: Response, _next:
       return res.status(400).json({ error: 'No active subscription found' });
     }
 
-    // Cancel at period end — plan stays active until renewal date
+    // Cancel at period end — plan stays active until renewal date.
+    // During a trial the period end IS the trial end, so the card is never charged.
     const subscription = await stripeClient.subscriptions.update(wallet.stripe_subscription_id, {
       cancel_at_period_end: true,
     }) as any;
+    const inTrial = subscription.status === 'trialing';
 
     const renewalDate = new Date(subscription.current_period_end * 1000).toISOString();
 
@@ -1356,7 +1422,13 @@ export const cancelSubscription = async (req: AuthRequest, res: Response, _next:
 
     return res.json({
       success: true,
-      data: { cancels_at: renewalDate, message: 'Subscription will cancel at end of billing period' },
+      data: {
+        cancels_at: renewalDate,
+        in_trial: inTrial,
+        message: inTrial
+          ? 'Trial cancelled — you will not be charged. Growth features stay available until the trial ends.'
+          : 'Subscription will cancel at end of billing period',
+      },
     });
   } catch (err: unknown) {
     logger.error({ err: err instanceof Error ? err.message : err }, '[Billing] cancelSubscription failed');
@@ -1541,8 +1613,50 @@ export const startTrial = async (req: AuthRequest, res: Response, _next: NextFun
       });
     }
 
+    // Card-backed trial: Stripe runs a 14-day trial on the Growth subscription and
+    // charges the saved card automatically on day 15 unless the user cancels first.
+    const stripeClient = getStripe();
+    const priceId = env.STRIPE_PRICE_GROWTH;
+    if (!stripeClient || !priceId) {
+      return res.status(503).json({ success: false, error: 'Payments are not configured. Please contact support.' });
+    }
+    const { data: wallet } = await supabaseAdmin
+      .from('wallets')
+      .select('id, stripe_customer_id, default_payment_method_id')
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
+    const requestedPm = (req.body as { payment_method_id?: string })?.payment_method_id;
+    const pmId = requestedPm || wallet?.default_payment_method_id;
+    const cardRequired = () => res.status(402).json({
+      success: false,
+      card_required: true,
+      error: 'Add a card to start your 14-day free trial. You will not be charged today — the Growth plan ($299/month) starts automatically after 14 days unless you cancel.',
+    });
+    if (!wallet?.stripe_customer_id || !pmId) return cardRequired();
+    const pm = await stripeClient.paymentMethods.retrieve(pmId).catch(() => null);
+    if (!pm || pm.customer !== wallet.stripe_customer_id) return cardRequired();
+
+    const subscription = await stripeClient.subscriptions.create({
+      customer: wallet.stripe_customer_id,
+      items: [{ price: priceId }],
+      default_payment_method: pmId,
+      trial_period_days: 14,
+      trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+      metadata: { workspace_id: workspaceId, purpose: 'growth_trial' },
+    }) as any;
+    if (subscription.status !== 'trialing') {
+      try { await stripeClient.subscriptions.cancel(subscription.id); } catch { /* ignore */ }
+      return res.status(402).json({ success: false, error: 'Could not start the trial with this card. Please try another card.' });
+    }
+
     const startsAt = new Date();
-    const endsAt = new Date(startsAt.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    const endsAt = new Date(subscription.trial_end * 1000).toISOString();
+
+    await supabaseAdmin.from('wallets').update({
+      stripe_subscription_id: subscription.id,
+      plan_renewal_date: endsAt,
+      updated_at: startsAt.toISOString(),
+    }).eq('id', wallet.id);
 
     await supabaseAdmin.from('workspaces').update({
       plan_type: 'GROWTH',
@@ -1560,13 +1674,15 @@ export const startTrial = async (req: AuthRequest, res: Response, _next: NextFun
       }).eq('id', workspace.org_id);
     }
 
-    logger.info({ workspaceId, endsAt }, '[Billing] 14-day Growth trial started');
+    logger.info({ workspaceId, endsAt, subscriptionId: subscription.id }, '[Billing] 14-day Growth trial started (auto-renews)');
+    const endLabel = new Date(endsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     return res.json({
       success: true,
       data: {
         trial_active: true,
         trial_ends_at: endsAt,
-        message: '14-day Vertex Growth trial started. No card required — you will not be charged automatically.',
+        auto_renews: true,
+        message: `14-day Growth trial started. Your card will be charged $299/month from ${endLabel} unless you cancel before then.`,
       },
     });
   } catch (err) {
@@ -1592,7 +1708,7 @@ export const getBillingStatus = async (req: AuthRequest, res: Response, _next: N
         .single(),
       supabaseAdmin
         .from('wallets')
-        .select('last_payment_failed_at, payment_failure_count')
+        .select('last_payment_failed_at, payment_failure_count, stripe_subscription_id')
         .eq('workspace_id', workspaceId)
         .maybeSingle(),
     ]);

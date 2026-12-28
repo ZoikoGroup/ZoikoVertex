@@ -12,12 +12,13 @@ import { LI_VERSION } from './linkedinApi';
 import { createAuditEvent } from '../../services/auditTrail.service';
 import { checkWorkspaceCapacity } from '../../shared/commercialState';
 
-// ── OAuth CSRF nonce + PKCE store (5-min TTL) ────────────────────────────────
+// ── OAuth CSRF nonce + PKCE store (15-min TTL) ────────────────────────────────
 // Redis-backed with an in-memory fallback. MUST be shared across instances and
 // survive restarts: the OAuth callback lands unauthenticated (often on a
 // different instance than the init call), so a per-process Map loses the nonce
 // in production and every connect fails with "Invalid/expired session".
-const NONCE_TTL_SECONDS = 5 * 60;
+// 15 min: LinkedIn/Meta login + 2-step verification regularly takes longer than 5.
+const NONCE_TTL_SECONDS = 15 * 60;
 const oauthNonces = new Map<string, { wsId: string; expiresAt: number; codeVerifier?: string }>();
 
 async function storeNonce(nonce: string, wsId: string, codeVerifier?: string): Promise<void> {
