@@ -122,16 +122,32 @@ export default function LinkedInCommunityPage() {
 
   const [error, setError]             = useState<string | null>(null);
 
-  // Load LinkedIn page accounts
-  useEffect(() => {
-    api.get("/api/v1/accounts").then((res) => {
-      const liPages = (res.data || []).filter(
+  // Load LinkedIn page accounts. Until this finishes we must NOT show the
+  // "no pages connected" state — that flashed for connected users on slow loads.
+  const [accountsLoading, setAccountsLoading] = useState(true);
+  const [accountsError, setAccountsError]     = useState<string | null>(null);
+  const loadAccounts = useCallback(async () => {
+    setAccountsLoading(true);
+    setAccountsError(null);
+    try {
+      const res = await api.get("/api/v1/accounts");
+      if (res?.success === false) {
+        setAccountsError(res.error || "Could not load your LinkedIn pages.");
+        return;
+      }
+      const list = Array.isArray(res?.data) ? res.data : (res?.data?.accounts ?? []);
+      const liPages = list.filter(
         (a: any) => a.platform === "linkedin" && (a.account_handle || "").startsWith("urn:li:organization:")
       );
       setAccounts(liPages);
-      if (liPages.length > 0) setSelectedId(liPages[0].id);
-    }).catch(() => setError("Failed to load LinkedIn accounts"));
+      setSelectedId((cur) => (liPages.some((a: LIAccount) => a.id === cur) ? cur : liPages[0]?.id ?? ""));
+    } catch {
+      setAccountsError("Could not load your LinkedIn pages.");
+    } finally {
+      setAccountsLoading(false);
+    }
   }, []);
+  useEffect(() => { loadAccounts(); }, [loadAccounts]);
 
   const loadFeed = useCallback(async () => {
     if (!selectedId) return;
@@ -226,6 +242,23 @@ export default function LinkedInCommunityPage() {
       setDeletingUrn(null);
     }
   };
+
+  if (accountsLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh] text-foreground-muted text-sm gap-2">
+        <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        Loading LinkedIn pages…
+      </div>
+    );
+  }
+  if (accountsError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-center">
+        <p className="text-sm text-error-text">{accountsError}</p>
+        <button onClick={loadAccounts} className="px-4 py-2 rounded-lg bg-[#0077B5] text-white text-sm font-medium">Retry</button>
+      </div>
+    );
+  }
 
   // ── Empty / No accounts state ──────────────────────────────────────────────
   if (accounts.length === 0) {

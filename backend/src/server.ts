@@ -442,6 +442,9 @@ app.use(cors({
   credentials: true,
   optionsSuccessStatus: 204,
 }));
+// Stripe signs the RAW body — this must run before express.json(), otherwise the body is
+// already parsed and every webhook fails signature verification.
+app.use('/api/v1/billing/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
@@ -1263,10 +1266,9 @@ app.get('/api/v1/operations/evidence', authenticate, listEvidenceBundles);
 app.get('/api/v1/monitoring/usage',         authenticate, scopeGuard('read:analytics', '*'), getResourceUsage);
 app.get('/api/v1/monitoring/quota',         authenticate, scopeGuard('read:analytics', '*'), getTokenQuota);
 app.get('/api/v1/monitoring/storage-quota', authenticate, scopeGuard('read:analytics', '*'), getStorageQuota);
-app.post('/api/v1/monitoring/storage-addon', authenticate, purchaseStorageAddon);
+app.post('/api/v1/monitoring/storage-addon', authenticate, billingGuard, purchaseStorageAddon);
 
 // Billing & Wallet
-app.use('/api/v1/billing/webhook', express.raw({ type: 'application/json' }));
 app.post('/api/v1/billing/webhook', stripeWebhook);
 app.post('/api/v1/billing/trial/start',      authenticate, billingGuard, startTrial);
 app.get('/api/v1/billing/status',            authenticate, billingGuard, getBillingStatus);

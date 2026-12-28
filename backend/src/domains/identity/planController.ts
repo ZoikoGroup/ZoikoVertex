@@ -18,10 +18,38 @@ export const changePlan = async (req: AuthRequest, res: Response, next: NextFunc
 
     const plan = (plan_type as string).toUpperCase();
 
+    // Paid plans are granted ONLY by a confirmed Stripe payment (/billing/subscribe)
+    // or by a superadmin. Workspace owners may only move down to a free tier.
+    if (req.user?.role !== 'SUPERADMIN') {
+      if (!['FREE', 'STARTER'].includes(plan)) {
+        return res.status(402).json({
+          success: false,
+          error: 'Paid plans require payment. Use Upgrade to complete checkout.',
+          payment_required: true,
+        });
+      }
+      const { data: cur } = await supabaseAdmin
+        .from('workspaces').select('billing_classification, subscription_status').eq('id', workspaceId).single();
+      if (cur?.billing_classification === 'COMMERCIAL' && ['ACTIVE', 'PAST_DUE'].includes(cur.subscription_status as string)) {
+        return res.status(409).json({
+          success: false,
+          error: 'You have an active paid subscription. Cancel it first — you keep paid features until the period ends.',
+        });
+      }
+    }
+    const isFreeTier = ['FREE', 'STARTER'].includes(plan);
+
     // Update workspaces.plan_type (read by auth middleware for every request)
     const { error: wsErr } = await supabaseAdmin
       .from('workspaces')
-      .update({ plan_type: plan, updated_at: new Date().toISOString() })
+      .update({
+        plan_type: plan,
+        // Moving to a free tier ends any evaluation trial (trial_starts_at is kept so it cannot be reused).
+        ...(isFreeTier && req.user?.role !== 'SUPERADMIN'
+          ? { billing_classification: 'FREE_STARTER', subscription_status: 'FREE_ACTIVE', trial_ends_at: null }
+          : {}),
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', workspaceId);
 
     if (wsErr) throw wsErr;

@@ -120,7 +120,12 @@ export interface ResolvedBillingStateInput {
 
 export interface WalletStateInput {
   last_payment_failed_at?: string | null;
+  stripe_subscription_id?: string | null;
 }
+
+// A card-backed trial converts via the Stripe webhook seconds after it ends.
+// Wait this long before lazily downgrading, so a renewing customer is never dropped.
+export const TRIAL_CONVERSION_GRACE_MS = 48 * 60 * 60 * 1000;
 
 // Resolve the *effective* billing state for a workspace.
 //  - Expired trials resolve to Starter/free without deleting data (§6.5).
@@ -138,7 +143,10 @@ export async function resolveBillingState(
   let trialEndsAt = workspace.trial_ends_at ?? null;
 
   // Expired trial → settle to Starter (free), keep data, lock over-limit capacity.
-  if (status === 'TRIAL_GROWTH' && workspace.trial_ends_at && new Date(workspace.trial_ends_at) <= now) {
+  const trialEnd = workspace.trial_ends_at ? new Date(workspace.trial_ends_at).getTime() : null;
+  const awaitingStripe = !!wallet?.stripe_subscription_id && trialEnd !== null && now.getTime() < trialEnd + TRIAL_CONVERSION_GRACE_MS;
+  const trialLike = status === 'TRIAL_GROWTH' || (status === 'CANCEL_AT_PERIOD_END' && trialEnd !== null);
+  if (trialLike && trialEnd !== null && trialEnd <= now.getTime() && !awaitingStripe) {
     status = 'FREE_ACTIVE';
     plan = 'STARTER';
     classification = 'FREE_STARTER';
@@ -168,7 +176,7 @@ export async function resolveBillingState(
   // Needs settlement when an expired trial still has TRIAL_GROWTH persisted,
   // or when the dunning state should be persisted as the authoritative status.
   const needsSettlement =
-    (workspace.subscription_status ?? '') === 'TRIAL_GROWTH' && status !== 'TRIAL_GROWTH' ||
+    ['TRIAL_GROWTH', 'CANCEL_AT_PERIOD_END'].includes(workspace.subscription_status ?? '') && status === 'FREE_ACTIVE' ||
     (isPaidActive && !!dunning.status && dunning.status !== workspace.subscription_status);
 
   return { state, needsSettlement };
