@@ -1,14 +1,17 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FolderOpen, X } from 'lucide-react';
 import Image from 'next/image';
+import MediaVaultPicker from '@/components/MediaVaultPicker';
 
 interface MediaUploaderProps {
   mediaPreview: string | null;
   mediaType?: string;
   onUpload?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onClear: () => void;
+  /** When provided, the Media Vault opens in a picker on this page (keeps the composer state). */
+  onPickFromVault?: (urls: string[], title?: string) => void;
 }
 
 const VIDEO_EXT = /\.(mp4|mov|webm|avi|mkv|m4v|ogv)(\?.*)?$/i;
@@ -17,8 +20,10 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
   mediaPreview,
   mediaType,
   onClear,
+  onPickFromVault,
 }) => {
   const router = useRouter();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const isVideo =
     mediaType?.startsWith('video') ||
@@ -31,7 +36,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
       {!mediaPreview ? (
         <button
           type="button"
-          onClick={() => router.push('/library')}
+          onClick={() => (onPickFromVault ? setPickerOpen(true) : router.push('/library'))}
           className="w-full h-48 border-2 border-dashed border-border hover:border-info-border hover:bg-info-bg rounded-xl flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <FolderOpen className="w-7 h-7 text-foreground-muted" />
@@ -53,6 +58,14 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
+      )}
+      {pickerOpen && onPickFromVault && (
+        <MediaVaultPicker
+          typeFilter="all"
+          onSelect={(url) => { onPickFromVault([url]); setPickerOpen(false); }}
+          onSelectPack={(urls, title) => { onPickFromVault(urls, title); setPickerOpen(false); }}
+          onClose={() => setPickerOpen(false)}
+        />
       )}
     </div>
   );
