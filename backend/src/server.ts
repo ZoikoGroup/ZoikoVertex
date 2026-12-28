@@ -255,6 +255,7 @@ import { getSystemTelemetry, getMissionLogs } from './domains/monitoring/telemet
 import { performGlobalSearch } from './domains/admin/globalSearchController';
 import { getIntegrationHealth } from './domains/monitoring/integrationHealthController';
 import { enterpriseSignup } from './domains/identity/enterpriseSignupController';
+import { requestPasswordReset } from './domains/identity/passwordResetController';
 import {
   submitDemoRequest, submitContactSales, submitAuditRequest,
   submitDemoLibraryRequest, submitResourceRequest, submitPrivacyRequest,
@@ -489,6 +490,7 @@ const authRateLimit = (req: express.Request, res: express.Response, next: expres
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 app.post('/api/v1/auth/signup-enterprise', authRateLimit, enterpriseSignup);
+app.post('/api/v1/auth/password-reset', authRateLimit, requestPasswordReset);
 app.post('/api/v1/auth/otp/send', authRateLimit, sendOtpCode);
 app.post('/api/v1/auth/otp/verify', authRateLimit, verifyOtpCode);
 app.post('/api/v1/auth/otp/resend', authRateLimit, resendOtpCode);

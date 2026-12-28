@@ -337,29 +337,25 @@ h6 {
   animation: shimmer 1.6s ease-in-out infinite;
 }
 
-/* ─── Calendar Picker Indicator (native date input icon) ─────────────────── */
-/* WebKit/Blink (Chrome, Safari, Edge) */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0);
+/* ─── Calendar Picker Indicator (native date/time input icon) ─────────────── */
+/* The icon colour follows color-scheme: html.dark sets color-scheme: dark, so the
+   browser already draws a light icon. Do NOT invert it as well — that turned it
+   dark-on-dark and made it invisible in Night mode. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: none;
   opacity: 0.7;
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
-
-/* Dark mode: make icon light */
-.dark input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-}
-
-/* Firefox */
-input[type="date"]::-moz-calendar-picker-indicator {
-  filter: invert(0);
-  opacity: 0.7;
-  cursor: pointer;
-}
-.dark input[type="date"]::-moz-calendar-picker-indicator {
-  filter: invert(1);
+html.dark input[type="date"],
+html.dark input[type="datetime-local"],
+html.dark input[type="time"] {
+  color-scheme: dark;
 }

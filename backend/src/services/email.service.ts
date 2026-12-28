@@ -388,3 +388,26 @@ export async function sendOrgDeletedNotification(orgName: string, ownerEmail: st
     ].join('\n'),
   });
 }
+
+// ─── Password reset link (sent by us — the auth server's own link points at a 404) ─────────
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+  const bodyHtml = `
+    <h1 style="margin:0 0 16px 0;font-size:20px;color:#18181b;">Reset your password</h1>
+    <p style="margin:0 0 16px 0;">We received a request to reset the password for your ZoikoVertex account.</p>
+    <div style="text-align:center;margin:24px 0;">
+      <a href="${escapeHtml(resetUrl)}" style="display:inline-block;background:#1d5fe0;color:#ffffff;text-decoration:none;font-weight:600;border-radius:10px;padding:14px 28px;">Set a new password</a>
+    </div>
+    <p style="margin:0 0 12px 0;">This link expires in 1 hour and can be used only once.</p>
+    <p style="margin:0;color:#71717a;font-size:13px;">If you did not request a password reset, you can safely ignore this email — your password will not change.</p>`;
+  await sendEmail({
+    to,
+    stream: 'security',
+    subject: 'Reset your ZoikoVertex password',
+    preheader: 'Use this link to set a new password.',
+    bodyHtml,
+    text: `Reset your ZoikoVertex password:\n${resetUrl}\n\nThis link expires in 1 hour and can be used only once. If you did not request this, ignore this email.`,
+    templateId: 'ZV-AUTH-RESET-001',
+    templateVersion: '1.0',
+    deliveryBasis: 'Account holder — password reset request',
+  });
+}

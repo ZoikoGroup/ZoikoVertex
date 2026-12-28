@@ -9,6 +9,7 @@ import {
 import AuthLayout from "@/components/auth/AuthLayout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { isOAuthProviderEnabled } from "@/lib/oauthProviders";
 import { supabase } from "@/lib/supabase";
 // Note: supabaseAdmin is only available on the backend, for frontend we'll use a different approach
 // We'll call a backend endpoint to resend verification emails
@@ -132,9 +133,10 @@ export default function SignupPage() {
   }, [resendTimer]);
 
   /* OAuth */
-  const handleOAuth = async (provider: "google" | "azure") => {
-    setLoading(true);
+  const handleOAuth = async (provider: "google") => {
     setError("");
+    if (!(await isOAuthProviderEnabled(provider))) { setError("Sign up with Google is coming soon. Please use your email for now."); return; }
+    setLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -325,7 +327,7 @@ export default function SignupPage() {
             </div>
 
             {/* OAuth */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <button type="button" onClick={() => handleOAuth("google")} disabled={loading}
                 className="flex items-center justify-center gap-2 rounded-xl border border-[#1E2F55] bg-[#0C1422] px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-[#111D2E] hover:text-white disabled:opacity-60">
                 <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -335,16 +337,6 @@ export default function SignupPage() {
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                 </svg>
                 Google
-              </button>
-              <button type="button" onClick={() => handleOAuth("azure")} disabled={loading}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#1E2F55] bg-[#0C1422] px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-[#111D2E] hover:text-white disabled:opacity-60">
-                <svg className="h-4 w-4" viewBox="0 0 21 21">
-                  <path fill="#f25022" d="M1 1h9v9H1z"/>
-                  <path fill="#00a4ef" d="M11 1h9v9h-9z"/>
-                  <path fill="#ffb900" d="M1 11h9v9H1z"/>
-                  <path fill="#7cbb00" d="M11 11h9v9h-9z"/>
-                </svg>
-                Microsoft
               </button>
             </div>
 
