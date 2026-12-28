@@ -343,16 +343,25 @@ export const handleLinkedInCallback = async (req: Request, res: Response, next: 
       const elements: any[] = [];
       let anyOk = false;
       let aclError: string | null = null;
-      for (const [url, headers] of queries) {
-        try {
-          const r = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
-          const d = await r.json().catch(() => ({})) as any;
-          logger.info({ url: url.replace(/^https:\/\/api\.linkedin\.com/, ''), status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role), message: r.ok ? undefined : d.message }, '[Social] organizationAcls response');
-          if (!r.ok) { aclError = d.message || `LinkedIn returned ${r.status}`; continue; }
-          anyOk = true;
-          elements.push(...(d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role)));
-        } catch (e) {
-          aclError = e instanceof Error ? e.message : String(e);
+      let lastStatus = 0;
+      // A freshly issued LinkedIn token can be rejected with 401 "Could not authenticate"
+      // for a few seconds until it propagates — retry the whole round with backoff.
+      for (let attempt = 0; attempt < 4 && !anyOk; attempt++) {
+        if (attempt > 0) {
+          if (lastStatus !== 401) break; // only token-propagation errors are worth retrying
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+        }
+        for (const [url, headers] of queries) {
+          try {
+            const r = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+            const d = await r.json().catch(() => ({})) as any;
+            logger.info({ attempt, url: url.replace(/^https:\/\/api\.linkedin\.com/, ''), status: r.status, count: (d.elements || []).length, roles: (d.elements || []).map((e: any) => e.role), message: r.ok ? undefined : d.message }, '[Social] organizationAcls response');
+            if (!r.ok) { lastStatus = r.status; aclError = `${d.message || 'LinkedIn error'} (HTTP ${r.status})`; continue; }
+            anyOk = true;
+            elements.push(...(d.elements || []).filter((e: any) => !e.role || POSTING_ROLES.has(e.role)));
+          } catch (e) {
+            aclError = e instanceof Error ? e.message : String(e);
+          }
         }
       }
       if (!anyOk) {
