@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Lock, ArrowLeft, Loader2, Eye, EyeOff, CheckCircle2, LayoutDashboard } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import Link from "next/link";
@@ -20,13 +20,32 @@ export default function UpdatePasswordPage() {
   const [success, setSuccess] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
 
+  const [linkError, setLinkError] = useState("");
+  const verifyStarted = useRef(false); // the token is single-use; never verify it twice
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setSessionReady(true);
     });
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setSessionReady(true);
-    });
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    if (tokenHash) {
+      if (verifyStarted.current) return () => subscription.unsubscribe();
+      verifyStarted.current = true;
+      // Link emailed by our backend: exchange the one-time token for a recovery session.
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ error }) => {
+        if (error) setLinkError("This reset link is invalid or has expired. Please request a new one.");
+        else {
+          window.history.replaceState(null, "", window.location.pathname);
+          setSessionReady(true);
+        }
+      });
+    } else {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) setSessionReady(true);
+        else setTimeout(() => setLinkError("This reset link is invalid or has expired. Please request a new one."), 6000);
+      });
+    }
     return () => subscription.unsubscribe();
   }, []);
 
@@ -69,6 +88,11 @@ export default function UpdatePasswordPage() {
             >
               <LayoutDashboard className="h-4 w-4" /> Go to sign in
             </Link>
+          </div>
+        ) : linkError && !sessionReady ? (
+          <div className="flex flex-col items-center gap-4 py-12 text-center">
+            <p className="text-sm text-red-400">{linkError}</p>
+            <Link href="/reset-password" className="text-sm font-medium text-[#20E7F2] hover:underline">Request a new link</Link>
           </div>
         ) : !sessionReady ? (
           <div className="flex flex-col items-center gap-4 py-12 text-center">

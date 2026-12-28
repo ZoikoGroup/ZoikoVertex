@@ -135,7 +135,7 @@ export default function SignupPage() {
   }, [resendTimer]);
 
   /* OAuth */
-  const handleOAuth = async (provider: "google" | "azure") => {
+  const handleOAuth = async (provider: "google") => {
     setLoading(true);
     setError("");
     const { error } = await supabase.auth.signInWithOAuth({

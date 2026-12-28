@@ -74,7 +74,7 @@ function LoginForm() {
     }
   };
 
-  const handleOAuth = async (provider: "google" | "azure") => {
+  const handleOAuth = async (provider: "google") => {
     if (!isSupabaseReady) { setError("Authentication is not configured. Check environment variables."); return; }
     try {
       setLoading(true);

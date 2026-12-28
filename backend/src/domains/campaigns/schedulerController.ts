@@ -335,7 +335,14 @@ export const schedulePost = async (req: AuthRequest, res: Response, next: NextFu
     if (!creatorId) return res.status(401).json({ error: 'Unauthorized' });
 
     // Identify user's workspace
-    const { data: member } = await supabaseAdmin.from('workspace_members').select('workspace_id').eq('user_id', creatorId).single();
+    // Use the workspace resolved by auth. The old lookup used .single() on workspace_members,
+    // which errors for anyone in more than one workspace and silently refused to schedule.
+    let workspaceId = req.user?.workspace_id as string | undefined;
+    if (!workspaceId) {
+      const { data: rows } = await supabaseAdmin.from('workspace_members').select('workspace_id').eq('user_id', creatorId).limit(1);
+      workspaceId = rows?.[0]?.workspace_id;
+    }
+    const member = { workspace_id: workspaceId };
     if (!member?.workspace_id) return res.status(403).json({ error: 'Workspace context missing' });
 
     await logToDatabase('info', 'Scheduler', `Scheduling new post for ${platform}`, { platform, scheduledTime, workspaceId: member.workspace_id });

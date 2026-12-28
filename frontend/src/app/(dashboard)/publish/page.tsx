@@ -1749,8 +1749,14 @@ function PublishPageInner() {
         )
       );
 
-      const succeeded = results.filter(r => r.status === 'fulfilled').length;
-      const failed = results.filter(r => r.status === 'rejected').length;
+      // api.post never throws — a refused request comes back fulfilled with success:false,
+      // so count by the response body, not by promise state.
+      const okResult = (r: PromiseSettledResult<any>) => r.status === 'fulfilled' && r.value?.success !== false && !r.value?.error;
+      const succeeded = results.filter(okResult).length;
+      const failed = results.length - succeeded;
+      const firstError = results
+        .map(r => (r.status === 'fulfilled' ? (r.value?.data?.message || r.value?.message || r.value?.error) : r.reason?.message))
+        .find((m, i) => !okResult(results[i]) && m);
 
       if (succeeded > 0) {
         setMessage({
@@ -1762,7 +1768,7 @@ function PublishPageInner() {
         clearComposer();
         fetchScheduledPosts();
       } else {
-        setMessage({ type: 'error', text: 'Failed to schedule posts. Please try again.' });
+        setMessage({ type: 'error', text: typeof firstError === 'string' && firstError !== 'conflict' ? `Could not schedule: ${firstError}` : 'Failed to schedule posts. Please try again.' });
       }
     } catch {
       setMessage({ type: 'error', text: 'Failed to schedule post. Please try again.' });

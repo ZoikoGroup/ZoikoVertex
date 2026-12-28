@@ -6,7 +6,6 @@ import SplitAuthLayout, {
   CardTitle, ErrorBox, inputCls, labelCls, primaryCls, secondaryCls,
 } from "@/components/auth/SplitAuthLayout";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
@@ -19,10 +18,14 @@ export default function ResetPasswordPage() {
     setLoading(true);
     setError("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/update-password`,
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "";
+      const res = await fetch(`${backendUrl}/api/v1/auth/password-reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
       });
-      if (resetError) throw resetError;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Could not send reset link. Please try again.");
       setSuccess(true);
     } catch (err: any) {
       setError(err.message || "An error occurred");
