@@ -28,7 +28,7 @@ function sendLiError(res: Response, e: LiError, what: string) {
   return res.status(status).json({
     success: false,
     error: e.permission_denied
-      ? `LinkedIn denied access while loading ${what}. Reconnect the LinkedIn Page and grant all requested permissions.`
+      ? `LinkedIn denied access while loading ${what} (${e.message}). Reconnect the LinkedIn Page and grant all requested permissions.`
       : e.status === 429
         ? `LinkedIn rate limit reached while loading ${what}. Please try again later.`
         : `Could not load ${what} from LinkedIn. ${e.message}`,
