@@ -13,30 +13,28 @@ import {
   Globe,
   Cookie,
   FileText,
-  Cpu,
   Shield,
   ChevronRight,
-  AlertTriangle,
 } from "lucide-react";
 
 const TOC = [
-  { id: "scope", title: "Scope of This Privacy Policy" },
-  { id: "information-collect", title: "Information We Collect" },
-  { id: "customer-content", title: "Customer Content & Platform Data" },
-  { id: "ai-workflow", title: "AI-Assisted Workflow Data" },
-  { id: "how-we-use", title: "How We Use Information" },
-  { id: "legal-bases", title: "Legal Bases and Business Purposes" },
-  { id: "cookies", title: "Cookies & Similar Technologies" },
-  { id: "how-we-share", title: "How We Share Information" },
-  { id: "international", title: "International Data Transfers" },
-  { id: "retention", title: "Data Retention" },
-  { id: "security", title: "Security of Personal Information" },
-  { id: "your-rights", title: "Your Privacy Rights" },
-  { id: "ccpa", title: "California & U.S. State Privacy" },
-  { id: "children", title: "Children's Privacy" },
-  { id: "enterprise-dpa", title: "Enterprise Customers & DPA" },
-  { id: "changes", title: "Changes to This Privacy Policy" },
-  { id: "contact", title: "Contact for Data Privacy" },
+  { id: "scope", title: "Scope and who we are" },
+  { id: "information-collect", title: "Personal information we collect" },
+  { id: "customer-content", title: "Customer content and administrator access" },
+  { id: "ai-workflow", title: "AI-assisted workflow data and automated execution" },
+  { id: "how-we-use", title: "How we use personal information" },
+  { id: "legal-bases", title: "Legal bases for processing (EEA and UK)" },
+  { id: "cookies", title: "Cookies and similar technologies" },
+  { id: "how-we-share", title: "When we disclose personal information" },
+  { id: "international", title: "International processing and data transfers" },
+  { id: "retention", title: "How long we retain information" },
+  { id: "security", title: "How we protect information" },
+  { id: "your-rights", title: "Your privacy rights and choices" },
+  { id: "ccpa", title: "California and other U.S. state privacy rights" },
+  { id: "children", title: "Children’s privacy" },
+  { id: "enterprise-dpa", title: "Enterprise customers and DPA" },
+  { id: "changes", title: "Changes to this Privacy Policy" },
+  { id: "contact", title: "Contact us" },
 ];
 
 const GLANCE = [
@@ -44,37 +42,37 @@ const GLANCE = [
     icon: Database,
     label: "WHAT WE COLLECT",
     iconBg: "bg-blue-100 text-blue-600",
-    text: "Account details, usage data, customer content, support messages, cookie data, billing information, and integration data needed to operate the service.",
+    text: "Contact and account details, device and usage information, support inquiries, subscription records, and information you submit. Customer workspaces may also contain campaigns, creative assets, AI prompts and outputs, integration data, and audit records.",
   },
   {
     icon: Settings,
     label: "HOW WE USE IT",
     iconBg: "bg-green-100 text-green-600",
-    text: "To provide and improve ZoikoVertex, manage accounts, support governed marketing workflows, communicate with you, and comply with legal obligations.",
+    text: "We use information to operate and secure ZoikoVertex, manage accounts and billing, support governed marketing workflows, provide assistance, maintain evidence records, and meet legal obligations. Optional analytics and marketing uses are subject to applicable choices.",
   },
   {
     icon: Users,
     label: "CUSTOMER CONTROL",
     iconBg: "bg-orange-100 text-orange-600",
-    text: "Enterprise administrators control many workspace settings — roles, permissions, approvals, collaborators, and audit visibility within their organization.",
+    text: "Your organization controls its workspace content and may configure users, roles, permissions, approvals, integrations, and available retention settings. Authorized administrators can access relevant workspace records under their organization’s policies.",
   },
   {
     icon: Bot,
     label: "AI-ASSISTED WORKFLOWS",
     iconBg: "bg-purple-100 text-purple-600",
-    text: "ZoikoVertex supports AI-assisted marketing workflows. The policy explains what inputs are processed, whether prompts are stored, and how third-party AI providers are used.",
+    text: "When enabled, AI features process the prompts, assets, campaign instructions, and business context needed for the requested task. Actions and approvals may be recorded for governance. Provider, training, and retention terms are explained in the policy and applicable DPA.",
   },
   {
     icon: ShieldCheck,
     label: "YOUR PRIVACY RIGHTS",
     iconBg: "bg-amber-100 text-amber-600",
-    text: "Depending on where you are, you may have rights to access, correct, delete, or restrict your personal information. We will explain how to exercise those rights.",
+    text: "Depending on the law that applies, you may ask to access, correct, delete, or receive personal information, or object to or limit certain uses. Contact our privacy team; if your data is controlled by a customer, we will help identify the appropriate request route.",
   },
   {
     icon: FileKey,
     label: "ENTERPRISE CUSTOMERS",
     iconBg: "bg-emerald-100 text-emerald-600",
-    text: "Processing of enterprise customer data is governed by the customer agreement and Data Processing Addendum — separate from this general Privacy Policy.",
+    text: "ZoikoVertex generally acts as a processor or service provider for personal information supplied by business customers. Customer instructions, security commitments, subprocessors, transfers, and deletion obligations are addressed through the agreement and DPA.",
   },
 ];
 
@@ -196,104 +194,25 @@ function DataTable({
   );
 }
 
-function BulletList({ items }: { items: string[] }) {
+const PRIVACY_EMAIL = "privacy@zoikovertex.com";
+const PRIVACY_REQUEST_HREF = `mailto:${PRIVACY_EMAIL}?subject=Privacy%20Rights%20Request`;
+const LINK_CLASS =
+  "font-medium text-[#0b7480] underline underline-offset-2 break-words";
+
+function PrivacyEmail() {
   return (
-    <ul className="space-y-2.5 mt-3">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-3">
-          <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#20E7F2] shrink-0" />
-          <span className="min-w-0 text-[14px] text-gray-700 leading-relaxed">
-            {item}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <a href={`mailto:${PRIVACY_EMAIL}`} className={LINK_CLASS}>
+      {PRIVACY_EMAIL}
+    </a>
   );
 }
 
-function CalloutBox({
-  lead,
-  text,
-  variant = "teal",
-}: {
-  lead: string;
-  text: string;
-  variant?: "teal" | "amber";
-}) {
-  const s = {
-    teal: "border-[#20E7F2] bg-sky-50/60",
-    amber: "border-amber-400 bg-amber-50/60",
-  };
+/* Shows the canonical public URL while navigating within the site */
+function PageLink({ href }: { href: string }) {
   return (
-    <div
-      className={`mt-5 border-l-4 ${s[variant]} px-4 sm:px-5 py-4 rounded-r-xl`}
-    >
-      <p className="text-[13.5px] text-gray-800 leading-relaxed">
-        <span className="font-bold">{lead}</span> {text}
-      </p>
-    </div>
-  );
-}
-
-function IndigoCallout({
-  lead,
-  text,
-  extra,
-}: {
-  lead: string;
-  text: string;
-  extra?: React.ReactNode;
-}) {
-  return (
-    <div className="mt-5 border-l-4 border-indigo-400 bg-indigo-50/60 px-4 sm:px-5 py-4 rounded-r-xl">
-      <p className="text-[13.5px] text-gray-800 leading-relaxed">
-        <span className="font-bold">{lead}</span> {text}
-      </p>
-      {extra}
-    </div>
-  );
-}
-
-function InfoBox({ lead, text }: { lead: string; text: string }) {
-  return (
-    <div className="mt-5 flex gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 sm:px-5 py-4">
-      <span className="text-amber-500 text-base shrink-0 mt-0.5">ⓘ</span>
-      <p className="min-w-0 text-[13.5px] text-gray-800 leading-relaxed">
-        <span className="font-bold">{lead}</span> {text}
-      </p>
-    </div>
-  );
-}
-
-function WarningBox({ lead, text }: { lead: string; text: string }) {
-  return (
-    <div className="mt-5 flex gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 sm:px-5 py-4">
-      <span className="text-amber-500 text-lg shrink-0 mt-0.5">⊙</span>
-      <p className="min-w-0 text-[13.5px] text-gray-800 leading-relaxed">
-        <span className="font-bold">{lead}</span> {text}
-      </p>
-    </div>
-  );
-}
-
-function CookieBadge({
-  label,
-  variant,
-}: {
-  label: string;
-  variant: "required" | "manageable" | "consent";
-}) {
-  const styles = {
-    required: "bg-red-50 text-red-600 border-red-200",
-    manageable: "bg-green-50 text-green-600 border-green-200",
-    consent: "bg-amber-50 text-amber-600 border-amber-200",
-  };
-  return (
-    <span
-      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${styles[variant]}`}
-    >
-      {label}
-    </span>
+    <Link href={href} className={LINK_CLASS}>
+      https://www.zoikovertex.com{href}
+    </Link>
   );
 }
 
@@ -311,35 +230,35 @@ function Body({ children }: { children: React.ReactNode }) {
 const FAQ_ITEMS = [
   {
     q: "What personal information does ZoikoVertex collect?",
-    a: "We collect account information (name, email, job title, company), workspace and profile data, usage and activity data, customer content (drafts, approvals, audit logs), communications, billing details, integration data, and cookie/tracking data. See Section 2 for the full category table.",
+    a: "Depending on how you use ZoikoVertex, we collect account and contact details, workspace and campaign content, integration data, technical and security data, transaction and support records, and website and candidate information. See Section 2 for the full category table.",
   },
   {
     q: "How does ZoikoVertex use personal information?",
-    a: "Primarily to provide, operate, and improve the platform; manage user accounts and workspaces; authenticate users; enable marketing workflow features; provide support; process billing; analyze performance; detect security incidents; and comply with legal obligations.",
+    a: "To provide, administer, protect, troubleshoot, and improve ZoikoVertex; manage accounts, permissions, subscriptions, and payments; carry out customer-authorized workflows and integrations; provide support; prevent fraud and security incidents; and meet legal obligations. See Section 5.",
   },
   {
     q: "Does ZoikoVertex use AI with customer content?",
-    a: "ZoikoVertex supports AI-assisted marketing workflows. The specific inputs processed, storage practices, third-party AI providers, and admin controls are documented in Section 4. Details are subject to product confirmation before final publication.",
+    a: "When you or your organization enable AI-assisted features, relevant instructions, prompts, uploaded assets, context, and generated outputs may be processed to provide the requested function. Approved third-party AI model providers may be used for particular features. See Section 4, including our policy on model training.",
   },
   {
     q: "Does ZoikoVertex sell or share personal information?",
-    a: "ZoikoVertex does not sell personal information for monetary consideration. Whether sharing with advertising and analytics vendors constitutes 'selling' or 'sharing' under U.S. state law is subject to legal review. See Sections 8 and 13.",
+    a: "We do not exchange personal information for money as a standalone data-broker activity. Certain marketing or advertising disclosures may nonetheless be considered a “sale,” “sharing,” or targeted advertising under particular U.S. state laws. See Sections 8 and 13 for your rights and opt-out choices.",
   },
   {
     q: "Can users manage cookies?",
-    a: "Yes. Non-essential cookies — including analytics and marketing cookies — can be managed via the Cookie Preferences centre. Strictly necessary cookies cannot be disabled as they are required for platform operation.",
+    a: "Yes. You can review or change your preferences for Analytics, Personalization, Marketing, and Integrations on the Cookie Preferences page. Strictly Necessary cookies support essential service operations. See Section 7.",
   },
   {
     q: "How long does ZoikoVertex retain personal information?",
-    a: "Retention periods vary by data type: active account data is kept during the subscription and a reasonable period after closure; billing records are held for 7 years; audit logs for at least 12 months; support records typically 3 years. See Section 10.",
+    a: "Retention varies by data type, contract, and legal requirements. Baselines include the account or subscription term for active account records, generally at least 12 months for governance records, typically up to 3 years for support correspondence, and generally 7 years for billing records. See Section 10.",
   },
   {
     q: "Can users request access, deletion, or correction?",
-    a: "Yes. Depending on your location you may have rights to access, correct, delete, port, restrict, or object to processing of your personal information. Submit requests to privacy@zoikogroup.com. We respond within 30 days (45 days where permitted).",
+    a: `Yes. Depending on your location and the law that applies, you may have rights to access, correct, delete, or receive your personal information, or to restrict or object to processing. Submit requests to ${PRIVACY_EMAIL}. We respond within the period required by applicable law. See Section 12.`,
   },
   {
     q: "How does the Privacy Policy relate to the Data Processing Addendum?",
-    a: "This Privacy Policy covers ZoikoVertex's own processing of personal data. The DPA covers ZoikoVertex's processing of personal data on behalf of enterprise customers inside their workspaces. Both documents apply in enterprise relationships.",
+    a: "This Privacy Policy describes how we handle personal information, including for our own website, sales, account administration, security, and billing. Where Zoiko Tech processes personal information in a customer’s workspace on that customer’s behalf, the customer agreement and DPA apply. See Section 15.",
   },
 ];
 
@@ -432,15 +351,28 @@ export default function PrivacyPage() {
 
           <p className="mt-3 max-w-[560px] text-[13.5px] font-light leading-[1.75] text-white/40 sm:text-[14px]">
             How ZoikoVertex collects, uses, shares, and protects personal
-            information — and your choices.
+            information — and the choices available to you.
           </p>
 
           <dl className="mt-8 flex flex-col gap-3 border-y border-white/[0.07] py-3 font-[family-name:var(--font-jetbrains)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-0">
             {[
-              { label: "Effective", value: "[Date — TBC by legal]" },
-              { label: "Updated", value: "[Date — TBC by legal]" },
-              { label: "Entity", value: "Zoiko Tech Inc. · Zoiko Group" },
-              { label: "Contact", value: "[privacy@zoikovertex.com]" },
+              { label: "Effective", value: "December 29, 2026" },
+              { label: "Last updated", value: "December 29, 2026" },
+              {
+                label: "Entity",
+                value: "Zoiko Tech Inc. (a Zoiko Group company)",
+              },
+              {
+                label: "Privacy contact",
+                value: (
+                  <a
+                    href={`mailto:${PRIVACY_EMAIL}`}
+                    className="hover:text-white hover:underline"
+                  >
+                    {PRIVACY_EMAIL}
+                  </a>
+                ),
+              },
             ].map((m) => (
               <div
                 key={m.label}
@@ -457,13 +389,13 @@ export default function PrivacyPage() {
           </dl>
 
           <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            <button
-              type="button"
+            <a
+              href={PRIVACY_REQUEST_HREF}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20E7F2] px-6 py-2.5 text-[13px] font-bold text-[#06090F] transition-colors hover:bg-[#1CD0DA]"
             >
               <FileText className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
               Submit a Privacy Request
-            </button>
+            </a>
             <Link
               href="/cookie-preferences"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 px-6 py-2.5 text-[13px] font-medium text-white/55 transition-colors hover:bg-[#142036]"
@@ -474,24 +406,20 @@ export default function PrivacyPage() {
           </div>
         </div>
 
-        {/* Pre-publication notice */}
-        <div role="note" className="bg-[#1c1705]">
-          <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3.5 sm:px-6 lg:px-12">
-            <AlertTriangle
+        {/* Public trust statement */}
+        <div role="note" className="bg-[#0b1a26]">
+          <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-4 sm:px-6 lg:px-12">
+            <ShieldCheck
               aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#d4a72c]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#20E7F2]"
             />
-            <p className="min-w-0 text-[11px] leading-[1.7] text-[#a88a2a] font-[family-name:var(--font-jetbrains)]">
-              <strong className="font-bold text-[#d4a72c]">
-                Pre-publication notice for legal and product review.
+            <p className="min-w-0 text-[13px] leading-[1.7] text-white/70">
+              <strong className="font-bold text-[#20E7F2]">
+                Privacy, with clarity.
               </strong>{" "}
-              This Privacy Policy must reflect actual implemented data
-              practices. Legal counsel and product owners must confirm the legal
-              entity, data flows, cookie inventory, AI model providers,
-              subprocessors, retention schedules, international transfer terms,
-              and U.S. state privacy disclosures before publication. Placeholder
-              fields are marked in brackets. Do not publish until all launch
-              blockers are resolved.
+              Your privacy matters. This policy explains what personal
+              information we process, why we use it, when it may be shared, and
+              how you can exercise your privacy rights.
             </p>
           </div>
         </div>
@@ -598,34 +526,37 @@ export default function PrivacyPage() {
             <SectionLabel num={1} />
             <SectionHeading
               id="scope"
-              title="Scope of This Privacy Policy"
+              title="Scope of this Privacy Policy and who we are"
               badge={{ label: "All users", variant: "gray" }}
             />
             <Body>
-              This Privacy Policy applies to personal information collected in
-              connection with the ZoikoVertex website, platform, sales and
-              marketing activities, support interactions, integrations, and
-              related services operated by Zoiko Tech Inc. as part of Zoiko
-              Group.
+              ZoikoVertex is a governed, AI-assisted marketing operations
+              platform operated by Zoiko Tech Inc. (“Zoiko Tech,” “ZoikoVertex,”
+              “we,” “us,” or “our”), a Zoiko Group company. This Privacy Policy
+              applies to personal information we process when you visit our
+              website, request a demonstration, communicate with our sales or
+              support teams, create or use a ZoikoVertex account, interact with
+              an integration, or participate in our business and recruiting
+              activities.
             </Body>
-            <p className="mt-4 text-[13.5px] font-semibold text-gray-800">
-              This policy applies to:
-            </p>
-            <BulletList
-              items={[
-                "Website visitors and people who interact with ZoikoVertex.com",
-                "Prospective customers, demo requesters, and event contacts",
-                "Customer account users — Creators, Reviewers, Validators, Approvers, Publishers, Auditors, and Administrators",
-                "External collaborators and agency users within a customer workspace",
-                "Support contacts, business partners, and integration contacts",
-                "Job applicants, where no separate applicant privacy notice exists",
-              ]}
-            />
-            <CalloutBox
-              variant="amber"
-              lead="This policy does not replace:"
-              text="the customer agreement, Data Processing Addendum, enterprise order form, or subprocessor notice. Enterprise processing is governed separately — see Section 15."
-            />
+            <Body>
+              Zoiko Tech Inc. is headquartered at 1401 21st Street, Suite R,
+              Sacramento, CA 95811, United States. The Zoiko Group European
+              headquarters is at 167–169 Great Portland Street, 5th Floor,
+              London W1W 5PF, United Kingdom. The London office is not
+              identified in this policy as an appointed representative in the
+              European Union.
+            </Body>
+            <Body>
+              We generally determine the purposes and means of processing for
+              our own website, sales, account administration, security, billing,
+              and corporate activities. Where an organization controls content
+              and personal information in its ZoikoVertex workspace, the
+              organization generally acts as controller or business, and Zoiko
+              Tech acts as processor or service provider under the applicable
+              customer agreement and Data Processing Addendum (DPA). Specific
+              roles depend on the activity and contract.
+            </Body>
 
             <Divider />
 
@@ -633,84 +564,53 @@ export default function PrivacyPage() {
             <SectionLabel num={2} />
             <SectionHeading
               id="information-collect"
-              title="Information We Collect"
+              title="Personal information we collect"
               badge={{ label: "Data categories", variant: "blue" }}
             />
             <Body>
-              We collect the information described below depending on how you
-              interact with the website or platform. We aim to collect only what
-              is reasonably necessary for the purposes described in this Privacy
-              Policy.
+              Depending on how you use ZoikoVertex, we collect information from
+              you, the organization that invites you, your device or browser,
+              and customer-authorized integrations. We do not collect every
+              category from every person.
             </Body>
             <DataTable
-              headers={["CATEGORY", "EXAMPLES", "SOURCE", "PRIMARY PURPOSE"]}
+              headers={["CATEGORY", "EXAMPLES AND SOURCE"]}
               rows={[
                 [
-                  "Account Information",
-                  "Name, email, business role, company, workspace, login credentials",
-                  "User / Admin",
-                  "Account creation, access, authentication",
+                  "Accounts and contact",
+                  "Name, work email, company, job title, user role, account credentials or authentication records, support and demo contact details; from you or your organization.",
                 ],
                 [
-                  "Business Contact",
-                  "Name, title, company, email, phone, inquiry details",
-                  "Forms, sales",
-                  "Demos, sales, customer communication",
+                  "Workspace and campaigns",
+                  "Posts, drafts, creative assets, brand guidance, campaign plans, comments, approvals, publishing instructions, metrics, AI prompts and outputs; from authorized users.",
                 ],
                 [
-                  "Platform Usage Data",
-                  "Logins, actions, workflow events, feature usage, audit events",
-                  "Platform activity",
-                  "Service operation, security, auditability",
+                  "Integrations",
+                  "Social channel identifiers, connection scope and permission records, publishing references, external object IDs, authorization and sync metadata; through authorized connections.",
                 ],
                 [
-                  "Customer Content",
-                  "Drafts, campaigns, brand assets, approval comments, workflow records",
-                  "Customer users",
-                  "Marketing workflow functionality",
+                  "Technical and security",
+                  "IP address, browser/device, session data, approximate location inferred from IP, event timestamps, access logs, diagnostic and security events; collected through service operation.",
                 ],
                 [
-                  "Technical Data",
-                  "IP address, browser, device, OS, timestamps, diagnostic logs",
-                  "Device / systems",
-                  "Security, diagnostics, fraud prevention",
+                  "Transactions and support",
+                  "Plan, billing contact, invoices and payment status; support tickets, correspondence, diagnostic attachments and customer communications.",
                 ],
                 [
-                  "Cookie & Analytics Data",
-                  "Cookie IDs, site interactions, referral pages, session data",
-                  "Website tools",
-                  "Preferences, analytics, measurement",
-                ],
-                [
-                  "Support Communications",
-                  "Messages, attachments, issue descriptions, contact history",
-                  "User contact",
-                  "Support and issue resolution",
-                ],
-                [
-                  "Billing & Commercial Data",
-                  "Plan, subscription details, invoice references, payment status",
-                  "Customer / processor",
-                  "Billing administration",
-                ],
-                [
-                  "Integration Data",
-                  "Connected platform IDs, permissions, workflow metadata",
-                  "Customer integrations",
-                  "Platform workflow automation",
-                ],
-                [
-                  "Applicant Data",
-                  "Resume, contact details, employment history, interview notes",
-                  "Candidate",
-                  "Recruiting and hiring evaluation",
+                  "Website and candidates",
+                  "Cookie choices, referral data and browsing interactions; resumes and interview information when you apply for a position.",
                 ],
               ]}
             />
-            <InfoBox
-              lead="Legal review required."
-              text="Counsel must determine whether ZoikoVertex intentionally processes sensitive personal information, special category data, biometric data, precise geolocation, health information, or children's data. The platform should minimize such processing unless a defined legal basis exists."
-            />
+            <Body>
+              Do not include sensitive personal information, regulated health
+              information, payment card numbers, children’s information, or
+              other special-category data in prompts or campaign material unless
+              the relevant service and customer agreement expressly support it
+              and lawful safeguards are in place. Customer-controlled content
+              may nonetheless contain personal information provided by the
+              customer.
+            </Body>
 
             <Divider />
 
@@ -718,32 +618,26 @@ export default function PrivacyPage() {
             <SectionLabel num={3} />
             <SectionHeading
               id="customer-content"
-              title="Customer Content and Platform Data"
+              title="Customer content and administrator access"
               badge={{ label: "Enterprise", variant: "amber" }}
             />
             <Body>
-              ZoikoVertex may process customer content and platform data when
-              users create, review, approve, validate, schedule, publish,
-              analyze, or audit marketing activity inside a customer workspace.
+              Authorized customer users may create, review, approve, schedule,
+              publish, monitor, or audit marketing workflows. This can generate
+              drafts, version history, campaign evidence, approval records,
+              activity logs, integration events, and performance data. Your
+              organization may control which users have access, how approvals
+              work, which integrations are enabled, and which retention settings
+              are available.
             </Body>
-            <p className="mt-4 text-[13.5px] font-semibold text-gray-800">
-              Customer content may include:
-            </p>
-            <BulletList
-              items={[
-                "Marketing drafts, social media posts, and campaign materials",
-                "Campaign plans, creative assets, and brand guidelines",
-                "Approval comments, review notes, and validation decisions",
-                "Publishing instructions and workflow decisions",
-                "Performance records, analytics outputs, and reporting data",
-                "Evidence records, audit logs, and governance configurations",
-                "Workspace settings and role-permission configurations",
-              ]}
-            />
-            <CalloutBox
-              lead="Customer control."
-              text="Customers control the content they submit to ZoikoVertex. Enterprise processing of customer content should be governed by the customer agreement and Data Processing Addendum — not this general Privacy Policy."
-            />
+            <Body>
+              Workspace administrators and authorized reviewers may be able to
+              view user activity and customer content within the boundaries of
+              their assigned roles. Individuals whose information appears in
+              customer-managed content should ordinarily contact the
+              organization that controls that content first. We assist that
+              organization as required by its agreement and applicable law.
+            </Body>
 
             <Divider />
 
@@ -751,84 +645,39 @@ export default function PrivacyPage() {
             <SectionLabel num={4} />
             <SectionHeading
               id="ai-workflow"
-              title="AI-Assisted Workflow Data"
-              badge={{ label: "High scrutiny", variant: "purple" }}
+              title="AI-assisted workflow data and automated execution"
+              badge={{ label: "AI", variant: "purple" }}
             />
             <Body>
-              ZoikoVertex supports AI-assisted marketing workflows. Depending on
-              configuration and product functionality, users may provide
-              prompts, drafts, campaign instructions, brand guidance, or
-              workflow context to receive AI-assisted support. This section
-              requires explicit confirmation before publication.
+              ZoikoVertex offers AI-assisted features for planning, copywriting,
+              images, video and reel workflows, campaign analysis, optimization,
+              and governed execution. When you or your organization enable such
+              features, relevant instructions, prompts, uploaded assets,
+              context, and generated outputs may be processed to provide the
+              requested function. Some of this material, together with model,
+              action, approval, and policy-check metadata, may form part of the
+              workspace’s audit and evidence records.
             </Body>
-            <div className="mt-5 bg-[#0d1424] rounded-2xl p-4 sm:p-6">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0">
-                  <Cpu className="w-4 h-4 text-purple-300" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-white">
-                    AI Processing Disclosure Status
-                  </p>
-                  <p className="text-[11px] text-white/40">
-                    All items below must be confirmed by product and legal teams
-                    before publication.
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  {
-                    label: "AI INPUTS PROCESSED",
-                    text: "[Types to be confirmed — e.g., text prompts, campaign briefs, brand guidelines]",
-                    ph: true,
-                  },
-                  {
-                    label: "PROMPT AND OUTPUT STORAGE",
-                    text: "[Whether stored and for how long — confirm with product]",
-                    ph: true,
-                  },
-                  {
-                    label: "CUSTOMER CONTENT USED FOR MODEL TRAINING",
-                    text: "[Confirm explicitly — this is high-scrutiny for enterprise buyers]",
-                    ph: true,
-                  },
-                  {
-                    label: "THIRD-PARTY AI PROVIDERS",
-                    text: "[Provider names, roles, and processing boundaries to be confirmed]",
-                    ph: true,
-                  },
-                  {
-                    label: "ADMIN CONTROLS FOR AI FEATURES",
-                    text: "[What admins can enable, disable, or configure]",
-                    ph: true,
-                  },
-                  {
-                    label: "AUDIT VISIBILITY FOR AI ACTIONS",
-                    text: "AI-assisted actions are traceable within the ZoikoVertex workflow record.",
-                    ph: false,
-                  },
-                ].map(({ label, text, ph }) => (
-                  <div
-                    key={label}
-                    className="min-w-0 bg-white/[0.04] border border-white/[0.07] rounded-xl p-4"
-                  >
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-white/35 mb-1.5">
-                      {label}
-                    </p>
-                    <p
-                      className={`text-[12px] leading-relaxed ${ph ? "text-amber-400 italic" : "text-white/60"}`}
-                    >
-                      {text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <WarningBox
-              lead="Do not publish broad AI privacy claims"
-              text='such as "AI never uses customer data" unless technically and contractually verified. The correct enterprise posture is specific, testable, and tied to product configuration, providers, retention, auditability, and customer agreements.'
-            />
+            <Body>
+              Our platform may use approved third-party AI model providers to
+              process data for particular features. The relevant providers,
+              processing locations, purposes, and safeguards are governed by the
+              current subprocessor information and customer terms. Customer
+              content and prompts must not be used to train general-purpose AI
+              models except where a customer has expressly authorized that
+              separate use and it is lawful; this is the ZoikoVertex operating
+              policy to be enforced by the applicable provider terms and
+              technical configuration.
+            </Body>
+            <Body>
+              Governed automation may run within limits an authorized person has
+              approved in advance. Activities requiring approval or escalation
+              under the customer’s rules are routed for human decision.
+              Model-generated recommendations are not, by themselves, authority
+              to bypass policy, financial limits, or applicable law. The
+              services and controls actually available depend on your plan,
+              workspace configuration, and release status.
+            </Body>
 
             <Divider />
 
@@ -836,30 +685,26 @@ export default function PrivacyPage() {
             <SectionLabel num={5} />
             <SectionHeading
               id="how-we-use"
-              title="How We Use Information"
+              title="How we use personal information"
               badge={{ label: "Purposes", variant: "blue" }}
             />
             <Body>
-              ZoikoVertex uses personal information primarily to provide the
-              platform, secure user accounts, support governed marketing
-              workflows, communicate with customers, improve the service, and
-              comply with legal or contractual obligations.
+              We use personal information to provide, administer, protect,
+              troubleshoot, and improve ZoikoVertex; create accounts and manage
+              permissions; carry out customer-authorized campaign workflows and
+              integrations; deliver sales, support, and service communications;
+              manage subscriptions, payments, and records; measure service
+              performance; prevent fraud and security incidents; investigate
+              misuse; enforce our agreements; meet legal and regulatory
+              requirements; and, where applicable, manage job applications.
             </Body>
-            <BulletList
-              items={[
-                "Provide, operate, maintain, secure, and improve the website and platform",
-                "Create and manage user accounts and customer workspaces",
-                "Authenticate users and protect accounts from unauthorized access",
-                "Enable content creation, review, approval, publishing, and audit trails",
-                "Provide customer support and resolve technical issues",
-                "Process sales inquiries, demo requests, subscriptions, and billing",
-                "Analyze website and product performance to improve our services",
-                "Detect, prevent, and investigate security incidents and policy violations",
-                "Enforce terms, contracts, and acceptable-use requirements",
-                "Comply with legal, tax, regulatory, contractual, and audit obligations",
-                "Manage recruiting and hiring where applicable",
-              ]}
-            />
+            <Body>
+              Where optional analytics, personalization, or direct marketing
+              technologies are used, we respect applicable consent, opt-out, and
+              communication preferences. We do not use an organization’s
+              workspace content for unrelated advertising purposes merely
+              because it is processed through the platform.
+            </Body>
 
             <Divider />
 
@@ -867,48 +712,22 @@ export default function PrivacyPage() {
             <SectionLabel num={6} />
             <SectionHeading
               id="legal-bases"
-              title="Legal Bases and Business Purposes"
-              badge={{ label: "GDPR / Global", variant: "gray" }}
+              title="Legal bases for processing (EEA and UK)"
+              badge={{ label: "GDPR", variant: "gray" }}
             />
             <Body>
-              Where applicable law requires a legal basis for processing,
-              ZoikoVertex relies on the following bases depending on the
-              activity and jurisdiction.
+              Where EU or UK data protection law applies, our legal bases depend
+              on the activity: contract performance or steps requested before
+              entering a contract (account management and service delivery);
+              legitimate interests, balanced against individual rights
+              (security, service integrity, business communications, and
+              appropriate improvement); legal obligation (tax, compliance,
+              regulatory requirements); and consent where required (certain
+              cookies, electronic marketing, and optional processing). Some
+              processing may involve establishing, exercising, or defending
+              legal claims. You can request further information about the
+              relevant basis for a particular activity.
             </Body>
-            <DataTable
-              headers={["PROCESSING ACTIVITY", "POTENTIAL LEGAL BASIS"]}
-              rows={[
-                [
-                  "Account creation and platform access",
-                  "Contract performance; service operation",
-                ],
-                [
-                  "Customer support",
-                  "Contract performance; legitimate business interest",
-                ],
-                [
-                  "Security monitoring",
-                  "Legitimate business interest; legal obligation",
-                ],
-                [
-                  "Marketing communications",
-                  "Consent or legitimate business interest, depending on location",
-                ],
-                [
-                  "Cookies and analytics",
-                  "Consent or legitimate business interest, depending on tool and jurisdiction",
-                ],
-                [
-                  "Billing administration",
-                  "Contract performance; legal obligation",
-                ],
-                ["Legal compliance", "Legal obligation"],
-                [
-                  "Recruiting",
-                  "Pre-contract steps; legitimate business interest; consent where required",
-                ],
-              ]}
-            />
 
             <Divider />
 
@@ -916,51 +735,30 @@ export default function PrivacyPage() {
             <SectionLabel num={7} />
             <SectionHeading
               id="cookies"
-              title="Cookies, Analytics & Similar Technologies"
+              title="Cookies and similar technologies"
               badge={{ label: "Manage anytime", variant: "amber" }}
             />
             <Body>
-              ZoikoVertex uses cookies and similar technologies on the website
-              and platform. You can manage non-essential cookie preferences
-              using the Cookie Preferences center.
+              We use cookies and similar storage or access technologies to
+              enable essential service operations and, where configured and
+              permitted, to analyze usage, remember preferences, support
+              marketing measurement, and provide embedded integrations. The
+              published Cookie Preferences center describes five categories:
+              Strictly Necessary, Analytics, Personalization, Marketing, and
+              Integrations. Except for strictly necessary functions, your
+              choices should be available through the consent center where
+              required by law.
             </Body>
-            <DataTable
-              headers={["CATEGORY", "PURPOSE", "YOUR CONTROL"]}
-              rows={[
-                [
-                  "Strictly Necessary",
-                  "Required for website and platform functionality, security, authentication, and session operation. Cannot be disabled without breaking core functionality.",
-                  <CookieBadge key="r" label="Required" variant="required" />,
-                ],
-                [
-                  "Preference",
-                  "Remember your choices such as region, language, or interface settings across visits.",
-                  <CookieBadge
-                    key="m"
-                    label="Manageable"
-                    variant="manageable"
-                  />,
-                ],
-                [
-                  "Analytics",
-                  "Understand how the site and platform are used — page views, session data, feature usage, and performance measurement.",
-                  <CookieBadge
-                    key="c1"
-                    label="Consent / Opt-out"
-                    variant="consent"
-                  />,
-                ],
-                [
-                  "Marketing",
-                  "Support campaign measurement, ad attribution, or relevant communication. May involve third-party ad or measurement services.",
-                  <CookieBadge
-                    key="c2"
-                    label="Consent / Opt-out"
-                    variant="consent"
-                  />,
-                ],
-              ]}
-            />
+            <Body>
+              You can review or change your preferences at{" "}
+              <PageLink href="/cookie-preferences" />. Marketing and other
+              nonessential technologies must not be deployed before legally
+              required consent is obtained. Where applicable, opt-outs and
+              recognized browser preference signals must also be honored. The
+              separate cookie disclosure should identify the actual technology,
+              provider, purpose, and retention period for each implemented
+              cookie or similar technology.
+            </Body>
             <div className="mt-5">
               <Link
                 href="/cookie-preferences"
@@ -977,47 +775,30 @@ export default function PrivacyPage() {
             <SectionLabel num={8} />
             <SectionHeading
               id="how-we-share"
-              title="How We Share Information"
+              title="When we disclose personal information"
               badge={{ label: "Disclosure", variant: "indigo" }}
             />
             <Body>
-              We do not sell personal information to third parties. We share
-              information only as described below and only to support the
-              operation, improvement, and security of the platform and business.
+              We may disclose information to vendors who provide hosting,
+              database, security, authentication, analytics, communications,
+              billing, customer support, integration, and AI processing
+              services; to customer-approved social media channels and connected
+              applications; to authorized administrators within your
+              organization; to Zoiko Group companies for legitimate, disclosed
+              operational purposes; and to professional advisors, regulators,
+              law enforcement, or transaction counterparties where lawfully
+              required or appropriate. Service providers must be subject to
+              applicable confidentiality, security, and data protection
+              obligations.
             </Body>
-            <DataTable
-              headers={["WITH WHOM", "WHY & WHAT"]}
-              rows={[
-                [
-                  "Service providers & subprocessors",
-                  "Hosting, infrastructure, analytics, support, communications, payment processing, AI services, security, and operational vendors.",
-                ],
-                [
-                  "Customer administrators",
-                  "Enterprise admins may access user activity, workflow records, roles, permissions, and workspace data within their own organization.",
-                ],
-                [
-                  "Zoiko Group companies",
-                  "Information may be shared within Zoiko Group where appropriate for service delivery, administration, security, support, or business operations.",
-                ],
-                [
-                  "Professional advisors",
-                  "Lawyers, accountants, auditors, insurers, and consultants engaged in connection with ZoikoVertex's operations.",
-                ],
-                [
-                  "Legal & safety requirements",
-                  "Authorities, courts, or regulators where required by law or necessary to protect rights, users, systems, or security.",
-                ],
-                [
-                  "Business transfers",
-                  "In connection with a merger, acquisition, financing, restructuring, or sale of assets, subject to appropriate protections.",
-                ],
-              ]}
-            />
-            <WarningBox
-              lead="U.S. state privacy review required."
-              text="The verified position on sale or sharing of personal information for cross-context behavioral advertising must be confirmed by legal before publication."
-            />
+            <Body>
+              We do not exchange personal information for money as a standalone
+              data-broker activity. Certain marketing or advertising disclosures
+              may nonetheless be considered a “sale,” “sharing,” or targeted
+              advertising under particular U.S. state laws. Where these laws
+              apply, the corresponding rights and opt-out mechanisms must be
+              honored, regardless of whether money changes hands.
+            </Body>
 
             <Divider />
 
@@ -1025,93 +806,110 @@ export default function PrivacyPage() {
             <SectionLabel num={9} />
             <SectionHeading
               id="international"
-              title="International Data Transfers"
+              title="International processing and data transfers"
               badge={{ label: "Cross-border", variant: "blue" }}
             />
             <Body>
-              ZoikoVertex is headquartered in the United States with EU
-              operations in the United Kingdom. Personal information may be
-              transferred to, stored in, or processed in countries other than
-              the country in which you reside.
+              Zoiko Tech operates from the United States and serves customers in
+              multiple regions. Information may be processed in the United
+              States and in other countries where authorized providers or
+              support operations are located. Processing locations depend on the
+              service, configuration, and contractual commitments. A regional
+              headquarters address does not itself establish the location of
+              customer data storage.
             </Body>
-            <BulletList
-              items={[
-                "Transfers to the United States are subject to appropriate safeguards including Standard Contractual Clauses (SCCs) where required under GDPR",
-                "ZoikoVertex relies on EU-approved transfer mechanisms for transfers from the European Economic Area (EEA), UK, and Switzerland",
-                "Enterprise customers requiring specific data residency or transfer restrictions should contact us to confirm current processing locations",
-                "Our subprocessors are contractually required to apply equivalent protections to any personal data they process",
-              ]}
-            />
+            <Body>
+              Where restricted international transfers occur, we apply a lawful
+              transfer mechanism and appropriate safeguards, which may include
+              recognized adequacy decisions, EU Standard Contractual Clauses,
+              and UK transfer instruments, depending on the origin and
+              destination. Enterprise customers may request transfer
+              documentation and permitted regional configurations through the
+              privacy team and their DPA.
+            </Body>
 
             <Divider />
 
             {/* 10 */}
             <SectionLabel num={10} />
-            <SectionHeading id="retention" title="Data Retention" />
+            <SectionHeading
+              id="retention"
+              title="How long we retain information"
+            />
             <Body>
-              We retain personal information for as long as necessary to provide
-              the service, fulfill the purposes described in this policy, meet
-              legal obligations, resolve disputes, and enforce agreements.
+              We retain information for the purpose for which it was collected
+              and as needed to provide the service, comply with legal duties,
+              protect security, resolve disputes, and honor customer contracts.
+              Customer-configured retention, audit evidence, backups, legal
+              holds, and payment or tax records may have different retention
+              requirements. The following describes the intended baseline
+              schedule reflected in the existing website, subject to contract
+              and verified system configuration.
             </Body>
             <DataTable
-              headers={["DATA TYPE", "RETENTION PERIOD"]}
+              headers={["INFORMATION", "INTENDED BASELINE / EXCEPTION"]}
               rows={[
                 [
-                  "Active account data",
-                  "Retained for the duration of the subscription and a reasonable period after account closure",
+                  "Active account records",
+                  "For the account or subscription term, followed by the applicable account closure, deletion, backup, and legal retention workflow.",
                 ],
                 [
-                  "Audit logs and evidence records",
-                  "Retained per customer agreement; minimum 12 months for platform governance records",
+                  "Governance / audit evidence",
+                  "Generally at least 12 months for platform governance records, or the period specified in the customer agreement and retention configuration.",
                 ],
                 [
-                  "Support and communication records",
-                  "Typically 3 years from last interaction, or as required by applicable law",
+                  "Support correspondence",
+                  "Typically up to 3 years after the last interaction, unless a longer or shorter legal, operational, or contractual period applies.",
                 ],
                 [
                   "Billing and transaction records",
-                  "7 years or as required by applicable tax and financial law",
+                  "Generally 7 years or another period required by applicable tax, accounting, or financial recordkeeping law.",
                 ],
                 [
-                  "Marketing and cookie data",
-                  "As set by consent or the relevant cookie lifespan, typically up to 24 months",
+                  "Marketing and cookie-related records",
+                  "According to consent and the specific technology; generally not more than 24 months under the website’s current proposed schedule.",
                 ],
                 [
-                  "Recruiting and candidate data",
-                  "Up to 12 months from last interaction unless consent is given for longer retention",
+                  "Recruiting and candidate information",
+                  "Typically up to 12 months following the last interaction unless a lawful longer period or separate notice applies.",
+                ],
+                [
+                  "Backups, logs and legal holds",
+                  "Subject to defined backup expiry and security/contractual obligations; data under legal hold is preserved while the hold applies.",
                 ],
               ]}
             />
+            <Body>
+              You can request information about retention that applies to your
+              account or data category. A deletion request may not immediately
+              remove copies from backups or information we must preserve by law
+              or contract. Retained information will be restricted to the
+              appropriate purpose and removed when the applicable retention
+              period or hold ends.
+            </Body>
 
             <Divider />
 
             {/* 11 */}
             <SectionLabel num={11} />
-            <SectionHeading
-              id="security"
-              title="Security of Personal Information"
-            />
+            <SectionHeading id="security" title="How we protect information" />
             <Body>
-              ZoikoVertex implements technical, organisational, and
-              administrative security measures to protect personal information
-              against unauthorised access, disclosure, alteration, or
-              destruction.
+              We use organizational and technical controls designed to protect
+              information against unauthorized access, loss, misuse, and
+              alteration. These include encrypted connections and storage
+              protections, access controls, role-based permissions, security
+              event monitoring, tenant segregation, audit logs, vendor review,
+              and incident response processes, as appropriate to the
+              environment. No service can guarantee absolute security. We review
+              and update safeguards as risks and technologies change.
             </Body>
-            <BulletList
-              items={[
-                "Encryption of data in transit (TLS) and at rest",
-                "Role-based access controls and least-privilege operating model",
-                "Audit logging of access to sensitive systems and data",
-                "Workspace-level data isolation to prevent cross-customer access",
-                "Vulnerability management and security monitoring",
-                "Incident response procedures with documented notification timelines",
-                "Vendor and subprocessor security assessments",
-              ]}
-            />
-            <CalloutBox
-              lead="Enterprise security review."
-              text="ZoikoVertex supports formal security, procurement, and compliance review processes. Contact enterprise@zoikogroup.com or visit the Security page for documentation."
-            />
+            <Body>
+              Details of available controls and contractual assurances are
+              provided in the ZoikoVertex Security materials and applicable DPA.
+              References to standards or certification programs should be read
+              according to their expressly stated status; pursuing a
+              certification is not equivalent to being certified.
+            </Body>
 
             <Divider />
 
@@ -1119,54 +917,48 @@ export default function PrivacyPage() {
             <SectionLabel num={12} />
             <SectionHeading
               id="your-rights"
-              title="Your Privacy Rights"
+              title="Your privacy rights and choices"
               badge={{ label: "Rights", variant: "green" }}
             />
             <Body>
-              Depending on your location and applicable law, you may have the
-              following rights regarding your personal information. To exercise
-              any of these rights, contact us at privacy@zoikogroup.com.
+              Depending on your location and the law that applies, you may have
+              rights to access or obtain a copy of personal information; correct
+              inaccurate information; request deletion; receive data
+              portability; restrict or object to processing; withdraw consent;
+              opt out of certain marketing uses; and lodge a complaint with a
+              competent data protection authority. Some rights have exceptions,
+              and certain requests require identity or authority verification.
             </Body>
-            <DataTable
-              headers={["RIGHT", "DESCRIPTION"]}
-              rows={[
-                [
-                  "Access",
-                  "Request a copy of the personal information we hold about you",
-                ],
-                [
-                  "Correction",
-                  "Request that we correct inaccurate or incomplete personal information",
-                ],
-                [
-                  "Deletion",
-                  "Request that we delete your personal information, subject to applicable legal and contractual retention obligations",
-                ],
-                [
-                  "Portability",
-                  "Receive your personal information in a structured, machine-readable format where technically feasible",
-                ],
-                [
-                  "Objection",
-                  "Object to processing based on legitimate interests, including direct marketing",
-                ],
-                [
-                  "Restriction",
-                  "Request that we restrict processing in certain circumstances",
-                ],
-                [
-                  "Withdraw consent",
-                  "Where processing is based on consent, withdraw it at any time without affecting prior processing",
-                ],
-                [
-                  "Complaint",
-                  "Lodge a complaint with the relevant data protection authority in your jurisdiction",
-                ],
-              ]}
-            />
             <Body>
-              We will respond to all verified rights requests within 30 days, or
-              45 days where permitted by applicable law.
+              To exercise rights in relation to information for which Zoiko Tech
+              determines the purposes of processing, email <PrivacyEmail /> or
+              use the operational “
+              <a href={PRIVACY_REQUEST_HREF} className={LINK_CLASS}>
+                Submit a Privacy Request
+              </a>
+              ” route. Describe the right you wish to exercise and your
+              preferred contact method. Please do not email passwords,
+              government IDs, or sensitive personal information unless requested
+              through a secure verification channel. We respond within the
+              period required by applicable law and explain any lawful extension
+              or refusal.
+            </Body>
+            <Body>
+              For information controlled by a business customer within its
+              ZoikoVertex workspace, please contact that organization first. If
+              you contact us directly, we will route or support the request
+              where permitted by the agreement and law. EEA residents may
+              complain to their competent supervisory authority, and UK
+              residents may complain to the Information Commissioner’s Office (
+              <a
+                href="https://ico.org.uk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={LINK_CLASS}
+              >
+                ico.org.uk
+              </a>
+              ).
             </Body>
 
             <Divider />
@@ -1175,43 +967,55 @@ export default function PrivacyPage() {
             <SectionLabel num={13} />
             <SectionHeading
               id="ccpa"
-              title="California & U.S. State Privacy"
-              badge={{ label: "CCPA", variant: "orange" }}
+              title="California and other U.S. state privacy rights"
+              badge={{ label: "U.S. states", variant: "orange" }}
             />
             <Body>
-              If you are a California resident or resident of another U.S. state
-              with applicable privacy law, you may have additional rights
-              including: right to know, right to delete, right to correct, right
-              to opt out of sale or sharing, and right to non-discrimination.
+              Residents of California and other states with applicable
+              comprehensive privacy laws may have additional rights to know what
+              personal information is collected and disclosed, access, correct,
+              delete, obtain a portable copy, opt out of the sale or sharing of
+              personal information or certain targeted advertising, and limit
+              certain sensitive-information uses, subject to the applicable law
+              and exceptions. We will not unlawfully discriminate against you
+              for exercising a statutory right.
             </Body>
-            <BulletList
-              items={[
-                "Right to know — categories of personal information collected and purposes for which it is used",
-                "Right to delete — request deletion of personal information, subject to legal exceptions",
-                "Right to correct — request correction of inaccurate personal information",
-                "Right to opt out of sale or sharing — where applicable under state definitions",
-                "Right to limit use of sensitive personal information — where applicable",
-                "Right to non-discrimination — we will not discriminate against you for exercising privacy rights",
-              ]}
-            />
-            <CalloutBox
-              lead="California-specific notice."
-              text="ZoikoVertex does not sell personal information for monetary consideration. Whether sharing with advertising and analytics vendors constitutes 'selling' or 'sharing' under the CPRA is subject to legal review. California residents may submit requests to privacy@zoikogroup.com."
-            />
+            <Body>
+              ZoikoVertex may use analytics and advertising technologies that
+              involve disclosures treated as “sharing” for cross-context
+              behavioral advertising under California law or “targeted
+              advertising” elsewhere. Where applicable, use the Cookie
+              Preferences page to decline Marketing technologies and any
+              available “Do Not Sell or Share My Personal Information” control.
+              We also honor legally recognized opt-out preference signals where
+              required. A request can be submitted through <PrivacyEmail />,
+              including by an authorized agent where permitted and appropriately
+              verified.
+            </Body>
+            <Body>
+              The applicable U.S. state notice at collection should provide the
+              specific categories of information collected, sources, purposes,
+              recipients, retention criteria, sensitive-information practices,
+              and applicable sale/sharing or targeted-advertising disclosures.
+              If a practice is not used, the corresponding disclosure and
+              control should clearly say so rather than suggesting a fictitious
+              practice.
+            </Body>
 
             <Divider />
 
             {/* 14 */}
             <SectionLabel num={14} />
-            <SectionHeading id="children" title="Children's Privacy" />
+            <SectionHeading id="children" title="Children’s privacy" />
             <Body>
-              ZoikoVertex is an enterprise business platform and is not directed
-              to children under the age of 16. We do not knowingly collect
-              personal information from children under 16. If we become aware
-              that we have collected personal information from a child under 16
-              without verifiable parental consent, we will take steps to delete
-              that information. If you believe we have inadvertently collected
-              such information, please contact us at privacy@zoikogroup.com.
+              ZoikoVertex is designed for business use and is not directed to
+              children under 16. We do not knowingly solicit personal
+              information from children under 16. If you believe a child has
+              provided information to us without appropriate authorization,
+              contact <PrivacyEmail /> so we can investigate and take action
+              required by law. Customers are responsible for ensuring their own
+              campaigns and connected services respect applicable requirements
+              for audiences that include minors.
             </Body>
 
             <Divider />
@@ -1220,42 +1024,25 @@ export default function PrivacyPage() {
             <SectionLabel num={15} />
             <SectionHeading
               id="enterprise-dpa"
-              title="Enterprise Customers and Data Processing Addendum"
+              title="Enterprise customers and Data Processing Addendum"
               badge={{ label: "DPA", variant: "indigo" }}
             />
             <Body>
-              Enterprise customers who process personal data belonging to their
-              own customers, employees, or users within ZoikoVertex workspaces
-              act as data controllers for that data. ZoikoVertex acts as a data
-              processor in that context.
+              An organization using ZoikoVertex may be the controller or
+              business for personal information contained in its customer
+              workspace. Zoiko Tech generally processes that information as a
+              processor or service provider in accordance with the customer’s
+              instructions, the customer agreement, and the DPA. The DPA
+              addresses processing instructions, security measures,
+              subprocessors, international transfers, data rights assistance,
+              security incident cooperation, and deletion and return.
             </Body>
             <Body>
-              Processing in the enterprise customer context is governed by:
+              The Data Processing Addendum and enterprise privacy contact route
+              are available at <PageLink href="/dpa" />. A website summary does
+              not replace an executed agreement or create obligations beyond the
+              legally applicable and signed documents.
             </Body>
-            <BulletList
-              items={[
-                "The customer's master subscription or enterprise agreement with ZoikoVertex",
-                "The Data Processing Addendum (DPA), which incorporates GDPR Article 28 requirements, Standard Contractual Clauses, and applicable state-law processing terms",
-                "The subprocessor list, which identifies third-party processors engaged by ZoikoVertex",
-              ]}
-            />
-            <IndigoCallout
-              lead="Request the DPA."
-              text="Enterprise customers who require a signed DPA should contact "
-              extra={
-                <span className="text-[13.5px] text-gray-800">
-                  <a
-                    href="mailto:legal@zoikogroup.com"
-                    className="text-indigo-600 underline underline-offset-2 break-all"
-                  >
-                    legal@zoikogroup.com
-                  </a>
-                  {
-                    ". The DPA governs data processing inside customer workspaces — this Privacy Policy governs ZoikoVertex's own processing of personal data."
-                  }
-                </span>
-              }
-            />
 
             <Divider />
 
@@ -1263,74 +1050,78 @@ export default function PrivacyPage() {
             <SectionLabel num={16} />
             <SectionHeading
               id="changes"
-              title="Changes to This Privacy Policy"
+              title="Changes to this Privacy Policy"
             />
             <Body>
-              We may update this Privacy Policy from time to time to reflect
-              changes in our practices, technology, legal requirements, or
-              business operations. When we make material changes, we will update
-              the &quot;Last Updated&quot; date and, where appropriate, notify
-              registered users by email or via an in-platform notice.
-            </Body>
-            <Body>
-              Continued use of the platform after the effective date of any
-              update constitutes acceptance of the revised policy.
+              We may update this Privacy Policy when our services, data
+              practices, legal obligations, or customer offerings change. The
+              “Last updated” date identifies the revision shown on the site. We
+              will provide additional notice, and obtain consent where required,
+              before implementing a material change in how personal information
+              is used. Earlier published versions may be requested from the
+              privacy team where available and appropriate.
             </Body>
 
             <Divider />
 
             {/* 17 */}
             <SectionLabel num={17} />
-            <SectionHeading id="contact" title="Contact for Data Privacy" />
+            <SectionHeading id="contact" title="Contact us" />
             <Body>
-              For questions, requests, or complaints regarding this Privacy
-              Policy or our data practices, please contact us:
+              For privacy inquiries, rights requests, data processing questions,
+              or complaints, please use the following official ZoikoVertex
+              contact details:
             </Body>
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="min-w-0 bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 mb-2">
-                  Privacy Enquiries
-                </p>
-                <a
-                  href="mailto:privacy@zoikogroup.com"
-                  className="text-[14px] font-semibold text-[#0d8d9a] hover:underline break-all"
+            <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                {
+                  label: "Privacy inquiries and rights requests",
+                  value: <PrivacyEmail />,
+                },
+                {
+                  label: "Legal operator",
+                  value: "Zoiko Tech Inc., a Zoiko Group company",
+                },
+                {
+                  label: "United States headquarters",
+                  value:
+                    "1401 21st Street, Suite R, Sacramento, CA 95811, United States",
+                },
+                {
+                  label: "European headquarters (United Kingdom)",
+                  value:
+                    "167–169 Great Portland Street, 5th Floor, London W1W 5PF, United Kingdom",
+                },
+                {
+                  label: "Privacy Policy",
+                  value: <PageLink href="/privacy" />,
+                },
+                {
+                  label: "Cookie Preferences",
+                  value: <PageLink href="/cookie-preferences" />,
+                },
+                { label: "Enterprise DPA", value: <PageLink href="/dpa" /> },
+              ].map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="min-w-0 bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5"
                 >
-                  privacy@zoikogroup.com
-                </a>
-                <p className="mt-2 text-[12px] text-gray-500 leading-relaxed">
-                  Data subject rights requests, general privacy questions, and
-                  GDPR/CCPA inquiries.
-                </p>
-              </div>
-              <div className="min-w-0 bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 mb-2">
-                  Legal & DPA
-                </p>
-                <a
-                  href="mailto:legal@zoikogroup.com"
-                  className="text-[14px] font-semibold text-[#0d8d9a] hover:underline break-all"
-                >
-                  legal@zoikogroup.com
-                </a>
-                <p className="mt-2 text-[12px] text-gray-500 leading-relaxed">
-                  Enterprise DPA requests, subprocessor queries, and legal
-                  compliance matters.
-                </p>
-              </div>
-            </div>
-            <div className="mt-4 bg-gray-50 border border-gray-100 rounded-xl p-4 sm:p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 mb-2">
-                Registered Address
-              </p>
-              <p className="text-[13.5px] text-gray-700">
-                Zoiko Tech Inc. · 1401 21st Street, Suite R, Sacramento, CA
-                95811, USA
-              </p>
-              <p className="mt-1 text-[13.5px] text-gray-700">
-                EU Representative · 67–69 Great Portland Street, 5th Floor,
-                London W1W 5PF, UK
-              </p>
-            </div>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-2">
+                    {label}
+                  </dt>
+                  <dd className="text-[13.5px] text-gray-700 leading-relaxed">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Body>
+              For EU/EEA-specific representative or data protection officer
+              inquiries, please contact the privacy team. Any legally required
+              named EU representative or DPO contact must be identified through
+              the company’s formally appointed arrangements; a UK office address
+              is not an EU representative by itself.
+            </Body>
 
             <Divider />
             <FaqSection />
