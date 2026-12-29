@@ -1558,7 +1558,7 @@ function PublishPageInner() {
       let finalUrls: string[] = [...selectedUrls];
       if (media) {
         const fileExt = media.name.split(".").pop();
-        const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `${user.id}/${uniqueUploadStem()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage
           .from("media")
           .upload(filePath, media, { contentType: media.type, cacheControl: "3600", upsert: false });
@@ -1667,39 +1667,43 @@ function PublishPageInner() {
     }
   };
 
-  const handleManualSchedule = async () => {
+  // slot: an AI Scheduler suggestion to schedule at directly (React state is not updated yet).
+  const handleManualSchedule = async (slot?: { date: string; time: string; timezone: string }): Promise<boolean> => {
+    const schedDate = slot?.date ?? manualScheduleDate;
+    const schedTime = slot?.time ?? manualScheduleTime;
+    const schedZone = slot?.timezone ?? manualScheduleTimezone;
     if (selectedAccountIds.length === 0) {
       setMessage({ type: 'error', text: 'Select at least one target account first.' });
-      return;
+      return false;
     }
-    if (!manualScheduleDate || !manualScheduleTime) {
+    if (!schedDate || !schedTime) {
       setMessage({ type: 'error', text: 'Pick a date and time to schedule.' });
-      return;
+      return false;
     }
     const hasCaption = isPlatformSpecific
       ? Object.values(platformCaptions).some(v => v.trim().length > 0)
       : description.trim().length > 0;
     if (!hasCaption) {
       setMessage({ type: 'error', text: 'Write a caption before scheduling.' });
-      return;
+      return false;
     }
 
     // Read the date + time in the chosen zone, not the browser's.
-    const converted = zonedWallTimeToUtc(manualScheduleDate, manualScheduleTime, manualScheduleTimezone);
+    const converted = zonedWallTimeToUtc(schedDate, schedTime, schedZone);
     if ('error' in converted) {
       setMessage({
         type: 'error',
         text: converted.error === 'nonexistent'
-          ? `${manualScheduleTime} does not exist on ${manualScheduleDate} in ${manualScheduleTimezone} (clocks change). Pick another time.`
+          ? `${schedTime} does not exist on ${schedDate} in ${schedZone} (clocks change). Pick another time.`
           : 'Pick a valid date, time and timezone.',
       });
-      return;
+      return false;
     }
     const scheduledTime = converted.iso;
-    const pastMessage = pastScheduleMessage(scheduledTime, manualScheduleTimezone);
+    const pastMessage = pastScheduleMessage(scheduledTime, schedZone);
     if (pastMessage) {
       setMessage({ type: 'error', text: `${pastMessage} Pick a later time.` });
-      return;
+      return false;
     }
 
     const platformsToSchedule = [
@@ -1710,6 +1714,7 @@ function PublishPageInner() {
       ),
     ];
 
+    let ok = false;
     setSubmitting(true);
     setMessage(null);
     try {
@@ -1719,7 +1724,7 @@ function PublishPageInner() {
       let mediaUrl: string | null = selectedUrls[0] || null;
       if (media) {
         const fileExt = media.name.split('.').pop();
-        const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `${user.id}/${uniqueUploadStem()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage.from('media').upload(filePath, media, { contentType: media.type, cacheControl: '3600', upsert: false });
         if (uploadError) throw uploadError;
         const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(filePath);
@@ -1744,7 +1749,7 @@ function PublishPageInner() {
             platform,
             scheduledTime,
             // Zone the time was picked in; the Workflows page shows the post in it.
-            timezone: manualScheduleTimezone,
+            timezone: schedZone,
           })
         )
       );
@@ -1761,12 +1766,13 @@ function PublishPageInner() {
       if (succeeded > 0) {
         setMessage({
           type: 'success',
-          text: `Scheduled ${succeeded} post${succeeded > 1 ? 's' : ''} for ${formatScheduleTime(scheduledTime, manualScheduleTimezone)} ${zoneCity(manualScheduleTimezone)} time${failed > 0 ? ` (${failed} failed)` : ''}!`,
+          text: `Scheduled ${succeeded} post${succeeded > 1 ? 's' : ''} for ${formatScheduleTime(scheduledTime, schedZone)} ${zoneCity(schedZone)} time${failed > 0 ? ` (${failed} failed)` : ''}!`,
         });
         setManualScheduleDate('');
         setManualScheduleTime('');
         clearComposer();
         fetchScheduledPosts();
+        ok = true;
       } else {
         setMessage({ type: 'error', text: typeof firstError === 'string' && firstError !== 'conflict' ? `Could not schedule: ${firstError}` : 'Failed to schedule posts. Please try again.' });
       }
@@ -1774,6 +1780,7 @@ function PublishPageInner() {
       setMessage({ type: 'error', text: 'Failed to schedule post. Please try again.' });
     }
     setSubmitting(false);
+    return ok;
   };
 
   const handleMagicSchedule = async () => {
@@ -3065,20 +3072,23 @@ function PublishPageInner() {
                         setManualScheduleTime((timePart || '').slice(0, 5));
                         // AI slots are in the viewer's own zone; read them in that zone.
                         setManualScheduleTimezone(canonicalZone(userTimezone));
+                        // Schedule straight away — testers expected the AI Scheduler to save the post.
+                        handleManualSchedule({ date: datePart || '', time: (timePart || '').slice(0, 5), timezone: canonicalZone(userTimezone) })
+                          .then(ok => { if (!ok) setSelectedTime("immediate"); });
                       }}
+                      disabled={submitting}
                       className={`w-full py-1.5 text-[10px] font-bold rounded-lg transition-colors ${
                         selectedTime === rec.time
                           ? 'bg-success-text text-foreground'
                           : 'bg-success-text/20 hover:bg-success-text/40 text-success-text'
                       }`}
                     >
-                      {selectedTime === rec.time ? '✓ Noted — see scheduler below' : 'Note this slot'}
+                      {selectedTime === rec.time ? (submitting ? 'Scheduling…' : '✓ Scheduled for this slot') : 'Schedule at this time'}
                     </button>
                   </div>
                 ))}
                 <p className="text-[10px] text-[var(--foreground-muted)] text-center pt-1">
-                  Publishing Hub posts immediately through governance. To schedule at a specific time, use the{' '}
-                  <a href="/calendar" className="text-info-text hover:text-info-text underline">Calendar</a>.
+                  Picking a slot schedules the post for every selected account. You can also set your own time in Schedule for Later below.
                 </p>
               </div>
             )}
@@ -3164,7 +3174,7 @@ function PublishPageInner() {
               )}
 
               <button
-                onClick={handleManualSchedule}
+                onClick={() => handleManualSchedule()}
                 disabled={submitting || !manualScheduleDate || !manualScheduleTime || selectedAccountIds.length === 0 || !canPublish}
                 title={!canPublish ? "Your role cannot schedule posts" : undefined}
                 className="w-full bg-info-text hover:bg-info-text text-foreground font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
@@ -3277,6 +3287,11 @@ function PublishPageInner() {
     </div>
     </>
   );
+}
+
+/** Unique storage file stem for an upload (kept outside the component: impure). */
+function uniqueUploadStem(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 export default function PublishPage() {
