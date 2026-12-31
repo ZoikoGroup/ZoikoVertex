@@ -2,6 +2,7 @@
 import { Response, NextFunction } from 'express';
 import { supabaseAdmin } from '../../shared/supabase';
 import { logger } from '../../shared/logger';
+import { logToDatabase } from '../../shared/databaseLogger';
 import { AuthRequest } from '../../shared/authMiddleware';
 import { createAuditEvent } from '../../services/auditTrail.service';
 import {
@@ -221,7 +222,13 @@ export const getLinkedInPostComments = async (req: AuthRequest, res: Response, n
     // With parentCommentUrn, list the replies under that comment instead of the post's top-level comments.
     const parentCommentUrn = req.query.parentCommentUrn ? String(req.query.parentCommentUrn) : '';
     if (parentCommentUrn && !parseCommentUrn(parentCommentUrn)) return res.status(400).json({ success: false, error: 'Invalid comment reference' });
+    if (parentCommentUrn) logToDatabase('info', 'LinkedIn', 'replies requested', {}).catch(() => {});
+    const t0 = Date.now();
     const r = await listComments(parentCommentUrn || postUrn, account.access_token, 50);
+    if (parentCommentUrn) {
+      // Diagnostics (no tokens / member data): outcome of loading replies under a comment.
+      logToDatabase(r.ok ? 'info' : 'warn', 'LinkedIn', r.ok ? 'replies loaded' : 'replies failed', { ms: Date.now() - t0, linkedin_status: r.ok ? 200 : r.error.status, error: r.ok ? undefined : r.error.message, count: r.ok ? r.data.elements.length : undefined }).catch(() => {});
+    }
     if (!r.ok) return sendLiError(res, r.error, 'comments');
 
     const orgNames = await lookupOrganizations(r.data.elements.map((c: any) => String(c.actor || '')), account.access_token);
@@ -262,9 +269,17 @@ export const replyToLinkedInPost = async (req: AuthRequest, res: Response, next:
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
     if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
+    logger.info({ accountId: account.id, nested: Boolean(parentCommentUrn) }, '[LinkedIn] reply requested');
+    logToDatabase('info', 'LinkedIn', 'reply requested', { nested: Boolean(parentCommentUrn) }).catch(() => {});
+    const t0 = Date.now();
     const r = await createComment({ orgUrn: account.account_handle, postUrn, text: clean, parentCommentUrn }, account.access_token);
-    if (!r.ok) return sendLiError(res, r.error, 'the reply');
+    if (!r.ok) {
+      logger.warn({ status: r.error.status, msg: r.error.message, nested: Boolean(parentCommentUrn) }, '[LinkedIn] reply rejected');
+      logToDatabase('warn', 'LinkedIn', 'reply failed', { ms: Date.now() - t0, nested: Boolean(parentCommentUrn), linkedin_status: r.error.status, error: r.error.message }).catch(() => {});
+      return sendLiError(res, r.error, 'the reply');
+    }
 
+    logToDatabase('info', 'LinkedIn', 'reply posted', { ms: Date.now() - t0, nested: Boolean(parentCommentUrn) }).catch(() => {});
     audit(req, workspaceId, 'linkedin.comment.created', 'Replied on LinkedIn as the Page', r.data.commentUrn || postUrn, clean.slice(0, 120),
       { change: { field_changed: 'comment', previous_value: null, new_value: clean, change_reason: `post=${postUrn}${parentCommentUrn ? ` parent=${parentCommentUrn}` : ''}` } });
     return res.json({ success: true, data: { comment_urn: r.data.commentUrn } });

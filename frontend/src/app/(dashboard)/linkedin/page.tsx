@@ -254,8 +254,8 @@ export default function LinkedInCommunityPage() {
       } else {
         setRepliesError((e) => ({ ...e, [parent.urn]: res?.error || "Could not load replies from LinkedIn" }));
       }
-    } catch {
-      setRepliesError((e) => ({ ...e, [parent.urn]: "Could not load replies from LinkedIn" }));
+    } catch (err) {
+      setRepliesError((e) => ({ ...e, [parent.urn]: `Could not load replies: ${err instanceof Error ? err.message : "unknown error"}` }));
     } finally {
       setRepliesLoading(null);
     }
@@ -283,8 +283,8 @@ export default function LinkedInCommunityPage() {
       } else {
         await loadComments(selectedPost);
       }
-    } catch {
-      setActionError("Failed to post reply. Please try again.");
+    } catch (err) {
+      setActionError(`Failed to post reply: ${err instanceof Error ? err.message : "unknown error"}`);
     } finally {
       setReplying(false);
     }
