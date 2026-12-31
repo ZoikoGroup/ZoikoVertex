@@ -5,8 +5,11 @@ import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
 import { ShieldAlert, Activity, AlertTriangle, AlertOctagon, RefreshCw, Power } from "lucide-react";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import { useLocale, useTranslations } from "next-intl";
 
 export default function RiskCommandCenterPage() {
+  const t = useTranslations("govRisk");
+  const locale = useLocale();
   const { hasRole, isLoading: rolesLoading } = useRoles();
   const [loading, setLoading] = useState(true);
   const [pulse, setPulse] = useState<any>(null);
@@ -59,10 +62,10 @@ export default function RiskCommandCenterPage() {
         setPauseMsg(res.message);
         setPulse((prev: any) => ({ ...prev, restricted_operations: true }));
       } else {
-        setPauseMsg(res.error || "Emergency pause failed");
+        setPauseMsg(res.error || t("pauseFailed"));
       }
     } catch (err) {
-      setPauseMsg("Emergency pause failed — network error");
+      setPauseMsg(t("pauseFailedNetwork"));
     } finally {
       setPausing(false);
       setShowPauseConfirm(false);
@@ -70,11 +73,11 @@ export default function RiskCommandCenterPage() {
   };
 
   if (rolesLoading) {
-    return <div className="p-8 text-[#888888]">Loading risk context...</div>;
+    return <div className="p-8 text-[#888888]">{t("loadingContext")}</div>;
   }
 
   if (!hasRole(["WORKSPACE_OWNER", "GOVERNANCE_ADMIN", "ADMIN"])) {
-    return <div className="p-8 text-error-text">Unauthorized. You need Governance Admin privileges to access the Risk Command Center.</div>;
+    return <div className="p-8 text-error-text">{t("unauthorized")}</div>;
   }
 
   return (
@@ -84,9 +87,9 @@ export default function RiskCommandCenterPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
             <ShieldAlert className="w-6 h-6 text-error-text" />
-            Risk & Compliance Command Center
+            {t("title")}
           </h1>
-          <p className="text-[#888888] mt-1 text-sm">Predictive Risk Intelligence, Incident Control & Enterprise Defense</p>
+          <p className="text-[#888888] mt-1 text-sm">{t("subtitle")}</p>
         </div>
         <div className="flex gap-3">
           <button 
@@ -94,7 +97,7 @@ export default function RiskCommandCenterPage() {
             className="px-4 py-2 bg-[#1a1a1a] border border-[#333] hover:border-[#555] text-foreground rounded-lg flex items-center gap-2 transition-colors text-sm font-medium"
           >
             <RefreshCw className="w-4 h-4" />
-            Refresh Pulse
+            {t("refreshPulse")}
           </button>
           <button 
             onClick={handleEmergencyPause}
@@ -102,7 +105,7 @@ export default function RiskCommandCenterPage() {
             className={`px-4 py-2 font-bold rounded-lg flex items-center gap-2 transition-colors text-sm ${pulse?.restricted_operations ? 'bg-error-bg text-error-text cursor-not-allowed border border-error-border' : 'bg-error-text hover:bg-error-text text-foreground shadow-lg shadow-error-bg'}`}
           >
             <Power className="w-4 h-4" />
-            {pausing ? "Initiating..." : pulse?.restricted_operations ? "RESTRICTED MODE ACTIVE" : "EMERGENCY PAUSE"}
+            {pausing ? t("initiating") : pulse?.restricted_operations ? t("restrictedActive") : t("emergencyPause")}
           </button>
         </div>
       </div>
@@ -119,26 +122,26 @@ export default function RiskCommandCenterPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-[#111] border border-[#222] rounded-xl p-5 relative overflow-hidden">
             <div className={`absolute top-0 right-0 w-16 h-16 rounded-bl-full opacity-20 ${pulse.posture === 'SECURE' ? 'bg-success-text' : pulse.posture === 'ELEVATED' ? 'bg-warning-text' : 'bg-error-text'}`} />
-            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">Credit Rating</div>
+            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">{t("creditRating")}</div>
             <div className="text-3xl font-black text-foreground">{pulse.credit_rating}</div>
             <div className={`text-xs mt-2 font-medium ${pulse.posture === 'SECURE' ? 'text-success-text' : pulse.posture === 'ELEVATED' ? 'text-warning-text' : 'text-error-text'}`}>
-              Posture: {pulse.posture}
+              {t("posture", { posture: String(pulse.posture) })}
             </div>
           </div>
           <div className="bg-[#111] border border-[#222] rounded-xl p-5">
-            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">Critical Risk Events</div>
+            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">{t("criticalEvents")}</div>
             <div className={`text-3xl font-black ${pulse.critical_events > 0 ? 'text-error-text' : 'text-foreground'}`}>{pulse.critical_events}</div>
-            <div className="text-[#666] text-xs mt-2 font-medium">Requiring immediate action</div>
+            <div className="text-[#666] text-xs mt-2 font-medium">{t("requiringAction")}</div>
           </div>
           <div className="bg-[#111] border border-[#222] rounded-xl p-5">
-            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">Open Risk Cases</div>
+            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">{t("openCases")}</div>
             <div className={`text-3xl font-black ${pulse.open_risk_cases > 0 ? 'text-warning-text' : 'text-foreground'}`}>{pulse.open_risk_cases}</div>
-            <div className="text-[#666] text-xs mt-2 font-medium">Active investigations</div>
+            <div className="text-[#666] text-xs mt-2 font-medium">{t("activeInvestigations")}</div>
           </div>
           <div className="bg-[#111] border border-[#222] rounded-xl p-5">
-            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">Defensibility Gaps</div>
+            <div className="text-[#888888] text-xs font-bold uppercase tracking-wider mb-2">{t("defensibilityGaps")}</div>
             <div className={`text-3xl font-black ${pulse.governance_gaps > 0 ? 'text-warning-text' : 'text-foreground'}`}>{pulse.governance_gaps}</div>
-            <div className="text-[#666] text-xs mt-2 font-medium">Missing required evidence</div>
+            <div className="text-[#666] text-xs mt-2 font-medium">{t("missingEvidence")}</div>
           </div>
         </div>
       )}
@@ -148,13 +151,13 @@ export default function RiskCommandCenterPage() {
         <div className="bg-[#111] border border-[#222] rounded-xl flex flex-col h-[500px]">
           <div className="p-5 border-b border-[#222] flex items-center gap-2">
             <Activity className="w-5 h-5 text-warning-text" />
-            <h2 className="text-lg font-bold text-foreground">Active Risk Feed</h2>
+            <h2 className="text-lg font-bold text-foreground">{t("activeFeed")}</h2>
           </div>
           <div className="flex-1 overflow-auto p-2">
             {loading ? (
-              <div className="p-8 text-center text-[#666]">Loading risk telemetry...</div>
+              <div className="p-8 text-center text-[#666]">{t("loadingTelemetry")}</div>
             ) : feed.length === 0 ? (
-              <div className="p-8 text-center text-[#666]">No active risk signals detected.</div>
+              <div className="p-8 text-center text-[#666]">{t("noSignals")}</div>
             ) : (
               <div className="space-y-2">
                 {feed.map(event => {
@@ -169,13 +172,13 @@ export default function RiskCommandCenterPage() {
                           <span className="text-xs font-mono text-[#888]">{event.service}</span>
                         </div>
                         <span className="text-xs text-[#555]">
-                          {new Date(event.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}
+                          {new Date(event.created_at).toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}
                         </span>
                       </div>
                       <p className="text-sm text-[#ddd] mb-3">{event.message}</p>
                       <div className="flex gap-2">
-                        <button className="px-3 py-1 bg-[#222] hover:bg-[#333] rounded text-xs font-medium text-foreground transition-colors">Acknowledge</button>
-                        <button className="px-3 py-1 bg-[#222] hover:bg-[#333] rounded text-xs font-medium text-foreground transition-colors">Create Case</button>
+                        <button className="px-3 py-1 bg-[#222] hover:bg-[#333] rounded text-xs font-medium text-foreground transition-colors">{t("acknowledge")}</button>
+                        <button className="px-3 py-1 bg-[#222] hover:bg-[#333] rounded text-xs font-medium text-foreground transition-colors">{t("createCase")}</button>
                       </div>
                     </div>
                   );
@@ -189,13 +192,13 @@ export default function RiskCommandCenterPage() {
         <div className="bg-[#111] border border-[#222] rounded-xl flex flex-col h-[500px]">
           <div className="p-5 border-b border-[#222] flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-warning-text" />
-            <h2 className="text-lg font-bold text-foreground">Governance Gap Monitor</h2>
+            <h2 className="text-lg font-bold text-foreground">{t("gapMonitor")}</h2>
           </div>
           <div className="flex-1 overflow-auto p-2">
             {loading ? (
-              <div className="p-8 text-center text-[#666]">Scanning for governance gaps...</div>
+              <div className="p-8 text-center text-[#666]">{t("scanningGaps")}</div>
             ) : gaps.length === 0 ? (
-              <div className="p-8 text-center text-[#666]">No governance gaps identified. Everything is defensible.</div>
+              <div className="p-8 text-center text-[#666]">{t("noGaps")}</div>
             ) : (
               <div className="space-y-2">
                 {gaps.map(gap => (
@@ -205,14 +208,14 @@ export default function RiskCommandCenterPage() {
                         <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${gap.status === 'REJECTED' ? 'bg-error-bg text-error-text' : 'bg-[#222] text-[#aaa]'}`}>
                           {gap.status}
                         </span>
-                        <span className="text-xs font-bold text-warning-text">Risk Score: {gap.risk_score}</span>
+                        <span className="text-xs font-bold text-warning-text">{t("riskScore", { score: String(gap.risk_score) })}</span>
                       </div>
                       <span className="text-xs text-[#555] capitalize">{gap.platform}</span>
                     </div>
                     <p className="text-sm text-[#ccc] truncate mb-2">{gap.content}</p>
-                    {gap.feedback && <p className="text-xs text-[#888] italic mb-3">Feedback: {gap.feedback}</p>}
+                    {gap.feedback && <p className="text-xs text-[#888] italic mb-3">{t("feedback", { feedback: String(gap.feedback) })}</p>}
                     <div className="flex gap-2">
-                      <button className="px-3 py-1 bg-info-bg text-info-text hover:bg-info-text/30 rounded text-xs font-medium transition-colors">Request Evidence</button>
+                      <button className="px-3 py-1 bg-info-bg text-info-text hover:bg-info-text/30 rounded text-xs font-medium transition-colors">{t("requestEvidence")}</button>
                     </div>
                   </div>
                 ))}
@@ -224,9 +227,9 @@ export default function RiskCommandCenterPage() {
       <ConfirmActionModal
         open={showPauseConfirm}
         variant="danger"
-        title="Global Emergency Pause"
-        message="WARNING: You are about to initiate a GLOBAL EMERGENCY PAUSE. This will suspend all autonomous publishing. Proceed?"
-        confirmLabel="Initiate Emergency Pause"
+        title={t("confirmTitle")}
+        message={t("confirmMessage")}
+        confirmLabel={t("confirmLabel")}
         loading={pausing}
         hideCancel={pausing}
         onConfirm={handleConfirmPause}

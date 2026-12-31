@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { api } from "@/lib/api";
 import { User, Bot, Server, HelpCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // ─── In-memory cache for actor ID → display name lookups ──────────
 const actorCache = new Map<string, { name: string; type: string }>();
@@ -46,6 +47,7 @@ interface ActorDisplayProps {
 
 // ─── Component ─────────────────────────────────────────────────────
 export default function ActorDisplay({ name, type, id, size = "sm" }: ActorDisplayProps) {
+  const t = useTranslations("evidActor");
   const [resolved, setResolved] = useState<{ name: string; type: string } | null>(null);
   const fetchedRef = useRef(false);
 
@@ -83,7 +85,7 @@ export default function ActorDisplay({ name, type, id, size = "sm" }: ActorDispl
       ? resolved.name
       : id
         ? id.substring(0, 8) + "…"
-        : "Unknown";
+        : t("unknown");
 
   const displayType = hasDirect
     ? type || "unknown"
@@ -101,7 +103,7 @@ export default function ActorDisplay({ name, type, id, size = "sm" }: ActorDispl
     : isAI ? "text-purple-400 bg-purple-500/10 border-purple-500/20"
     : isSystem ? "text-cyan-400 bg-cyan-500/10 border-cyan-500/20"
     : "text-foreground-muted bg-surface-hover border-border";
-  const badgeLabel = isHuman ? "Human" : isAI ? "AI" : isSystem ? "System" : displayType;
+  const badgeLabel = isHuman ? t("human") : isAI ? t("ai") : isSystem ? t("system") : displayType;
 
   const textSize = size === "sm" ? "text-[11px]" : "text-sm";
   const iconSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
@@ -124,9 +126,10 @@ export default function ActorDisplay({ name, type, id, size = "sm" }: ActorDispl
 
 // ─── Simple "by X" label for use in context lines ────────────────────
 export function ByActor({ name, type, id, size = "sm" }: ActorDisplayProps) {
+  const t = useTranslations("evidActor");
   return (
     <span className="inline-flex items-center gap-1">
-      <span className="text-foreground-muted">by </span>
+      <span className="text-foreground-muted">{t("by")}</span>
       <ActorDisplay name={name} type={type} id={id} size={size} />
     </span>
   );

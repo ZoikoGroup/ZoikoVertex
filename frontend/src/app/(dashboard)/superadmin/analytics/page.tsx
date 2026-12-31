@@ -20,8 +20,10 @@ import {
   ArrowUpCircle
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 
 export default function PlatformAnalytics() {
+  const t = useTranslations('superAdminAnalytics');
   const [organizations, setOrganizations] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [fetching, setFetching] = useState(true);
@@ -50,11 +52,11 @@ export default function PlatformAnalytics() {
         setOrganizations(result.data);
         setStats(result.stats);
       } else {
-        setError(result.error || "Failed to load platform data");
+        setError(result.error || t("loadFailed"));
       }
     } catch (err) {
       console.error("Failed to fetch superadmin data", err);
-      setError("Failed to synchronize platform data. Check connectivity.");
+      setError(t("syncFailed"));
     } finally {
       setFetching(false);
     }
@@ -72,7 +74,7 @@ export default function PlatformAnalytics() {
 
   const handlePause = async (orgId: string) => {
     const org = organizations.find(o => o.id === orgId);
-    setConfirmDialog({ type: 'pause', orgId, orgName: org?.name || 'Unknown' });
+    setConfirmDialog({ type: 'pause', orgId, orgName: org?.name || t('unknownOrg') });
   };
 
   const handleResume = async (orgId: string) => {
@@ -80,11 +82,11 @@ export default function PlatformAnalytics() {
     setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'ACTIVE' } : o));
     try {
       const res = await api.post(`/api/v1/superadmin/organizations/${orgId}/resume`, {});
-      if (res.success === false) throw new Error(res.error || "Failed to resume");
-      setSuccess("Organization resumed. Normal operations restored.");
+      if (res.success === false) throw new Error(res.error || t("resumeFailedShort"));
+      setSuccess(t("resumeSuccess"));
     } catch (err) {
       setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'SUSPENDED' } : o));
-      setError(err instanceof Error ? err.message : "Failed to resume organization.");
+      setError(err instanceof Error ? err.message : t("resumeFailed"));
     } finally {
       setActionLoading(null);
     }
@@ -92,31 +94,31 @@ export default function PlatformAnalytics() {
 
   const handleDelete = (orgId: string) => {
     const org = organizations.find(o => o.id === orgId);
-    setConfirmDialog({ type: 'delete', orgId, orgName: org?.name || 'Unknown' });
+    setConfirmDialog({ type: 'delete', orgId, orgName: org?.name || t('unknownOrg') });
   };
 
   const handleRestrict = (orgId: string) => {
     const org = organizations.find(o => o.id === orgId);
     setOpenMenuOrgId(null);
     setMenuAnchor(null);
-    setConfirmDialog({ type: 'restrict', orgId, orgName: org?.name || 'Unknown' });
+    setConfirmDialog({ type: 'restrict', orgId, orgName: org?.name || t('unknownOrg') });
   };
 
   const handleChangePlan = async () => {
     if (!upgradeOrgId) return;
-    const orgName = organizations.find(o => o.id === upgradeOrgId)?.name || 'this organization';
-    if (!confirm(`Change ${orgName} plan to ${upgradePlanType}?`)) return;
+    const orgName = organizations.find(o => o.id === upgradeOrgId)?.name || t('thisOrganization');
+    if (!confirm(t('confirmChangePlan', { orgName, plan: upgradePlanType }))) return;
     setActionLoading(upgradeOrgId);
     setUpgradeOrgId(null);
     try {
       const result = await api.put(`/api/v1/superadmin/organizations/${upgradeOrgId}/plan`, { planType: upgradePlanType });
       if (result.success) {
-        setSuccess(`Organization plan changed to ${upgradePlanType}.`);
+        setSuccess(t('planChanged', { plan: upgradePlanType }));
       } else {
-        setError(result.error || "Failed to change plan.");
+        setError(result.error || t("changePlanFailed"));
       }
     } catch {
-      setError("Failed to change plan.");
+      setError(t("changePlanFailed"));
     } finally {
       setActionLoading(null);
       fetchData();
@@ -141,11 +143,11 @@ export default function PlatformAnalytics() {
     setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'ACTIVE' } : o));
     try {
       const res = await api.post(`/api/v1/superadmin/organizations/${orgId}/restore`, {});
-      if (res.success === false) throw new Error(res.error || "Failed to restore");
-      setSuccess("Organization restored and reactivated.");
+      if (res.success === false) throw new Error(res.error || t("restoreFailedShort"));
+      setSuccess(t("restoreSuccess"));
     } catch (err) {
       setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'DELETED' } : o));
-      setError(err instanceof Error ? err.message : "Failed to restore organization.");
+      setError(err instanceof Error ? err.message : t("restoreFailed"));
     } finally {
       setActionLoading(null);
     }
@@ -160,11 +162,11 @@ export default function PlatformAnalytics() {
       setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'DELETED' } : o));
       try {
         const res = await api.delete(`/api/v1/superadmin/organizations/${orgId}`);
-        if (res.success === false) throw new Error(res.error || "Deletion failed");
-        setSuccess("Organization permanently banned and all data purged.");
+        if (res.success === false) throw new Error(res.error || t("deleteFailedShort"));
+        setSuccess(t("deleteSuccess"));
       } catch (err) {
         setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'ACTIVE' } : o));
-        setError(err instanceof Error ? err.message : "Deletion failed. Organization may have active dependencies.");
+        setError(err instanceof Error ? err.message : t("deleteFailed"));
       } finally {
         setActionLoading(null);
       }
@@ -172,11 +174,11 @@ export default function PlatformAnalytics() {
       setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'RESTRICTED' } : o));
       try {
         const res = await api.post(`/api/v1/superadmin/organizations/${orgId}/restrict`, {});
-        if (res.success === false) throw new Error(res.error || "Failed to restrict");
-        setSuccess("Organization temporarily banned.");
+        if (res.success === false) throw new Error(res.error || t("restrictFailedShort"));
+        setSuccess(t("restrictSuccess"));
       } catch (err) {
         setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'ACTIVE' } : o));
-        setError(err instanceof Error ? err.message : "Failed to restrict organization.");
+        setError(err instanceof Error ? err.message : t("restrictFailed"));
       } finally {
         setActionLoading(null);
       }
@@ -184,11 +186,11 @@ export default function PlatformAnalytics() {
       setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'SUSPENDED' } : o));
       try {
         const res = await api.post(`/api/v1/superadmin/organizations/${orgId}/pause`, {});
-        if (res.success === false) throw new Error(res.error || "Failed to pause");
-        setSuccess("Organization paused. All workspaces restricted.");
+        if (res.success === false) throw new Error(res.error || t("pauseFailedShort"));
+        setSuccess(t("pauseSuccess"));
       } catch (err) {
         setOrganizations(current => current.map(o => o.id === orgId ? { ...o, status: 'ACTIVE' } : o));
-        setError(err instanceof Error ? err.message : "Failed to pause organization.");
+        setError(err instanceof Error ? err.message : t("pauseFailed"));
       } finally {
         setActionLoading(null);
       }
@@ -213,11 +215,11 @@ export default function PlatformAnalytics() {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
         <div>
-          <h1 className="text-xl font-semibold text-[var(--foreground)]">Platform Overview</h1>
-          <p className="text-sm text-[var(--foreground-muted)] mt-0.5">SuperAdmin console for organization management</p>
+          <h1 className="text-xl font-semibold text-[var(--foreground)]">{t("title")}</h1>
+          <p className="text-sm text-[var(--foreground-muted)] mt-0.5">{t("subtitle")}</p>
         </div>
         <div className="px-3 py-1 rounded text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)]">
-          ADMIN
+          {t("adminBadge")}
         </div>
       </div>
 
@@ -225,20 +227,20 @@ export default function PlatformAnalytics() {
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3.5">
-            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">Organizations</div>
+            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">{t("statOrganizations")}</div>
             <div className="text-xl font-semibold text-[var(--foreground)]">{organizations.filter(o => o.status !== 'DELETED').length}</div>
           </div>
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3.5">
-            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">Users</div>
+            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">{t("statUsers")}</div>
             <div className="text-xl font-semibold text-[var(--foreground)]">{stats.totalUsers}</div>
           </div>
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3.5">
-            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">Posts</div>
+            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">{t("statPosts")}</div>
             <div className="text-xl font-semibold text-[var(--foreground)]">{stats.totalPosts}</div>
           </div>
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3.5">
-            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">Storage</div>
-            <div className="text-xl font-semibold text-success-text">Healthy</div>
+            <div className="text-xs text-[var(--foreground-muted)] mb-0.5">{t("statStorage")}</div>
+            <div className="text-xl font-semibold text-success-text">{t("storageHealthy")}</div>
           </div>
         </div>
       )}
@@ -247,7 +249,7 @@ export default function PlatformAnalytics() {
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg">
         <div className="px-5 py-3 border-b border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Organizations</h2>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("organizationsHeading")}</h2>
             <div className="flex bg-[var(--background)] rounded-md p-0.5 border border-[var(--border)]">
               <button
                 onClick={() => setTabFilter('all')}
@@ -257,7 +259,7 @@ export default function PlatformAnalytics() {
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
-                All {organizations.filter(o => o.status !== 'DELETED').length}
+                {t('tabAll', { count: String(organizations.filter(o => o.status !== 'DELETED').length) })}
               </button>
               <button
                 onClick={() => setTabFilter('active')}
@@ -267,7 +269,7 @@ export default function PlatformAnalytics() {
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
-                Active {activeOrgs.length}
+                {t('tabActive', { count: String(activeOrgs.length) })}
               </button>
               <button
                 onClick={() => setTabFilter('paused')}
@@ -277,7 +279,7 @@ export default function PlatformAnalytics() {
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
-                Paused {pausedOrgs.length}
+                {t('tabPaused', { count: String(pausedOrgs.length) })}
               </button>
               <button
                 onClick={() => setTabFilter('restricted')}
@@ -287,7 +289,7 @@ export default function PlatformAnalytics() {
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
-                Restricted {restrictedOrgs.length}
+                {t('tabRestricted', { count: String(restrictedOrgs.length) })}
               </button>
             </div>
           </div>
@@ -295,7 +297,7 @@ export default function PlatformAnalytics() {
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--foreground-muted)]" />
             <input 
               type="text"
-              placeholder="Search..."
+              placeholder={t("searchPlaceholder")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="bg-[var(--background)] border border-[var(--border)] rounded-md py-1.5 pl-8 pr-3 text-xs text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none w-full md:w-48"
@@ -307,11 +309,11 @@ export default function PlatformAnalytics() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[var(--border)]">
-                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">Organization</th>
-                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">Status</th>
-                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">Members</th>
-                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">Plan</th>
-                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)] text-right">Actions</th>
+                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">{t("colOrganization")}</th>
+                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">{t("colStatus")}</th>
+                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">{t("colMembers")}</th>
+                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)]">{t("colPlan")}</th>
+                <th className="px-5 py-3 text-xs font-medium text-[var(--foreground-muted)] text-right">{t("colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
@@ -320,7 +322,7 @@ export default function PlatformAnalytics() {
                   <td colSpan={5} className="px-5 py-16 text-center">
                     <div className="flex flex-col items-center gap-2">
                       <Loader2 className="w-5 h-5 text-[var(--foreground-muted)] animate-spin" />
-                      <p className="text-sm text-[var(--foreground-muted)]">Loading...</p>
+                      <p className="text-sm text-[var(--foreground-muted)]">{t("loading")}</p>
                     </div>
                   </td>
                 </tr>
@@ -347,7 +349,7 @@ export default function PlatformAnalytics() {
                             )}
                             <div className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)]">
                               <Users className="w-3 h-3" />
-                              <span>{org.memberCount} member{org.memberCount !== 1 ? 's' : ''}</span>
+                              <span>{t('memberCount', { n: org.memberCount, count: String(org.memberCount) })}</span>
                             </div>
                           </div>
                         )}
@@ -365,7 +367,7 @@ export default function PlatformAnalytics() {
                                 ? 'bg-error-bg text-error-text'
                                 : 'bg-[var(--surface)] text-[var(--foreground-muted)]'
                       }`}>
-                        {org.status === 'SUSPENDED' ? 'Paused' : org.status === 'RESTRICTED' ? 'Restricted' : org.status.charAt(0) + org.status.slice(1).toLowerCase()}
+                        {org.status === 'SUSPENDED' ? t('statusPaused') : org.status === 'RESTRICTED' ? t('statusRestricted') : org.status === 'ACTIVE' ? t('statusActive') : org.status === 'DELETED' ? t('statusDeleted') : org.status.charAt(0) + org.status.slice(1).toLowerCase()}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-sm text-[var(--foreground-muted)] align-top">{org.memberCount}</td>
@@ -379,7 +381,7 @@ export default function PlatformAnalytics() {
                             onClick={() => handlePause(org.id)}
                             disabled={!!actionLoading}
                             className="p-1.5 bg-[var(--background)] hover:bg-[var(--surface)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] border border-[var(--border)] rounded transition-colors"
-                            title="Pause"
+                            title={t("pauseTitle")}
                           >
                             <Pause className="w-3.5 h-3.5" />
                           </button>
@@ -390,14 +392,14 @@ export default function PlatformAnalytics() {
                             className="px-2.5 py-1.5 bg-[var(--background)] hover:bg-[var(--surface)] text-[var(--foreground)] border border-[var(--border)] rounded text-xs font-medium transition-colors flex items-center gap-1"
                           >
                             <RotateCcw className="w-3 h-3" />
-                            Restore
+                            {t("restore")}
                           </button>
                         ) : org.status === 'SUSPENDED' ? (
                           <button 
                             onClick={() => handleResume(org.id)}
                             disabled={!!actionLoading}
                             className="p-1.5 bg-[var(--background)] hover:bg-[var(--surface)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] border border-[var(--border)] rounded transition-colors"
-                            title="Resume"
+                            title={t("resumeTitle")}
                           >
                             <Play className="w-3.5 h-3.5" />
                           </button>
@@ -407,7 +409,7 @@ export default function PlatformAnalytics() {
                             onClick={() => { setUpgradeOrgId(org.id); setUpgradePlanType(org.plan_type || 'GROWTH'); }}
                             disabled={!!actionLoading}
                             className="p-1.5 bg-[var(--background)] hover:bg-[var(--surface)] text-[var(--foreground-muted)] hover:text-info-text border border-[var(--border)] rounded transition-colors"
-                            title="Upgrade Plan"
+                            title={t("upgradePlanTitle")}
                           >
                             <ArrowUpCircle className="w-3.5 h-3.5" />
                           </button>
@@ -431,7 +433,7 @@ export default function PlatformAnalytics() {
                               }
                             }}
                             className="p-1.5 bg-[var(--background)] hover:bg-[var(--surface)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] border border-[var(--border)] rounded transition-colors"
-                            title="More"
+                            title={t("moreTitle")}
                           >
                             <MoreHorizontal className="w-3.5 h-3.5" />
                           </button>
@@ -446,12 +448,12 @@ export default function PlatformAnalytics() {
                   <td colSpan={5} className="px-5 py-16 text-center">
                     <p className="text-sm text-[var(--foreground-muted)]">
                       {tabFilter === 'paused'
-                        ? 'No paused organizations.'
+                        ? t('emptyPaused')
                         : tabFilter === 'active'
-                          ? 'No active organizations.'
+                          ? t('emptyActive')
                           : tabFilter === 'restricted'
-                            ? 'No restricted organizations.'
-                            : `No results for "${searchTerm}"`
+                            ? t('emptyRestricted')
+                            : t('noResults', { searchTerm })
                       }
                     </p>
                   </td>
@@ -463,11 +465,11 @@ export default function PlatformAnalytics() {
 
         <div className="px-5 py-3 border-t border-[var(--border)] flex items-center justify-between">
           <p className="text-xs text-[var(--foreground-muted)]">
-            {filteredOrgs.length} of {organizations.filter(o => o.status !== 'DELETED').length}
+            {t('pageCount', { shown: String(filteredOrgs.length), total: String(organizations.filter(o => o.status !== 'DELETED').length) })}
           </p>
           <div className="flex gap-1">
-            <button className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] disabled:opacity-40" disabled>Prev</button>
-            <button className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] disabled:opacity-40" disabled>Next</button>
+            <button className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] disabled:opacity-40" disabled>{t("prev")}</button>
+            <button className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] disabled:opacity-40" disabled>{t("next")}</button>
           </div>
         </div>
       </div>
@@ -477,7 +479,7 @@ export default function PlatformAnalytics() {
         <div className="flex items-start gap-2.5">
           <Shield className="w-4 h-4 text-[var(--foreground-muted)] mt-0.5 shrink-0" />
           <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
-            SuperAdmin view. Individual content, media files, and private workspace activity are isolated from this console.
+            {t("governanceNote")}
           </p>
         </div>
       </div>
@@ -486,16 +488,16 @@ export default function PlatformAnalytics() {
       {upgradeOrgId && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40" onClick={() => setUpgradeOrgId(null)}>
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl p-5 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
-            <h3 className="text-sm font-semibold text-[var(--foreground)] mb-3">Change Plan</h3>
+            <h3 className="text-sm font-semibold text-[var(--foreground)] mb-3">{t("changePlanTitle")}</h3>
             <p className="text-xs text-[var(--foreground-muted)] mb-4">
               {organizations.find(o => o.id === upgradeOrgId)?.name}
             </p>
             <div className="flex flex-col gap-1.5 mb-4">
               {[
-                { value: 'FREE', label: 'Free' },
-                { value: 'STARTER', label: 'Vertex Starter' },
-                { value: 'GROWTH', label: 'Vertex Growth ($399/mo)' },
-                { value: 'ENTERPRISE', label: 'Vertex Enterprise ($999/mo)' },
+                { value: 'FREE', label: 'Free', labelKey: 'planFree', priceSuffix: '' },
+                { value: 'STARTER', label: 'Vertex Starter', labelKey: 'planStarter', priceSuffix: '' },
+                { value: 'GROWTH', label: 'Vertex Growth ($399/mo)', labelKey: 'planGrowth', priceSuffix: ' ($399/mo)' },
+                { value: 'ENTERPRISE', label: 'Vertex Enterprise ($999/mo)', labelKey: 'planEnterprise', priceSuffix: ' ($999/mo)' },
               ].map(p => (
                 <label
                   key={p.value}
@@ -513,7 +515,7 @@ export default function PlatformAnalytics() {
                     onChange={() => setUpgradePlanType(p.value)}
                     className="accent-info-text"
                   />
-                  <span className="text-xs font-medium">{p.label}</span>
+                  <span className="text-xs font-medium">{t(p.labelKey)}{p.priceSuffix}</span>
                 </label>
               ))}
             </div>
@@ -522,7 +524,7 @@ export default function PlatformAnalytics() {
                 onClick={() => setUpgradeOrgId(null)}
                 className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 onClick={handleChangePlan}
@@ -530,7 +532,7 @@ export default function PlatformAnalytics() {
                 className="px-3 py-1.5 bg-info-text hover:brightness-110 text-foreground rounded text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
               >
                 {actionLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <ArrowUpCircle className="w-3.5 h-3.5" />}
-                Save
+                {t('save')}
               </button>
             </div>
           </div>
@@ -552,24 +554,24 @@ export default function PlatformAnalytics() {
               {confirmDialog.type === 'delete' ? <Trash2 className="w-6 h-6" /> : <Shield className="w-6 h-6" />}
             </div>
             <h3 className="text-sm font-semibold text-[var(--foreground)] text-center mb-2">
-              {confirmDialog.type === 'delete' ? 'Permanent Ban' : confirmDialog.type === 'pause' ? 'Pause Organization' : 'Temporary Ban'}
+              {confirmDialog.type === 'delete' ? t('dialogDeleteTitle') : confirmDialog.type === 'pause' ? t('dialogPauseTitle') : t('dialogRestrictTitle')}
             </h3>
             <p className="text-xs text-[var(--foreground-muted)] text-center mb-1">
               <span className="text-[var(--foreground)] font-semibold">{confirmDialog.orgName}</span>
             </p>
             <p className="text-xs text-[var(--foreground-muted)] text-center mb-5">
               {confirmDialog.type === 'delete'
-                ? 'This is a permanent ban. The organization and ALL associated workspace data will be deleted across the entire platform. This action cannot be undone.'
+                ? t('dialogDeleteBody')
                 : confirmDialog.type === 'pause'
-                  ? 'This will pause the organization and restrict all associated workspaces until resumed.'
-                  : 'This is a temporary ban. The organization will lose all access until restored by an administrator.'}
+                  ? t('dialogPauseBody')
+                  : t('dialogRestrictBody')}
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setConfirmDialog(null)}
                 className="px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 onClick={executeConfirmAction}
@@ -581,7 +583,7 @@ export default function PlatformAnalytics() {
                 }`}
               >
                 {actionLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                {confirmDialog.type === 'delete' ? 'Permanently Delete' : confirmDialog.type === 'pause' ? 'Pause' : 'Temporarily Ban'}
+                {confirmDialog.type === 'delete' ? t('dialogDeleteConfirm') : confirmDialog.type === 'pause' ? t('dialogPauseConfirm') : t('dialogRestrictConfirm')}
               </button>
             </div>
           </div>
@@ -606,7 +608,7 @@ export default function PlatformAnalytics() {
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-left text-red-500 hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Delete Organization
+              {t('menuDelete')}
             </button>
             <button
               onClick={() => { setOpenMenuOrgId(null); setMenuAnchor(null); handleRestrict(openMenuOrgId); }}
@@ -614,7 +616,7 @@ export default function PlatformAnalytics() {
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-left text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50"
             >
               <Shield className="w-3.5 h-3.5" />
-              Restrict Organization
+              {t('menuRestrict')}
             </button>
           </div>
         </div>,

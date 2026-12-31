@@ -6,10 +6,12 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "next-intl";
 
 const inputCls = "w-full rounded-xl border border-[#1E2F55] bg-[#0C1529] py-3.5 text-sm text-white/80 placeholder-white/20 outline-none transition focus:border-[#20E7F2]/50 focus:ring-1 focus:ring-[#20E7F2]/20";
 
 export default function UpdatePasswordPage() {
+  const t = useTranslations("authUpdatePassword");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -34,7 +36,7 @@ export default function UpdatePasswordPage() {
       verifyStarted.current = true;
       // Link emailed by our backend: exchange the one-time token for a recovery session.
       supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ error }) => {
-        if (error) setLinkError("This reset link is invalid or has expired. Please request a new one.");
+        if (error) setLinkError(t("linkInvalid"));
         else {
           window.history.replaceState(null, "", window.location.pathname);
           setSessionReady(true);
@@ -43,7 +45,7 @@ export default function UpdatePasswordPage() {
     } else {
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session) setSessionReady(true);
-        else setTimeout(() => setLinkError("This reset link is invalid or has expired. Please request a new one."), 6000);
+        else setTimeout(() => setLinkError(t("linkInvalid")), 6000);
       });
     }
     return () => subscription.unsubscribe();
@@ -52,8 +54,8 @@ export default function UpdatePasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
-    if (password !== confirm) { setError("Passwords do not match."); return; }
+    if (password.length < 8) { setError(t("tooShort")); return; }
+    if (password !== confirm) { setError(t("mismatch")); return; }
     setLoading(true);
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
@@ -61,7 +63,7 @@ export default function UpdatePasswordPage() {
       setSuccess(true);
       setTimeout(() => router.replace("/login"), 3000);
     } catch (err: any) {
-      setError(err.message || "Failed to update password.");
+      setError(err.message || t("updateFailed"));
     } finally {
       setLoading(false);
     }
@@ -76,34 +78,34 @@ export default function UpdatePasswordPage() {
               <CheckCircle2 className="h-8 w-8 text-success-text" />
             </div>
             <div>
-              <h2 className="text-[1.75rem] font-bold text-white mb-2">Password updated</h2>
+              <h2 className="text-[1.75rem] font-bold text-white mb-2">{t("updatedTitle")}</h2>
               <p className="text-[14px] text-white/50 leading-relaxed">
-                Your password has been changed successfully.<br />
-                Redirecting you to sign in…
+                {t("updatedBody1")}<br />
+                {t("updatedBody2")}
               </p>
             </div>
             <Link
               href="/login"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#1E2F55] bg-[#0C1422] px-8 py-3.5 text-sm font-medium text-white/60 transition hover:text-white hover:bg-[#111D2E]"
             >
-              <LayoutDashboard className="h-4 w-4" /> Go to sign in
+              <LayoutDashboard className="h-4 w-4" /> {t("goToSignIn")}
             </Link>
           </div>
         ) : linkError && !sessionReady ? (
           <div className="flex flex-col items-center gap-4 py-12 text-center">
             <p className="text-sm text-red-400">{linkError}</p>
-            <Link href="/reset-password" className="text-sm font-medium text-[#20E7F2] hover:underline">Request a new link</Link>
+            <Link href="/reset-password" className="text-sm font-medium text-[#20E7F2] hover:underline">{t("requestNewLink")}</Link>
           </div>
         ) : !sessionReady ? (
           <div className="flex flex-col items-center gap-4 py-12 text-center">
             <Loader2 className="h-6 w-6 animate-spin text-[#20E7F2]" />
-            <p className="text-sm text-white/40">Verifying your reset link…</p>
+            <p className="text-sm text-white/40">{t("verifying")}</p>
           </div>
         ) : (
           <>
             <div className="mb-8">
-              <h1 className="text-[1.75rem] font-bold text-white mb-1.5">Set your password</h1>
-              <p className="text-[14px] text-white/50">Choose a strong password for your account.</p>
+              <h1 className="text-[1.75rem] font-bold text-white mb-1.5">{t("title")}</h1>
+              <p className="text-[14px] text-white/50">{t("subtitle")}</p>
             </div>
 
             {error && (
@@ -114,7 +116,7 @@ export default function UpdatePasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">New Password</label>
+                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{t("newPassword")}</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
                   <input
@@ -122,7 +124,7 @@ export default function UpdatePasswordPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 8 characters"
+                    placeholder={t("newPasswordPlaceholder")}
                     className={`${inputCls} pl-11 pr-12`}
                   />
                   <button type="button" onClick={() => setShowPassword((v) => !v)}
@@ -130,11 +132,11 @@ export default function UpdatePasswordPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-white/30">Min. 8 characters, one number, one special character</p>
+                <p className="text-[11px] text-white/30">{t("hint")}</p>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Confirm Password</label>
+                <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{t("confirmPassword")}</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
                   <input
@@ -142,7 +144,7 @@ export default function UpdatePasswordPage() {
                     required
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
-                    placeholder="Repeat your password"
+                    placeholder={t("confirmPlaceholder")}
                     className={`${inputCls} pl-11 pr-12`}
                   />
                   <button type="button" onClick={() => setShowConfirm((v) => !v)}
@@ -157,14 +159,14 @@ export default function UpdatePasswordPage() {
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#20E7F2] py-3.5 text-sm font-bold text-[#080E1A] transition hover:bg-[#20E7F2]/90 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Password"}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("submit")}
               </button>
 
               <Link
                 href="/login"
                 className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#1E2F55] bg-[#0C1422] py-3.5 text-sm font-medium text-white/60 transition hover:text-white hover:bg-[#111D2E]"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to sign in
+                <ArrowLeft className="h-4 w-4" /> {t("backToSignIn")}
               </Link>
             </form>
           </>

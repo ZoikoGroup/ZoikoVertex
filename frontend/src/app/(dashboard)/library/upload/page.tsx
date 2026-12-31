@@ -13,8 +13,11 @@ import { supabase } from "@/lib/supabase";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 
-import { TUS_THRESHOLD_BYTES, TUS_CHUNK_BYTES, MAX_IMAGE_MB, MAX_VIDEO_MB, MAX_AUDIO_MB, mediaSizeError } from "@/lib/uploadLimits";
+type UploadT = ReturnType<typeof useTranslations>;
+
+import { TUS_THRESHOLD_BYTES, TUS_CHUNK_BYTES, MAX_IMAGE_MB, MAX_VIDEO_MB, MAX_AUDIO_MB, mediaSizeProblem } from "@/lib/uploadLimits";
 
 interface FileEntry {
   file: File;
@@ -43,8 +46,16 @@ function isAudio(file: File) { return file.type.startsWith('audio/'); }
 function isVideoUrl(url: string) { return /\.(mp4|mov|webm|ogg|avi)(\?|$)/i.test(url); }
 function formatMB(bytes: number) { return (bytes / (1024 * 1024)).toFixed(1); }
 
-function validateFile(file: File): string | null {
-  return mediaSizeError(file);
+function validateFile(file: File, t: UploadT): string | null {
+  // Limits and checks come from the shared helper (lib/uploadLimits); only the wording is translated.
+  const problem = mediaSizeProblem(file);
+  if (!problem) return null;
+  switch (problem.kind) {
+    case 'video': return t('videoTooLarge', { max: problem.max, size: problem.size });
+    case 'audio': return t('audioTooLarge', { max: problem.max, size: problem.size });
+    case 'image': return t('imageTooLarge', { max: problem.max, size: problem.size });
+    default: return t('unsupportedType');
+  }
 }
 
 /**
@@ -75,6 +86,7 @@ async function isValidImageFile(file: File): Promise<boolean> {
 }
 
 export default function CreatorUploadPage() {
+  const t = useTranslations("libraryUpload");
   const router = useRouter();
   const searchParams = useSearchParams();
   const reviewItemId = searchParams.get('review_item_id');
@@ -125,13 +137,13 @@ export default function CreatorUploadPage() {
     const errors: string[] = [];
     const valid: FileEntry[] = [];
     for (const file of incoming) {
-      const err = validateFile(file);
+      const err = validateFile(file, t);
       if (err) { errors.push(`${file.name}: ${err}`); continue; }
       valid.push({ file, previewUrl: URL.createObjectURL(file), progress: 0, status: 'pending' });
     }
     setValidationErrors(errors);
     setEntries(prev => [...prev, ...valid]);
-  }, []);
+  }, [t]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) addFiles(Array.from(e.target.files));
@@ -169,7 +181,7 @@ export default function CreatorUploadPage() {
       await new Promise<void>((resolve, reject) => {
         supabase.auth.getSession().then(({ data: sessionData }) => {
           const token = sessionData?.session?.access_token;
-          if (!token) { reject(new Error('Not authenticated')); return; }
+          if (!token) { reject(new Error(t('notAuthenticated'))); return; }
 
           const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
           const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -196,7 +208,7 @@ export default function CreatorUploadPage() {
               cacheControl: '3600',
             },
             chunkSize: TUS_CHUNK_BYTES,
-            onError: (err) => reject(new Error(`Upload failed: ${(err as Error).message ?? err}`)),
+            onError: (err) => reject(new Error(t('uploadFailedWith', { error: String((err as Error).message ?? err) }))),
             onProgress: (uploaded, total) => {
               const pct = Math.round((uploaded / total) * 95); // cap at 95 until onSuccess
               setEntries(prev => prev.map((e, i) => i === idx ? { ...e, progress: pct } : e));
@@ -213,7 +225,7 @@ export default function CreatorUploadPage() {
         .upload(path, file, { upsert: true, cacheControl: '3600', contentType: file.type });
 
       if (upErr) {
-        throw new Error(`Upload failed: ${(upErr as { message?: string }).message ?? 'Unknown error'}`);
+        throw new Error(t('uploadFailedWith', { error: (upErr as { message?: string }).message ?? t('unknownError') }));
       }
     }
 
@@ -228,7 +240,7 @@ export default function CreatorUploadPage() {
     const hasMedia = entries.length > 0 || keptUrls.length > 0;
 
     if (!hasMedia || !title.trim()) {
-      setMessage({ type: 'error', text: 'Please add at least one file and a title.' });
+      setMessage({ type: 'error', text: t('needFileAndTitle') });
       return;
     }
 
@@ -237,7 +249,7 @@ export default function CreatorUploadPage() {
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      if (!user) throw new Error(t('notAuthenticated'));
 
       setEntries(prev => prev.map(e => ({ ...e, status: 'uploading' as const })));
 
@@ -247,14 +259,14 @@ export default function CreatorUploadPage() {
           const f = entries[i].file;
           // Block corrupted / fake images before they reach storage.
           if (f.type.startsWith('image/') && !(await isValidImageFile(f))) {
-            const msg = 'Not a valid image — the file appears corrupted or is not an image.';
+            const msg = t('invalidImage');
             setEntries(prev => prev.map((e, j) => j === i ? { ...e, status: 'error', error: msg } : e));
             throw new Error(`${f.name}: ${msg}`);
           }
           const url = await uploadSingleFile(i, entries[i].file, user.id);
           newUrls.push(url);
         } catch (uploadErr) {
-          const msg = uploadErr instanceof Error ? uploadErr.message : 'Upload failed';
+          const msg = uploadErr instanceof Error ? uploadErr.message : t('uploadFailed');
           setEntries(prev => prev.map((e, j) => j === i ? { ...e, status: 'error', error: msg } : e));
           throw new Error(msg);
         }
@@ -268,7 +280,7 @@ export default function CreatorUploadPage() {
           action: 'resubmit',
           new_urls: finalUrls,
         });
-        setMessage({ type: 'success', text: 'Media updated and resubmitted for review!' });
+        setMessage({ type: 'success', text: t('resubmitted') });
         setTimeout(() => router.push('/returned'), 1500);
       } else {
         // Normal library upload
@@ -293,22 +305,21 @@ export default function CreatorUploadPage() {
         });
 
         if (result?.success === false || result?.error) {
-          throw new Error(typeof result.error === 'string' ? result.error : 'Upload registration failed. Check the browser console for details.');
+          throw new Error(typeof result.error === 'string' ? result.error : t('registrationFailed'));
         }
 
         const n = entries.length;
-        const filesLabel = `${n} file${n !== 1 ? 's' : ''}`;
         if (result?.status === 'pending_review') {
-          setMessage({ type: 'success', text: `${filesLabel} sent to the Review Queue — a reviewer will approve before it appears in the library.` });
+          setMessage({ type: 'success', text: t('sentToReview', { count: n }) });
         } else if (result?.status === 'blocked') {
-          setMessage({ type: 'error', text: `${filesLabel} flagged by the safety scanner and sent for review.` });
+          setMessage({ type: 'error', text: t('flagged', { count: n }) });
         } else {
-          setMessage({ type: 'success', text: `${filesLabel} uploaded to the Common Library!` });
+          setMessage({ type: 'success', text: t('uploaded', { count: n }) });
         }
         setTitle(""); setDescription(""); setEntries([]); setValidationErrors([]);
       }
     } catch (err) {
-      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed. Please try again.' });
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : t('uploadFailedRetry') });
     } finally {
       setIsUploading(false);
     }
@@ -336,27 +347,27 @@ export default function CreatorUploadPage() {
             onClick={() => router.push('/returned')}
             className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] mb-4 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Returned Items
+            <ArrowLeft className="w-3.5 h-3.5" /> {t('backToReturned')}
           </button>
         )}
         <h1 className="text-3xl font-bold text-[var(--foreground)] mb-2">
-          {isEditMode ? 'Edit & Resubmit Media' : 'Creator Upload Center'}
+          {isEditMode ? t('titleEdit') : t('titleCreate')}
         </h1>
         <p className="text-[var(--foreground-muted)]">
           {isEditMode
-            ? 'Replace the media, review the notes, then resubmit for review.'
-            : 'Upload images, videos, and audio files for the team to pick and publish.'}
+            ? t('subtitleEdit')
+            : t('subtitleCreate')}
         </p>
         {!isEditMode && (
           <div className="flex items-center gap-3 mt-3 flex-wrap">
             <span className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] px-3 py-1.5 rounded-full border border-[var(--border)]">
-              <FileImage className="w-3.5 h-3.5 text-sky-400" /> Images up to {MAX_IMAGE_MB} MB
+              <FileImage className="w-3.5 h-3.5 text-sky-400" /> {t('imagesUpTo', { max: MAX_IMAGE_MB })}
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] px-3 py-1.5 rounded-full border border-[var(--border)]">
-              <Film className="w-3.5 h-3.5 text-violet-400" /> Videos up to {MAX_VIDEO_MB} MB
+              <Film className="w-3.5 h-3.5 text-violet-400" /> {t('videosUpTo', { max: MAX_VIDEO_MB })}
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] px-3 py-1.5 rounded-full border border-[var(--border)]">
-              <Music className="w-3.5 h-3.5 text-emerald-400" /> Audio up to {MAX_AUDIO_MB} MB
+              <Music className="w-3.5 h-3.5 text-emerald-400" /> {t('audioUpTo', { max: MAX_AUDIO_MB })}
             </span>
           </div>
         )}
@@ -367,7 +378,7 @@ export default function CreatorUploadPage() {
         <div className="mb-6 p-4 rounded-2xl border border-orange-500/20 bg-orange-500/5">
           <div className="flex items-center gap-2 mb-2">
             <MessageSquare className="w-4 h-4 text-orange-400" />
-            <span className="text-sm font-semibold text-orange-400">Reviewer Notes</span>
+            <span className="text-sm font-semibold text-orange-400">{t('reviewerNotes')}</span>
           </div>
           <ul className="space-y-1.5">
             {reviewNotes.map(n => (
@@ -383,7 +394,7 @@ export default function CreatorUploadPage() {
           {/* Title */}
           <div>
             <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
-              Asset Title <span className="text-error-text">*</span>
+              {t('assetTitle')} <span className="text-error-text">*</span>
             </label>
             <div className="relative">
               <FileText className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--foreground-muted)]" />
@@ -391,7 +402,7 @@ export default function CreatorUploadPage() {
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                placeholder="e.g., Summer Campaign Hero Shot"
+                placeholder={t('titlePlaceholder')}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl py-4 pl-12 pr-4 text-[var(--foreground)] focus:ring-2 focus:ring-info-text transition-all outline-none"
                 required
               />
@@ -402,12 +413,12 @@ export default function CreatorUploadPage() {
           {!isEditMode && (
             <div>
               <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
-                Description <span className="text-[var(--foreground-muted)] font-normal">(optional)</span>
+                {t('description')} <span className="text-[var(--foreground-muted)] font-normal">{t('optional')}</span>
               </label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="Brief notes for the manager…"
+                placeholder={t('descriptionPlaceholder')}
                 rows={2}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl py-3 px-4 text-[var(--foreground)] focus:ring-2 focus:ring-info-text transition-all outline-none resize-none text-sm"
               />
@@ -418,9 +429,9 @@ export default function CreatorUploadPage() {
           {isEditMode && existingMedia.length > 0 && (
             <div>
               <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
-                Current Media
+                {t('currentMedia')}
                 <span className="text-xs font-normal text-[var(--foreground-muted)] ml-2">
-                  Remove to replace with a new file
+                  {t('currentMediaHint')}
                 </span>
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -436,7 +447,7 @@ export default function CreatorUploadPage() {
                     {media.type === 'video' ? (
                       <video src={media.url} className="w-full h-full object-cover opacity-70" muted preload="metadata" />
                     ) : (
-                      <Image src={media.url} alt="Current media" fill className="object-cover opacity-80" unoptimized />
+                      <Image src={media.url} alt={t('currentMediaAlt')} fill className="object-cover opacity-80" unoptimized />
                     )}
 
                     {media.kept ? (
@@ -444,19 +455,19 @@ export default function CreatorUploadPage() {
                         type="button"
                         onClick={() => removeExisting(idx)}
                         className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover/existing:opacity-100 transition-all shadow-lg"
-                        title="Remove this media"
+                        title={t('removeMedia')}
                       >
                         <X className="w-3 h-3" />
                       </button>
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-xs font-semibold text-red-400 bg-black/60 px-2 py-1 rounded">Removed</span>
+                        <span className="text-xs font-semibold text-red-400 bg-black/60 px-2 py-1 rounded">{t('removed')}</span>
                         <button
                           type="button"
                           onClick={() => setExistingMedia(prev => prev.map((m, i) => i === idx ? { ...m, kept: true } : m))}
                           className="absolute bottom-2 right-2 text-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] underline"
                         >
-                          Undo
+                          {t('undo')}
                         </button>
                       </div>
                     )}
@@ -469,11 +480,11 @@ export default function CreatorUploadPage() {
           {/* Drop Zone */}
           <div>
             <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
-              {isEditMode ? 'New Media' : 'Media Files'}{' '}
+              {isEditMode ? t('newMedia') : t('mediaFiles')}{' '}
               {!isEditMode && <span className="text-error-text">*</span>}
               {isEditMode && (
                 <span className="text-xs font-normal text-[var(--foreground-muted)] ml-2">
-                  {keptCount > 0 ? 'Optional — add replacement files' : 'Required — add at least one file'}
+                  {keptCount > 0 ? t('optionalReplacement') : t('requiredReplacement')}
                 </span>
               )}
             </label>
@@ -499,18 +510,18 @@ export default function CreatorUploadPage() {
                       {isDragging ? <CloudUpload className="w-7 h-7 text-info-text" /> : <Upload className="w-7 h-7 text-[var(--foreground-muted)]" />}
                     </div>
                     <p className="text-[var(--foreground)] font-semibold mb-1">
-                      {isDragging ? 'Drop files here' : 'Drag & drop or click to browse'}
+                      {isDragging ? t('dropHere') : t('dragOrBrowse')}
                     </p>
-                    <p className="text-[var(--foreground-muted)] text-sm">Images, videos, and audio — images up to 100 MB, videos up to 250 MB</p>
+                    <p className="text-[var(--foreground-muted)] text-sm">{t('dropHintLimits', { image: MAX_IMAGE_MB, video: MAX_VIDEO_MB })}</p>
                     <div className="flex gap-3 mt-4 flex-wrap justify-center">
                       <span className="flex items-center gap-1.5 text-xs bg-sky-500/10 text-sky-400 px-3 py-1.5 rounded-full border border-sky-500/20">
-                        <ImageIcon className="w-3.5 h-3.5" /> Images
+                        <ImageIcon className="w-3.5 h-3.5" /> {t('chipImages')}
                       </span>
                       <span className="flex items-center gap-1.5 text-xs bg-violet-500/10 text-violet-400 px-3 py-1.5 rounded-full border border-violet-500/20">
-                        <VideoIcon className="w-3.5 h-3.5" /> Videos
+                        <VideoIcon className="w-3.5 h-3.5" /> {t('chipVideos')}
                       </span>
                       <span className="flex items-center gap-1.5 text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1.5 rounded-full border border-emerald-500/20">
-                        <Music className="w-3.5 h-3.5" /> Audio
+                        <Music className="w-3.5 h-3.5" /> {t('chipAudio')}
                       </span>
                     </div>
                   </div>
@@ -539,13 +550,13 @@ export default function CreatorUploadPage() {
                             <audio src={entry.previewUrl} controls className="w-full h-7 opacity-80" preload="metadata" />
                           </div>
                         ) : (
-                          <Image src={entry.previewUrl} alt={`Preview ${idx + 1}`} fill className="object-cover opacity-80" unoptimized />
+                          <Image src={entry.previewUrl} alt={t('previewAlt', { index: idx + 1 })} fill className="object-cover opacity-80" unoptimized />
                         )}
                         <div className={`absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold backdrop-blur-sm ${
                           isVideo(entry.file) ? 'bg-violet-600/80 text-foreground' : isAudio(entry.file) ? 'bg-emerald-600/80 text-foreground' : 'bg-sky-600/80 text-foreground'
                         }`}>
                           {isVideo(entry.file) ? <Film className="w-2.5 h-2.5" /> : isAudio(entry.file) ? <Music className="w-2.5 h-2.5" /> : <ImageIcon className="w-2.5 h-2.5" />}
-                          {isVideo(entry.file) ? 'VIDEO' : isAudio(entry.file) ? 'AUDIO' : 'IMAGE'}
+                          {isVideo(entry.file) ? t('badgeVideo') : isAudio(entry.file) ? t('badgeAudio') : t('badgeImage')}
                         </div>
                         {!isUploading && (
                           <button
@@ -561,7 +572,7 @@ export default function CreatorUploadPage() {
                             <div className="h-1.5 bg-black/40 overflow-hidden">
                               <div className="h-full bg-info-text animate-pulse" style={{ width: '100%' }} />
                             </div>
-                            <div className="bg-black/60 backdrop-blur text-center text-[10px] text-foreground py-1">Uploading…</div>
+                            <div className="bg-black/60 backdrop-blur text-center text-[10px] text-foreground py-1">{t('uploadingThumb')}</div>
                           </div>
                         )}
                         {entry.status === 'done' && (
@@ -585,7 +596,7 @@ export default function CreatorUploadPage() {
                       <label className="relative aspect-video rounded-xl border-2 border-dashed border-[var(--border)] hover:border-info-border bg-[var(--surface)] hover:bg-info-text/5 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group/add">
                         <input type="file" multiple onChange={handleFileInput} accept="image/*,video/*,audio/*" className="sr-only" />
                         <Plus className="w-6 h-6 text-[var(--foreground-muted)] group-hover/add:text-info-text transition-colors" />
-                        <span className="text-xs text-[var(--foreground-muted)] group-hover/add:text-info-text transition-colors font-medium">Add more</span>
+                        <span className="text-xs text-[var(--foreground-muted)] group-hover/add:text-info-text transition-colors font-medium">{t('addMore')}</span>
                       </label>
                     )}
                   </div>
@@ -594,21 +605,21 @@ export default function CreatorUploadPage() {
                     <div className="flex items-center gap-3 text-sm">
                       {imageCount > 0 && (
                         <span className="flex items-center gap-1.5 text-sky-400">
-                          <ImageIcon className="w-3.5 h-3.5" /> {imageCount} image{imageCount !== 1 ? 's' : ''}
+                          <ImageIcon className="w-3.5 h-3.5" /> {t('imageCount', { count: imageCount })}
                         </span>
                       )}
                       {videoCount > 0 && (
                         <span className="flex items-center gap-1.5 text-violet-400">
-                          <Film className="w-3.5 h-3.5" /> {videoCount} video{videoCount !== 1 ? 's' : ''}
+                          <Film className="w-3.5 h-3.5" /> {t('videoCount', { count: videoCount })}
                         </span>
                       )}
                       {audioCount > 0 && (
                         <span className="flex items-center gap-1.5 text-emerald-400">
-                          <Music className="w-3.5 h-3.5" /> {audioCount} audio{audioCount !== 1 ? ' files' : ' file'}
+                          <Music className="w-3.5 h-3.5" /> {t('audioCount', { count: audioCount })}
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-[var(--foreground-muted)]">Hover a thumbnail to remove</span>
+                    <span className="text-xs text-[var(--foreground-muted)]">{t('hoverToRemove')}</span>
                   </div>
                 </div>
               )}
@@ -653,18 +664,18 @@ export default function CreatorUploadPage() {
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
                 {entries.length > 0
-                  ? `Uploading ${entries.filter(e => e.status === 'done').length} / ${entries.length}…`
-                  : 'Resubmitting…'}
+                  ? t('uploadingProgress', { done: entries.filter(e => e.status === 'done').length, total: entries.length })
+                  : t('resubmitting')}
               </>
             ) : isEditMode ? (
               <>
                 <RotateCcw className="w-5 h-5" />
-                {entries.length > 0 ? 'Update Media & Resubmit for Review' : 'Resubmit for Review'}
+                {entries.length > 0 ? t('updateAndResubmit') : t('resubmit')}
               </>
             ) : (
               <>
                 <ShieldCheck className="w-5 h-5" />
-                Upload {entries.length > 0 ? `${entries.length} File${entries.length !== 1 ? 's' : ''}` : 'to Library'}
+                {entries.length > 0 ? t('uploadFiles', { count: entries.length }) : t('uploadToLibrary')}
               </>
             )}
           </button>
@@ -673,13 +684,13 @@ export default function CreatorUploadPage() {
 
       {!isEditMode && (
         <div className="mt-6 flex items-center justify-center gap-4 text-[var(--foreground-muted)] text-sm">
-          <p>Uploads are visible to all Managers in the team</p>
+          <p>{t('visibleToManagers')}</p>
           <span>•</span>
           <button
             onClick={() => router.push('/library')}
             className="text-info-text hover:text-info-text transition-colors flex items-center gap-1"
           >
-            View Library <ArrowRight className="w-4 h-4" />
+            {t('viewLibrary')} <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       )}

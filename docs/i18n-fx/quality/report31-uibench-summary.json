@@ -1,0 +1,326 @@
+{
+ "ko-KR": {
+  "m2m": [
+   15,
+   30
+  ],
+  "cur": [
+   0,
+   0
+  ],
+  "cur_err_keys": [],
+  "m2m_ok_where_cur_missing": 15
+ },
+ "ms-MY": {
+  "m2m": [
+   13,
+   30
+  ],
+  "cur": [
+   0,
+   0
+  ],
+  "cur_err_keys": [],
+  "m2m_ok_where_cur_missing": 17
+ },
+ "fil-PH": {
+  "m2m": [
+   25,
+   30
+  ],
+  "cur": [
+   10,
+   19
+  ],
+  "cur_err_keys": [
+   [
+    "govForensic.realtimeFeed",
+    "Y: Pagkain = food"
+   ],
+   [
+    "agentOps.status.QUEUED",
+    "X: 'difference'; Y: 'asked'"
+   ],
+   [
+    "draftsPage.noContentYet",
+    "X: 'not yet satisfied'; Y: 'content is gone'"
+   ],
+   [
+    "shell.crumbIntegrationHealth",
+    "X: 'integration in Health'; Y: 'health in migration'"
+   ],
+   [
+    "agentOps.status.RESTRICTED",
+    "X: 'the limitation' (noun); Y: Mahigpit = strict"
+   ],
+   [
+    "superAdminTickets.emptyInboxTitle",
+    "X: 'the box is empty', inbox lost; Y: 'inbox is almost'"
+   ],
+   [
+    "validation.stageAiScanDesc",
+    "X: mostly untranslated mixed; Y: untranslated English, 'Imaging' changes meaning"
+   ],
+   [
+    "reviewQueue.sendToCreator",
+    "X: 'insert into'; Y: Maylalang = divine Creator"
+   ],
+   [
+    "govAudit.status.CORRECTIVE_ACTION_OPEN",
+    "X: 'give open action'; Y: 'righteous action'"
+   ],
+   [
+    "govSignals.filterRail",
+    "Y: 'water filter rail'"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 2
+ },
+ "sw-KE": {
+  "m2m": [
+   27,
+   30
+  ],
+  "cur": [
+   9,
+   11
+  ],
+  "cur_err_keys": [
+   [
+    "agentOps.status.QUEUED",
+    "X: 'end of'; Y: untranslated"
+   ],
+   [
+    "adminSettings.organizationStatus",
+    "X: ungrammatical word order"
+   ],
+   [
+    "agentPrompts.statusDraft",
+    "X: 'plan of'; Y: untranslated (Rasimu)"
+   ],
+   [
+    "agentCertification.statusDone",
+    "untranslated / 'ya DONE'"
+   ],
+   [
+    "agentWorkflows.riskCritical",
+    "X: untranslated; Y: 'step of step'"
+   ],
+   [
+    "inbox.autoReplied",
+    "X: 'fixed by auto'; Y: 'volunteer work'"
+   ],
+   [
+    "uiKit.statusLabels.BLOCK",
+    "X: untranslated; Y: 'blog of'"
+   ],
+   [
+    "govSignals.filterRail",
+    "X: untranslated; Y: mixed English"
+   ],
+   [
+    "accessUnitDetail.status",
+    "X: untranslated (Hali); Y: dangling 'ya' = 'status of'"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 2
+ },
+ "ru-RU": {
+  "m2m": [
+   16,
+   30
+  ],
+  "cur": [
+   5,
+   22
+  ],
+  "cur_err_keys": [
+   [
+    "govForensic.realtimeFeed",
+    "X: mixed English, ungrammatical; Y: Подача = serving/submission, not feed (лента)"
+   ],
+   [
+    "shell.crumbIntegrationHealth",
+    "both: 'integration into/of health', wrong sense"
+   ],
+   [
+    "agentPrompts.statusDraft",
+    "Проект = project; content draft = Черновик"
+   ],
+   [
+    "govAudit.status.CORRECTIVE_ACTION_OPEN",
+    "X: 'Открыть' = imperative 'Open', not status"
+   ],
+   [
+    "govSignals.filterRail",
+    "X: рейка = physical slat; Y: railway"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 2
+ },
+ "th-TH": {
+  "m2m": [
+   18,
+   30
+  ],
+  "cur": [
+   8,
+   17
+  ],
+  "cur_err_keys": [
+   [
+    "govForensic.realtimeFeed",
+    "Both: 'อาหาร' means food"
+   ],
+   [
+    "agentPrompts.rejFailedTest",
+    "Y: means erroneous/mistaken test, not failed test"
+   ],
+   [
+    "shell.crumbIntegrationHealth",
+    "Both: 'การรวมสุขภาพ' means combining health"
+   ],
+   [
+    "superAdminTickets.emptyInboxTitle",
+    "X: 'empty box', inbox meaning lost; Y: 'login box is empty'"
+   ],
+   [
+    "agentPrompts.possibility",
+    "Both: 'ความสามารถ' means capability/ability"
+   ],
+   [
+    "govSignals.filterRail",
+    "X: filter train; Y: filter ferry"
+   ],
+   [
+    "linkedinPage.noPagesBody",
+    "X: untranslated 'Community Management' duplicated after 'การจัดการ', and 'Community API' is garbled"
+   ],
+   [
+    "agentPrompts.checkRiskMissing",
+    "Y: 'set danger type', wrong sense of tier"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 2
+ },
+ "ur-PK": {
+  "m2m": [
+   18,
+   30
+  ],
+  "cur": [
+   2,
+   12
+  ],
+  "cur_err_keys": [
+   [
+    "linkedinPage.noPagesBody",
+    "X: reversed to 'access to LinkedIn from Community Management API'"
+   ],
+   [
+    "agentPrompts.checkRiskMissing",
+    "X: 'risk animal'"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 5
+ },
+ "bn-BD": {
+  "m2m": [
+   18,
+   28
+  ],
+  "cur": [
+   3,
+   22
+  ],
+  "cur_err_keys": [
+   [
+    "reviewQueue.sendToCreator",
+    "Both: 'সৃষ্টিকর্তা' means the Creator (God), not content creator"
+   ],
+   [
+    "linkedinPage.noPagesBody",
+    "X: reversed to 'LinkedIn access from Community Management API'"
+   ],
+   [
+    "agentPrompts.checkRiskMissing",
+    "X: 'risky animal'"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 3
+ },
+ "pl-PL": {
+  "m2m": [
+   12,
+   30
+  ],
+  "cur": [
+   8,
+   25
+  ],
+  "cur_err_keys": [
+   [
+    "govForensic.realtimeFeed",
+    "Y: 'Karma' means animal food"
+   ],
+   [
+    "shell.crumbIntegrationHealth",
+    "X: 'integration of health'; Y: ungrammatical 'Integration Health(nom.)', literal health sense"
+   ],
+   [
+    "inbox.aiDraftTitle",
+    "X: 'AI of projects'; Y: 'Draft' left in English"
+   ],
+   [
+    "agentWorkflows.riskMedium",
+    "Y: 'medium-sized', wrong sense for a risk level"
+   ],
+   [
+    "agentPrompts.statusDraft",
+    "X: left in English; Y: 'Projekt' reads as project (expected 'Wersja robocza')"
+   ],
+   [
+    "reviewQueue.sendToCreator",
+    "Y: capitalized 'Stwórca' means God the Creator"
+   ],
+   [
+    "uiKit.statusLabels.BLOCK",
+    "X: left in English"
+   ],
+   [
+    "agentPrompts.checkRiskMissing",
+    "X: 'Take a risk'"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 3
+ },
+ "vi-VN": {
+  "m2m": [
+   12,
+   30
+  ],
+  "cur": [
+   4,
+   19
+  ],
+  "cur_err_keys": [
+   [
+    "govForensic.realtimeFeed",
+    "X: 'Thức ăn' means food"
+   ],
+   [
+    "shell.crumbIntegrationHealth",
+    "X: 'Integration' left in English; Y: 'integrate health', literal health sense"
+   ],
+   [
+    "govAudit.status.CORRECTIVE_ACTION_OPEN",
+    "Y: imperative 'Open corrective action', not the status"
+   ],
+   [
+    "govSignals.filterRail",
+    "X: 'đường sắt' means railway"
+   ]
+  ],
+  "m2m_ok_where_cur_missing": 5
+ }
+}

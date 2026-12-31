@@ -1,0 +1,50 @@
+{
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "ताज़ा",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "सिस्टम",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# मैच} other {# मैच}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "पृष्ठ नहीं मिला।",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "आपके द्वारा खोजे गए पृष्ठ मौजूद नहीं हैं या स्थानांतरित हो सकते हैं।",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Dashboard पर जाएं",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "प्रकाश मोड में स्विच",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "अंधेरे मोड में स्विच",
+  "reason": null,
+  "previous": null
+ }
+}

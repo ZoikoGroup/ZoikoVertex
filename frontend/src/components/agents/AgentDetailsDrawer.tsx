@@ -6,6 +6,7 @@ import {
   CheckCircle, FileText, User, Globe, Link2,
   ShieldCheck, Check, Loader2, BookOpen, GitFork,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface Agent {
@@ -62,19 +63,20 @@ interface AgentDetailsDrawerProps {
 }
 
 const CHECKLIST_ITEMS = [
-  { key: "identity_complete",           label: "Identity fields complete",        icon: User },
-  { key: "permissions_configured",      label: "Permissions configured",          icon: Shield },
-  { key: "prompt_attached",             label: "At least one prompt attached",    icon: FileText },
-  { key: "workflow_assigned",           label: "At least one workflow assigned",  icon: Activity },
-  { key: "knowledge_attached",          label: "Knowledge sources attached",      icon: Globe },
-  { key: "approval_gates_configured",   label: "Approval gates configured",       icon: ShieldCheck },
-  { key: "evidence_enabled",            label: "Evidence capture enabled",        icon: CheckCircle },
-  { key: "sandbox_passed",              label: "Sandbox test suite passed",       icon: CheckCircle },
+  { key: "identity_complete",           label: "Identity fields complete",        labelKey: "checkIdentityComplete",        icon: User },
+  { key: "permissions_configured",      label: "Permissions configured",          labelKey: "checkPermissionsConfigured",   icon: Shield },
+  { key: "prompt_attached",             label: "At least one prompt attached",    labelKey: "checkPromptAttached",          icon: FileText },
+  { key: "workflow_assigned",           label: "At least one workflow assigned",  labelKey: "checkWorkflowAssigned",        icon: Activity },
+  { key: "knowledge_attached",          label: "Knowledge sources attached",      labelKey: "checkKnowledgeAttached",       icon: Globe },
+  { key: "approval_gates_configured",   label: "Approval gates configured",       labelKey: "checkApprovalGatesConfigured", icon: ShieldCheck },
+  { key: "evidence_enabled",            label: "Evidence capture enabled",        labelKey: "checkEvidenceEnabled",         icon: CheckCircle },
+  { key: "sandbox_passed",              label: "Sandbox test suite passed",       labelKey: "checkSandboxPassed",           icon: CheckCircle },
 ];
 
 type Tab = "overview" | "connections" | "checklist";
 
 export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }: AgentDetailsDrawerProps) {
+  const t = useTranslations("agentDetails");
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [linkedResources, setLinkedResources] = useState<{
@@ -102,9 +104,9 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
   if (!isOpen || !agent) return null;
 
   const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-    { id: "overview",     label: "Overview",     icon: Activity },
-    { id: "connections",  label: "Connections",  icon: Link2 },
-    { id: "checklist",    label: "Checklist",    icon: CheckCircle },
+    { id: "overview",     label: t("tabOverview"),     icon: Activity },
+    { id: "connections",  label: t("tabConnections"),  icon: Link2 },
+    { id: "checklist",    label: t("tabChecklist"),    icon: CheckCircle },
   ];
 
 
@@ -163,8 +165,8 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
               {/* Details */}
               <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--background)] divide-y divide-[var(--card-border)]">
                 {[
-                  { label: "Last Run",   value: agent.last_activity || "Never" },
-                  { label: "Risk Level", value: agent.risk_level || "Medium" },
+                  { label: t("lastRun"),   value: agent.last_activity || t("never") },
+                  { label: t("riskLevel"), value: agent.risk_level || t("riskMediumFallback") },
                 ].map(row => (
                   <div key={row.label} className="flex items-center justify-between px-4 py-3">
                     <span className="text-[10px] font-black uppercase tracking-[0.15em] text-[var(--foreground-muted)]">{row.label}</span>
@@ -180,7 +182,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
                 <div className="space-y-3">
                   {(agent.permitted_actions?.length ?? 0) > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-500">Permitted</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-500">{t("permitted")}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {agent.permitted_actions!.map(a => (
                           <span key={a} className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600">{a}</span>
@@ -190,7 +192,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
                   )}
                   {(agent.prohibited_actions?.length ?? 0) > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-500">Prohibited</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-500">{t("prohibited")}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {agent.prohibited_actions!.map(a => (
                           <span key={a} className="rounded-full border border-rose-500/20 bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-bold text-rose-600">{a}</span>
@@ -209,13 +211,13 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
               {loadingResources ? (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-                  <p className="text-xs text-[var(--foreground-muted)]">Loading connections…</p>
+                  <p className="text-xs text-[var(--foreground-muted)]">{t("loadingConnections")}</p>
                 </div>
               ) : (
                 <>
                   {/* Knowledge Base */}
                   <ResourceSection
-                    title="Knowledge Base"
+                    title={t("knowledgeBase")}
                     icon={BookOpen}
                     color="violet"
                     items={linkedResources?.knowledge_sources ?? []}
@@ -224,7 +226,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
 
                   {/* Prompts */}
                   <ResourceSection
-                    title="Prompts"
+                    title={t("prompts")}
                     icon={FileText}
                     color="indigo"
                     items={linkedResources?.prompts ?? []}
@@ -233,7 +235,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
 
                   {/* Workflows */}
                   <ResourceSection
-                    title="Workflows"
+                    title={t("workflows")}
                     icon={GitFork}
                     color="emerald"
                     items={linkedResources?.workflows ?? []}
@@ -248,7 +250,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
           {activeTab === "checklist" && (
             <div className="space-y-4 animate-in fade-in duration-300">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--foreground-muted)]">Activation Checklist</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--foreground-muted)]">{t("activationChecklist")}</span>
                 {checklist && (
                   <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
                     checklist.all_complete
@@ -256,7 +258,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
                       : "bg-amber-500/10 text-amber-500"
                   }`}>
                     {checklist.all_complete
-                      ? "Ready"
+                      ? t("ready")
                       : `${CHECKLIST_ITEMS.filter(c => (checklist as any)[c.key]).length}/${CHECKLIST_ITEMS.length}`}
                   </span>
                 )}
@@ -265,7 +267,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
               {!checklist ? (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-                  <p className="text-xs text-[var(--foreground-muted)]">Loading checklist…</p>
+                  <p className="text-xs text-[var(--foreground-muted)]">{t("loadingChecklist")}</p>
                 </div>
               ) : (
                 <>
@@ -280,10 +282,10 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
                             {done && <Check className="h-3 w-3" />}
                           </div>
                           <span className={`flex-1 text-xs font-semibold ${done ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)]"}`}>
-                            {item.label}
+                            {t(item.labelKey)}
                           </span>
                           <span className={`text-[10px] font-black uppercase ${done ? "text-emerald-500" : "text-amber-500"}`}>
-                            {done ? "Done" : "Pending"}
+                            {done ? t("done") : t("pending")}
                           </span>
                         </div>
                       );
@@ -292,7 +294,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
 
                   {checklist.blockers.length > 0 && (
                     <div className="space-y-2">
-                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-500">Blockers</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-500">{t("blockers")}</span>
                       {checklist.blockers.map((blocker, i) => (
                         <div key={i} className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2.5">
                           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
@@ -313,7 +315,7 @@ export default function AgentDetailsDrawer({ isOpen, onClose, agent, onUpdate }:
             onClick={onClose}
             className="w-full rounded-xl border border-[var(--border)] py-2.5 text-sm font-semibold text-[var(--foreground-muted)] transition hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
           >
-            Close
+            {t("close")}
           </button>
         </div>
       </div>
@@ -335,6 +337,7 @@ function ResourceSection({
   items: LinkedResource[];
   fallback?: string[];
 }) {
+  const t = useTranslations("agentDetails");
   const colorMap = {
     violet:  { pill: "bg-violet-500/10 text-violet-500",  dot: "bg-violet-500" },
     indigo:  { pill: "bg-indigo-500/10 text-indigo-500",  dot: "bg-indigo-500" },
@@ -382,7 +385,7 @@ function ResourceSection({
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-4 py-3 text-xs text-[var(--foreground-muted)]">
-          No {title.toLowerCase()} connected.
+          {t("noneConnected", { title: title.toLowerCase() })}
         </div>
       )}
     </div>

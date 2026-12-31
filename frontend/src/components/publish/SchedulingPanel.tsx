@@ -1,5 +1,7 @@
 import React from 'react';
 import { Clock, CheckCircle2, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/lib/i18nfx/displayPrefs';
 
 interface SuggestedTime {
   time: string;
@@ -37,12 +39,14 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
   onMagicSchedule,
   isFetchingRecommendations
 }) => {
+  const t = useTranslations('publishParts');
+  const lf = useLocaleFormat();
   return (
     <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
           <Clock className="w-5 h-5 text-warning-text" />
-          Scheduling Logic
+          {t('schedulingTitle')}
         </h2>
         <button
           onClick={onMagicSchedule}
@@ -54,44 +58,44 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
           ) : (
             <Sparkles className="w-4 h-4" />
           )}
-          Magic Schedule 🪄
+          {t('schedulingMagicSchedule')}
         </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div>
-          <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">Target Region</label>
+          <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">{t('schedulingTargetRegion')}</label>
           <select 
             value={audienceRegion} 
             onChange={(e) => setAudienceRegion(e.target.value)}
             className="w-full bg-card border border-border rounded-lg px-3 py-2 text-foreground text-xs outline-none focus:border-info-border"
           >
-            <option value="Global">Global</option>
-            <option value="US (EST)">US (EST)</option>
-            <option value="US (PST)">US (PST)</option>
-            <option value="UK / Europe">UK / Europe</option>
-            <option value="Asia Pacific">Asia Pacific</option>
+            <option value="Global">{t('regionGlobal')}</option>
+            <option value="US (EST)">{t('regionUsEst')}</option>
+            <option value="US (PST)">{t('regionUsPst')}</option>
+            <option value="UK / Europe">{t('regionUkEurope')}</option>
+            <option value="Asia Pacific">{t('regionAsiaPacific')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">Target Age Group</label>
+          <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">{t('schedulingTargetAgeGroup')}</label>
           <select 
             value={audienceAgeGroup} 
             onChange={(e) => setAudienceAgeGroup(e.target.value)}
             className="w-full bg-card border border-border rounded-lg px-3 py-2 text-foreground text-xs outline-none focus:border-info-border"
           >
-            <option value="All Ages">All Ages</option>
-            <option value="18-24">18-24 (Gen Z)</option>
-            <option value="25-34">25-34 (Millennials)</option>
+            <option value="All Ages">{t('ageAll')}</option>
+            <option value="18-24">{t('age18to24')}</option>
+            <option value="25-34">{t('age25to34')}</option>
             <option value="35-44">35-44</option>
-            <option value="Professionals">Professionals</option>
+            <option value="Professionals">{t('ageProfessionals')}</option>
           </select>
         </div>
       </div>
 
       {suggestedTimes.length > 0 ? (
         <div className="space-y-3 mb-6">
-          <p className="text-xs text-[var(--foreground-muted)] mb-2">AI Suggested Peak Times for {contentType}:</p>
+          <p className="text-xs text-[var(--foreground-muted)] mb-2">{t('schedulingSuggestedFor', { contentType })}</p>
           {suggestedTimes.map((slot, i) => (
             <label key={i} className={`flex items-start p-3 rounded-xl border cursor-pointer transition-colors ${selectedTime === slot.time ? 'bg-info-bg border-info-border' : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--card-border)]'}`}>
               <input 
@@ -103,11 +107,11 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <p className={`text-sm font-bold ${selectedTime === slot.time ? 'text-info-text' : 'text-[var(--foreground)]'}`}>
-                    {new Date(slot.time).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    {lf.dateTime(slot.time, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </p>
                   {slot.confidence_score && (
                     <span className="text-[10px] bg-info-bg text-info-text px-1.5 py-0.5 rounded-full font-mono">
-                      {Math.round(slot.confidence_score * 100)}% Conf
+                      {t('schedulingConfidence', { percent: Math.round(slot.confidence_score * 100) })}
                     </span>
                   )}
                 </div>
@@ -124,7 +128,7 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
         </div>
       ) : (
         <div className="text-xs text-[var(--foreground-muted)] p-4 bg-[var(--surface)] rounded-xl border border-[var(--border)] mb-6 text-center">
-          Click &quot;Magic Schedule&quot; to calculate peak time slots based on your target audience.
+          {t('schedulingEmpty')}
         </div>
       )}
 
@@ -136,8 +140,8 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
           className="hidden"
         />
         <div className="flex-1">
-          <p className={`text-sm font-bold ${selectedTime === 'immediate' ? 'text-success-text' : 'text-[var(--foreground)]'}`}>Post Immediately</p>
-          <p className="text-xs text-[var(--foreground-muted)] mt-0.5">Executes upon manager approval</p>
+          <p className={`text-sm font-bold ${selectedTime === 'immediate' ? 'text-success-text' : 'text-[var(--foreground)]'}`}>{t('schedulingPostImmediately')}</p>
+          <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{t('schedulingPostImmediatelyHint')}</p>
         </div>
         {selectedTime === 'immediate' && <CheckCircle2 className="w-5 h-5 text-success-text" />}
       </label>
@@ -151,8 +155,8 @@ const SchedulingPanel: React.FC<SchedulingPanelProps> = ({
             className="hidden"
           />
           <div className="flex-1">
-            <p className={`text-sm font-bold ${selectedTime === 'custom' ? 'text-info-text' : 'text-[var(--foreground)]'}`}>Custom Schedule</p>
-            <p className="text-xs text-[var(--foreground-muted)] mt-0.5">Pick your own specific time</p>
+            <p className={`text-sm font-bold ${selectedTime === 'custom' ? 'text-info-text' : 'text-[var(--foreground)]'}`}>{t('schedulingCustom')}</p>
+            <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{t('schedulingCustomHint')}</p>
           </div>
           {selectedTime === 'custom' && <CheckCircle2 className="w-5 h-5 text-info-text" />}
         </label>

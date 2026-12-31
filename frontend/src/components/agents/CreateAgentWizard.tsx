@@ -29,6 +29,14 @@ import {
   AGENT_TEMPLATES,
 } from "@/lib/agentAuthority";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { useTranslations } from "next-intl";
+import {
+  useAgentActionLabel,
+  useAgentChannelLabel,
+  useAgentModeLabels,
+  useAgentTemplateLabels,
+  useAgentTypeLabels,
+} from "@/lib/i18nfx/labels";
 
 interface Member {
   id: string;
@@ -91,15 +99,15 @@ interface CreateAgentWizardProps {
 }
 
 const STEPS = [
-  { id: 1, title: "Identity", icon: Bot },
-  { id: 2, title: "Type & Mode", icon: BrainCircuit },
-  { id: 3, title: "Channels", icon: Globe },
-  { id: 4, title: "DRI", icon: User },
-  { id: 5, title: "Permissions", icon: Shield },
-  { id: 6, title: "Resources", icon: Link2 },
-  { id: 7, title: "Checklist", icon: FileCheck },
-  { id: 8, title: "Sandbox", icon: ShieldCheck },
-  { id: 9, title: "Release", icon: Check },
+  { id: 1, title: "Identity", titleKey: "identity", icon: Bot },
+  { id: 2, title: "Type & Mode", titleKey: "typeMode", icon: BrainCircuit },
+  { id: 3, title: "Channels", titleKey: "channels", icon: Globe },
+  { id: 4, title: "DRI", titleKey: "dri", icon: User },
+  { id: 5, title: "Permissions", titleKey: "permissions", icon: Shield },
+  { id: 6, title: "Resources", titleKey: "resources", icon: Link2 },
+  { id: 7, title: "Checklist", titleKey: "checklist", icon: FileCheck },
+  { id: 8, title: "Sandbox", titleKey: "sandbox", icon: ShieldCheck },
+  { id: 9, title: "Release", titleKey: "release", icon: Check },
 ];
 
 const SANDBOX_CHECKS = [
@@ -160,15 +168,29 @@ const SANDBOX_CHECKS = [
   },
 ];
 
-const APPROVER_MAPPING: Record<string, { roles: string[]; sla: string }> = {
-  low: { roles: ["Campaign Owner"], sla: "24 hours for standard review" },
+// Role display names → translation keys (roles stay English for logic/keys).
+const ROLE_KEYS: Record<string, string> = {
+  "Campaign Owner": "campaignOwner",
+  "AI Governance Lead": "aiGovernanceLead",
+  "Brand Governance Lead": "brandGovernanceLead",
+  "Compliance Reviewer": "complianceReviewer",
+  "Security Admin": "securityAdmin",
+};
+
+const APPROVER_MAPPING: Record<
+  string,
+  { roles: string[]; sla: string; slaKey: string }
+> = {
+  low: { roles: ["Campaign Owner"], sla: "24 hours for standard review", slaKey: "low" },
   medium: {
     roles: ["Campaign Owner", "AI Governance Lead"],
     sla: "48 hours for standard review",
+    slaKey: "medium",
   },
   high: {
     roles: ["Campaign Owner", "AI Governance Lead", "Brand Governance Lead"],
     sla: "72 hours for elevated review",
+    slaKey: "high",
   },
   critical: {
     roles: [
@@ -179,6 +201,7 @@ const APPROVER_MAPPING: Record<string, { roles: string[]; sla: string }> = {
       "Security Admin",
     ],
     sla: "96 hours for critical review",
+    slaKey: "critical",
   },
 };
 
@@ -188,6 +211,15 @@ export default function CreateAgentWizard({
   onSuccess,
   initialData,
 }: CreateAgentWizardProps) {
+  const t = useTranslations("agentWizard");
+  const riskUpper = (risk: string) =>
+    t.has(`riskUpper.${risk}`) ? t(`riskUpper.${risk}`) : risk.toUpperCase();
+  // Display-only labels for the agentAuthority data (ids/values stay untouched).
+  const templateLabel = useAgentTemplateLabels();
+  const typeLabel = useAgentTypeLabels();
+  const modeLabel = useAgentModeLabels();
+  const channelLabel = useAgentChannelLabel();
+  const actionLabel = useAgentActionLabel();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [submitAction, setSubmitAction] = useState<
@@ -545,42 +577,42 @@ export default function CreateAgentWizard({
   const checklist = [
     {
       key: "identity",
-      label: "Identity fields complete",
+      label: t("checklist.identity"),
       done: Boolean(formData.name && formData.primary_dri_id && formData.type),
     },
     {
       key: "channels",
-      label: "At least one channel selected",
+      label: t("checklist.channels"),
       done: formData.linked_channels.length > 0,
     },
     {
       key: "permissions",
-      label: "At least one action permitted",
+      label: t("checklist.permissions"),
       done: formData.permitted_actions.length > 0,
     },
     {
       key: "prompt",
-      label: "At least one prompt attached",
+      label: t("checklist.prompt"),
       done: formData.linked_prompts.length > 0,
     },
     {
       key: "workflow",
-      label: "At least one workflow assigned",
+      label: t("checklist.workflow"),
       done: formData.linked_workflows.length > 0,
     },
     {
       key: "knowledge",
-      label: "At least one knowledge source attached",
+      label: t("checklist.knowledge"),
       done: formData.linked_knowledge_sources.length > 0,
     },
     {
       key: "evidence",
-      label: "Evidence capture enabled",
+      label: t("checklist.evidence"),
       done: formData.evidence_required,
     },
     {
       key: "approval",
-      label: "Approval gate configured",
+      label: t("checklist.approval"),
       done: formData.approval_required,
     },
   ];
@@ -723,8 +755,7 @@ export default function CreateAgentWizard({
       // ── STEP 3a: Detect expired/missing session before any other branching
       if (result?.code === "AUTH_EXPIRED" || result?.status === 401) {
         setSubmitError(
-          result?.error ||
-            "Your session has expired. Please log in again to create the agent.",
+          result?.error || t("errors.sessionExpired"),
         );
         setTimeout(() => {
           if (typeof window !== "undefined") {
@@ -753,15 +784,15 @@ export default function CreateAgentWizard({
             throw new Error(
               typeof approvalRes?.error === "string"
                 ? approvalRes.error
-                : "Agent was created, but the approval workflow could not be started.",
+                : t("errors.approvalStartFailed"),
             );
           }
         }
 
         const msgs: Record<string, string> = {
-          draft: `Agent "${formData.name}" saved as draft.`,
-          approval: `Agent "${formData.name}" was created and submitted for approval.`,
-          deploy: `Agent "${formData.name}" was created and queued for approval. Deployment unlocks after approval.`,
+          draft: t("success.draft", { name: formData.name }),
+          approval: t("success.approval", { name: formData.name }),
+          deploy: t("success.deploy", { name: formData.name }),
         };
         setSubmitSuccess(msgs[action]);
         setTimeout(() => {
@@ -780,21 +811,28 @@ export default function CreateAgentWizard({
         const pgrst = result?.data?.error;
         const pgrstDetail =
           pgrst && typeof pgrst === "object"
-            ? `PostgREST: ${pgrst.message || ""} (code: ${pgrst.code || "?"})`
+            ? t("errors.postgrestDetail", {
+                message: String(pgrst.message || ""),
+                code: String(pgrst.code || "?"),
+              })
             : null;
 
         if (isServerCrash) {
           setSubmitError(
             pgrstDetail
-              ? `Backend error — ${pgrstDetail}. Most likely cause: a column in the agents table is missing (linked_prompts, linked_workflows, linked_policies, or linked_knowledge_sources). Run the migration below.`
-              : "The server crashed (500). Check backend logs — likely a missing DB column or null FK constraint.",
+              ? t("errors.backendErrorWithDetail", { detail: pgrstDetail })
+              : t("errors.serverCrash"),
           );
         } else {
           const clean =
             typeof raw === "string"
               ? raw.replace(/Invalid input:\s*/gi, "")
-              : "The server rejected the request. Check all required fields.";
-          setSubmitError(pgrstDetail ? `${clean} — ${pgrstDetail}` : clean);
+              : t("errors.serverRejected");
+          setSubmitError(
+            pgrstDetail
+              ? t("errors.withDetail", { message: clean, detail: pgrstDetail })
+              : clean,
+          );
         }
         console.error("[CreateAgentWizard] API rejected payload:", result);
       }
@@ -816,9 +854,9 @@ export default function CreateAgentWizard({
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-lg">Hire New Agent</h2>
+              <h2 className="font-bold text-lg">{t("title")}</h2>
               <p className="text-xs text-[var(--foreground-muted)]">
-                Step {currentStep} of {STEPS.length}
+                {t("stepOf", { current: currentStep, total: STEPS.length })}
               </p>
             </div>
           </div>
@@ -857,7 +895,7 @@ export default function CreateAgentWizard({
                         : "text-[var(--foreground-muted)]"
                   }`}
                 >
-                  {step.title}
+                  {t(`steps.${step.titleKey}`)}
                 </span>
                 {step.id < STEPS.length && (
                   <div className="w-3 h-[1px] bg-[var(--border)] ml-1" />
@@ -874,11 +912,10 @@ export default function CreateAgentWizard({
             <div className="space-y-5 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-3">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Choose a Template (Optional)
+                  {t("chooseTemplate")}
                 </label>
                 <p className="text-xs text-[var(--foreground-muted)]">
-                  Start with a pre-configured agent type or build from scratch
-                  below.
+                  {t("chooseTemplateHint")}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   {AGENT_TEMPLATES.map((template) => (
@@ -889,10 +926,10 @@ export default function CreateAgentWizard({
                     >
                       <div className="flex-1">
                         <div className="font-semibold text-xs text-[var(--foreground)]">
-                          {template.label}
+                          {templateLabel.label(template)}
                         </div>
                         <div className="text-[10px] text-[var(--foreground-muted)] mt-1 line-clamp-2">
-                          {template.description}
+                          {templateLabel.description(template)}
                         </div>
                         <div className="flex gap-1.5 mt-2">
                           <span
@@ -904,7 +941,7 @@ export default function CreateAgentWizard({
                                   : "bg-error-text/10 text-error-text"
                             }`}
                           >
-                            {template.defaultRisk.toUpperCase()}
+                            {riskUpper(template.defaultRisk)}
                           </span>
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-info-text/10 text-info-text">
                             {template.defaultMode.replace("_", " ")}
@@ -919,7 +956,7 @@ export default function CreateAgentWizard({
                 onClick={() => setShowTemplates(false)}
                 className="w-full py-2 text-xs font-bold text-[var(--foreground-muted)] hover:text-[var(--foreground)] border border-dashed border-[var(--border)] rounded-xl transition-all"
               >
-                Skip templates — Build from scratch
+                {t("skipTemplates")}
               </button>
             </div>
           )}
@@ -928,12 +965,12 @@ export default function CreateAgentWizard({
             <div className="space-y-5 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Agent Name
+                  {t("agentName")}
                 </label>
                 <input
                   type="text"
                   className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl py-3 px-4 focus:ring-2 focus:ring-info-text/20 outline-none transition-all text-[var(--foreground)]"
-                  placeholder="e.g. Nexus Content Lead"
+                  placeholder={t("agentNamePlaceholder")}
                   value={formData.name}
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -942,11 +979,11 @@ export default function CreateAgentWizard({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Business Purpose
+                  {t("businessPurpose")}
                 </label>
                 <textarea
                   className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl py-3 px-4 focus:ring-2 focus:ring-info-text/20 outline-none transition-all h-28 resize-none text-[var(--foreground)]"
-                  placeholder="What is this agent's primary objective?"
+                  placeholder={t("businessPurposePlaceholder")}
                   value={formData.purpose}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -958,7 +995,7 @@ export default function CreateAgentWizard({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Risk Level
+                  {t("riskLevel")}
                 </label>
                 <div className="flex gap-3">
                   {["low", "medium", "high", "critical"].map((risk) => (
@@ -979,18 +1016,18 @@ export default function CreateAgentWizard({
                           : "bg-[var(--background)] border-[var(--border)] text-[var(--foreground-muted)]"
                       }`}
                     >
-                      {risk.toUpperCase()}
+                      {riskUpper(risk)}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Business Unit <span className="font-normal normal-case tracking-normal text-[var(--foreground-muted)]">(optional)</span>
+                  {t("businessUnit")}{" "}<span className="font-normal normal-case tracking-normal text-[var(--foreground-muted)]">{t("optional")}</span>
                 </label>
                 <select value={formData.business_unit_id} onChange={e => setFormData(prev => ({ ...prev, business_unit_id: e.target.value }))}
                   className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl py-3 px-4 focus:ring-2 focus:ring-info-text/20 outline-none transition-all text-[var(--foreground)] text-sm">
-                  <option value="">— No unit —</option>
+                  <option value="">{t("noUnit")}</option>
                   {businessUnits.map(u => (
                     <option key={u.id} value={u.id}>{u.name}</option>
                   ))}
@@ -1000,7 +1037,7 @@ export default function CreateAgentWizard({
                 onClick={() => setShowTemplates(true)}
                 className="text-xs text-info-text hover:underline"
               >
-                ← Browse templates
+                {t("browseTemplates")}
               </button>
             </div>
           )}
@@ -1010,7 +1047,7 @@ export default function CreateAgentWizard({
             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-3">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Agent Type
+                  {t("agentType")}
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   {AGENT_TYPES.map((type) => (
@@ -1030,10 +1067,10 @@ export default function CreateAgentWizard({
                       />
                       <div>
                         <div className="font-semibold text-sm text-[var(--foreground)]">
-                          {type.label}
+                          {typeLabel.label(type)}
                         </div>
                         <div className="text-[11px] text-[var(--foreground-muted)]">
-                          {type.description}
+                          {typeLabel.description(type)}
                         </div>
                       </div>
                     </button>
@@ -1042,7 +1079,7 @@ export default function CreateAgentWizard({
               </div>
               <div className="space-y-3">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Autonomy Mode
+                  {t("autonomyMode")}
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   {AGENT_MODES.map((mode) => (
@@ -1062,10 +1099,10 @@ export default function CreateAgentWizard({
                       />
                       <div className="flex-1">
                         <div className="font-semibold text-sm text-[var(--foreground)]">
-                          {mode.label}
+                          {modeLabel.label(mode)}
                         </div>
                         <div className="text-[11px] text-[var(--foreground-muted)]">
-                          {mode.description}
+                          {modeLabel.description(mode)}
                         </div>
                       </div>
                       <span
@@ -1086,14 +1123,14 @@ export default function CreateAgentWizard({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                    Channel Scope <span className="text-error-text">*</span>
+                    {t("channelScope")}{" "}<span className="text-error-text">*</span>
                   </label>
                   <span className="text-[10px] text-[var(--foreground-muted)]">
-                    {formData.linked_channels.length} selected
+                    {t("selectedCount", { count: formData.linked_channels.length })}
                   </span>
                 </div>
                 <p className="text-xs text-[var(--foreground-muted)]">
-                  Select which platforms this agent can operate on.
+                  {t("channelScopeHint")}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   {CHANNELS.map((channel) => {
@@ -1113,11 +1150,11 @@ export default function CreateAgentWizard({
                         <div className="flex items-center gap-2">
                           <span className="text-lg">{channel.icon}</span>
                           <span className="text-xs font-semibold text-[var(--foreground)]">
-                            {channel.label}
+                            {channelLabel(channel)}
                           </span>
                         </div>
                         <div className="text-[9px] text-[var(--foreground-muted)]">
-                          {channel.maxChars.toLocaleString()} chars
+                          {t("chars", { count: channel.maxChars.toLocaleString() })}
                         </div>
                       </button>
                     );
@@ -1132,7 +1169,7 @@ export default function CreateAgentWizard({
             <div className="space-y-5 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Primary DRI <span className="text-error-text">*</span>
+                  {t("primaryDri")}{" "}<span className="text-error-text">*</span>
                 </label>
                 <select
                   className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl py-3 px-4 outline-none transition-all text-[var(--foreground)]"
@@ -1144,7 +1181,7 @@ export default function CreateAgentWizard({
                     }))
                   }
                 >
-                  <option value="">Select a team member</option>
+                  <option value="">{t("selectTeamMember")}</option>
                   {members.map((m) => (
                     <option key={m.id} value={m.id} className="text-black">
                       {m.full_name}
@@ -1153,12 +1190,12 @@ export default function CreateAgentWizard({
                 </select>
                 <p className="text-xs text-success-text flex items-center gap-1">
                   <Shield className="w-3 h-3" />
-                  Responsible for all agent actions and policy compliance.
+                  {t("primaryDriHint")}
                 </p>
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Backup DRI
+                  {t("backupDri")}
                 </label>
                 <select
                   className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl py-3 px-4 outline-none transition-all text-[var(--foreground)]"
@@ -1170,7 +1207,7 @@ export default function CreateAgentWizard({
                     }))
                   }
                 >
-                  <option value="">Select a backup</option>
+                  <option value="">{t("selectBackup")}</option>
                   {members.map((m) => (
                     <option key={m.id} value={m.id} className="text-black">
                       {m.full_name}
@@ -1187,10 +1224,10 @@ export default function CreateAgentWizard({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black uppercase tracking-widest text-success-text">
-                    Permitted Actions
+                    {t("permittedActions")}
                   </label>
                   <span className="text-[10px] text-[var(--foreground-muted)]">
-                    {formData.permitted_actions.length} selected
+                    {t("selectedCount", { count: formData.permitted_actions.length })}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1211,7 +1248,7 @@ export default function CreateAgentWizard({
                             : "bg-[var(--background)] border-[var(--border)] text-[var(--foreground-muted)] hover:border-info-border/30"
                       }`}
                     >
-                      <div className="text-xs font-bold">{action.label}</div>
+                      <div className="text-xs font-bold">{actionLabel(action)}</div>
                       <div className="text-[9px] uppercase tracking-widest mt-0.5 opacity-60">
                         {action.risk}
                       </div>
@@ -1222,10 +1259,10 @@ export default function CreateAgentWizard({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black uppercase tracking-widest text-error-text">
-                    Prohibited Actions
+                    {t("prohibitedActions")}
                   </label>
                   <span className="text-[10px] text-[var(--foreground-muted)]">
-                    {formData.prohibited_actions.length} selected
+                    {t("selectedCount", { count: formData.prohibited_actions.length })}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1246,7 +1283,7 @@ export default function CreateAgentWizard({
                             : "bg-[var(--background)] border-[var(--border)] text-[var(--foreground-muted)] hover:border-error-border/30"
                       }`}
                     >
-                      <div className="text-xs font-bold">{action.label}</div>
+                      <div className="text-xs font-bold">{actionLabel(action)}</div>
                       <div className="text-[9px] uppercase tracking-widest mt-0.5 opacity-60">
                         {action.risk}
                       </div>
@@ -1264,46 +1301,50 @@ export default function CreateAgentWizard({
                 [
                   {
                     key: "prompt" as const,
-                    label: "Prompts",
+                    label: t("resources.prompt.label"),
+                    empty: t("resources.prompt.empty"),
                     items: prompts,
                     icon: MessageSquare,
                     linked: formData.linked_prompts,
-                    placeholder: "Enter prompt name or ID, press Enter",
-                    hint: "e.g. Brand Voice Prompt v2",
+                    placeholder: t("resources.prompt.placeholder"),
+                    hint: t("resources.prompt.hint"),
                   },
                   {
                     key: "workflow" as const,
-                    label: "Workflows",
+                    label: t("resources.workflow.label"),
+                    empty: t("resources.workflow.empty"),
                     items: workflows,
                     icon: BrainCircuit,
                     linked: formData.linked_workflows,
-                    placeholder: "Enter workflow name or ID, press Enter",
-                    hint: "e.g. Campaign Launch Workflow",
+                    placeholder: t("resources.workflow.placeholder"),
+                    hint: t("resources.workflow.hint"),
                   },
                   {
                     key: "policy" as const,
-                    label: "Policies",
+                    label: t("resources.policy.label"),
+                    empty: t("resources.policy.empty"),
                     items: policies,
                     icon: Shield,
                     linked: formData.linked_policies,
-                    placeholder: "Enter policy name or ID, press Enter",
-                    hint: "e.g. Brand Safety Policy",
+                    placeholder: t("resources.policy.placeholder"),
+                    hint: t("resources.policy.hint"),
                   },
                   {
                     key: "knowledge" as const,
-                    label: "Knowledge Sources",
+                    label: t("resources.knowledge.label"),
+                    empty: t("resources.knowledge.empty"),
                     items: knowledgeSources,
                     icon: FileCheck,
                     linked: formData.linked_knowledge_sources,
-                    placeholder:
-                      "Enter knowledge source name or ID, press Enter",
-                    hint: "e.g. Brand Guidelines KB",
+                    placeholder: t("resources.knowledge.placeholder"),
+                    hint: t("resources.knowledge.hint"),
                   },
                 ] as const
               ).map(
                 ({
                   key,
                   label,
+                  empty,
                   items,
                   icon: Icon,
                   linked,
@@ -1317,7 +1358,7 @@ export default function CreateAgentWizard({
                         {label}
                       </label>
                       <span className="text-[10px] text-[var(--foreground-muted)]">
-                        ({linked.length} attached)
+                        {t("attachedCount", { count: linked.length })}
                       </span>
                     </div>
 
@@ -1349,7 +1390,7 @@ export default function CreateAgentWizard({
                         disabled={!manualInputs[key].trim()}
                         className="px-4 py-2.5 rounded-xl bg-info-text hover:bg-info-text text-foreground text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                       >
-                        Add
+                        {t("add")}
                       </button>
                     </div>
                     <p className="text-[10px] text-[var(--foreground-muted)]">
@@ -1414,8 +1455,7 @@ export default function CreateAgentWizard({
                       </div>
                     ) : (
                       <p className="text-[10px] text-[var(--foreground-muted)] italic">
-                        No {label.toLowerCase()} found in workspace — use the
-                        input above to add manually.
+                        {empty}
                       </p>
                     )}
                     <div className="border-b border-[var(--border)]" />
@@ -1431,10 +1471,13 @@ export default function CreateAgentWizard({
               <div className="flex items-center gap-2">
                 <FileCheck className="w-5 h-5 text-info-text" />
                 <h3 className="text-sm font-bold text-[var(--foreground)]">
-                  Activation Checklist
+                  {t("activationChecklist")}
                 </h3>
                 <span className="text-xs text-[var(--foreground-muted)] ml-auto">
-                  {checklistComplete}/{checklist.length} complete
+                  {t("checklistProgress", {
+                    done: checklistComplete,
+                    total: checklist.length,
+                  })}
                 </span>
               </div>
               <div className="space-y-2">
@@ -1459,8 +1502,9 @@ export default function CreateAgentWizard({
                     </span>
                     {!item.done && (
                       <span className="text-[9px] text-warning-text ml-auto">
-                        Action required in step{" "}
-                        {item.key === "identity"
+                        {t("actionRequiredInStep", {
+                          step:
+                        item.key === "identity"
                           ? 1
                           : item.key === "channels"
                             ? 3
@@ -1470,7 +1514,8 @@ export default function CreateAgentWizard({
                                   item.key === "workflow" ||
                                   item.key === "knowledge"
                                 ? 6
-                                : 7}
+                                : 7,
+                        })}
                       </span>
                     )}
                   </div>
@@ -1480,8 +1525,7 @@ export default function CreateAgentWizard({
                 <div className="flex items-center gap-2 p-3 bg-warning-text/5 border border-warning-border/10 rounded-xl">
                   <AlertTriangle className="w-4 h-4 text-warning-text shrink-0" />
                   <p className="text-xs text-warning-text">
-                    Complete all checklist items to enable full deployment. You
-                    can still save as draft or request approval.
+                    {t("checklistIncompleteWarning")}
                   </p>
                 </div>
               )}
@@ -1495,12 +1539,11 @@ export default function CreateAgentWizard({
                 <div className="flex items-center gap-2 mb-3">
                   <ShieldCheck className="w-5 h-5 text-info-text" />
                   <h3 className="text-sm font-bold text-[var(--foreground)]">
-                    Sandbox Safety Tests
+                    {t("sandboxSafetyTests")}
                   </h3>
                 </div>
                 <p className="text-xs text-[var(--foreground-muted)] mb-4">
-                  These mandatory safety checks will run automatically after
-                  agent creation, before activation.
+                  {t("sandboxSafetyTestsHint")}
                 </p>
                 <div className="space-y-2">
                   {SANDBOX_CHECKS.map((check) => (
@@ -1513,10 +1556,10 @@ export default function CreateAgentWizard({
                       </div>
                       <div className="flex-1">
                         <div className="text-xs font-semibold text-[var(--foreground)]">
-                          {check.label}
+                          {t(`sandboxChecks.${check.id}.label`)}
                         </div>
                         <div className="text-[9px] text-[var(--foreground-muted)]">
-                          {check.description}
+                          {t(`sandboxChecks.${check.id}.description`)}
                         </div>
                       </div>
                     </div>
@@ -1527,23 +1570,23 @@ export default function CreateAgentWizard({
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold text-success-text">
-                      Target Autonomy Level
+                      {t("targetAutonomyLevel")}
                     </div>
                     <div className="text-lg font-black text-[var(--foreground)]">
                       {formData.mode === "draft_only"
-                        ? "L0 - No Autonomy"
+                        ? t("autonomyLevels.l0")
                         : formData.mode === "recommend_only"
-                          ? "L1 - Recommend Only"
+                          ? t("autonomyLevels.l1")
                           : formData.mode === "shadow"
-                            ? "L2 - Shadow Mode"
+                            ? t("autonomyLevels.l2")
                             : formData.mode === "human_approval_required"
-                              ? "L3 - Approval Required"
-                              : "L4 - Limited Autonomy"}
+                              ? t("autonomyLevels.l3")
+                              : t("autonomyLevels.l4")}
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-xs font-bold text-[var(--foreground-muted)]">
-                      Risk Tier
+                      {t("riskTier")}
                     </div>
                     <div
                       className={`text-lg font-black ${
@@ -1554,7 +1597,7 @@ export default function CreateAgentWizard({
                             : "text-error-text"
                       }`}
                     >
-                      {formData.risk_level.toUpperCase()}
+                      {riskUpper(formData.risk_level)}
                     </div>
                   </div>
                 </div>
@@ -1562,8 +1605,9 @@ export default function CreateAgentWizard({
               <div className="flex items-center gap-2 p-3 bg-[var(--surface)]/50 border border-[var(--border)] rounded-xl">
                 <AlertTriangle className="w-4 h-4 text-warning-text shrink-0" />
                 <span className="text-xs text-[var(--foreground-muted)]">
-                  Sandbox tests run in a contained environment. Agent will
-                  remain in <strong>Draft</strong> status until all tests pass.
+                  {t.rich("sandboxNotice", {
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </span>
               </div>
             </div>
@@ -1575,45 +1619,50 @@ export default function CreateAgentWizard({
               <div className="p-5 bg-info-text/5 border border-info-border/10 rounded-2xl space-y-4">
                 <h3 className="font-bold text-sm flex items-center gap-2 text-[var(--foreground)]">
                   <Bot className="w-5 h-5 text-info-text" />
-                  Agent Operating Contract
+                  {t("operatingContract")}
                 </h3>
                 <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
                   {[
-                    { label: "Agent", value: formData.name },
-                    { label: "Type", value: formData.type },
-                    { label: "Mode", value: formData.mode.replace(/_/g, " ") },
-                    { label: "Risk", value: formData.risk_level },
+                    { label: t("contract.agent"), value: formData.name },
+                    { label: t("contract.type"), value: formData.type },
+                    { label: t("contract.mode"), value: formData.mode.replace(/_/g, " ") },
+                    { label: t("contract.risk"), value: formData.risk_level },
                     {
-                      label: "Primary DRI",
+                      label: t("contract.primaryDri"),
                       value: members.find(
                         (m) => m.id === formData.primary_dri_id,
                       )?.full_name,
                     },
                     {
-                      label: "Channels",
-                      value: `${formData.linked_channels.length} selected`,
+                      label: t("contract.channels"),
+                      value: t("selectedCount", { count: formData.linked_channels.length }),
                     },
                     {
-                      label: "Actions",
-                      value: `${formData.permitted_actions.length} permitted, ${formData.prohibited_actions.length} prohibited`,
+                      label: t("contract.actions"),
+                      value: t("contract.actionsValue", {
+                        permitted: formData.permitted_actions.length,
+                        prohibited: formData.prohibited_actions.length,
+                      }),
                     },
                     {
-                      label: "Prompts",
-                      value: `${formData.linked_prompts.length} attached`,
+                      label: t("contract.prompts"),
+                      value: t("contract.attachedValue", { count: formData.linked_prompts.length }),
                     },
                     {
-                      label: "Workflows",
-                      value: `${formData.linked_workflows.length} assigned`,
+                      label: t("contract.workflows"),
+                      value: t("contract.assignedValue", { count: formData.linked_workflows.length }),
                     },
                     {
-                      label: "Knowledge",
-                      value: `${formData.linked_knowledge_sources.length} sources`,
+                      label: t("contract.knowledge"),
+                      value: t("contract.sourcesValue", {
+                        count: formData.linked_knowledge_sources.length,
+                      }),
                     },
                     {
-                      label: "Evidence",
+                      label: t("contract.evidence"),
                       value: formData.evidence_required
-                        ? "Enabled"
-                        : "Disabled",
+                        ? t("contract.enabled")
+                        : t("contract.disabled"),
                     },
                   ].map((row) => (
                     <div key={row.label}>
@@ -1630,7 +1679,7 @@ export default function CreateAgentWizard({
               {process.env.NODE_ENV !== "production" && currentStep === 9 && (
                 <details className="rounded-xl border border-[var(--border)] bg-[var(--background)] text-[10px]">
                   <summary className="px-4 py-2 cursor-pointer font-bold text-[var(--foreground-muted)] select-none">
-                    🛠 Debug: Payload preview (dev only)
+                    {t("debugPayloadPreview")}
                   </summary>
                   <pre className="px-4 pb-3 text-[var(--foreground-muted)] overflow-x-auto whitespace-pre-wrap break-all">
                     {JSON.stringify(
@@ -1667,7 +1716,7 @@ export default function CreateAgentWizard({
                 <div className="flex items-center gap-2 mb-3">
                   <User className="w-4 h-4 text-warning-text" />
                   <span className="text-xs font-bold text-warning-text">
-                    Required Approvers ({formData.risk_level} risk)
+                    {t("requiredApprovers", { risk: formData.risk_level })}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -1676,23 +1725,24 @@ export default function CreateAgentWizard({
                       key={role}
                       className="px-2 py-1 text-[10px] font-bold bg-warning-text/10 text-warning-text border border-warning-border/20 rounded"
                     >
-                      {role}
+                      {ROLE_KEYS[role] ? t(`roles.${ROLE_KEYS[role]}`) : role}
                     </span>
                   ))}
                 </div>
                 <div className="text-[10px] text-[var(--foreground-muted)]">
-                  SLA: {approvers.sla}
+                  {t("sla", { sla: t(`slaValues.${approvers.slaKey}`) })}
                 </div>
               </div>
 
               {formData.prohibited_actions.length > 0 && (
                 <div className="p-4 bg-error-text/5 border border-error-border/10 rounded-2xl">
                   <div className="text-[10px] font-black text-error-text uppercase tracking-widest mb-1">
-                    Hard Prohibitions
+                    {t("hardProhibitions")}
                   </div>
                   <div className="text-[11px] text-[var(--foreground-muted)]">
-                    Agent is prohibited from:{" "}
-                    {formData.prohibited_actions.join(", ")}
+                    {t("prohibitedFrom", {
+                      actions: formData.prohibited_actions.join(", "),
+                    })}
                   </div>
                 </div>
               )}
@@ -1713,12 +1763,11 @@ export default function CreateAgentWizard({
                   <AlertTriangle className="w-5 h-5 text-error-text shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="text-sm font-semibold text-error-text">
-                      Submission failed
+                      {t("submissionFailed")}
                     </p>
                     <p className="text-xs text-error-text">{submitError}</p>
                     <p className="text-[10px] text-[var(--foreground-muted)]">
-                      Check your connection and try again. Your form data is
-                      preserved.
+                      {t("submissionFailedHint")}
                     </p>
                   </div>
                 </div>
@@ -1730,12 +1779,13 @@ export default function CreateAgentWizard({
                   <AlertTriangle className="w-4 h-4 text-warning-text shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs text-warning-text font-semibold">
-                      Checklist incomplete ({checklistComplete}/
-                      {checklist.length})
+                      {t("checklistIncomplete", {
+                        done: checklistComplete,
+                        total: checklist.length,
+                      })}
                     </p>
                     <p className="text-[10px] text-warning-text mt-0.5">
-                      &quot;Queue for Approval&quot; requires a complete checklist. You
-                      can still save as draft or request approval now.
+                      {t("queueRequiresChecklist")}
                     </p>
                   </div>
                 </div>
@@ -1752,7 +1802,7 @@ export default function CreateAgentWizard({
             className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-[var(--foreground-muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-all"
           >
             <ChevronLeft className="w-4 h-4" />
-            Back
+            {t("back")}
           </button>
 
           {currentStep < STEPS.length ? (
@@ -1765,7 +1815,7 @@ export default function CreateAgentWizard({
               }
               className="flex items-center gap-2 bg-info-text hover:bg-info-text text-foreground px-6 py-2 rounded-xl font-bold transition-all shadow-lg shadow-indigo-600/20 disabled:opacity-50"
             >
-              Continue
+              {t("continue")}
               <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
@@ -1783,8 +1833,8 @@ export default function CreateAgentWizard({
                   <FileCheck className="w-4 h-4" />
                 )}
                 {loading && submitAction === "draft"
-                  ? "Saving..."
-                  : "Save as Draft"}
+                  ? t("saving")
+                  : t("saveAsDraft")}
               </button>
 
               {/* Request Approval — always available, no checklist gate */}
@@ -1799,8 +1849,8 @@ export default function CreateAgentWizard({
                   <User className="w-4 h-4" />
                 )}
                 {loading && submitAction === "approval"
-                  ? "Requesting..."
-                  : "Request Approval"}
+                  ? t("requesting")
+                  : t("requestApproval")}
               </button>
 
               {/* Deploy After Approval — gated on checklist, shows tooltip if incomplete */}
@@ -1813,21 +1863,22 @@ export default function CreateAgentWizard({
                   {loading && submitAction === "deploy" ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Queuing...
+                      {t("queuing")}
                     </>
                   ) : (
                     <>
                       <Check className="w-4 h-4" />
-                      Queue for Approval
+                      {t("queueForApproval")}
                     </>
                   )}
                 </button>
                 {/* ── FIX: tooltip explaining why deploy is disabled ── */}
                 {!allChecklistDone && (
                   <div className="absolute bottom-full right-0 mb-2 w-52 p-2 bg-[var(--card)] border border-[var(--card-border)] rounded-xl text-[10px] text-[var(--foreground-muted)] shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                    Complete all {checklist.length} checklist items to enable
-                    approval queueing. ({checklistComplete}/{checklist.length}{" "}
-                    done)
+                    {t("deployTooltip", {
+                      total: checklist.length,
+                      done: checklistComplete,
+                    })}
                   </div>
                 )}
               </div>

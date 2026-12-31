@@ -8,8 +8,10 @@ import {
   ChevronRight, ArrowRight, BarChart3,
   Dna
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function ForensicPage() {
+  const t = useTranslations("govForensic");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +29,7 @@ export default function ForensicPage() {
     fetchForensic();
   }, []);
 
-  if (loading) return <div className="p-8 text-info-text font-mono">Initializing Forensic Trace...</div>;
+  if (loading) return <div className="p-8 text-info-text font-mono">{t("initializing")}</div>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-12 pb-32">
@@ -39,21 +41,20 @@ export default function ForensicPage() {
           <div className="max-w-2xl space-y-6">
             <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-info-bg border border-info-border text-info-text text-[10px] font-black uppercase tracking-[0.4em] mb-2 shadow-inner">
               <Fingerprint className="w-4 h-4" />
-              Forensic Performance Pulse
+              {t("pulse")}
             </div>
             <h1 className="text-6xl font-black text-foreground tracking-tighter leading-[0.85]">
-              Predictive <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-rose-600 italic">Governance.</span>
+              {t("heroTitle")} <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-rose-600 italic">{t("heroTitleHighlight")}</span>
             </h1>
             <p className="text-lg text-foreground-muted leading-relaxed font-medium tracking-tight">
-              Deep forensic audit of agent behavioral patterns, trust scores, and long-term compliance drift. 
-              Eliminate hallucinations and brand voice degradation before they impact the network.
+              {t("heroBody")}
             </p>
           </div>
           
           <div className="flex gap-4">
              <div className="bg-black border border-border rounded-3xl p-8 text-center space-y-2 shadow-2xl">
                 <div className="text-5xl font-black text-foreground tracking-tighter">{data?.trust_score}%</div>
-                <div className="text-[10px] font-bold text-info-text uppercase tracking-widest">Aggregate Trust</div>
+                <div className="text-[10px] font-bold text-info-text uppercase tracking-widest">{t("aggregateTrust")}</div>
              </div>
           </div>
         </div>
@@ -62,9 +63,9 @@ export default function ForensicPage() {
       {/* Metric Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {[
-          { label: 'Agent Faithfulness', value: `${data?.faithfulness}%`, icon: Dna, color: 'text-cyan-400', trend: 'STABLE' },
-          { label: 'Compliance Drift', value: `${data?.compliance_drift}%`, icon: TrendingDown, color: 'text-error-text', trend: 'LOW RISK' },
-          { label: 'Incident Velocity', value: `${data?.incident_rate}%`, icon: Activity, color: 'text-warning-text', trend: 'NOMINAL' },
+          { label: t('stats.faithfulness'), value: `${data?.faithfulness}%`, icon: Dna, color: 'text-cyan-400', trend: t('stats.stable') },
+          { label: t('stats.complianceDrift'), value: `${data?.compliance_drift}%`, icon: TrendingDown, color: 'text-error-text', trend: t('stats.lowRisk') },
+          { label: t('stats.incidentVelocity'), value: `${data?.incident_rate}%`, icon: Activity, color: 'text-warning-text', trend: t('stats.nominal') },
         ].map((stat, i) => (
           <div key={i} className="bg-[#050505] border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl relative overflow-hidden group hover:border-info-border transition-all">
              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -93,11 +94,11 @@ export default function ForensicPage() {
            <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                  <Clock className="w-5 h-5 text-info-text" />
-                 <h2 className="text-xl font-black text-foreground uppercase tracking-tighter italic">Faithfulness History</h2>
+                 <h2 className="text-xl font-black text-foreground uppercase tracking-tighter italic">{t("faithfulnessHistory")}</h2>
               </div>
               <div className="flex items-center gap-2 px-4 py-2 bg-black border border-border rounded-xl">
                  <div className="w-2 h-2 rounded-full bg-success-text animate-pulse" />
-                 <span className="text-[10px] font-black text-foreground-muted uppercase tracking-widest">Real-time Feed</span>
+                 <span className="text-[10px] font-black text-foreground-muted uppercase tracking-widest">{t("realtimeFeed")}</span>
               </div>
            </div>
 
@@ -109,27 +110,27 @@ export default function ForensicPage() {
                   style={{ height: `${p.score}%` }}
                 >
                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-info-text text-foreground text-[8px] font-black px-2 py-1 rounded shadow-xl z-20">
-                      Score: {p.score}
+                      {t("score", { score: String(p.score) })}
                    </div>
                 </div>
               ))}
            </div>
            <div className="flex justify-between text-[9px] font-black text-slate-600 uppercase tracking-widest px-4">
-              <span>Historical T-0</span>
-              <span>Current Performance Trace</span>
+              <span>{t("historicalT0")}</span>
+              <span>{t("currentTrace")}</span>
            </div>
         </div>
 
         {/* Behavioral Flags */}
         <div className="lg:col-span-4 space-y-8">
            <div className="bg-[#050505] border border-slate-900 rounded-[3rem] p-10 shadow-2xl relative overflow-hidden">
-              <h3 className="text-[11px] font-black text-foreground-muted uppercase tracking-[0.4em] mb-10">Behavioral Anomaly Flags</h3>
+              <h3 className="text-[11px] font-black text-foreground-muted uppercase tracking-[0.4em] mb-10">{t("anomalyFlags")}</h3>
               
               <div className="space-y-4">
                  {[
-                   { type: 'Style Drift', msg: 'Subtle shift in tone toward aggressive engagement detected in Agent #42.', severity: 'text-warning-text', bg: 'border-warning-border' },
-                   { type: 'Identity Blur', msg: 'Confusion between personal and brand persona in Threads cluster.', severity: 'text-error-text', bg: 'border-error-border' },
-                   { type: 'Optimal Pattern', msg: 'Performance baseline maintains 98% faithfulness in EU cluster.', severity: 'text-success-text', bg: 'border-success-border' },
+                   { type: t('flags.styleDrift.type'), msg: t('flags.styleDrift.msg'), severity: 'text-warning-text', bg: 'border-warning-border' },
+                   { type: t('flags.identityBlur.type'), msg: t('flags.identityBlur.msg'), severity: 'text-error-text', bg: 'border-error-border' },
+                   { type: t('flags.optimalPattern.type'), msg: t('flags.optimalPattern.msg'), severity: 'text-success-text', bg: 'border-success-border' },
                  ].map((flag, i) => (
                    <div key={i} className={`bg-black border ${flag.bg} rounded-3xl p-6 space-y-2 group hover:scale-[1.02] transition-transform cursor-pointer`}>
                       <div className={`text-[10px] font-black uppercase tracking-widest ${flag.severity}`}>{flag.type}</div>
@@ -139,7 +140,7 @@ export default function ForensicPage() {
               </div>
 
               <button className="w-full mt-10 bg-info-text hover:bg-info-text text-foreground py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] shadow-xl transition-all shadow-info-bg">
-                 Run Forensic Re-Audit
+                 {t("runReaudit")}
               </button>
            </div>
         </div>

@@ -18,6 +18,7 @@ import {
   Gavel,
   X
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -81,6 +82,7 @@ function defensibilityBar(score: number) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function EvidenceVaultPage() {
+  const t = useTranslations("govEvidence");
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [packs, setPacks] = useState<EvidencePack[]>([]);
   const [holds, setHolds] = useState<LegalHold[]>([]);
@@ -123,7 +125,7 @@ export default function EvidenceVaultPage() {
       setPacks(packsData);
       setHolds(holdsData);
     } catch (err: any) {
-      setError(err?.message || "Failed to load evidence data");
+      setError(err?.message || t("loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -149,7 +151,7 @@ export default function EvidenceVaultPage() {
         setBuildResult(res.data.pack);
         fetchAll();
       }
-    } catch (err: any) { setError(err?.message || "Failed to build pack"); }
+    } catch (err: any) { setError(err?.message || t("buildFailed")); }
     finally { setBuilding(false); }
   };
 
@@ -165,7 +167,7 @@ export default function EvidenceVaultPage() {
       });
       setHoldObjectId(""); setHoldMatter(""); setHoldReason("");
       fetchAll();
-    } catch (err: any) { setError(err?.message || "Failed to apply hold"); }
+    } catch (err: any) { setError(err?.message || t("holdFailed")); }
     finally { setApplyingHold(false); }
   };
 
@@ -181,7 +183,7 @@ export default function EvidenceVaultPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      setError(err?.message || 'Download failed');
+      setError(err?.message || t("downloadFailed"));
     }
   };
 
@@ -196,7 +198,7 @@ export default function EvidenceVaultPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-info-border mb-4" />
-        <p className="text-foreground-muted font-mono text-sm">Loading Evidence Vault...</p>
+        <p className="text-foreground-muted font-mono text-sm">{t("loading")}</p>
       </div>
     );
   }
@@ -220,8 +222,8 @@ export default function EvidenceVaultPage() {
               <Archive className="w-5 h-5 text-info-text" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-foreground">Evidence Vault</h1>
-              <p className="text-xs text-foreground-muted">Sovereign Immutable Audit Chain · Tier-0 Safety Layer</p>
+              <h1 className="text-2xl font-black text-foreground">{t("title")}</h1>
+              <p className="text-xs text-foreground-muted">{t("subtitle")}</p>
             </div>
           </div>
         </div>
@@ -234,7 +236,7 @@ export default function EvidenceVaultPage() {
             className="flex items-center gap-2 px-4 py-2.5 bg-info-text hover:brightness-110 text-foreground text-xs font-bold rounded-lg transition-colors"
           >
             <Package className="w-4 h-4" />
-            Build Evidence Pack
+            {t("buildEvidencePack")}
           </button>
         </div>
       </div>
@@ -244,24 +246,24 @@ export default function EvidenceVaultPage() {
         <div className="bg-surface border border-info-border rounded-2xl p-6 mb-8 shadow-[0_0_30px_rgba(59,130,246,0.08)]">
           <h3 className="text-sm font-black text-foreground mb-5 flex items-center gap-2">
             <Package className="w-4 h-4 text-info-text" />
-            Build Compliance Evidence Pack
+            {t("buildCompliancePack")}
           </h3>
           {buildResult ? (
             <div className="bg-success-bg border border-success-border rounded-xl p-5 flex items-start gap-4">
               <CheckCircle className="w-6 h-6 text-success-text flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-bold text-success-text mb-1">Evidence Pack Ready</p>
+                <p className="text-sm font-bold text-success-text mb-1">{t("packReady")}</p>
                 <div className="font-mono text-[10px] text-foreground-muted space-y-1">
-                  <p>Pack ID: <span className="text-foreground">{buildResult.id}</span></p>
-                  <p>Artifacts: <span className="text-foreground">{buildResult.artifact_count}</span></p>
-                  <p>Hash: <span className="text-info-text break-all">{buildResult.export_hash}</span></p>
+                  <p>{t("packIdLabel")} <span className="text-foreground">{buildResult.id}</span></p>
+                  <p>{t("artifactsLabel")} <span className="text-foreground">{buildResult.artifact_count}</span></p>
+                  <p>{t("hashLabel")} <span className="text-info-text break-all">{buildResult.export_hash}</span></p>
                 </div>
                 <div className="flex gap-3 mt-3">
                   <button onClick={() => downloadPack(buildResult.id, buildResult.format)} className="flex items-center gap-2 px-3 py-1.5 bg-info-text hover:brightness-110 text-white text-xs font-bold rounded-lg">
-                    <Download className="w-3.5 h-3.5" /> Download {buildResult.format}
+                    <Download className="w-3.5 h-3.5" /> {t("downloadFormat", { format: String(buildResult.format) })}
                   </button>
                   <button onClick={() => { setBuildResult(null); setPackScope(""); }} className="text-xs text-foreground-muted hover:text-foreground">
-                    Build Another
+                    {t("buildAnother")}
                   </button>
                 </div>
               </div>
@@ -269,22 +271,22 @@ export default function EvidenceVaultPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Compliance Purpose</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("compliancePurpose")}</label>
                 <select value={packPurpose} onChange={e => setPackPurpose(e.target.value)}
                   className="w-full bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none">
                   {["INTERNAL_AUDIT","REGULATOR_REQUEST","LITIGATION","CUSTOMER_REVIEW","INCIDENT_REVIEW","EXECUTIVE_REVIEW","LEGAL_DISCOVERY"].map(p => (
-                    <option key={p} value={p}>{p.replace(/_/g, " ")}</option>
+                    <option key={p} value={p}>{t(`purposes.${p}`)}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Scope Description</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("scopeDescription")}</label>
                 <input value={packScope} onChange={e => setPackScope(e.target.value)}
-                  placeholder="e.g. Q2 2026 finance content review"
+                  placeholder={t("scopePlaceholder")}
                   className="w-full bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground placeholder-foreground-muted focus:outline-none" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Export Format</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("exportFormat")}</label>
                 <select value={packFormat} onChange={e => setPackFormat(e.target.value)}
                   className="w-full bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none">
                   {["JSON","PDF","CSV","ZIP"].map(f => <option key={f} value={f}>{f}</option>)}
@@ -293,7 +295,7 @@ export default function EvidenceVaultPage() {
               <button onClick={buildPack} disabled={building || !packScope.trim()}
                 className="px-4 py-2 bg-info-text hover:brightness-110 disabled:opacity-50 text-foreground text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-2">
                 {building ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Package className="w-4 h-4" />}
-                {building ? "Building..." : "Build Pack"}
+                {building ? t("building") : t("buildPack")}
               </button>
             </div>
           )}
@@ -305,7 +307,7 @@ export default function EvidenceVaultPage() {
         {(["artifacts", "packs", "holds"] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 rounded-lg text-xs font-bold capitalize transition-all ${activeTab === tab ? "bg-surface text-foreground shadow" : "text-foreground-muted hover:text-foreground"}`}>
-            {tab === "artifacts" ? `Artifacts (${artifacts.length})` : tab === "packs" ? `Evidence Packs (${packs.length})` : "Legal Holds"}
+            {tab === "artifacts" ? t("tabArtifacts", { count: String(artifacts.length) }) : tab === "packs" ? t("tabPacks", { count: String(packs.length) }) : t("tabHolds")}
           </button>
         ))}
       </div>
@@ -317,11 +319,11 @@ export default function EvidenceVaultPage() {
             <div className="relative flex-1 max-w-sm">
               <Search className="w-3.5 h-3.5 text-foreground-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Search artifacts..." 
+                placeholder={t("searchPlaceholder")}
                 className="w-full bg-background border border-border focus:border-border rounded-lg pl-9 pr-4 py-1.5 text-xs text-foreground placeholder-foreground-muted focus:outline-none" />
             </div>
             <div className="flex items-center gap-2 text-[10px] text-foreground-muted">
-              <Filter className="w-3 h-3" /> {filtered.length} results
+              <Filter className="w-3 h-3" /> {t("results", { count: String(filtered.length) })}
             </div>
           </div>
 
@@ -329,14 +331,14 @@ export default function EvidenceVaultPage() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface">
-                  {["Artifact ID", "Platform", "Status", "Risk Level", "Defensibility", "Legal Hold", "Created", ""].map(h => (
-                    <th key={h} className="text-left px-4 py-3 text-[10px] font-bold text-foreground-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
+                  {["artifactId", "platform", "status", "riskLevel", "defensibility", "legalHold", "created", ""].map(h => (
+                    <th key={h} className="text-left px-4 py-3 text-[10px] font-bold text-foreground-muted uppercase tracking-wider whitespace-nowrap">{h ? t(`artifactCols.${h}`) : ""}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center py-10 text-foreground-muted text-xs">No artifacts found.</td></tr>
+                  <tr><td colSpan={8} className="text-center py-10 text-foreground-muted text-xs">{t("noArtifacts")}</td></tr>
                 ) : filtered.map((art) => (
                   <tr key={art.id} className="border-b border-border hover:bg-surface transition-colors group">
                     <td className="px-4 py-3">
@@ -364,7 +366,7 @@ export default function EvidenceVaultPage() {
                     <td className="px-4 py-3">
                       {art.is_on_legal_hold ? (
                         <span className="flex items-center gap-1 text-[10px] text-info-text font-bold">
-                          <Lock className="w-3 h-3" /> HOLD
+                          <Lock className="w-3 h-3" /> {t("hold")}
                         </span>
                       ) : (
                         <span className="text-[10px] text-foreground-muted">–</span>
@@ -394,14 +396,14 @@ export default function EvidenceVaultPage() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface">
-                  {["Pack ID", "Purpose", "Scope", "Format", "Artifacts", "Status", "Hash", ""].map(h => (
-                    <th key={h} className="text-left px-4 py-3 text-[10px] font-bold text-foreground-muted uppercase tracking-wider whitespace-nowrap">{h}</th>
+                  {["packId", "purpose", "scope", "format", "artifacts", "status", "hash", ""].map(h => (
+                    <th key={h} className="text-left px-4 py-3 text-[10px] font-bold text-foreground-muted uppercase tracking-wider whitespace-nowrap">{h ? t(`packCols.${h}`) : ""}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {packs.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center py-10 text-foreground-muted text-xs">No evidence packs built yet.</td></tr>
+                  <tr><td colSpan={8} className="text-center py-10 text-foreground-muted text-xs">{t("noPacks")}</td></tr>
                 ) : packs.map(pack => (
                   <tr key={pack.id} className="border-b border-border hover:bg-surface transition-colors">
                     <td className="px-4 py-3 font-mono text-[10px] text-info-text">{pack.id.slice(0,8).toUpperCase()}</td>
@@ -417,7 +419,7 @@ export default function EvidenceVaultPage() {
                     </td>
                     <td className="px-4 py-3">
                       <button onClick={() => downloadPack(pack.id, pack.format)} className="flex items-center gap-1 px-2 py-1 bg-info-bg hover:brightness-110 border border-info-border text-info-text text-[10px] font-bold rounded transition-colors">
-                        <Download className="w-3 h-3" /> Download
+                        <Download className="w-3 h-3" /> {t("download")}
                       </button>
                     </td>
                   </tr>
@@ -434,31 +436,31 @@ export default function EvidenceVaultPage() {
           <div className="bg-surface border border-info-border rounded-2xl p-6">
             <h3 className="text-sm font-black text-foreground mb-5 flex items-center gap-2">
               <Gavel className="w-4 h-4 text-info-text" />
-              Apply Legal Hold
+              {t("applyLegalHold")}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Object / Artifact ID</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("objectId")}</label>
                 <input value={holdObjectId} onChange={e => setHoldObjectId(e.target.value)}
-                  placeholder="e.g. artifact UUID or publish intent ID"
+                  placeholder={t("objectIdPlaceholder")}
                   className="w-full bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground placeholder-foreground-muted focus:outline-none" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Matter Reference</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("matterRef")}</label>
                 <input value={holdMatter} onChange={e => setHoldMatter(e.target.value)}
-                  placeholder="e.g. CASE-2026-1142"
+                  placeholder={t("matterRefPlaceholder")}
                   className="w-full bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground placeholder-foreground-muted focus:outline-none" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">Reason (min 10 chars)</label>
+                <label className="block text-[10px] font-bold text-foreground-muted mb-1.5 uppercase">{t("reasonLabel")}</label>
                 <textarea value={holdReason} onChange={e => setHoldReason(e.target.value)}
-                  placeholder="State grounds for legal preservation..."
+                  placeholder={t("reasonPlaceholder")}
                   className="w-full h-20 bg-background border border-border focus:border-info-border rounded-lg px-3 py-2 text-xs text-foreground placeholder-foreground-muted resize-none focus:outline-none" />
               </div>
               <button onClick={applyHold} disabled={applyingHold || !holdObjectId || !holdMatter || holdReason.length < 10}
                 className="w-full py-2.5 bg-info-text hover:brightness-110 disabled:opacity-50 text-foreground text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-2">
                 <Lock className="w-4 h-4" />
-                {applyingHold ? "Applying Hold..." : "Apply Legal Hold"}
+                {applyingHold ? t("applyingHold") : t("applyLegalHold")}
               </button>
             </div>
           </div>
@@ -466,12 +468,12 @@ export default function EvidenceVaultPage() {
           <div className="bg-surface border border-border rounded-2xl p-6">
             <h3 className="text-sm font-black text-foreground mb-5 flex items-center gap-2">
               <Lock className="w-4 h-4 text-foreground-muted" />
-              Active Legal Holds
+              {t("activeHolds")}
             </h3>
             {holds.length === 0 ? (
               <div className="text-center py-10 text-foreground-muted">
                 <Lock className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-xs">No active legal holds in this workspace.</p>
+                <p className="text-xs">{t("noHolds")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -483,8 +485,8 @@ export default function EvidenceVaultPage() {
                     </div>
                     <p className="text-[11px] text-foreground-muted mb-1">{h.reason}</p>
                     <div className="flex items-center gap-2 text-[10px] text-foreground-muted">
-                      <span>Object: {h.object_type} · {h.object_id.slice(0, 16)}…</span>
-                      <span>· Applied by: {h.applied_by}</span>
+                      <span>{t("holdObject", { type: String(h.object_type), id: h.object_id.slice(0, 16) })}</span>
+                      <span>{t("appliedBy", { name: String(h.applied_by) })}</span>
                     </div>
                   </div>
                 ))}

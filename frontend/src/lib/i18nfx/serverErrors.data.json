@@ -1,0 +1,3408 @@
+{
+  "_generated": "scripts/i18nfx-server-errors/extract.mjs — do not edit",
+  "count": 906,
+  "messages": {
+    "x_was_changed_by_someone_else_refresh_and_try": {
+      "en": "\"{name}\" was changed by someone else. Refresh and try again.",
+      "re": "^\"(.*?)\" was changed by someone else\\. Refresh and try again\\.$",
+      "ph": [
+        "name"
+      ]
+    },
+    "x_gb_storage_added_successfully": {
+      "en": "+{gb}GB storage added successfully",
+      "re": "^\\+(.*?)GB storage added successfully$",
+      "ph": [
+        "gb"
+      ]
+    },
+    "a_cancellation_reason_is_required_min_5_chars": {
+      "en": "A cancellation reason is required (min 5 chars)"
+    },
+    "a_justification_reason_minimum_10_characters_is": {
+      "en": "A justification reason (minimum 10 characters) is mandatory to close a safety signal."
+    },
+    "a_post_description_is_required_to_run_the": {
+      "en": "A post description is required to run the governance test."
+    },
+    "a_rejection_reason_category_is_required": {
+      "en": "A rejection reason category is required."
+    },
+    "a_rejection_reason_is_required": {
+      "en": "A rejection reason is required"
+    },
+    "a_request_with_this_idempotency_key_is_still_in": {
+      "en": "A request with this Idempotency-Key is still in progress"
+    },
+    "a_title_is_required": {
+      "en": "A title is required."
+    },
+    "a_trial_can_only_be_started_from_the_free_vertex": {
+      "en": "A trial can only be started from the free Vertex Starter plan."
+    },
+    "a_valid_linkedin_post_reference_posturn_is": {
+      "en": "A valid LinkedIn post reference (postUrn) is required"
+    },
+    "a_valid_commenturn_is_required": {
+      "en": "A valid commentUrn is required"
+    },
+    "a_waiver_requires_a_justification_of_at_least_8": {
+      "en": "A waiver requires a justification of at least 8 characters."
+    },
+    "ai_response_parsing_failed": {
+      "en": "AI response parsing failed"
+    },
+    "ai_response_was_empty": {
+      "en": "AI response was empty"
+    },
+    "ai_service_not_configured": {
+      "en": "AI service not configured"
+    },
+    "ai_service_unavailable_no_ai_provider_key": {
+      "en": "AI service unavailable — no AI provider key configured"
+    },
+    "ai_summary_not_found": {
+      "en": "AI summary not found"
+    },
+    "api_webhooks_requires_growth_plan_or_higher": {
+      "en": "API & Webhooks requires Growth plan or higher"
+    },
+    "api_access_is_not_available_on_your_current_plan": {
+      "en": "API access is not available on your current plan"
+    },
+    "access_denied": {
+      "en": "Access denied"
+    },
+    "access_denied_2": {
+      "en": "Access denied."
+    },
+    "access_denied_superadmin_privileges_required": {
+      "en": "Access denied: SuperAdmin privileges required."
+    },
+    "access_token_not_found_please_reconnect_facebook": {
+      "en": "Access token not found. Please reconnect Facebook."
+    },
+    "access_token_not_found_reconnect_facebook": {
+      "en": "Access token not found. Reconnect Facebook."
+    },
+    "account_created_successfully_please_check_your": {
+      "en": "Account created successfully. Please check your email to verify your account."
+    },
+    "account_disconnected_successfully": {
+      "en": "Account disconnected successfully"
+    },
+    "account_not_found": {
+      "en": "Account not found"
+    },
+    "account_setup_failed_please_try_again_or_contact": {
+      "en": "Account setup failed. Please try again or contact support."
+    },
+    "action_blocked_item_is_in_blocked_state": {
+      "en": "Action blocked: item is in blocked state"
+    },
+    "action_not_allowed_x": {
+      "en": "Action not allowed: {eligibility}",
+      "re": "^Action not allowed: (.*?)$",
+      "ph": [
+        "eligibility"
+      ]
+    },
+    "activation_blocked_by_approval_requirements": {
+      "en": "Activation blocked by approval requirements"
+    },
+    "actor_is_not_a_service_account": {
+      "en": "Actor is not a service account"
+    },
+    "actor_not_found": {
+      "en": "Actor not found"
+    },
+    "actor_x_not_found": {
+      "en": "Actor {actorId} not found",
+      "re": "^Actor (.*?) not found$",
+      "ph": [
+        "actorId"
+      ]
+    },
+    "ad_account_linked": {
+      "en": "Ad account linked."
+    },
+    "ad_accounts_are_only_available_for_meta_facebook": {
+      "en": "Ad accounts are only available for Meta (Facebook/Instagram) accounts"
+    },
+    "add_a_card_to_start_your_14_day_free_trial_you": {
+      "en": "Add a card to start your 14-day free trial. You will not be charged today — the Growth plan ($299/month) starts automatically after 14 days unless you cancel."
+    },
+    "agency_google_ads_account_has_no_customer_id": {
+      "en": "Agency Google Ads account has no customer ID. Configure it in Admin → Ad Accounts."
+    },
+    "agency_google_ads_account_has_no_refresh_token": {
+      "en": "Agency Google Ads account has no refresh token. Reconnect it in Admin → Ad Accounts."
+    },
+    "agency_meta_account_has_no_ad_account_id_set_one": {
+      "en": "Agency Meta account has no ad account ID. Set one in Admin → Ad Accounts."
+    },
+    "agency_account_lookup_failed_x": {
+      "en": "Agency account lookup failed: {message}",
+      "re": "^Agency account lookup failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "agency_default_cleared": {
+      "en": "Agency default cleared."
+    },
+    "agent_x_permanently_deleted": {
+      "en": "Agent \"{name}\" permanently deleted.",
+      "re": "^Agent \"(.*?)\" permanently deleted\\.$",
+      "ph": [
+        "name"
+      ]
+    },
+    "agent_id_is_required": {
+      "en": "Agent ID is required"
+    },
+    "agent_approval_rejected_agent_returned_to_draft": {
+      "en": "Agent approval rejected. Agent returned to DRAFT state."
+    },
+    "agent_autonomy_updated_to_x": {
+      "en": "Agent autonomy updated to {autonomy_level}.",
+      "re": "^Agent autonomy updated to (.*?)\\.$",
+      "ph": [
+        "autonomy_level"
+      ]
+    },
+    "agent_certified_to_x_certification_record": {
+      "en": "Agent certified to {level} (certification record skipped — table not available).",
+      "re": "^Agent certified to (.*?) \\(certification record skipped — table not available\\)\\.$",
+      "ph": [
+        "level"
+      ]
+    },
+    "agent_certified_to_x_certification_audit_row": {
+      "en": "Agent certified to {level}. Certification audit row skipped: {p1}.",
+      "re": "^Agent certified to (.*?)\\. Certification audit row skipped: (.*?)\\.$",
+      "ph": [
+        "level",
+        "p1"
+      ]
+    },
+    "agent_cloned_successfully_as_new_draft": {
+      "en": "Agent cloned successfully as new draft."
+    },
+    "agent_deployed_to_x": {
+      "en": "Agent deployed to {environment}.",
+      "re": "^Agent deployed to (.*?)\\.$",
+      "ph": [
+        "environment"
+      ]
+    },
+    "agent_in_x_state_cannot_be_paused": {
+      "en": "Agent in {status} state cannot be paused.",
+      "re": "^Agent in (.*?) state cannot be paused\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "agent_is_already_retired": {
+      "en": "Agent is already retired."
+    },
+    "agent_must_be_in_paused_or_suspended_state_to": {
+      "en": "Agent must be in PAUSED or SUSPENDED state to resume."
+    },
+    "agent_not_authorized": {
+      "en": "Agent not authorized"
+    },
+    "agent_not_found": {
+      "en": "Agent not found"
+    },
+    "agent_not_found_2": {
+      "en": "Agent not found."
+    },
+    "agent_paused_successfully": {
+      "en": "Agent paused successfully."
+    },
+    "agent_registered_successfully_as_draft": {
+      "en": "Agent registered successfully as DRAFT."
+    },
+    "agent_resumed_and_is_now_active": {
+      "en": "Agent resumed and is now active."
+    },
+    "agent_retired_record_preserved_for_audit_clone": {
+      "en": "Agent retired. Record preserved for audit. Clone to create a new draft."
+    },
+    "agent_run_not_found": {
+      "en": "Agent run not found"
+    },
+    "agent_successfully_certified_to_x": {
+      "en": "Agent successfully certified to {level}.",
+      "re": "^Agent successfully certified to (.*?)\\.$",
+      "ph": [
+        "level"
+      ]
+    },
+    "agent_updated_to_x_x": {
+      "en": "Agent updated to {level} — {name}",
+      "re": "^Agent updated to (.*?) — (.*?)$",
+      "ph": [
+        "level",
+        "name"
+      ]
+    },
+    "agent_x_suspended": {
+      "en": "Agent {name} suspended",
+      "re": "^Agent (.*?) suspended$",
+      "ph": [
+        "name"
+      ]
+    },
+    "all_required_approvals_are_already_complete": {
+      "en": "All required approvals are already complete."
+    },
+    "an_account_with_this_email_already_exists_please": {
+      "en": "An account with this email already exists. Please sign in instead."
+    },
+    "an_active_meta_campaign_already_exists_for_this": {
+      "en": "An active Meta campaign already exists for this campaign."
+    },
+    "anchor_target_is_outside_the_current_workspace": {
+      "en": "Anchor target is outside the current workspace"
+    },
+    "anchor_targets_must_belong_to_the_same_tenant": {
+      "en": "Anchor targets must belong to the same tenant"
+    },
+    "anchor_targets_must_belong_to_the_same_workspace": {
+      "en": "Anchor targets must belong to the same workspace"
+    },
+    "another_x_post_is_already_scheduled_within_30": {
+      "en": "Another {platform} post is already scheduled within 30 minutes of this time. Choose a different time to avoid platform rate limits.",
+      "re": "^Another (.*?) post is already scheduled within 30 minutes of this time\\. Choose a different time to avoid platform rate limits\\.$",
+      "ph": [
+        "platform"
+      ]
+    },
+    "approval_item_not_found": {
+      "en": "Approval item not found"
+    },
+    "approval_request_submitted_a_workspace_owner": {
+      "en": "Approval request submitted — a workspace owner will review and approve."
+    },
+    "approval_requested_x_approver_s_required": {
+      "en": "Approval requested. {length} approver(s) required.",
+      "re": "^Approval requested\\. (.*?) approver\\(s\\) required\\.$",
+      "ph": [
+        "length"
+      ]
+    },
+    "artifact_not_found": {
+      "en": "Artifact not found"
+    },
+    "asset_removed_from_library": {
+      "en": "Asset removed from library"
+    },
+    "assign_a_budget_owner_before_requesting": {
+      "en": "Assign a budget owner before requesting authorization"
+    },
+    "assignee_required": {
+      "en": "Assignee required"
+    },
+    "at_most_x_drafts_per_request": {
+      "en": "At most {BULK_DELETE_MAX} drafts per request",
+      "re": "^At most (.*?) drafts per request$",
+      "ph": [
+        "BULK_DELETE_MAX"
+      ]
+    },
+    "audit_record_not_found": {
+      "en": "Audit record not found"
+    },
+    "audit_request_received_response_within_48_hours": {
+      "en": "Audit request received. Response within 48 hours — deliverables are yours to keep."
+    },
+    "authentication_required": {
+      "en": "Authentication required"
+    },
+    "authority_proof_not_found": {
+      "en": "Authority proof not found"
+    },
+    "authority_snapshot_not_found": {
+      "en": "Authority snapshot not found"
+    },
+    "authorization_request_not_found": {
+      "en": "Authorization request not found"
+    },
+    "autonomous_mode_l4_l6_requires_an_active_paid": {
+      "en": "Autonomous Mode (L4–L6) requires an active paid subscription. Your current plan is limited to Assisted execution (L0–L3). Upgrade to enable autonomy."
+    },
+    "binding_not_found": {
+      "en": "Binding not found"
+    },
+    "block_reason_required": {
+      "en": "Block reason required"
+    },
+    "boost_cancelled": {
+      "en": "Boost cancelled."
+    },
+    "boost_created_and_live_on_meta": {
+      "en": "Boost created and live on Meta."
+    },
+    "boost_has_no_budget_set_please_set_a_daily_or": {
+      "en": "Boost has no budget set. Please set a daily or total budget before creating a boost."
+    },
+    "boost_has_no_target_locations_please_set_target": {
+      "en": "Boost has no target locations. Please set target countries/regions before creating a boost."
+    },
+    "boost_is_x_only_active_boosts_can_be_paused": {
+      "en": "Boost is {status} — only ACTIVE boosts can be paused",
+      "re": "^Boost is (.*?) — only ACTIVE boosts can be paused$",
+      "ph": [
+        "status"
+      ]
+    },
+    "boost_is_x_only_paused_boosts_can_be_resumed": {
+      "en": "Boost is {status} — only PAUSED boosts can be resumed",
+      "re": "^Boost is (.*?) — only PAUSED boosts can be resumed$",
+      "ph": [
+        "status"
+      ]
+    },
+    "boost_not_found": {
+      "en": "Boost not found"
+    },
+    "boost_paused": {
+      "en": "Boost paused."
+    },
+    "boost_resumed": {
+      "en": "Boost resumed."
+    },
+    "brand_already_linked_to_this_unit": {
+      "en": "Brand already linked to this unit"
+    },
+    "brand_name_is_required": {
+      "en": "Brand name is required"
+    },
+    "brand_rule_updated_persisted_in_database_and": {
+      "en": "Brand rule updated, persisted in Database, and recorded in Evidence Vault."
+    },
+    "brand_unlinked_from_unit": {
+      "en": "Brand unlinked from unit."
+    },
+    "break_glass_session_must_be_reviewed_and": {
+      "en": "Break-glass session must be reviewed and approved before activation"
+    },
+    "break_glass_session_not_found": {
+      "en": "Break-glass session not found"
+    },
+    "budget_authorization_rejected": {
+      "en": "Budget authorization rejected."
+    },
+    "budget_authorization_requested_x_tier_x_approval": {
+      "en": "Budget authorization requested ({tier} tier, {approvals_required} approval{p2} required). Approvers have been notified.",
+      "re": "^Budget authorization requested \\((.*?) tier, (.*?) approval(.*?) required\\)\\. Approvers have been notified\\.$",
+      "ph": [
+        "tier",
+        "approvals_required",
+        "p2"
+      ]
+    },
+    "budget_authorized_the_campaign_can_now_proceed": {
+      "en": "Budget authorized. The campaign can now proceed to launch."
+    },
+    "budget_updated_to_x_x_on_meta": {
+      "en": "Budget updated to {budget_currency} {amount} on Meta",
+      "re": "^Budget updated to (.*?) (.*?) on Meta$",
+      "ph": [
+        "budget_currency",
+        "amount"
+      ]
+    },
+    "business_unit_is_already_archived": {
+      "en": "Business unit is already archived"
+    },
+    "business_unit_not_found": {
+      "en": "Business unit not found"
+    },
+    "business_unit_permanently_deleted": {
+      "en": "Business unit permanently deleted."
+    },
+    "callback_not_found": {
+      "en": "Callback not found"
+    },
+    "campaign_approved_ready_to_launch": {
+      "en": "Campaign approved — ready to launch."
+    },
+    "campaign_cancelled": {
+      "en": "Campaign cancelled."
+    },
+    "campaign_data_is_unavailable": {
+      "en": "Campaign data is unavailable"
+    },
+    "campaign_deleted": {
+      "en": "Campaign deleted"
+    },
+    "campaign_emergency_paused_review_required_before": {
+      "en": "Campaign emergency paused. Review required before resuming."
+    },
+    "campaign_has_not_been_published_to_meta_yet": {
+      "en": "Campaign has not been published to Meta yet."
+    },
+    "campaign_has_required_field_gaps": {
+      "en": "Campaign has required field gaps"
+    },
+    "campaign_is_already_active": {
+      "en": "Campaign is already active"
+    },
+    "campaign_is_already_paused": {
+      "en": "Campaign is already paused"
+    },
+    "campaign_is_already_x": {
+      "en": "Campaign is already {status}",
+      "re": "^Campaign is already (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "campaign_is_not_published_to_meta_yet_publish": {
+      "en": "Campaign is not published to Meta yet — publish first, then sync budget"
+    },
+    "campaign_is_still_paused_meta_could_not_turn_it": {
+      "en": "Campaign is still paused — Meta could not turn it on: {metaError}",
+      "re": "^Campaign is still paused — Meta could not turn it on: (.*?)$",
+      "ph": [
+        "metaError"
+      ]
+    },
+    "campaign_live_on_meta_ads": {
+      "en": "Campaign live on Meta Ads."
+    },
+    "campaign_marked_as_completed": {
+      "en": "Campaign marked as completed."
+    },
+    "campaign_not_found": {
+      "en": "Campaign not found"
+    },
+    "campaign_objective_is_required": {
+      "en": "Campaign objective is required"
+    },
+    "campaign_returned_to_the_team_for_revisions": {
+      "en": "Campaign returned to the team for revisions."
+    },
+    "campaign_x_not_found_x": {
+      "en": "Campaign {campaignId} not found: {message}",
+      "re": "^Campaign (.*?) not found: (.*?)$",
+      "ph": [
+        "campaignId",
+        "message"
+      ]
+    },
+    "cannot_approve_campaign_in_status_x": {
+      "en": "Cannot approve campaign in status: {status}",
+      "re": "^Cannot approve campaign in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_approve_export_in_status_x": {
+      "en": "Cannot approve export in status: {status}",
+      "re": "^Cannot approve export in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_approve_status_is_x": {
+      "en": "Cannot approve — status is {status}",
+      "re": "^Cannot approve — status is (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_approve_prompt_is_in_x_status": {
+      "en": "Cannot approve: prompt is in ''{status}' status.",
+      "re": "^Cannot approve: prompt is in '(.*?)' status\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_change_the_role_of_a_workspace_owner": {
+      "en": "Cannot change the role of a Workspace Owner"
+    },
+    "cannot_close_case_in_status_x": {
+      "en": "Cannot close case in status: {status}",
+      "re": "^Cannot close case in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_commission_prompt_is_in_x_status": {
+      "en": "Cannot commission: prompt is in ''{status}' status.",
+      "re": "^Cannot commission: prompt is in '(.*?)' status\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_complete_campaign_in_status_x": {
+      "en": "Cannot complete campaign in status: {status}",
+      "re": "^Cannot complete campaign in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_create_an_organization_with_email_domain": {
+      "en": "Cannot create an organization with email domain @{domain}. This domain belongs to a permanently deleted organization.",
+      "re": "^Cannot create an organization with email domain @(.*?)\\. This domain belongs to a permanently deleted organization\\.$",
+      "ph": [
+        "domain"
+      ]
+    },
+    "cannot_delegate_to_yourself": {
+      "en": "Cannot delegate to yourself"
+    },
+    "cannot_delete_more_than_100_messages_at_once": {
+      "en": "Cannot delete more than 100 messages at once"
+    },
+    "cannot_delete_more_than_500_items_at_once": {
+      "en": "Cannot delete more than 500 items at once"
+    },
+    "cannot_deploy_agent_in_x_state_agent_must_be_in": {
+      "en": "Cannot deploy agent in {status} state. Agent must be in APPROVED or ACTIVE state.",
+      "re": "^Cannot deploy agent in (.*?) state\\. Agent must be in APPROVED or ACTIVE state\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_deploy_prompt_is_in_x_status": {
+      "en": "Cannot deploy: prompt is in ''{status}' status.",
+      "re": "^Cannot deploy: prompt is in '(.*?)' status\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_generate_draft_for_an_escalated_message": {
+      "en": "Cannot generate draft for an escalated message"
+    },
+    "cannot_generate_export_in_status_x": {
+      "en": "Cannot generate export in status: {status}",
+      "re": "^Cannot generate export in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_lock_constraint_shadow_no_compiled_shadow": {
+      "en": "Cannot lock constraint shadow: no compiled shadow found for this version"
+    },
+    "cannot_pause_a_campaign_in_x_status": {
+      "en": "Cannot pause a campaign in \"{status}\" status",
+      "re": "^Cannot pause a campaign in \"(.*?)\" status$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_reject_export_in_status_x": {
+      "en": "Cannot reject export in status: {status}",
+      "re": "^Cannot reject export in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_reject_status_is_x": {
+      "en": "Cannot reject — status is {status}",
+      "re": "^Cannot reject — status is (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_reopen_case_in_status_x": {
+      "en": "Cannot reopen case in status: {status}",
+      "re": "^Cannot reopen case in status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_request_changes_from_status_x": {
+      "en": "Cannot request changes from status: {status}",
+      "re": "^Cannot request changes from status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_resume_a_campaign_in_x_status": {
+      "en": "Cannot resume a campaign in \"{status}\" status",
+      "re": "^Cannot resume a campaign in \"(.*?)\" status$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_resume_budget_is_fully_spent_100_increase": {
+      "en": "Cannot resume — budget is fully spent (≥100%). Increase budget before resuming."
+    },
+    "cannot_save_an_empty_draft_add_some_content": {
+      "en": "Cannot save an empty draft. Add some content first."
+    },
+    "cannot_send_to_approvals_x": {
+      "en": "Cannot send to Approvals: {state}",
+      "re": "^Cannot send to Approvals: (.*?)$",
+      "ph": [
+        "state"
+      ]
+    },
+    "cannot_send_to_review_queue_x": {
+      "en": "Cannot send to Review Queue: {state}",
+      "re": "^Cannot send to Review Queue: (.*?)$",
+      "ph": [
+        "state"
+      ]
+    },
+    "cannot_submit_for_review_from_status_x": {
+      "en": "Cannot submit for review from status: {status}",
+      "re": "^Cannot submit for review from status: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_submit_for_review_prompt_is_in_x_status": {
+      "en": "Cannot submit for review: prompt is in ''{status}' status.",
+      "re": "^Cannot submit for review: prompt is in '(.*?)' status\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "cannot_update_posts_that_are_already_published": {
+      "en": "Cannot update posts that are already published or failed"
+    },
+    "cannot_waive_prompt_is_in_x_status": {
+      "en": "Cannot waive: prompt is in ''{status}' status.",
+      "re": "^Cannot waive: prompt is in '(.*?)' status\\.$",
+      "ph": [
+        "status"
+      ]
+    },
+    "card_payments_are_temporarily_unavailable_please": {
+      "en": "Card payments are temporarily unavailable. Please try again later or contact support."
+    },
+    "case_is_not_under_legal_hold": {
+      "en": "Case is not under legal hold"
+    },
+    "case_not_found": {
+      "en": "Case not found"
+    },
+    "case_not_found_after_close": {
+      "en": "Case not found after close"
+    },
+    "case_not_found_after_legal_hold": {
+      "en": "Case not found after legal hold"
+    },
+    "case_not_found_after_legal_hold_release": {
+      "en": "Case not found after legal hold release"
+    },
+    "case_not_found_after_reopen": {
+      "en": "Case not found after reopen"
+    },
+    "case_not_found_after_update": {
+      "en": "Case not found after update"
+    },
+    "certification_recorded_x_db_tables_not_available": {
+      "en": "Certification recorded: {level}. DB tables not available; agent update skipped.",
+      "re": "^Certification recorded: (.*?)\\. DB tables not available; agent update skipped\\.$",
+      "ph": [
+        "level"
+      ]
+    },
+    "chain_anchor_not_found": {
+      "en": "Chain anchor not found"
+    },
+    "change_request_requires_an_instruction": {
+      "en": "Change request requires an instruction"
+    },
+    "check_your_inbox_the_toolkit_is_on_its_way": {
+      "en": "Check your inbox — the toolkit is on its way."
+    },
+    "child_container_failed_x": {
+      "en": "Child container failed: {message}",
+      "re": "^Child container failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "collection_deleted": {
+      "en": "Collection deleted"
+    },
+    "collection_not_found": {
+      "en": "Collection not found"
+    },
+    "complete_these_fields_before_submitting_x": {
+      "en": "Complete these fields before submitting: {p0}",
+      "re": "^Complete these fields before submitting: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "conditional_approval_requires_condition_text": {
+      "en": "Conditional approval requires condition_text, condition_owner, and condition_due_at"
+    },
+    "conflict_not_found": {
+      "en": "Conflict not found"
+    },
+    "conflict_of_interest_you_cannot_review_your_own": {
+      "en": "Conflict of Interest: you cannot review your own submission."
+    },
+    "connected_account_not_found": {
+      "en": "Connected account not found"
+    },
+    "connection_to_backend_failed_please_ensure_the": {
+      "en": "Connection to backend failed. Please ensure the backend server is running and accessible."
+    },
+    "constraint_shadow_locked": {
+      "en": "Constraint shadow locked"
+    },
+    "content_text_is_required": {
+      "en": "Content text is required"
+    },
+    "conversion_history_is_temporarily_unavailable": {
+      "en": "Conversion history is temporarily unavailable"
+    },
+    "could_not_compress_the_generated_image_under_the": {
+      "en": "Could not compress the generated image under the upload limit"
+    },
+    "could_not_confidently_detect_the_source_language": {
+      "en": "Could not confidently detect the source language; please confirm it"
+    },
+    "could_not_create_stripe_customer": {
+      "en": "Could not create Stripe customer"
+    },
+    "could_not_create_a_pinterest_board_all_name": {
+      "en": "Could not create a Pinterest board — all name candidates taken."
+    },
+    "could_not_process_the_uploaded_file_please": {
+      "en": "Could not process the uploaded file. Please ensure it is a valid PDF, DOCX, TXT, or MD file."
+    },
+    "could_not_record_your_request_please_try_again": {
+      "en": "Could not record your request. Please try again."
+    },
+    "could_not_resolve_workflow_id": {
+      "en": "Could not resolve workflow_id"
+    },
+    "could_not_start_the_trial_with_this_card_please": {
+      "en": "Could not start the trial with this card. Please try another card."
+    },
+    "creators_can_only_cancel_their_own_intents": {
+      "en": "Creators can only cancel their own intents"
+    },
+    "critical_audit_evidence_write_failed_for_x_audit": {
+      "en": "Critical audit/evidence write failed for {action}: audit ledger record returned no data",
+      "re": "^Critical audit/evidence write failed for (.*?): audit ledger record returned no data$",
+      "ph": [
+        "action"
+      ]
+    },
+    "critical_audit_evidence_write_failed_for_x": {
+      "en": "Critical audit/evidence write failed for {action}: evidence preservation returned no receipt",
+      "re": "^Critical audit/evidence write failed for (.*?): evidence preservation returned no receipt$",
+      "ph": [
+        "action"
+      ]
+    },
+    "currency_conversion_is_not_enabled": {
+      "en": "Currency conversion is not enabled"
+    },
+    "decision_and_rationale_min_5_chars_are_required": {
+      "en": "Decision and rationale (min 5 chars) are required."
+    },
+    "deployment_not_found": {
+      "en": "Deployment not found"
+    },
+    "detailed_justification_reason_minimum_10": {
+      "en": "Detailed justification reason (minimum 10 characters) is required for safety override."
+    },
+    "draft_deleted": {
+      "en": "Draft deleted"
+    },
+    "draft_not_found": {
+      "en": "Draft not found"
+    },
+    "drafts_are_temporarily_unavailable": {
+      "en": "Drafts are temporarily unavailable"
+    },
+    "drift_x_resolved_as_x": {
+      "en": "Drift {category} resolved as {resolution}",
+      "re": "^Drift (.*?) resolved as (.*?)$",
+      "ph": [
+        "category",
+        "resolution"
+      ]
+    },
+    "duplicate_submission_detected": {
+      "en": "Duplicate submission detected."
+    },
+    "edited_text_is_empty_or_too_long": {
+      "en": "Edited text is empty or too long"
+    },
+    "elevated_approval_required_for_critical_risk": {
+      "en": "Elevated approval required for critical risk items"
+    },
+    "email_not_verified_please_complete_otp": {
+      "en": "Email not verified. Please complete OTP verification first."
+    },
+    "email_verified": {
+      "en": "Email verified."
+    },
+    "emergency_pause_x_activated_x_agent_s_suspended": {
+      "en": "Emergency Pause ({scope}) activated. {suspendedAgents} agent(s) suspended and {pausedInstances} workflow(s) halted. All autonomous actions are blocked until restored.",
+      "re": "^Emergency Pause \\((.*?)\\) activated\\. (.*?) agent\\(s\\) suspended and (.*?) workflow\\(s\\) halted\\. All autonomous actions are blocked until restored\\.$",
+      "ph": [
+        "scope",
+        "suspendedAgents",
+        "pausedInstances"
+      ]
+    },
+    "emergency_lock_lifted": {
+      "en": "Emergency lock lifted"
+    },
+    "emergency_pause_applied": {
+      "en": "Emergency pause applied"
+    },
+    "emergency_pause_requires_crisis_commander_or": {
+      "en": "Emergency pause requires Crisis Commander or Admin authority"
+    },
+    "emergency_pause_x_successfully_operations": {
+      "en": "Emergency pause {p0} successfully. Operations suspended.",
+      "re": "^Emergency pause (.*?) successfully\\. Operations suspended\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "endpoint_url_is_required": {
+      "en": "Endpoint URL is required"
+    },
+    "enter_a_valid_email_address": {
+      "en": "Enter a valid email address."
+    },
+    "entry_is_no_longer_pending": {
+      "en": "Entry is no longer pending"
+    },
+    "entry_not_found": {
+      "en": "Entry not found"
+    },
+    "escalated_messages_are_reply_locked_until": {
+      "en": "Escalated messages are reply-locked until approved"
+    },
+    "escalated_messages_require_a_reviewer_decision": {
+      "en": "Escalated messages require a reviewer decision before status can change"
+    },
+    "escalation_not_found": {
+      "en": "Escalation not found"
+    },
+    "escalation_reason_is_required": {
+      "en": "Escalation reason is required"
+    },
+    "escalation_reason_required": {
+      "en": "Escalation reason required"
+    },
+    "escalation_requires_a_target_role_and_reason": {
+      "en": "Escalation requires a target role and reason"
+    },
+    "escalation_requires_target_role_and_reason": {
+      "en": "Escalation requires target_role and reason"
+    },
+    "event_not_found": {
+      "en": "Event not found"
+    },
+    "evidence_bundle_locked": {
+      "en": "Evidence bundle locked"
+    },
+    "evidence_bundle_not_found": {
+      "en": "Evidence bundle not found"
+    },
+    "evidence_exported_successfully": {
+      "en": "Evidence exported successfully"
+    },
+    "evidence_item_not_found": {
+      "en": "Evidence item not found"
+    },
+    "evidence_pack_not_found": {
+      "en": "Evidence pack not found"
+    },
+    "evidence_scope_not_found": {
+      "en": "Evidence scope not found"
+    },
+    "exact_decimal_value_unavailable_refusing_a": {
+      "en": "Exact decimal value unavailable (refusing a floating-point approximation)"
+    },
+    "exception_case_not_found": {
+      "en": "Exception case not found"
+    },
+    "export_not_found": {
+      "en": "Export not found"
+    },
+    "export_not_found_after_approval": {
+      "en": "Export not found after approval"
+    },
+    "export_not_found_after_generation": {
+      "en": "Export not found after generation"
+    },
+    "export_not_found_after_rejection": {
+      "en": "Export not found after rejection"
+    },
+    "fx_frankfurter_base_url_must_be_https_or_http": {
+      "en": "FX_FRANKFURTER_BASE_URL must be https (or http://localhost for a local self-hosted instance)"
+    },
+    "facebook_photo_upload_failed_x": {
+      "en": "Facebook photo upload failed: {message}",
+      "re": "^Facebook photo upload failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_create_google_ads_ad_group": {
+      "en": "Failed to create Google Ads ad group"
+    },
+    "failed_to_create_google_ads_campaign": {
+      "en": "Failed to create Google Ads campaign"
+    },
+    "failed_to_create_google_ads_campaign_budget": {
+      "en": "Failed to create Google Ads campaign budget"
+    },
+    "failed_to_create_pinterest_board_x": {
+      "en": "Failed to create Pinterest board: {p0}",
+      "re": "^Failed to create Pinterest board: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "failed_to_create_brand": {
+      "en": "Failed to create brand"
+    },
+    "failed_to_create_pixel": {
+      "en": "Failed to create pixel"
+    },
+    "failed_to_delete_pixel": {
+      "en": "Failed to delete pixel"
+    },
+    "failed_to_download_media_x": {
+      "en": "Failed to download media: {status}",
+      "re": "^Failed to download media: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "failed_to_exchange_code_for_token": {
+      "en": "Failed to exchange code for token"
+    },
+    "failed_to_fetch_meta_pixels": {
+      "en": "Failed to fetch Meta Pixels"
+    },
+    "failed_to_fetch_threads_profile": {
+      "en": "Failed to fetch Threads profile"
+    },
+    "failed_to_fetch_ad_accounts_from_meta": {
+      "en": "Failed to fetch ad accounts from Meta"
+    },
+    "failed_to_fetch_brand_profiles": {
+      "en": "Failed to fetch brand profiles"
+    },
+    "failed_to_fetch_claims_ledger": {
+      "en": "Failed to fetch claims ledger"
+    },
+    "failed_to_fetch_image_for_google_ads_asset_x": {
+      "en": "Failed to fetch image for Google Ads asset: {imageUrl}",
+      "re": "^Failed to fetch image for Google Ads asset: (.*?)$",
+      "ph": [
+        "imageUrl"
+      ]
+    },
+    "failed_to_fetch_linguistic_profile": {
+      "en": "Failed to fetch linguistic profile"
+    },
+    "failed_to_fetch_pages": {
+      "en": "Failed to fetch pages"
+    },
+    "failed_to_fetch_pixel_stats": {
+      "en": "Failed to fetch pixel stats"
+    },
+    "failed_to_fetch_video_x": {
+      "en": "Failed to fetch video: {statusText}",
+      "re": "^Failed to fetch video: (.*?)$",
+      "ph": [
+        "statusText"
+      ]
+    },
+    "failed_to_forward_events_to_meta": {
+      "en": "Failed to forward events to Meta"
+    },
+    "failed_to_load_meta_accounts": {
+      "en": "Failed to load Meta accounts"
+    },
+    "failed_to_query_table_agents_x": {
+      "en": "Failed to query table agents: {message}",
+      "re": "^Failed to query table agents: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_query_table_connected_accounts_x": {
+      "en": "Failed to query table connected_accounts: {message}",
+      "re": "^Failed to query table connected_accounts: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_query_table_evidence_packs_x": {
+      "en": "Failed to query table evidence_packs: {message}",
+      "re": "^Failed to query table evidence_packs: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_query_table_media_library_x": {
+      "en": "Failed to query table media_library: {message}",
+      "re": "^Failed to query table media_library: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_query_users_x": {
+      "en": "Failed to query users: {message}",
+      "re": "^Failed to query users: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_query_workspace_members_x": {
+      "en": "Failed to query workspace members: {message}",
+      "re": "^Failed to query workspace members: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "failed_to_rename_pixel": {
+      "en": "Failed to rename pixel"
+    },
+    "failed_to_resolve_billing_status": {
+      "en": "Failed to resolve billing status"
+    },
+    "failed_to_save_ad_account": {
+      "en": "Failed to save ad account"
+    },
+    "failed_to_search_interests": {
+      "en": "Failed to search interests"
+    },
+    "failed_to_search_locations": {
+      "en": "Failed to search locations"
+    },
+    "failed_to_send_test_event": {
+      "en": "Failed to send test event"
+    },
+    "failed_to_start_trial": {
+      "en": "Failed to start trial"
+    },
+    "failed_to_update_billing_settings": {
+      "en": "Failed to update billing settings"
+    },
+    "failed_to_update_brand_rule": {
+      "en": "Failed to update brand rule"
+    },
+    "failed_to_update_overcharge_setting": {
+      "en": "Failed to update overcharge setting"
+    },
+    "failed_to_update_spend_cap": {
+      "en": "Failed to update spend cap"
+    },
+    "failed_to_upload_image_asset_to_google_ads": {
+      "en": "Failed to upload image asset to Google Ads"
+    },
+    "forbidden_api_key_management_requires_dashboard": {
+      "en": "Forbidden: API key management requires dashboard login"
+    },
+    "forbidden_api_key_requires_scope_x": {
+      "en": "Forbidden: API key requires scope — {p0}",
+      "re": "^Forbidden: API key requires scope — (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "forbidden_admin_or_workspace_owner_privileges": {
+      "en": "Forbidden: Admin or Workspace Owner privileges required"
+    },
+    "forbidden_cannot_assign_workspace_owner_role": {
+      "en": "Forbidden: Cannot assign WORKSPACE_OWNER role"
+    },
+    "forbidden_high_critical_severity_signals_cannot": {
+      "en": "Forbidden: High/Critical severity signals cannot be closed without Compliance Reviewer or Governance Admin authority."
+    },
+    "forbidden_high_critical_severity_signals_cannot_2": {
+      "en": "Forbidden: High/Critical severity signals cannot be downgraded without Compliance Reviewer or Governance Admin authority."
+    },
+    "forbidden_insufficient_privileges_to_request": {
+      "en": "Forbidden: Insufficient privileges to request emergency pause."
+    },
+    "forbidden_insufficient_privileges_to_triage": {
+      "en": "Forbidden: Insufficient privileges to triage safety signal."
+    },
+    "forbidden_no_workspace_membership_found": {
+      "en": "Forbidden: No workspace membership found"
+    },
+    "forbidden_post_not_found_in_your_workspace": {
+      "en": "Forbidden: Post not found in your workspace"
+    },
+    "forbidden_evidence_export_requires_the_prompt": {
+      "en": "Forbidden: evidence export requires the prompt.export.evidence permission or a governance/audit role"
+    },
+    "forbidden_incident_management_requires_a": {
+      "en": "Forbidden: incident management requires a governance role"
+    },
+    "forbidden_runtime_trace_ingestion_requires_a": {
+      "en": "Forbidden: runtime trace ingestion requires a scoped service key or a governance admin role"
+    },
+    "forbidden_waiving_review_requirements_requires": {
+      "en": "Forbidden: waiving review requirements requires the prompt.admin.override capability (governance admin or above)."
+    },
+    "format_must_be_csv_json_or_pdf": {
+      "en": "Format must be csv, json, or pdf"
+    },
+    "format_x_not_supported_for_package_type_x": {
+      "en": "Format {format} not supported for package type {package_type}",
+      "re": "^Format (.*?) not supported for package type (.*?)$",
+      "ph": [
+        "format",
+        "package_type"
+      ]
+    },
+    "frankfurter_http_x": {
+      "en": "Frankfurter HTTP {status}",
+      "re": "^Frankfurter HTTP (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "frankfurter_response_is_not_an_array": {
+      "en": "Frankfurter response is not an array"
+    },
+    "frankfurter_returned_malformed_json": {
+      "en": "Frankfurter returned malformed JSON"
+    },
+    "frankfurter_returned_no_usable_quotes": {
+      "en": "Frankfurter returned no usable quotes"
+    },
+    "global_context_block_emerging_market_risk": {
+      "en": "Global Context Block: Emerging market risk detected. Approval paused."
+    },
+    "glossary_entry_not_found": {
+      "en": "Glossary entry not found"
+    },
+    "google_ads_api_error_x": {
+      "en": "Google Ads API error: {msg}",
+      "re": "^Google Ads API error: (.*?)$",
+      "ph": [
+        "msg"
+      ]
+    },
+    "google_ads_account_not_found_or_missing_refresh": {
+      "en": "Google Ads account not found or missing refresh token"
+    },
+    "google_ads_developer_token_not_configured": {
+      "en": "Google Ads developer token not configured"
+    },
+    "google_ads_not_configured": {
+      "en": "Google Ads not configured"
+    },
+    "governance_blocked": {
+      "en": "Governance blocked"
+    },
+    "groq_model_unavailable_please_try_again_shortly": {
+      "en": "Groq model unavailable — please try again shortly"
+    },
+    "guardrail_x_category_must_be_one_of_x": {
+      "en": "Guardrail #{p0}: category must be one of {p1}.",
+      "re": "^Guardrail #(.*?): category must be one of (.*?)\\.$",
+      "ph": [
+        "p0",
+        "p1"
+      ]
+    },
+    "guardrail_x_rule_text_is_required": {
+      "en": "Guardrail #{p0}: rule text is required.",
+      "re": "^Guardrail #(.*?): rule text is required\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "http_fetch_failed_with_status_code_x_x": {
+      "en": "HTTP fetch failed with status code {status}: {statusText}",
+      "re": "^HTTP fetch failed with status code (.*?): (.*?)$",
+      "ph": [
+        "status",
+        "statusText"
+      ]
+    },
+    "hold_already_released": {
+      "en": "Hold already released"
+    },
+    "hold_not_found": {
+      "en": "Hold not found"
+    },
+    "idempotency_key_must_be_8_128_characters_of_a_za": {
+      "en": "Idempotency-Key must be 8–128 characters of [A-Za-z0-9._:-]"
+    },
+    "idempotency_key_was_already_used_with_a": {
+      "en": "Idempotency-Key was already used with a different request body"
+    },
+    "if_an_account_exists_for_this_email_a_reset_link": {
+      "en": "If an account exists for this email, a reset link has been sent."
+    },
+    "if_match_or_body_version_is_required_for_updates": {
+      "en": "If-Match (or body.version) is required for updates"
+    },
+    "image_ai_is_not_configured_groq_api_key_gemini": {
+      "en": "Image AI is not configured (GROQ_API_KEY / GEMINI_API_KEY)."
+    },
+    "image_generation_is_not_available_the_gemini_key": {
+      "en": "Image generation is not available: the Gemini key was rejected. A billing-enabled key is required."
+    },
+    "image_generation_is_not_configured_no_gemini_api": {
+      "en": "Image generation is not configured (no Gemini API key)."
+    },
+    "image_generation_is_temporarily_unavailable": {
+      "en": "Image generation is temporarily unavailable. Please try again in a moment."
+    },
+    "incident_not_found": {
+      "en": "Incident not found"
+    },
+    "incident_resolved": {
+      "en": "Incident resolved"
+    },
+    "instagram_video_container_timed_out_after_60s": {
+      "en": "Instagram video container timed out after 60s — try again."
+    },
+    "instagram_video_processing_failed_x": {
+      "en": "Instagram video processing failed: {p0}",
+      "re": "^Instagram video processing failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "insufficient_permissions_to_resolve_escalations": {
+      "en": "Insufficient permissions to resolve escalations"
+    },
+    "insufficient_wallet_balance_top_up_your_wallet": {
+      "en": "Insufficient wallet balance. Top up your wallet to purchase this add-on."
+    },
+    "intent_context_missing": {
+      "en": "Intent context missing"
+    },
+    "intent_not_found": {
+      "en": "Intent not found"
+    },
+    "intent_x_not_found": {
+      "en": "Intent {intentId} not found",
+      "re": "^Intent (.*?) not found$",
+      "ph": [
+        "intentId"
+      ]
+    },
+    "internal_server_error": {
+      "en": "Internal Server Error"
+    },
+    "internal_error": {
+      "en": "Internal error"
+    },
+    "internal_server_error_2": {
+      "en": "Internal server error"
+    },
+    "invalid_action": {
+      "en": "Invalid action"
+    },
+    "invalid_action_allowed_values_deploy_rollback": {
+      "en": "Invalid action. Allowed values: 'deploy', 'rollback', 'archive', 'retire'."
+    },
+    "invalid_autonomy_level_valid_l0_l6": {
+      "en": "Invalid autonomy level. Valid: L0–L6"
+    },
+    "invalid_campaign_data": {
+      "en": "Invalid campaign data"
+    },
+    "invalid_comment_reference": {
+      "en": "Invalid comment reference"
+    },
+    "invalid_conversion_request": {
+      "en": "Invalid conversion request"
+    },
+    "invalid_correlation_key_must_be_one_of_x": {
+      "en": "Invalid correlation key. Must be one of: {p0}",
+      "re": "^Invalid correlation key\\. Must be one of: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_display_rates_request": {
+      "en": "Invalid display-rates request"
+    },
+    "invalid_endpoint_url": {
+      "en": "Invalid endpoint URL"
+    },
+    "invalid_glossary_entry": {
+      "en": "Invalid glossary entry"
+    },
+    "invalid_or_expired_mfa_verification_code_please": {
+      "en": "Invalid or expired MFA verification code. Please request a new code and try again."
+    },
+    "invalid_or_missing_integration_key": {
+      "en": "Invalid or missing integration key"
+    },
+    "invalid_or_missing_targettype_allowed_values_x": {
+      "en": "Invalid or missing targetType. Allowed values: {p0}.",
+      "re": "^Invalid or missing targetType\\. Allowed values: (.*?)\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_pack_gb_valid_values_x": {
+      "en": "Invalid pack_gb. Valid values: {p0}",
+      "re": "^Invalid pack_gb\\. Valid values: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_plan_type_must_be_free_starter_growth_or": {
+      "en": "Invalid plan type. Must be FREE, STARTER, GROWTH, or ENTERPRISE."
+    },
+    "invalid_plan_must_be_one_of_x": {
+      "en": "Invalid plan. Must be one of: {p0}",
+      "re": "^Invalid plan\\. Must be one of: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_preference_values": {
+      "en": "Invalid preference values"
+    },
+    "invalid_rate_for_x": {
+      "en": "Invalid rate for {quote}",
+      "re": "^Invalid rate for (.*?)$",
+      "ph": [
+        "quote"
+      ]
+    },
+    "invalid_rejection_category_must_be_one_of_x": {
+      "en": "Invalid rejection category. Must be one of: {p0}.",
+      "re": "^Invalid rejection category\\. Must be one of: (.*?)\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_report_request": {
+      "en": "Invalid report request"
+    },
+    "invalid_risk_level": {
+      "en": "Invalid risk_level"
+    },
+    "invalid_role_in_unit_must_be_one_of_x": {
+      "en": "Invalid role_in_unit. Must be one of: {p0}",
+      "re": "^Invalid role_in_unit\\. Must be one of: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_state_parameter_please_reconnect_your": {
+      "en": "Invalid state parameter. Please reconnect your account."
+    },
+    "invalid_status_transition_x_x": {
+      "en": "Invalid status transition: {status} -> {status2}",
+      "re": "^Invalid status transition: (.*?) -> (.*?)$",
+      "ph": [
+        "status",
+        "status2"
+      ]
+    },
+    "invalid_status_transition_x_x_2": {
+      "en": "Invalid status transition: {status} → {status2}",
+      "re": "^Invalid status transition: (.*?) → (.*?)$",
+      "ph": [
+        "status",
+        "status2"
+      ]
+    },
+    "invalid_text": {
+      "en": "Invalid text"
+    },
+    "invalid_translation_request": {
+      "en": "Invalid translation request"
+    },
+    "invalid_unit_type_must_be_one_of_x": {
+      "en": "Invalid unit_type. Must be one of: {p0}",
+      "re": "^Invalid unit_type\\. Must be one of: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "invalid_x_tool_input": {
+      "en": "Invalid {tool} tool input",
+      "re": "^Invalid (.*?) tool input$",
+      "ph": [
+        "tool"
+      ]
+    },
+    "item_already_claimed_by_another_reviewer": {
+      "en": "Item already claimed by another reviewer"
+    },
+    "item_blocked": {
+      "en": "Item blocked"
+    },
+    "item_must_be_escalated_before_approval": {
+      "en": "Item must be escalated before approval"
+    },
+    "item_released_back_to_shared_review_queue": {
+      "en": "Item released back to shared review queue"
+    },
+    "json_object_body_required": {
+      "en": "JSON object body required"
+    },
+    "job_not_found": {
+      "en": "Job not found"
+    },
+    "knowledge_base_deleted": {
+      "en": "Knowledge base deleted"
+    },
+    "knowledge_base_not_found": {
+      "en": "Knowledge base not found"
+    },
+    "knowledge_binding_not_found": {
+      "en": "Knowledge binding not found"
+    },
+    "knowledge_entry_deleted": {
+      "en": "Knowledge entry deleted"
+    },
+    "language_detection_is_unavailable_choose_the": {
+      "en": "Language detection is unavailable; choose the source language manually"
+    },
+    "ledger_entry_not_found": {
+      "en": "Ledger entry not found"
+    },
+    "legal_hold_not_found": {
+      "en": "Legal hold not found"
+    },
+    "legal_hold_release_requires_dual_authorization": {
+      "en": "Legal hold release requires dual-authorization: the releasing user must be different from the authorizing user"
+    },
+    "legal_hold_release_requires_dual_authorization_2": {
+      "en": "Legal hold release requires dual-authorization: the releasing user must be different from the hold's original approver"
+    },
+    "legal_hold_released": {
+      "en": "Legal hold released"
+    },
+    "linkedin_api_failed_x_x": {
+      "en": "LinkedIn API Failed: {status} - {p1}",
+      "re": "^LinkedIn API Failed: (.*?) - (.*?)$",
+      "ph": [
+        "status",
+        "p1"
+      ]
+    },
+    "linkedin_page_not_found_disconnected_or_expired": {
+      "en": "LinkedIn Page not found, disconnected or expired"
+    },
+    "linkedin_asset_registration_failed_x": {
+      "en": "LinkedIn asset registration failed: {message}",
+      "re": "^LinkedIn asset registration failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "linkedin_comments_are_limited_to_1250_characters": {
+      "en": "LinkedIn comments are limited to 1250 characters"
+    },
+    "linkedin_did_not_allow_deleting_this_comment_a": {
+      "en": "LinkedIn did not allow deleting this comment. A Page can delete its own comments and comments on its own posts only."
+    },
+    "lock_not_found": {
+      "en": "Lock not found"
+    },
+    "manual_check_completed": {
+      "en": "Manual check completed"
+    },
+    "maximum_100_campaigns_at_a_time": {
+      "en": "Maximum 100 campaigns at a time"
+    },
+    "member_account_permanently_deleted": {
+      "en": "Member account permanently deleted."
+    },
+    "member_already_assigned_to_this_unit": {
+      "en": "Member already assigned to this unit"
+    },
+    "member_does_not_belong_to_this_workspace": {
+      "en": "Member does not belong to this workspace"
+    },
+    "member_not_found_in_workspace": {
+      "en": "Member not found in workspace"
+    },
+    "member_removed_from_unit": {
+      "en": "Member removed from unit."
+    },
+    "message_not_found": {
+      "en": "Message not found"
+    },
+    "meta_api_error_x": {
+      "en": "Meta API error: {message}",
+      "re": "^Meta API error: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_account_token_not_found_please_reconnect": {
+      "en": "Meta account token not found — please reconnect"
+    },
+    "meta_ad_creation_failed_x": {
+      "en": "Meta ad creation failed: {message}",
+      "re": "^Meta ad creation failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_ad_set_creation_failed_x": {
+      "en": "Meta ad set creation failed: {message}",
+      "re": "^Meta ad set creation failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_campaign_creation_failed_x_code_x": {
+      "en": "Meta campaign creation failed: {message} (code {code})",
+      "re": "^Meta campaign creation failed: (.*?) \\(code (.*?)\\)$",
+      "ph": [
+        "message",
+        "code"
+      ]
+    },
+    "meta_creative_creation_failed_x": {
+      "en": "Meta creative creation failed: {message}",
+      "re": "^Meta creative creation failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_ad_set_x": {
+      "en": "Meta error creating ad set: {message}",
+      "re": "^Meta error creating ad set: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_ad_x": {
+      "en": "Meta error creating ad: {message}",
+      "re": "^Meta error creating ad: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_campaign_x": {
+      "en": "Meta error creating campaign: {message}",
+      "re": "^Meta error creating campaign: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_creative_x": {
+      "en": "Meta error creating creative: {message}",
+      "re": "^Meta error creating creative: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_image_creative_x": {
+      "en": "Meta error creating image creative: {message}",
+      "re": "^Meta error creating image creative: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_lead_creative_x": {
+      "en": "Meta error creating lead creative: {message}",
+      "re": "^Meta error creating lead creative: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_error_creating_video_creative_x": {
+      "en": "Meta error creating video creative: {message}",
+      "re": "^Meta error creating video creative: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "meta_no_user_token_refresh_token_reconnect": {
+      "en": "Meta: no user token (refresh_token) — reconnect Facebook"
+    },
+    "missing_content_or_image": {
+      "en": "Missing content or image"
+    },
+    "missing_image": {
+      "en": "Missing image"
+    },
+    "missing_or_invalid_authorization_header": {
+      "en": "Missing or invalid authorization header"
+    },
+    "missing_parameters": {
+      "en": "Missing parameters"
+    },
+    "missing_permission_x": {
+      "en": "Missing permission {perm}",
+      "re": "^Missing permission (.*?)$",
+      "ph": [
+        "perm"
+      ]
+    },
+    "missing_required_fields_template_id_name": {
+      "en": "Missing required fields: template_id, name, workspace_id, org_id, primary_dri_id"
+    },
+    "missing_required_fields_title_urls_file_type": {
+      "en": "Missing required fields: title, urls, file_type"
+    },
+    "missing_required_governance_fields": {
+      "en": "Missing required governance fields"
+    },
+    "missing_workspace_context": {
+      "en": "Missing workspace context"
+    },
+    "missing_invalid_date": {
+      "en": "Missing/invalid date"
+    },
+    "monthly_ai_token_quota_exhausted_upgrade_your": {
+      "en": "Monthly AI token quota exhausted. Upgrade your plan to continue."
+    },
+    "monthly_translation_quota_reached_for_this": {
+      "en": "Monthly translation quota reached for this workspace"
+    },
+    "name_is_required": {
+      "en": "Name is required"
+    },
+    "next_approval_requires_x": {
+      "en": "Next approval requires {nextRequiredRole}.",
+      "re": "^Next approval requires (.*?)\\.$",
+      "ph": [
+        "nextRequiredRole"
+      ]
+    },
+    "no_ai_suggestion_to_accept": {
+      "en": "No AI suggestion to accept."
+    },
+    "no_google_campaign_id_on_this_boost": {
+      "en": "No Google campaign ID on this boost"
+    },
+    "no_google_customer_id": {
+      "en": "No Google customer ID"
+    },
+    "no_meta_account_connected_connect_your_facebook": {
+      "en": "No Meta account connected. Connect your Facebook account first."
+    },
+    "no_meta_ad_account_linked": {
+      "en": "No Meta ad account linked."
+    },
+    "no_access_token": {
+      "en": "No access token"
+    },
+    "no_access_token_for_this_account_please": {
+      "en": "No access token for this account. Please reconnect."
+    },
+    "no_active_subscription_found": {
+      "en": "No active subscription found"
+    },
+    "no_active_workspace_for_this_account": {
+      "en": "No active workspace for this account"
+    },
+    "no_adversarial_scenarios_found_for_suite_x": {
+      "en": "No adversarial scenarios found for suite {suiteId}",
+      "re": "^No adversarial scenarios found for suite (.*?)$",
+      "ph": [
+        "suiteId"
+      ]
+    },
+    "no_agent_tools_are_enabled": {
+      "en": "No agent tools are enabled"
+    },
+    "no_audit_events_found_to_preserve": {
+      "en": "No audit events found to preserve"
+    },
+    "no_callback_found_for_this_item": {
+      "en": "No callback found for this item"
+    },
+    "no_code_provided_from_meta": {
+      "en": "No code provided from Meta"
+    },
+    "no_code_provided_from_pinterest": {
+      "en": "No code provided from Pinterest"
+    },
+    "no_code_provided_from_threads": {
+      "en": "No code provided from Threads"
+    },
+    "no_connected_meta_account_found_for_this": {
+      "en": "No connected Meta account found for this workspace"
+    },
+    "no_connected_ad_account_found": {
+      "en": "No connected ad account found"
+    },
+    "no_connected_ad_account_found_link_a_meta_ad": {
+      "en": "No connected ad account found. Link a Meta ad account first."
+    },
+    "no_credits_remaining_top_up_your_wallet_to": {
+      "en": "No credits remaining. Top up your wallet to resume services, or wait until your billing cycle resets."
+    },
+    "no_customer_found_in_session": {
+      "en": "No customer found in session"
+    },
+    "no_free_slots_in_the_next_7_days": {
+      "en": "No free slots in the next 7 days"
+    },
+    "no_items_were_deleted_they_may_already_be": {
+      "en": "No items were deleted. They may already be deleted or not belong to your workspace."
+    },
+    "no_matching_campaigns_found": {
+      "en": "No matching campaigns found"
+    },
+    "no_matching_messages_found_in_this_workspace": {
+      "en": "No matching messages found in this workspace"
+    },
+    "no_members_found_in_this_workspace": {
+      "en": "No members found in this workspace"
+    },
+    "no_message_ids_provided": {
+      "en": "No message IDs provided"
+    },
+    "no_payment_account_found": {
+      "en": "No payment account found"
+    },
+    "no_payment_card_selected_add_a_card_first": {
+      "en": "No payment card selected. Add a card first."
+    },
+    "no_payment_method_on_file_add_a_card_first": {
+      "en": "No payment method on file. Add a card first."
+    },
+    "no_pending_transfer_for_this_source": {
+      "en": "No pending transfer for this source."
+    },
+    "no_postmortem_has_been_generated_for_this": {
+      "en": "No postmortem has been generated for this incident yet"
+    },
+    "no_production_deployments_to_rollback_from": {
+      "en": "No production deployments to rollback from"
+    },
+    "no_prompt_versions_exist_for_rollback": {
+      "en": "No prompt versions exist for rollback."
+    },
+    "no_refresh_token_stored_please_reconnect_your": {
+      "en": "No refresh token stored — please reconnect your YouTube account."
+    },
+    "no_refresh_token_reconnect_linkedin": {
+      "en": "No refresh_token — reconnect LinkedIn"
+    },
+    "no_refresh_token_reconnect_pinterest": {
+      "en": "No refresh_token — reconnect Pinterest"
+    },
+    "no_refresh_token_reconnect_twitter": {
+      "en": "No refresh_token — reconnect Twitter"
+    },
+    "no_refresh_token_reconnect_youtube": {
+      "en": "No refresh_token — reconnect YouTube"
+    },
+    "no_rollback_target_available": {
+      "en": "No rollback target available"
+    },
+    "no_social_accounts_connected_go_to_accounts_and": {
+      "en": "No social accounts connected. Go to Accounts and connect them first."
+    },
+    "no_state_parameter_provided": {
+      "en": "No state parameter provided"
+    },
+    "no_unpreserved_evidence_matching_the_given_ids": {
+      "en": "No unpreserved evidence matching the given IDs"
+    },
+    "no_valid_draft_ids": {
+      "en": "No valid draft ids"
+    },
+    "no_valid_fields_to_update": {
+      "en": "No valid fields to update"
+    },
+    "no_validated_model_is_currently_available_for_x": {
+      "en": "No validated model is currently available for {source}→{target}",
+      "re": "^No validated model is currently available for (.*?)→(.*?)$",
+      "ph": [
+        "source",
+        "target"
+      ]
+    },
+    "no_version_id_available": {
+      "en": "No version ID available"
+    },
+    "no_workspace": {
+      "en": "No workspace"
+    },
+    "no_workspace_context": {
+      "en": "No workspace context"
+    },
+    "no_workspace_found_for_user": {
+      "en": "No workspace found for user"
+    },
+    "no_workspace_membership": {
+      "en": "No workspace membership"
+    },
+    "no_workspace_selected": {
+      "en": "No workspace selected."
+    },
+    "not_a_google_ads_boost": {
+      "en": "Not a Google Ads boost"
+    },
+    "not_authorized_to_delete_this_draft": {
+      "en": "Not authorized to delete this draft"
+    },
+    "not_authorized_to_edit_this_draft": {
+      "en": "Not authorized to edit this draft"
+    },
+    "not_found": {
+      "en": "Not found"
+    },
+    "note_text_required": {
+      "en": "Note text required"
+    },
+    "nothing_to_update": {
+      "en": "Nothing to update"
+    },
+    "one_or_both_events_not_found": {
+      "en": "One or both events not found"
+    },
+    "only_retired_agents_can_be_permanently_deleted": {
+      "en": "Only RETIRED agents can be permanently deleted."
+    },
+    "only_a_completed_translation_can_be_saved_as_a": {
+      "en": "Only a completed translation can be saved as a draft"
+    },
+    "only_admins_and_workspace_owners_can_approve": {
+      "en": "Only admins and workspace owners can approve campaigns"
+    },
+    "only_admins_can_cancel_campaigns": {
+      "en": "Only admins can cancel campaigns"
+    },
+    "only_admins_can_manually_complete_campaigns": {
+      "en": "Only admins can manually complete campaigns"
+    },
+    "only_agents_in_draft_state_can_request_approval": {
+      "en": "Only agents in DRAFT state can request approval."
+    },
+    "only_an_admin_or_workspace_owner_can_decide": {
+      "en": "Only an admin or workspace owner can decide ownership transfers."
+    },
+    "only_an_admin_or_workspace_owner_can_keep_a": {
+      "en": "Only an admin or workspace owner can keep a mismatched selection. Accept the AI suggestion or send it for review."
+    },
+    "only_approved_items_can_be_released": {
+      "en": "Only approved items can be released"
+    },
+    "only_archived_units_can_be_restored": {
+      "en": "Only archived units can be restored"
+    },
+    "only_brand_stewards_may_approve_glossary_entries": {
+      "en": "Only brand stewards may approve glossary entries"
+    },
+    "only_brand_stewards_may_propose_glossary_entries": {
+      "en": "Only brand stewards may propose glossary entries"
+    },
+    "only_one_admin_is_allowed_per_workspace_remove": {
+      "en": "Only one Admin is allowed per workspace. Remove the existing Admin first."
+    },
+    "only_paused_prompts_can_be_resumed": {
+      "en": "Only paused prompts can be resumed."
+    },
+    "only_production_active_or_paused_prompts_can_be": {
+      "en": "Only production-active or paused prompts can be rolled back."
+    },
+    "only_production_active_prompts_can_be_paused": {
+      "en": "Only production-active prompts can be paused."
+    },
+    "only_retired_or_archived_prompts_can_be": {
+      "en": "Only retired or archived prompts can be reactivated."
+    },
+    "only_reviewers_can_request_changes": {
+      "en": "Only reviewers can request changes"
+    },
+    "only_the_budget_owner_or_an_admin_can_approve": {
+      "en": "Only the budget owner or an admin can approve this request"
+    },
+    "only_the_budget_owner_or_an_admin_can_reject": {
+      "en": "Only the budget owner or an admin can reject this request"
+    },
+    "only_the_current_prompt_version_can_be_approved": {
+      "en": "Only the current prompt version can be approved."
+    },
+    "only_the_current_prompt_version_can_be_deployed": {
+      "en": "Only the current prompt version can be deployed."
+    },
+    "only_the_current_prompt_version_can_be_waived": {
+      "en": "Only the current prompt version can be waived."
+    },
+    "openai_batch_embedding_error_x": {
+      "en": "OpenAI batch embedding error: {status}",
+      "re": "^OpenAI batch embedding error: (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "openai_embedding_error_x_x": {
+      "en": "OpenAI embedding error: {status} {statusText}",
+      "re": "^OpenAI embedding error: (.*?) (.*?)$",
+      "ph": [
+        "status",
+        "statusText"
+      ]
+    },
+    "organization_and_associated_workspaces_activated": {
+      "en": "Organization and associated workspaces activated."
+    },
+    "organization_context_is_missing_for_this": {
+      "en": "Organization context is missing for this workspace."
+    },
+    "organization_created_and_admin_assigned": {
+      "en": "Organization created and Admin assigned successfully."
+    },
+    "organization_downgraded_to_free_plan_and_resumed": {
+      "en": "Organization downgraded to FREE plan and resumed."
+    },
+    "organization_not_found": {
+      "en": "Organization not found"
+    },
+    "organization_paused": {
+      "en": "Organization paused."
+    },
+    "organization_permanently_deleted_x_user_s": {
+      "en": "Organization permanently deleted. {deletedCount} user(s) removed from auth.",
+      "re": "^Organization permanently deleted\\. (.*?) user\\(s\\) removed from auth\\.$",
+      "ph": [
+        "deletedCount"
+      ]
+    },
+    "organization_plan_changed_to_x": {
+      "en": "Organization plan changed to {planType}.",
+      "re": "^Organization plan changed to (.*?)\\.$",
+      "ph": [
+        "planType"
+      ]
+    },
+    "organization_restored_and_reactivated": {
+      "en": "Organization restored and reactivated."
+    },
+    "organization_restricted": {
+      "en": "Organization restricted."
+    },
+    "organization_resumed_30_day_premium_grace_period": {
+      "en": "Organization resumed. 30-day premium grace period applied."
+    },
+    "output_snapshot_export_recorded": {
+      "en": "Output snapshot export recorded"
+    },
+    "override_applied": {
+      "en": "Override applied"
+    },
+    "override_not_allowed_for_this_item": {
+      "en": "Override not allowed for this item"
+    },
+    "override_reason_required": {
+      "en": "Override reason required"
+    },
+    "package_must_be_sealed_before_export": {
+      "en": "Package must be sealed before export"
+    },
+    "package_must_be_sealed_before_sharing": {
+      "en": "Package must be sealed before sharing"
+    },
+    "package_not_found": {
+      "en": "Package not found"
+    },
+    "paid_plans_require_payment_use_upgrade_to": {
+      "en": "Paid plans require payment. Use Upgrade to complete checkout."
+    },
+    "pause_reason_is_required": {
+      "en": "Pause reason is required"
+    },
+    "payment_amount_does_not_match_the_credit_request": {
+      "en": "Payment amount does not match the credit request"
+    },
+    "payment_failed_insufficient_balance": {
+      "en": "Payment failed — insufficient balance"
+    },
+    "payment_method_does_not_belong_to_this_workspace": {
+      "en": "Payment method does not belong to this workspace"
+    },
+    "payment_processing_not_configured": {
+      "en": "Payment processing not configured"
+    },
+    "payments_are_not_configured_please_contact": {
+      "en": "Payments are not configured. Please contact support."
+    },
+    "pinterest_media_register_failed_x": {
+      "en": "Pinterest media register failed: {p0}",
+      "re": "^Pinterest media register failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "pinterest_requires_a_media_url_image_or_video_to": {
+      "en": "Pinterest requires a media URL (image or video) to create a pin."
+    },
+    "pinterest_video_processing_failed_for_media_id_x": {
+      "en": "Pinterest video processing failed for media_id {mediaId}",
+      "re": "^Pinterest video processing failed for media_id (.*?)$",
+      "ph": [
+        "mediaId"
+      ]
+    },
+    "pinterest_video_processing_timed_out_after_90s": {
+      "en": "Pinterest video processing timed out after 90s"
+    },
+    "pinterest_video_upload_failed_x_x": {
+      "en": "Pinterest video upload failed ({status}): {body}",
+      "re": "^Pinterest video upload failed \\((.*?)\\): (.*?)$",
+      "ph": [
+        "status",
+        "body"
+      ]
+    },
+    "pixel_name_is_required": {
+      "en": "Pixel name is required"
+    },
+    "plan_updated_to_x": {
+      "en": "Plan updated to {plan}",
+      "re": "^Plan updated to (.*?)$",
+      "ph": [
+        "plan"
+      ]
+    },
+    "platforms_array_is_required": {
+      "en": "Platforms array is required"
+    },
+    "please_enable_overcharge_billing_in_your_billing": {
+      "en": "Please enable overcharge billing in your billing settings before purchasing storage add-ons."
+    },
+    "policy_engine_is_not_yet_available_please_run": {
+      "en": "Policy engine is not yet available. Please run database migrations first."
+    },
+    "policy_management_is_not_yet_available_please": {
+      "en": "Policy management is not yet available. Please run database migrations first."
+    },
+    "post_deleted_successfully": {
+      "en": "Post deleted successfully"
+    },
+    "post_id_is_required": {
+      "en": "Post id is required"
+    },
+    "post_not_found": {
+      "en": "Post not found"
+    },
+    "post_not_found_in_your_workspace": {
+      "en": "Post not found in your workspace"
+    },
+    "postmortem_generated": {
+      "en": "Postmortem generated"
+    },
+    "preference_saved": {
+      "en": "Preference saved."
+    },
+    "preferences_were_changed_elsewhere_reload_and": {
+      "en": "Preferences were changed elsewhere; reload and retry"
+    },
+    "privacy_request_received_our_privacy_team_will": {
+      "en": "Privacy request received. Our privacy team will respond within statutory timeframes."
+    },
+    "production_activation_requires_commissioned": {
+      "en": "Production activation requires COMMISSIONED status. Run commission() first."
+    },
+    "production_deployment_requested_final_production": {
+      "en": "Production deployment requested; final production approval is now pending."
+    },
+    "production_active_prompts_must_be_retired_or": {
+      "en": "Production-active prompts must be retired or paused before archive."
+    },
+    "project_deleted": {
+      "en": "Project deleted"
+    },
+    "project_not_found": {
+      "en": "Project not found"
+    },
+    "prompt_import_validation_failed": {
+      "en": "Prompt import validation failed."
+    },
+    "prompt_not_found": {
+      "en": "Prompt not found"
+    },
+    "prompt_requires_a_draft_version_before_review": {
+      "en": "Prompt requires a draft version before review."
+    },
+    "prompt_version_x_not_found": {
+      "en": "Prompt version {promptVersionId} not found",
+      "re": "^Prompt version (.*?) not found$",
+      "ph": [
+        "promptVersionId"
+      ]
+    },
+    "prompt_with_id_x_not_found_in_workspace_x": {
+      "en": "Prompt with ID {promptId} not found in workspace {workspaceId}",
+      "re": "^Prompt with ID (.*?) not found in workspace (.*?)$",
+      "ph": [
+        "promptId",
+        "workspaceId"
+      ]
+    },
+    "prompt_x_not_found": {
+      "en": "Prompt {prompt_id} not found",
+      "re": "^Prompt (.*?) not found$",
+      "ph": [
+        "prompt_id"
+      ]
+    },
+    "provide_either_budget_daily_or_budget_total": {
+      "en": "Provide either budget_daily or budget_total"
+    },
+    "provider_effective_date_x_is_in_the_future": {
+      "en": "Provider effective_date {effective_date} is in the future",
+      "re": "^Provider effective_date (.*?) is in the future$",
+      "ph": [
+        "effective_date"
+      ]
+    },
+    "qa_engine_returned_empty_response": {
+      "en": "QA Engine returned empty response"
+    },
+    "qa_intelligence_engine_not_configured_no_ai": {
+      "en": "QA Intelligence Engine not configured (no AI provider key)"
+    },
+    "query_too_long": {
+      "en": "Query too long"
+    },
+    "queue_item_assigned_successfully": {
+      "en": "Queue item assigned successfully"
+    },
+    "queue_item_resolved_successfully": {
+      "en": "Queue item resolved successfully"
+    },
+    "quota_information_is_temporarily_unavailable": {
+      "en": "Quota information is temporarily unavailable"
+    },
+    "rate_limit_exceeded": {
+      "en": "Rate limit exceeded"
+    },
+    "rate_unavailable_x": {
+      "en": "Rate unavailable ({reason})",
+      "re": "^Rate unavailable \\((.*?)\\)$",
+      "ph": [
+        "reason"
+      ]
+    },
+    "reason_is_required_for_emergency_pause": {
+      "en": "Reason is required for emergency pause"
+    },
+    "reason_is_required_for_export": {
+      "en": "Reason is required for export"
+    },
+    "reason_required": {
+      "en": "Reason required"
+    },
+    "reason_required_for_preservation": {
+      "en": "Reason required for preservation"
+    },
+    "reason_text_must_be_at_least_10_characters_long": {
+      "en": "Reason text must be at least 10 characters long."
+    },
+    "record_is_sealed": {
+      "en": "Record is sealed"
+    },
+    "rejection_reason_is_required": {
+      "en": "Rejection reason is required"
+    },
+    "rejection_requires_a_reason": {
+      "en": "Rejection requires a reason"
+    },
+    "rejections_require_actionable_notes_describing": {
+      "en": "Rejections require actionable notes describing the required change."
+    },
+    "remediation_note_is_required": {
+      "en": "Remediation note is required"
+    },
+    "reply_locked_message_is_escalated_and_awaiting": {
+      "en": "Reply locked — message is escalated and awaiting approval"
+    },
+    "reply_not_found": {
+      "en": "Reply not found"
+    },
+    "reply_text_is_required": {
+      "en": "Reply text is required"
+    },
+    "reporting_normalisation_requires_a_fresh_rate_or": {
+      "en": "Reporting normalisation requires a fresh rate or an explicit historical date"
+    },
+    "reporting_currency_normalisation_is_not_enabled": {
+      "en": "Reporting-currency normalisation is not enabled"
+    },
+    "request_body_too_large": {
+      "en": "Request body too large"
+    },
+    "request_submitted_for_approval": {
+      "en": "Request submitted for approval."
+    },
+    "resolve_blocking_conflicts_before_publishing": {
+      "en": "Resolve blocking conflicts before publishing"
+    },
+    "resolve_the_governance_category_check_before": {
+      "en": "Resolve the governance-category check before activating — accept the AI suggestion, keep your selection, or send for review."
+    },
+    "restricted_mode_activated": {
+      "en": "Restricted mode activated"
+    },
+    "resume_reason_is_required": {
+      "en": "Resume reason is required"
+    },
+    "resuming_a_campaign_requires_approval_authority": {
+      "en": "Resuming a campaign requires approval authority"
+    },
+    "retention_enforcement_started_results_will_be": {
+      "en": "Retention enforcement started. Results will be logged."
+    },
+    "retention_settings_updated": {
+      "en": "Retention settings updated"
+    },
+    "retired_and_archived_prompts_are_immutable_clone": {
+      "en": "Retired and archived prompts are immutable; clone to draft before editing guardrails."
+    },
+    "retired_and_archived_prompts_are_immutable_clone_2": {
+      "en": "Retired and archived prompts are immutable; clone to draft before editing variables."
+    },
+    "retired_and_archived_prompts_are_immutable_clone_3": {
+      "en": "Retired and archived prompts are immutable; clone to draft before editing."
+    },
+    "retired_and_archived_prompts_are_immutable_clone_4": {
+      "en": "Retired and archived prompts are immutable; clone to draft before versioning."
+    },
+    "retry_run_created_successfully": {
+      "en": "Retry run created successfully"
+    },
+    "return_to_creator_requires_a_reason": {
+      "en": "Return to creator requires a reason"
+    },
+    "returned_to_creator_successfully": {
+      "en": "Returned to creator successfully"
+    },
+    "review_item_not_found": {
+      "en": "Review item not found"
+    },
+    "review_item_not_found_2": {
+      "en": "Review item not found."
+    },
+    "review_requirements_waived_version_approved_for": {
+      "en": "Review requirements waived; version approved for staging."
+    },
+    "review_session_initiated_action_logged_to_audit": {
+      "en": "Review session initiated. Action logged to audit trail."
+    },
+    "revision_instruction_required": {
+      "en": "Revision instruction required"
+    },
+    "revision_instructions_are_required": {
+      "en": "Revision instructions are required"
+    },
+    "revision_instructions_notes_are_required": {
+      "en": "Revision instructions/notes are required"
+    },
+    "revision_requested": {
+      "en": "Revision requested"
+    },
+    "revision_required_before_approval": {
+      "en": "Revision required before approval"
+    },
+    "role_is_required": {
+      "en": "Role is required"
+    },
+    "role_updated_to_x": {
+      "en": "Role updated to {role}.",
+      "re": "^Role updated to (.*?)\\.$",
+      "ph": [
+        "role"
+      ]
+    },
+    "role_x_cannot_escalate_to_x_allowed_targets_x": {
+      "en": "Role {escalatedByRole} cannot escalate to {effectiveTarget}. Allowed targets: {p2}",
+      "re": "^Role (.*?) cannot escalate to (.*?)\\. Allowed targets: (.*?)$",
+      "ph": [
+        "escalatedByRole",
+        "effectiveTarget",
+        "p2"
+      ]
+    },
+    "route_x_not_yet_implemented": {
+      "en": "Route {path} not yet implemented",
+      "re": "^Route (.*?) not yet implemented$",
+      "ph": [
+        "path"
+      ]
+    },
+    "routing_destination_is_required": {
+      "en": "Routing destination is required."
+    },
+    "routing_to_x_is_not_yet_supported": {
+      "en": "Routing to {target_module} is not yet supported",
+      "re": "^Routing to (.*?) is not yet supported$",
+      "ph": [
+        "target_module"
+      ]
+    },
+    "rule_not_found": {
+      "en": "Rule not found"
+    },
+    "rule_not_found_for_simulation": {
+      "en": "Rule not found for simulation."
+    },
+    "run_archived_history_and_evidence_preserved": {
+      "en": "Run archived; history and evidence preserved"
+    },
+    "run_escalated": {
+      "en": "Run escalated"
+    },
+    "run_held": {
+      "en": "Run held"
+    },
+    "run_not_found": {
+      "en": "Run not found"
+    },
+    "run_released_from_hold": {
+      "en": "Run released from hold"
+    },
+    "run_started": {
+      "en": "Run started"
+    },
+    "runtime_controls_updated": {
+      "en": "Runtime controls updated."
+    },
+    "ssrf_blocked_url_points_to_a_private_or_loopback": {
+      "en": "SSRF blocked: URL points to a private or loopback address"
+    },
+    "safety_layer_interception_analysis_output": {
+      "en": "Safety Layer Interception: Analysis output violated active policies."
+    },
+    "safety_layer_interception_content_violated": {
+      "en": "Safety Layer Interception: Content violated active policies."
+    },
+    "safety_signal_classified_successfully": {
+      "en": "Safety signal classified successfully."
+    },
+    "safety_signal_closed_successfully": {
+      "en": "Safety signal closed successfully."
+    },
+    "safety_signal_not_found": {
+      "en": "Safety signal not found."
+    },
+    "safety_signal_split_from_cluster_successfully": {
+      "en": "Safety signal split from cluster successfully."
+    },
+    "safety_signal_successfully_routed_to_x": {
+      "en": "Safety signal successfully routed to: {recommendedDestination}",
+      "re": "^Safety signal successfully routed to: (.*?)$",
+      "ph": [
+        "recommendedDestination"
+      ]
+    },
+    "safety_signals_merged_successfully": {
+      "en": "Safety signals merged successfully."
+    },
+    "sandbox_test_failed": {
+      "en": "Sandbox test failed"
+    },
+    "scan_not_found": {
+      "en": "Scan not found"
+    },
+    "search_ads_require_at_least_2_descriptions": {
+      "en": "Search ads require at least 2 descriptions"
+    },
+    "search_ads_require_at_least_3_headlines": {
+      "en": "Search ads require at least 3 headlines"
+    },
+    "search_query_is_required": {
+      "en": "Search query is required"
+    },
+    "search_query_required": {
+      "en": "Search query required"
+    },
+    "segment_count_mismatch": {
+      "en": "Segment count mismatch"
+    },
+    "sent_to_approval_console": {
+      "en": "Sent to Approval Console"
+    },
+    "sent_to_approvals": {
+      "en": "Sent to Approvals"
+    },
+    "separation_of_duties_creators_cannot_approve": {
+      "en": "Separation of Duties: Creators cannot approve their own content."
+    },
+    "service_account_not_found": {
+      "en": "Service account not found"
+    },
+    "service_account_x_already_exists": {
+      "en": "Service account {actor_id} already exists",
+      "re": "^Service account (.*?) already exists$",
+      "ph": [
+        "actor_id"
+      ]
+    },
+    "services_suspended_monthly_ai_quota_exhausted": {
+      "en": "Services suspended: monthly AI quota exhausted. Enable overcharge billing and top up to resume, or wait for your billing cycle to reset."
+    },
+    "session_expired_or_not_found": {
+      "en": "Session expired or not found"
+    },
+    "session_expired_please_reconnect_linkedin": {
+      "en": "Session expired — please reconnect LinkedIn"
+    },
+    "session_missing_wallet_metadata": {
+      "en": "Session missing wallet metadata"
+    },
+    "session_not_completed": {
+      "en": "Session not completed"
+    },
+    "set_a_budget_total_before_requesting": {
+      "en": "Set a budget total before requesting authorization"
+    },
+    "share_already_revoked": {
+      "en": "Share already revoked"
+    },
+    "share_not_found": {
+      "en": "Share not found"
+    },
+    "signup_failed_no_user_returned_please_try_again": {
+      "en": "Signup failed — no user returned. Please try again."
+    },
+    "slack_webhook_responded_with_x": {
+      "en": "Slack webhook responded with {status}",
+      "re": "^Slack webhook responded with (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "source_and_target_languages_are_the_same": {
+      "en": "Source and target languages are the same"
+    },
+    "source_deleted": {
+      "en": "Source deleted"
+    },
+    "source_not_found": {
+      "en": "Source not found"
+    },
+    "source_rule_not_found": {
+      "en": "Source rule not found"
+    },
+    "spoliation_block_this_content_is_frozen_under_an": {
+      "en": "Spoliation Block: This content is frozen under an active Legal Hold and cannot be deleted."
+    },
+    "storage_upload_failed_x": {
+      "en": "Storage upload failed: {message}",
+      "re": "^Storage upload failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "stripe_not_configured": {
+      "en": "Stripe not configured"
+    },
+    "stripe_price_for_x_not_configured_add_stripe": {
+      "en": "Stripe price for {plan} not configured. Add STRIPE_PRICE_{p1} to .env",
+      "re": "^Stripe price for (.*?) not configured\\. Add STRIPE_PRICE_(.*?) to \\.env$",
+      "ph": [
+        "plan",
+        "p1"
+      ]
+    },
+    "subscription_has_no_endpoint_url": {
+      "en": "Subscription has no endpoint URL"
+    },
+    "subscription_not_found": {
+      "en": "Subscription not found"
+    },
+    "summary_not_found_after_approval": {
+      "en": "Summary not found after approval"
+    },
+    "summary_not_found_after_rejection": {
+      "en": "Summary not found after rejection"
+    },
+    "sync_pipeline_triggered_successfully": {
+      "en": "Sync pipeline triggered successfully"
+    },
+    "translation_service_token_is_not_configured": {
+      "en": "TRANSLATION_SERVICE_TOKEN is not configured"
+    },
+    "target_workspace_required": {
+      "en": "Target workspace required"
+    },
+    "template_not_found": {
+      "en": "Template not found"
+    },
+    "templates_can_only_be_created_from_an_approved": {
+      "en": "Templates can only be created from an approved prompt (approved, production, paused, retired, or archived)."
+    },
+    "the_ai_could_not_generate_keywords_for_this": {
+      "en": "The AI could not generate keywords for this topic. Please rephrase and try again."
+    },
+    "the_knowledge_base_this_connector_syncs_into_no": {
+      "en": "The Knowledge Base this connector syncs into no longer exists (ID: {kbId}) — it was likely deleted. Recreate this connector pointing to a valid Knowledge Base (or restore the Knowledge Base), then sync again.",
+      "re": "^The Knowledge Base this connector syncs into no longer exists \\(ID: (.*?)\\) — it was likely deleted\\. Recreate this connector pointing to a valid Knowledge Base \\(or restore the Knowledge Base\\), then sync again\\.$",
+      "ph": [
+        "kbId"
+      ]
+    },
+    "the_agent_run_was_x_before_the_result_could_be": {
+      "en": "The agent run was {p0} before the result could be returned",
+      "re": "^The agent run was (.*?) before the result could be returned$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "the_draft_could_not_be_saved": {
+      "en": "The draft could not be saved"
+    },
+    "the_latest_daily_reference_rate_is_too_old_for_a": {
+      "en": "The latest daily reference rate is too old for a new calculation"
+    },
+    "the_latest_daily_reference_rate_is_too_old_to": {
+      "en": "The latest daily reference rate is too old to display converted amounts"
+    },
+    "the_proposer_cannot_approve_their_own_glossary": {
+      "en": "The proposer cannot approve their own glossary entry"
+    },
+    "the_quotes_for_this_pair_were_observed_on": {
+      "en": "The quotes for this pair were observed on different dates and cannot be combined"
+    },
+    "the_reference_image_could_not_be_loaded": {
+      "en": "The reference image could not be loaded."
+    },
+    "the_reference_image_is_too_large_max_15_mb": {
+      "en": "The reference image is too large (max 15 MB)."
+    },
+    "the_reference_image_must_be_from_your_media": {
+      "en": "The reference image must be from your Media Vault."
+    },
+    "the_requested_user_is_no_longer_a_member_of_this": {
+      "en": "The requested user is no longer a member of this organization."
+    },
+    "the_review_queue_is_unavailable": {
+      "en": "The review queue is unavailable"
+    },
+    "the_tool_produced_an_invalid_result": {
+      "en": "The tool produced an invalid result"
+    },
+    "the_translation_service_is_unavailable": {
+      "en": "The translation service is unavailable"
+    },
+    "the_username_no_longer_matches_the_user_for_that": {
+      "en": "The username no longer matches the user for that email."
+    },
+    "this_linkedin_connection_belongs_to_a_different": {
+      "en": "This LinkedIn connection belongs to a different workspace."
+    },
+    "this_campaign_does_not_target_meta": {
+      "en": "This campaign does not target Meta."
+    },
+    "this_campaign_is_published_to_meta_use_save": {
+      "en": "This campaign is published to Meta. Use \"Save changes to Meta\" to change: {p0}.",
+      "re": "^This campaign is published to Meta\\. Use \"Save changes to Meta\" to change: (.*?)\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "this_campaign_was_deleted_in_meta_ads_manager": {
+      "en": "This campaign was deleted in Meta Ads Manager and has been removed."
+    },
+    "this_capability_is_not_enabled": {
+      "en": "This capability is not enabled"
+    },
+    "this_card_session_does_not_belong_to_your": {
+      "en": "This card session does not belong to your workspace"
+    },
+    "this_endpoint_is_not_available_to_api_keys": {
+      "en": "This endpoint is not available to API keys"
+    },
+    "this_file_is_not_a_valid_image_it_appears": {
+      "en": "This file is not a valid image — it appears corrupted or is not an image file. It was not added to the library."
+    },
+    "this_invite_has_expired_7_day_validity_create_a": {
+      "en": "This invite has expired (7-day validity). Create a new invite."
+    },
+    "this_invite_was_already_x": {
+      "en": "This invite was already {p0}.",
+      "re": "^This invite was already (.*?)\\.$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "this_is_a_hard_safety_compliance_block_and": {
+      "en": "This is a hard safety/compliance block and cannot be waived: {detail}",
+      "re": "^This is a hard safety/compliance block and cannot be waived: (.*?)$",
+      "ph": [
+        "detail"
+      ]
+    },
+    "this_knowledge_base_is_still_used_by_x_data": {
+      "en": "This knowledge base is still used by {length} data connector(s){p1}. Point those connectors to another knowledge base or delete them first.",
+      "re": "^This knowledge base is still used by (.*?) data connector\\(s\\)(.*?)\\. Point those connectors to another knowledge base or delete them first\\.$",
+      "ph": [
+        "length",
+        "p1"
+      ]
+    },
+    "this_payment_session_does_not_belong_to_your": {
+      "en": "This payment session does not belong to your workspace"
+    },
+    "this_post_does_not_have_a_meta_post_id_only": {
+      "en": "This post does not have a Meta post ID. Only posts published via ZoikoVertex to Facebook/Instagram can be boosted."
+    },
+    "this_prompt_is_not_allowed_by_the_content_policy": {
+      "en": "This prompt is not allowed by the content policy. Please rephrase it."
+    },
+    "this_prompt_was_declined_by_the_image_model_s": {
+      "en": "This prompt was declined by the image model's safety filter. Please rephrase it."
+    },
+    "this_text_contains_data_that_cannot_be_sent_for": {
+      "en": "This text contains data that cannot be sent for translation"
+    },
+    "this_user_is_already_a_member_of_this_workspace": {
+      "en": "This user is already a member of this workspace."
+    },
+    "this_workspace_has_already_used_its_14_day_trial": {
+      "en": "This workspace has already used its 14-day trial. Upgrade to a paid plan to continue using Growth features."
+    },
+    "threads_child_container_failed_x": {
+      "en": "Threads child container failed: {message}",
+      "re": "^Threads child container failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "title_and_description_are_required": {
+      "en": "Title and description are required."
+    },
+    "title_required": {
+      "en": "Title required"
+    },
+    "token_refresh_failed_x": {
+      "en": "Token refresh failed: {p0}",
+      "re": "^Token refresh failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "too_many_requests_please_try_again_later": {
+      "en": "Too many requests. Please try again later."
+    },
+    "too_many_requests_try_again_shortly": {
+      "en": "Too many requests; try again shortly"
+    },
+    "tool_permission_not_found": {
+      "en": "Tool permission not found"
+    },
+    "translation_not_found": {
+      "en": "Translation not found"
+    },
+    "translation_quota_could_not_be_checked": {
+      "en": "Translation quota could not be checked"
+    },
+    "translation_service_http_x": {
+      "en": "Translation service HTTP {status}",
+      "re": "^Translation service HTTP (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "translation_service_busy_x": {
+      "en": "Translation service busy ({status})",
+      "re": "^Translation service busy \\((.*?)\\)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "translation_service_circuit_open": {
+      "en": "Translation service circuit open"
+    },
+    "translation_x_x_is_awaiting_quality_validation": {
+      "en": "Translation {source}→{target} is awaiting quality validation and is not enabled",
+      "re": "^Translation (.*?)→(.*?) is awaiting quality validation and is not enabled$",
+      "ph": [
+        "source",
+        "target"
+      ]
+    },
+    "translation_x_x_is_not_supported": {
+      "en": "Translation {source}→{target} is not supported",
+      "re": "^Translation (.*?)→(.*?) is not supported$",
+      "ph": [
+        "source",
+        "target"
+      ]
+    },
+    "trust_score_x_is_below_the_minimum_x_required": {
+      "en": "Trust score {trustPct}% is below the minimum {required}% required for {level} ({name})",
+      "re": "^Trust score (.*?)% is below the minimum (.*?)% required for (.*?) \\((.*?)\\)$",
+      "ph": [
+        "trustPct",
+        "required",
+        "level",
+        "name"
+      ]
+    },
+    "unable_to_resolve_anchor_scope": {
+      "en": "Unable to resolve anchor scope"
+    },
+    "unauthorized_or_target_signal_id_missing": {
+      "en": "Unauthorized or target signal ID missing."
+    },
+    "unauthorized_table_access_table_x_is_not_allowed": {
+      "en": "Unauthorized table access: Table \"{tableName}\" is not allowed for synchronization.",
+      "re": "^Unauthorized table access: Table \"(.*?)\" is not allowed for synchronization\\.$",
+      "ph": [
+        "tableName"
+      ]
+    },
+    "unauthorized_api_key_has_been_revoked": {
+      "en": "Unauthorized: API key has been revoked"
+    },
+    "unauthorized_api_key_has_expired": {
+      "en": "Unauthorized: API key has expired"
+    },
+    "unauthorized_invalid_api_key": {
+      "en": "Unauthorized: Invalid API key"
+    },
+    "unauthorized_invalid_token": {
+      "en": "Unauthorized: Invalid token"
+    },
+    "unauthorized_user_id_is_missing": {
+      "en": "Unauthorized: User ID is missing"
+    },
+    "unexpected_base_x": {
+      "en": "Unexpected base {p0}",
+      "re": "^Unexpected base (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "unknown_action_x": {
+      "en": "Unknown action: {action}",
+      "re": "^Unknown action: (.*?)$",
+      "ph": [
+        "action"
+      ]
+    },
+    "unknown_decision_x": {
+      "en": "Unknown decision: {decision}",
+      "re": "^Unknown decision: (.*?)$",
+      "ph": [
+        "decision"
+      ]
+    },
+    "unknown_or_invalid_image_draft": {
+      "en": "Unknown or invalid image draft."
+    },
+    "unknown_package_type_x": {
+      "en": "Unknown package type: {package_type}",
+      "re": "^Unknown package type: (.*?)$",
+      "ph": [
+        "package_type"
+      ]
+    },
+    "unknown_platform_x": {
+      "en": "Unknown platform: {p}",
+      "re": "^Unknown platform: (.*?)$",
+      "ph": [
+        "p"
+      ]
+    },
+    "unknown_preference_fields": {
+      "en": "Unknown preference fields"
+    },
+    "unknown_workflow_chain_x": {
+      "en": "Unknown workflow chain: {chain_id}",
+      "re": "^Unknown workflow chain: (.*?)$",
+      "ph": [
+        "chain_id"
+      ]
+    },
+    "unsupported_file_type_x": {
+      "en": "Unsupported file type: {mimeType}",
+      "re": "^Unsupported file type: (.*?)$",
+      "ph": [
+        "mimeType"
+      ]
+    },
+    "unsupported_minor_unit_exponent_x": {
+      "en": "Unsupported minor-unit exponent: {exponent}",
+      "re": "^Unsupported minor-unit exponent: (.*?)$",
+      "ph": [
+        "exponent"
+      ]
+    },
+    "unsupported_rounding_method_x": {
+      "en": "Unsupported rounding method: {p0}",
+      "re": "^Unsupported rounding method: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "upgrade_required": {
+      "en": "Upgrade required"
+    },
+    "upgrade_to_enterprise_to_add_internal_notes": {
+      "en": "Upgrade to Enterprise to add internal notes"
+    },
+    "upgrade_to_growth_to_assign_messages": {
+      "en": "Upgrade to Growth to assign messages"
+    },
+    "upgrade_to_growth_to_manage_message_status": {
+      "en": "Upgrade to Growth to manage message status"
+    },
+    "upgrade_to_growth_to_reply_to_messages": {
+      "en": "Upgrade to Growth to reply to messages"
+    },
+    "upgrade_to_growth_to_send_replies": {
+      "en": "Upgrade to Growth to send replies"
+    },
+    "upgrade_to_growth_to_sync_live_messages": {
+      "en": "Upgrade to Growth to sync live messages"
+    },
+    "upgrade_to_growth_to_use_ai_assisted_reply": {
+      "en": "Upgrade to Growth to use AI-assisted reply drafts"
+    },
+    "upgrade_to_growth_to_use_escalation": {
+      "en": "Upgrade to Growth to use escalation"
+    },
+    "user_id_required": {
+      "en": "User ID required"
+    },
+    "user_already_belongs_to_a_workspace": {
+      "en": "User already belongs to a workspace"
+    },
+    "user_and_workspace_required": {
+      "en": "User and workspace required"
+    },
+    "user_context_missing": {
+      "en": "User context missing"
+    },
+    "user_is_not_associated_with_a_workspace": {
+      "en": "User is not associated with a workspace"
+    },
+    "user_organization_not_found": {
+      "en": "User organization not found"
+    },
+    "user_provisioned_successfully_they_can_log_in": {
+      "en": "User provisioned successfully. They can log in immediately with the provided credentials."
+    },
+    "user_required": {
+      "en": "User required"
+    },
+    "valid_retention_class_required": {
+      "en": "Valid retention_class required"
+    },
+    "valid_severity_required": {
+      "en": "Valid severity required"
+    },
+    "validation_failed_critical_rules_cannot_use": {
+      "en": "Validation Failed: Critical rules cannot use \"Allow\" as their enforcement action. Must be Warn, Block, Escalate, Quarantine, or Pause."
+    },
+    "validation_failed_high_risk_rules_require_an": {
+      "en": "Validation Failed: High-risk rules require an explicit designated approver for production deployment."
+    },
+    "validation_failed_rule_cannot_be_saved_without": {
+      "en": "Validation Failed: Rule cannot be saved without required field [{field}].",
+      "re": "^Validation Failed: Rule cannot be saved without required field \\[(.*?)\\]\\.$",
+      "ph": [
+        "field"
+      ]
+    },
+    "validation_failed_separation_of_duties_violation": {
+      "en": "Validation Failed: Separation of Duties violation. Author cannot be the sole approver for high-risk production rules."
+    },
+    "validation_escalated": {
+      "en": "Validation escalated"
+    },
+    "validation_failed": {
+      "en": "Validation failed"
+    },
+    "validation_item_not_found": {
+      "en": "Validation item not found"
+    },
+    "validator_assigned": {
+      "en": "Validator assigned"
+    },
+    "variant_not_found": {
+      "en": "Variant not found"
+    },
+    "verification_email_resent_successfully": {
+      "en": "Verification email resent successfully"
+    },
+    "version_not_found": {
+      "en": "Version not found"
+    },
+    "version_rejected": {
+      "en": "Version rejected"
+    },
+    "vision_analysis_is_currently_unavailable_the": {
+      "en": "Vision analysis is currently unavailable. The image AI service is not responding."
+    },
+    "wallet_not_found_for_this_workspace": {
+      "en": "Wallet not found for this workspace"
+    },
+    "we_verified_your_email_but_could_not_finish": {
+      "en": "We verified your email but could not finish creating your account. Please try signing in, or contact support."
+    },
+    "webhook_not_configured": {
+      "en": "Webhook not configured"
+    },
+    "webhook_responded_with_x": {
+      "en": "Webhook responded with {status}",
+      "re": "^Webhook responded with (.*?)$",
+      "ph": [
+        "status"
+      ]
+    },
+    "webhook_secret_not_configured": {
+      "en": "Webhook secret not configured"
+    },
+    "workflow_deleted": {
+      "en": "Workflow deleted"
+    },
+    "workflow_name_is_required_and_must_be_at_least_3": {
+      "en": "Workflow name is required and must be at least 3 characters."
+    },
+    "workspace_id_and_user_required": {
+      "en": "Workspace ID and user required"
+    },
+    "workspace_id_required": {
+      "en": "Workspace ID required"
+    },
+    "workspace_meta_account_not_connected": {
+      "en": "Workspace Meta account not connected"
+    },
+    "workspace_context_is_missing_refresh_your": {
+      "en": "Workspace context is missing. Refresh your session and try again."
+    },
+    "workspace_context_missing": {
+      "en": "Workspace context missing"
+    },
+    "workspace_context_missing_please_reload_and_try": {
+      "en": "Workspace context missing. Please reload and try again."
+    },
+    "workspace_context_required": {
+      "en": "Workspace context required"
+    },
+    "workspace_name_updated": {
+      "en": "Workspace name updated"
+    },
+    "workspace_not_found": {
+      "en": "Workspace not found"
+    },
+    "workspace_not_found_for_the_signed_in_user": {
+      "en": "Workspace not found for the signed-in user"
+    },
+    "workspace_organization_could_not_be_resolved": {
+      "en": "Workspace organization could not be resolved."
+    },
+    "workspace_required": {
+      "en": "Workspace required"
+    },
+    "you_are_not_the_assigned_approver_for_this_role": {
+      "en": "You are not the assigned approver for this role."
+    },
+    "you_are_signed_out_please_log_in_to_continue": {
+      "en": "You are signed out. Please log in to continue."
+    },
+    "you_can_only_unclaim_items_assigned_to_you": {
+      "en": "You can only unclaim items assigned to you"
+    },
+    "you_cannot_change_your_own_role": {
+      "en": "You cannot change your own role"
+    },
+    "you_do_not_have_the_required_role_x_to_approve": {
+      "en": "You do not have the required role ({currentRequiredRole}) to approve this step.",
+      "re": "^You do not have the required role \\((.*?)\\) to approve this step\\.$",
+      "ph": [
+        "currentRequiredRole"
+      ]
+    },
+    "you_have_an_active_paid_subscription_cancel_it": {
+      "en": "You have an active paid subscription. Cancel it first — you keep paid features until the period ends."
+    },
+    "youtube_requires_a_media_url_video_to_publish": {
+      "en": "YouTube requires a media URL (video) to publish."
+    },
+    "your_session_has_expired_please_log_in_again": {
+      "en": "Your session has expired. Please log in again."
+    },
+    "zoikovertex_control_plane_api_is_active": {
+      "en": "ZoikoVertex Control Plane API is active."
+    },
+    "captioncompliance_x_still_violates_its_rules": {
+      "en": "[captionCompliance] {name} still violates its rules after finalize: {p1}",
+      "re": "^\\[captionCompliance\\] (.*?) still violates its rules after finalize: (.*?)$",
+      "ph": [
+        "name",
+        "p1"
+      ]
+    },
+    "enabled_boolean_is_required": {
+      "en": "`enabled` (boolean) is required."
+    },
+    "action_must_be_approve_reject_or_return": {
+      "en": "action must be approve, reject, or return"
+    },
+    "actor_id_display_name_and_source_system_are": {
+      "en": "actor_id, display_name, and source_system are required"
+    },
+    "ad_account_id_required": {
+      "en": "ad_account_id required"
+    },
+    "ad_image_url_is_required_for_image_ad_boost": {
+      "en": "ad_image_url is required for IMAGE_AD boost"
+    },
+    "ad_landing_url_is_required_for_image_ad_boost": {
+      "en": "ad_landing_url is required for IMAGE_AD boost. Please set a landing page URL."
+    },
+    "ad_landing_url_is_required_for_video_ad_boost": {
+      "en": "ad_landing_url is required for VIDEO_AD boost. Please set a landing page URL."
+    },
+    "ad_video_url_is_required_for_video_ad_boost": {
+      "en": "ad_video_url is required for VIDEO_AD boost"
+    },
+    "agent_runs_count_unavailable": {
+      "en": "agent_runs count unavailable"
+    },
+    "agent_runs_orphan_scan_failed_x": {
+      "en": "agent_runs orphan scan failed: {p0}",
+      "re": "^agent_runs orphan scan failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "agent_runs_update_failed_x": {
+      "en": "agent_runs update failed: {p0}",
+      "re": "^agent_runs update failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "anchor_provider_is_required": {
+      "en": "anchor_provider is required"
+    },
+    "approval_id_is_required": {
+      "en": "approval_id is required"
+    },
+    "approval_sequence_and_decision_are_required": {
+      "en": "approval_sequence and decision are required"
+    },
+    "auditor_id_required": {
+      "en": "auditor_id required"
+    },
+    "autonomy_locks_in_force_failed_x": {
+      "en": "autonomy_locks_in_force failed: {p0}",
+      "re": "^autonomy_locks_in_force failed: (.*?)$",
+      "ph": [
+        "p0"
+      ]
+    },
+    "batch_x_is_not_current": {
+      "en": "batch {supersedes_id} is not current",
+      "re": "^batch (.*?) is not current$",
+      "ph": [
+        "supersedes_id"
+      ]
+    },
+    "brand_id_is_required": {
+      "en": "brand_id is required"
+    },
+    "budget_type_daily_lifetime_and_amount_0_are": {
+      "en": "budget_type (daily|lifetime) and amount (> 0) are required"
+    },
+    "campaign_ids_array_is_required": {
+      "en": "campaign_ids array is required"
+    },
+    "case_id_export_id_and_auditor_id_are_required": {
+      "en": "case_id, export_id, and auditor_id are required"
+    },
+    "case_type_and_title_are_required": {
+      "en": "case_type and title are required"
+    },
+    "chain_id_source_module_source_entity_id_and": {
+      "en": "chain_id, source_module, source_entity_id, and title are required"
+    },
+    "compare_query_param_event_id_required": {
+      "en": "compare query param (event ID) required"
+    },
+    "comparecrossmodel_removed_use_post_api_v1": {
+      "en": "compareCrossModel removed — use POST /api/v1/prompts/versions/:versionId/cross-model/real"
+    },
+    "content_is_required": {
+      "en": "content is required"
+    },
+    "customer_id_is_required": {
+      "en": "customer_id is required"
+    },
+    "decision_is_required_approve_reject_request": {
+      "en": "decision is required (approve | reject | request_changes)"
+    },
+    "decision_must_be_accept_keep_or_review": {
+      "en": "decision must be 'accept', 'keep', or 'review'."
+    },
+    "decision_must_be_allow_or_block": {
+      "en": "decision must be 'allow' or 'block'."
+    },
+    "decision_must_be_approved_or_rejected": {
+      "en": "decision must be APPROVED or REJECTED"
+    },
+    "decision_must_be_approved_rejected_or_changes": {
+      "en": "decision must be approved, rejected, or changes_requested"
+    },
+    "duplicate_batch_id": {
+      "en": "duplicate batch_id"
+    },
+    "duplicate_variant_id": {
+      "en": "duplicate variant_id"
+    },
+    "event_ids_array_required": {
+      "en": "event_ids array required"
+    },
+    "event_type_is_required": {
+      "en": "event_type is required"
+    },
+    "events_array_is_required_and_must_not_be_empty": {
+      "en": "events array is required and must not be empty"
+    },
+    "evidence_id_is_required": {
+      "en": "evidence_id is required"
+    },
+    "evidence_ids_and_preservation_reason_are": {
+      "en": "evidence_ids and preservation_reason are required"
+    },
+    "facebook_page_id_is_required_for_image_ad_boost": {
+      "en": "facebook_page_id is required for IMAGE_AD boost"
+    },
+    "facebook_page_id_is_required_for_lead_ad_boost": {
+      "en": "facebook_page_id is required for LEAD_AD boost"
+    },
+    "facebook_page_id_is_required_for_video_ad_boost": {
+      "en": "facebook_page_id is required for VIDEO_AD boost"
+    },
+    "final_url_is_required_for_search_ads": {
+      "en": "final_url is required for Search ads"
+    },
+    "fx_insert_snapshot_batch_failed_x": {
+      "en": "fx_insert_snapshot_batch failed: {message}",
+      "re": "^fx_insert_snapshot_batch failed: (.*?)$",
+      "ph": [
+        "message"
+      ]
+    },
+    "guardrails_must_be_an_array_of_rules_or_an": {
+      "en": "guardrails must be an array of rules or an object with a rules[] array."
+    },
+    "ids_array_is_required": {
+      "en": "ids array is required"
+    },
+    "ids_must_be_a_non_empty_array": {
+      "en": "ids must be a non-empty array"
+    },
+    "instanceid_is_required": {
+      "en": "instanceId is required"
+    },
+    "instance_id_or_workflow_id_is_required": {
+      "en": "instance_id or workflow_id is required"
+    },
+    "item_ids_array_is_required": {
+      "en": "item_ids array is required"
+    },
+    "job_type_is_required": {
+      "en": "job_type is required"
+    },
+    "keywords_array_and_reply_body_are_required": {
+      "en": "keywords (array) and reply_body are required"
+    },
+    "lead_form_id_is_required_for_lead_ad_boost": {
+      "en": "lead_form_id is required for LEAD_AD boost"
+    },
+    "ledger_entry_id_and_reason_are_required": {
+      "en": "ledger_entry_id and reason are required"
+    },
+    "lock_source_returned_a_non_array": {
+      "en": "lock source returned a non-array"
+    },
+    "member_id_is_required": {
+      "en": "member_id is required"
+    },
+    "name_and_rules_are_required": {
+      "en": "name and rules are required"
+    },
+    "nodes_and_edges_arrays_are_required": {
+      "en": "nodes and edges arrays are required"
+    },
+    "outcome_and_rationale_are_required": {
+      "en": "outcome and rationale are required"
+    },
+    "overcharge_enabled_must_be_a_boolean": {
+      "en": "overcharge_enabled must be a boolean"
+    },
+    "package_id_and_disclosure_mode_are_required": {
+      "en": "package_id and disclosure_mode are required"
+    },
+    "package_id_is_required": {
+      "en": "package_id is required"
+    },
+    "package_id_or_item_id_is_required": {
+      "en": "package_id or item_id is required"
+    },
+    "package_id_recipient_email_and_expires_at_are": {
+      "en": "package_id, recipient_email, and expires_at are required"
+    },
+    "package_type_and_reason_are_required": {
+      "en": "package_type and reason are required"
+    },
+    "package_type_and_title_are_required": {
+      "en": "package_type and title are required"
+    },
+    "package_type_template_version_and_schema_are": {
+      "en": "package_type, template_version, and schema are required"
+    },
+    "path_type_and_total_stages_are_required": {
+      "en": "path_type and total_stages are required"
+    },
+    "plan_must_be_growth_or_scale": {
+      "en": "plan must be GROWTH or SCALE"
+    },
+    "prompt_id_category_and_resolution_are_required": {
+      "en": "prompt_id, category, and resolution are required"
+    },
+    "publish_intent_x_has_no_platform_post_id_post": {
+      "en": "publish_intent {intentId} has no platform_post_id — post may not have published to Meta yet",
+      "re": "^publish_intent (.*?) has no platform_post_id — post may not have published to Meta yet$",
+      "ph": [
+        "intentId"
+      ]
+    },
+    "publish_intent_x_not_found_x": {
+      "en": "publish_intent {intentId} not found: {message}",
+      "re": "^publish_intent (.*?) not found: (.*?)$",
+      "ph": [
+        "intentId",
+        "message"
+      ]
+    },
+    "publish_intent_id_required_for_post_boost": {
+      "en": "publish_intent_id required for POST boost"
+    },
+    "reason_is_required": {
+      "en": "reason is required"
+    },
+    "reason_is_required_for_all_case_updates": {
+      "en": "reason is required for all case updates"
+    },
+    "risk_flags_array_required": {
+      "en": "risk_flags array required"
+    },
+    "rule_id_simulation_type_and_payload_are_required": {
+      "en": "rule_id, simulation_type, and payload are required for simulation."
+    },
+    "runcrossmodelparitycheck_removed_use_post_api_v1": {
+      "en": "runCrossModelParityCheck removed — use POST /api/v1/prompts/versions/:versionId/cross-model/real"
+    },
+    "scope_type_matter_ref_reason_and_effective_date": {
+      "en": "scope_type, matter_ref, reason, and effective_date are required"
+    },
+    "session_id_required": {
+      "en": "session_id required"
+    },
+    "severity_incident_type_and_description_are": {
+      "en": "severity, incident_type, and description are required"
+    },
+    "source_module_source_entity_id_item_type_and": {
+      "en": "source_module, source_entity_id, item_type, and title are required"
+    },
+    "source_module_source_entity_id_target_module_and": {
+      "en": "source_module, source_entity_id, target_module, and title are required"
+    },
+    "source_text_is_required": {
+      "en": "source_text is required"
+    },
+    "source_type_source_id_and_added_reason_are": {
+      "en": "source_type, source_id, and added_reason are required"
+    },
+    "source_type_source_id_source_system_and": {
+      "en": "source_type, source_id, source_system, and preservation_reason are required"
+    },
+    "start_at_and_end_at_are_required": {
+      "en": "start_at and end_at are required"
+    },
+    "status_is_required_for_transition": {
+      "en": "status is required for transition"
+    },
+    "status_must_be_approved_or_rejected": {
+      "en": "status must be APPROVED or REJECTED"
+    },
+    "targetid_is_required": {
+      "en": "targetId is required."
+    },
+    "targetversionid_is_required_for_a_prompt_level": {
+      "en": "targetVersionId is required for a prompt-level rollback impact request."
+    },
+    "target_level_is_required": {
+      "en": "target_level is required"
+    },
+    "title_and_owner_id_are_required": {
+      "en": "title and owner_id are required"
+    },
+    "title_is_required": {
+      "en": "title is required"
+    },
+    "topic_is_required": {
+      "en": "topic is required"
+    },
+    "url_is_required": {
+      "en": "url is required"
+    },
+    "user_id_is_required": {
+      "en": "user_id is required"
+    },
+    "version_id_is_required": {
+      "en": "version_id is required"
+    },
+    "workflow_id_is_required": {
+      "en": "workflow_id is required"
+    },
+    "workspace_and_account_id_required": {
+      "en": "workspace and account id required"
+    },
+    "workspaceid_is_required": {
+      "en": "workspaceId is required"
+    },
+    "workspace_id_does_not_match_the_authenticated": {
+      "en": "workspace_id does not match the authenticated workspace"
+    },
+    "x_queued_as_processing_available_at_x": {
+      "en": "{netCredits} queued as PROCESSING, available at {availableAt}",
+      "re": "^\\$(.*?) queued as PROCESSING, available at (.*?)$",
+      "ph": [
+        "netCredits",
+        "availableAt"
+      ],
+      "money": {
+        "netCredits": "USD"
+      }
+    },
+    "x_is_restricted_while_your_subscription_is_in_x": {
+      "en": "{p0} is restricted while your subscription is in {p1} state. Update your payment method or contact support to restore access.",
+      "re": "^(.*?) is restricted while your subscription is in (.*?) state\\. Update your payment method or contact support to restore access\\.$",
+      "ph": [
+        "p0",
+        "p1"
+      ]
+    },
+    "x_agency_default_set_all_client_campaigns_will": {
+      "en": "{platformLabel} agency default set. All client campaigns will use this account.",
+      "re": "^(.*?) agency default set\\. All client campaigns will use this account\\.$",
+      "ph": [
+        "platformLabel"
+      ]
+    }
+  }
+}

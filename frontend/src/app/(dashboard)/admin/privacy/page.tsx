@@ -9,6 +9,7 @@ import {
   Receipt, HardDrive, RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface RetentionCategory {
@@ -60,6 +61,8 @@ interface RetentionLog {
 }
 
 export default function PrivacyDataPage() {
+  const t = useTranslations("adminPrivacy");
+  const locale = useLocale();
   const [exporting, setExporting]   = useState(false);
   const [exportData, setExportData] = useState<{ exported_at: string; members: unknown[]; connected_accounts: unknown[]; audit_trail: unknown[] } | null>(null);
   const [error, setError]           = useState<string | null>(null);
@@ -103,7 +106,7 @@ export default function PrivacyDataPage() {
         URL.revokeObjectURL(url);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Export failed");
+      setError(err instanceof Error ? err.message : t("exportFailed"));
     } finally {
       setExporting(false);
     }
@@ -115,11 +118,11 @@ export default function PrivacyDataPage() {
     try {
       const res = await api.post("/api/v1/retention/run-now", {});
       if (res.success) {
-        setRunMessage("Retention enforcement started — check logs below for results.");
+        setRunMessage(t("retentionStarted"));
         setTimeout(() => fetchRetentionLogs(), 2000);
       }
     } catch (err: unknown) {
-      setRunMessage(err instanceof Error ? `Error: ${err.message}` : "Failed to trigger retention run");
+      setRunMessage(err instanceof Error ? `Error: ${err.message}` : t("retentionTriggerFailed"));
     } finally {
       setRunningRetention(false);
     }
@@ -131,13 +134,13 @@ export default function PrivacyDataPage() {
       <div>
         <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
           <Eye className="w-8 h-8 text-info-text" />
-          Privacy &amp; Data
+          {t("title")}
         </h1>
         <p className="text-foreground-muted mt-1 text-sm">
-          Data retention, privacy compliance, and workspace data management.
+          {t("subtitle")}
         </p>
         <p className="text-xs text-foreground-muted mt-1 italic">
-          Retention varies by data class, jurisdiction, contract, risk and legal hold status.
+          {t("subtitleNote")}
         </p>
       </div>
 
@@ -152,9 +155,9 @@ export default function PrivacyDataPage() {
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="p-6 border-b border-border flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-foreground">Data Retention Policy</h2>
+            <h2 className="text-lg font-bold text-foreground">{t("policyTitle")}</h2>
             <p className="text-foreground-muted text-xs mt-0.5">
-              Retention periods enforce ZoikoVertex&apos;s governed execution doctrine. Legal holds override ordinary expiry.
+              {t("policySubtitle")}
             </p>
           </div>
           <button
@@ -163,7 +166,7 @@ export default function PrivacyDataPage() {
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-surface-hover hover:bg-surface text-foreground rounded-xl border border-border transition-colors disabled:opacity-40"
           >
             {runningRetention ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-            {runningRetention ? "Running..." : "Run Retention Now"}
+            {runningRetention ? t("running") : t("runNow")}
           </button>
         </div>
 
@@ -186,15 +189,15 @@ export default function PrivacyDataPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-foreground flex items-center gap-2">
-                    {cat.label}
+                    {t(`ret_${cat.key}_label`)}
                     {['audit_events_months', 'evidence_vault_months', 'decision_ledger_months', 'identity_access_months'].includes(cat.key) && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">Evidence</span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">{t("evidenceBadge")}</span>
                     )}
                   </p>
-                  <p className="text-xs text-foreground-muted mt-0.5">{cat.description}</p>
+                  <p className="text-xs text-foreground-muted mt-0.5">{t(`ret_${cat.key}_desc`)}</p>
                 </div>
                 <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-surface text-foreground whitespace-nowrap shrink-0 min-w-[80px] text-center">
-                  {cat.badge}
+                  {t(`ret_${cat.key}_badge`)}
                 </span>
               </div>
             );
@@ -208,8 +211,8 @@ export default function PrivacyDataPage() {
           <div className="flex items-center gap-3">
             <History className="w-5 h-5 text-info-text" />
             <div>
-              <h2 className="text-lg font-bold text-foreground">Retention Execution History</h2>
-              <p className="text-foreground-muted text-xs mt-0.5">Records deleted by the automated retention worker (runs every 24h).</p>
+              <h2 className="text-lg font-bold text-foreground">{t("historyTitle")}</h2>
+              <p className="text-foreground-muted text-xs mt-0.5">{t("historySubtitle")}</p>
             </div>
           </div>
           <button
@@ -224,35 +227,35 @@ export default function PrivacyDataPage() {
         {retentionLogs.length === 0 ? (
           <div className="p-10 text-center text-foreground-muted">
             <History className="w-8 h-8 mx-auto mb-3 opacity-40" />
-            <p className="text-sm font-medium">No retention runs recorded yet</p>
-            <p className="text-xs mt-1">Run retention manually or wait for the daily worker.</p>
+            <p className="text-sm font-medium">{t("historyEmpty")}</p>
+            <p className="text-xs mt-1">{t("historyEmptyHint")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border text-foreground-muted">
-                  <th className="text-left px-4 py-3 font-semibold">Time</th>
-                  <th className="text-left px-4 py-3 font-semibold">Category</th>
-                  <th className="text-right px-4 py-3 font-semibold">Deleted</th>
-                  <th className="text-right px-4 py-3 font-semibold">Held</th>
-                  <th className="text-center px-4 py-3 font-semibold">Status</th>
+                  <th className="text-left px-4 py-3 font-semibold">{t("colTime")}</th>
+                  <th className="text-left px-4 py-3 font-semibold">{t("colCategory")}</th>
+                  <th className="text-right px-4 py-3 font-semibold">{t("colDeleted")}</th>
+                  <th className="text-right px-4 py-3 font-semibold">{t("colHeld")}</th>
+                  <th className="text-center px-4 py-3 font-semibold">{t("colStatus")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {retentionLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-surface-hover/30 transition-colors">
                     <td className="px-4 py-3 text-foreground whitespace-nowrap">
-                      {new Date(log.executed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      {new Date(log.executed_at).toLocaleDateString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </td>
                     <td className="px-4 py-3 text-foreground font-medium">{log.category.replace(/_/g, " ")}</td>
                     <td className="px-4 py-3 text-right text-foreground">{log.records_deleted.toLocaleString()}</td>
                     <td className="px-4 py-3 text-right text-foreground-muted">{log.records_held.toLocaleString()}</td>
                     <td className="px-4 py-3 text-center">
                       {log.status === "completed" ? (
-                        <span className="text-success-text font-semibold">Completed</span>
+                        <span className="text-success-text font-semibold">{t("statusCompleted")}</span>
                       ) : (
-                        <span className="text-error-text font-semibold" title={log.error_message || ""}>Failed</span>
+                        <span className="text-error-text font-semibold" title={log.error_message || ""}>{t("statusFailed")}</span>
                       )}
                     </td>
                   </tr>
@@ -266,22 +269,22 @@ export default function PrivacyDataPage() {
       {/* Data Export */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="p-6 border-b border-border">
-          <h2 className="text-lg font-bold text-foreground">Data Export</h2>
+          <h2 className="text-lg font-bold text-foreground">{t("exportTitle")}</h2>
           <p className="text-foreground-muted text-sm mt-0.5">
-            Download a full export of your workspace data — members, accounts, and audit trail.
+            {t("exportSubtitle")}
           </p>
         </div>
         <div className="p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { icon: Database, label: "Connected Accounts", desc: "Platform integrations" },
-              { icon: Lock,     label: "Audit Trail",        desc: "Last 1,000 events" },
-              { icon: Clock,    label: "Team Members",       desc: "Roles &amp; access log" },
+              { icon: Database, label: t("exportConnectedAccounts"), desc: t("exportConnectedAccountsDesc") },
+              { icon: Lock,     label: t("exportAuditTrail"),        desc: t("exportAuditTrailDesc") },
+              { icon: Clock,    label: t("exportTeamMembers"),       desc: t("exportTeamMembersDesc") },
             ].map(({ icon: Icon, label, desc }) => (
               <div key={label} className="p-3 bg-surface rounded-xl border border-border">
                 <Icon className="w-4 h-4 text-info-text mb-1.5" />
                 <p className="text-xs font-bold text-foreground">{label}</p>
-                <p className="text-xs text-foreground-muted" dangerouslySetInnerHTML={{ __html: desc }} />
+                <p className="text-xs text-foreground-muted">{desc}</p>
               </div>
             ))}
           </div>
@@ -290,9 +293,9 @@ export default function PrivacyDataPage() {
             <div className="flex items-start gap-2 p-3 bg-success-bg border border-success-border rounded-xl text-success-text text-sm">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
-                Export complete — {new Date(exportData.exported_at).toLocaleString()}
+                {t("exportComplete", { date: new Date(exportData.exported_at).toLocaleString() })}
                 <span className="text-success-text ml-1">
-                  ({exportData.members.length} members · {exportData.connected_accounts.length} accounts · {exportData.audit_trail.length} audit events)
+                  {t("exportCounts", { members: String(exportData.members.length), accounts: String(exportData.connected_accounts.length), events: String(exportData.audit_trail.length) })}
                 </span>
               </span>
             </div>
@@ -304,20 +307,20 @@ export default function PrivacyDataPage() {
             className="flex items-center gap-2 px-6 py-3 bg-info-text hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-foreground font-bold rounded-xl transition-all"
           >
             {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            {exporting ? "Exporting\u2026" : "Export Workspace Data"}
+            {exporting ? t("exporting") : t("exportButton")}
           </button>
         </div>
       </div>
 
       {/* Compliance */}
       <div className="bg-card border border-border rounded-3xl p-6">
-        <h2 className="text-lg font-bold text-foreground mb-4">Compliance &amp; Privacy</h2>
+        <h2 className="text-lg font-bold text-foreground mb-4">{t("complianceTitle")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
-            { title: "GDPR Compliant",     desc: "Data processed in accordance with EU regulations",   active: true,  action: null },
-            { title: "SOC 2 Ready",        desc: "Security controls aligned with SOC 2 Type II",       active: true,  action: null },
-            { title: "Data Encryption",    desc: "All data encrypted at rest and in transit",          active: true,  action: null },
-            { title: "Right to Erasure",   desc: "Submit a deletion request via support",              active: false, action: "/support" },
+            { title: t("gdprTitle"),     desc: t("gdprDesc"),   active: true,  action: null },
+            { title: t("soc2Title"),        desc: t("soc2Desc"),       active: true,  action: null },
+            { title: t("encryptionTitle"),    desc: t("encryptionDesc"),          active: true,  action: null },
+            { title: t("erasureTitle"),   desc: t("erasureDesc"),              active: false, action: "/support" },
           ].map(({ title, desc, active, action }) => (
             <div key={title} className="flex items-start gap-3 p-4 bg-surface rounded-xl border border-border">
               <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${active ? "bg-success-bg" : "bg-surface"}`}>
@@ -332,7 +335,7 @@ export default function PrivacyDataPage() {
               </div>
               {action && (
                 <Link href={action} className="flex items-center gap-1 text-xs text-info-text hover:underline font-medium shrink-0 mt-0.5">
-                  Request <ExternalLink className="w-3 h-3" />
+                  {t("request")} <ExternalLink className="w-3 h-3" />
                 </Link>
               )}
             </div>

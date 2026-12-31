@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { toCsv } from "@/lib/i18nfx/csv";
 import {
   Bot,
   RefreshCcw,
@@ -215,26 +217,28 @@ const EVIDENCE_CONFIG: Record<string, { label: string; color: string; dot: strin
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function timeAgo(date: string): string {
+type TFn = (key: string, values?: Record<string, string | number>) => string;
+
+function timeAgo(date: string, t: TFn): string {
   if (!date) return "-";
   const diff = Date.now() - new Date(date).getTime();
   const m = Math.floor(diff / 60000);
   const h = Math.floor(m / 60);
   const d = Math.floor(h / 24);
-  if (d > 0) return `${d}d ago`;
-  if (h > 0) return `${h}h ago`;
-  if (m > 0) return `${m}m ago`;
-  return "Just now";
+  if (d > 0) return t("daysAgo", { d: String(d) });
+  if (h > 0) return t("hoursAgo", { h: String(h) });
+  if (m > 0) return t("minutesAgo", { m: String(m) });
+  return t("justNow");
 }
 
-function formatTimeRemaining(dueAt: string | null): { label: string; overdue: boolean } {
+function formatTimeRemaining(dueAt: string | null, t: TFn): { label: string; overdue: boolean } {
   if (!dueAt) return { label: "", overdue: false };
   const diff = new Date(dueAt).getTime() - Date.now();
-  if (diff < 0) return { label: "Overdue", overdue: true };
+  if (diff < 0) return { label: t("overdue"), overdue: true };
   const m = Math.floor(diff / 60000);
   const h = Math.floor(m / 60);
-  if (h > 0) return { label: `${h}h ${m % 60}m left`, overdue: false };
-  return { label: `${m}m left`, overdue: false };
+  if (h > 0) return { label: t("hoursMinutesLeft", { h: String(h), m: String(m % 60) }), overdue: false };
+  return { label: t("minutesLeft", { m: String(m) }), overdue: false };
 }
 
 function shortId(id: string): string {
@@ -244,12 +248,13 @@ function shortId(id: string): string {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function CopyButton({ text }: { text: string }) {
+  const t = useTranslations("agentOps");
   const [copied, setCopied] = useState(false);
   return (
     <button
       onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
       className="p-1 hover:bg-surface-hover rounded text-foreground-muted hover:text-foreground transition-colors"
-      title="Copy ID"
+      title={t("copyId")}
     >
       {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
     </button>
@@ -257,21 +262,29 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useTranslations("agentOps");
   const cfg = STATUS_CONFIG[status] || { label: status, color: "text-foreground-muted", bg: "bg-surface", border: "border-white/10", dot: "bg-gray-400", severity: "normal" };
+  const label = STATUS_CONFIG[status] ? t(`status.${status}`) : cfg.label;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-medium ${cfg.bg} ${cfg.color} border ${cfg.border}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-      {cfg.label}
+      {label}
     </span>
   );
 }
 
+function policyLabelKey(result: string): string {
+  const key = String(result || "").toUpperCase();
+  return `policy.${POLICY_CONFIG[key] ? key : "NOT_APPLICABLE"}`;
+}
+
 function PolicyBadge({ result }: { result: string }) {
+  const t = useTranslations("agentOps");
   const cfg = POLICY_CONFIG[String(result || "").toUpperCase()] || POLICY_CONFIG.NOT_APPLICABLE;
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium ${cfg.bg} ${cfg.color}`}>
       <Shield className="w-2.5 h-2.5" />
-      {cfg.label}
+      {t(policyLabelKey(result))}
     </span>
   );
 }
@@ -279,6 +292,7 @@ function PolicyBadge({ result }: { result: string }) {
 const TERMINAL_STATUSES = new Set(["COMPLETED", "FAILED", "QUARANTINED", "STOPPED", "CANCELLED"]);
 
 function EvidenceBadge({ status, runStatus }: { status: string; runStatus?: string }) {
+  const t = useTranslations("agentOps");
   const key = String(status || "").toUpperCase();
   const isTerminal = runStatus ? TERMINAL_STATUSES.has(runStatus.toUpperCase()) : false;
   // Show "No Evidence" when: status is empty, or run is done but evidence is still stuck at CAPTURING/PENDING
@@ -286,7 +300,7 @@ function EvidenceBadge({ status, runStatus }: { status: string; runStatus?: stri
     return (
       <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-foreground-muted">
         <span className="w-1.5 h-1.5 rounded-full bg-gray-500 shrink-0" />
-        No Evidence
+        {t("noEvidence")}
       </span>
     );
   }
@@ -296,7 +310,7 @@ function EvidenceBadge({ status, runStatus }: { status: string; runStatus?: stri
   return (
     <span className={`inline-flex items-center gap-1.5 text-[10px] font-medium ${cfg.color}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot} shrink-0`} />
-      {cfg.label}
+      {EVIDENCE_CONFIG[key] ? t(`evidence.${key}`) : cfg.label}
     </span>
   );
 }
@@ -321,6 +335,7 @@ interface ConfirmModalProps {
 }
 
 function ConfirmModal({ title, description, impactPreview, requireReason = true, confirmLabel, confirmClass = "bg-rose-500 hover:bg-rose-600", onConfirm, onCancel, loading }: ConfirmModalProps) {
+  const t = useTranslations("agentOps");
   const [reason, setReason] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -351,31 +366,31 @@ function ConfirmModal({ title, description, impactPreview, requireReason = true,
         <div className="p-5 space-y-4">
           {impactPreview && (
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-300">
-              <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> Impact Preview</p>
+              <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> {t("impactPreview")}</p>
               <p>{impactPreview}</p>
             </div>
           )}
           {requireReason && (
             <div>
-              <label className="block text-xs text-foreground-muted mb-1.5">Reason <span className="text-rose-400">*</span> <span className="text-foreground-muted">(minimum 8 characters)</span></label>
+              <label className="block text-xs text-foreground-muted mb-1.5">{t("reasonLabel")} <span className="text-rose-400">*</span> <span className="text-foreground-muted">{t("minimum8Chars")}</span></label>
               <textarea
                 ref={textareaRef}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 className={`w-full bg-background border rounded-xl px-3 py-2 text-sm text-foreground h-20 resize-none focus:outline-none placeholder-foreground-muted ${reason.trim().length > 0 && reason.trim().length < 8 ? "border-amber-500/60 focus:border-amber-500" : "border-border focus:border-border"}`}
-                placeholder="Describe reason for this action (at least 8 characters)..."
+                placeholder={t("reasonPlaceholder")}
               />
               <p className={`mt-1 text-xs ${reason.trim().length < 8 ? "text-amber-400" : "text-emerald-400"}`}>
                 {reason.trim().length < 8
-                  ? `At least 8 characters required — ${8 - reason.trim().length} more to go (${reason.trim().length}/8).`
-                  : `Reason looks good (${reason.trim().length} characters).`}
+                  ? t("reasonTooShort", { remaining: 8 - reason.trim().length, length: reason.trim().length })
+                  : t("reasonLooksGood", { length: String(reason.trim().length) })}
               </p>
             </div>
           )}
         </div>
         <div className="p-4 border-t border-border flex items-center justify-end gap-2">
           <button onClick={onCancel} className="px-4 py-1.5 bg-surface text-foreground-muted rounded-xl text-sm hover:bg-surface-hover hover:text-foreground transition-colors">
-            Cancel
+            {t("cancel")}
           </button>
           <button
             onClick={() => onConfirm(reason)}
@@ -394,6 +409,7 @@ function ConfirmModal({ title, description, impactPreview, requireReason = true,
 // ─── Evidence Export Modal ────────────────────────────────────────────────────
 
 function EvidenceExportModal({ bundleId, onConfirm, onCancel, loading }: { bundleId: string; onConfirm: (reason: string) => void; onCancel: () => void; loading?: boolean }) {
+  const t = useTranslations("agentOps");
   const [reason, setReason] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -409,43 +425,43 @@ function EvidenceExportModal({ bundleId, onConfirm, onCancel, loading }: { bundl
       className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[60] p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Export Evidence Bundle"
+      aria-label={t("exportEvidenceBundle")}
       onKeyDown={(e) => { if (e.key === "Escape" && !loading) onCancel(); }}
       onClick={(e) => { if (e.target === e.currentTarget && !loading) onCancel(); }}
     >
       <div ref={cardRef} tabIndex={-1} className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl focus:outline-none">
         <div className="p-5 border-b border-border">
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2"><Download className="w-4 h-4 text-indigo-400" /> Export Evidence Bundle</h3>
-          <p className="text-xs text-foreground-muted mt-1 font-mono">Bundle: {shortId(bundleId)}</p>
+          <h3 className="text-base font-bold text-foreground flex items-center gap-2"><Download className="w-4 h-4 text-indigo-400" /> {t("exportEvidenceBundle")}</h3>
+          <p className="text-xs text-foreground-muted mt-1 font-mono">{t("bundleLabel", { id: shortId(bundleId) })}</p>
         </div>
         <div className="p-5 space-y-4">
           <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-xs text-indigo-300">
-            This export will be recorded with your identity, timestamp, and stated reason per governance requirements.
+            {t("exportRecordedNotice")}
           </div>
           <div>
-            <label className="block text-xs text-foreground-muted mb-1.5">Export Reason <span className="text-rose-400">*</span> <span className="text-foreground-muted">(minimum 8 characters)</span></label>
+            <label className="block text-xs text-foreground-muted mb-1.5">{t("exportReasonLabel")} <span className="text-rose-400">*</span> <span className="text-foreground-muted">{t("minimum8Chars")}</span></label>
             <textarea
               ref={textareaRef}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className={`w-full bg-background border rounded-xl px-3 py-2 text-sm text-foreground h-20 resize-none focus:outline-none placeholder-foreground-muted ${reason.trim().length > 0 && reason.trim().length < 8 ? "border-amber-500/60 focus:border-amber-500" : "border-border focus:border-border"}`}
-              placeholder="Legal review, audit request, incident investigation..."
+              placeholder={t("exportReasonPlaceholder")}
             />
             <p className={`mt-1 text-xs ${reason.trim().length < 8 ? "text-amber-400" : "text-emerald-400"}`}>
               {reason.trim().length < 8
-                ? `At least 8 characters required — ${8 - reason.trim().length} more to go (${reason.trim().length}/8).`
-                : `Reason looks good (${reason.trim().length} characters).`}
+                ? t("reasonTooShort", { remaining: 8 - reason.trim().length, length: reason.trim().length })
+                : t("reasonLooksGood", { length: String(reason.trim().length) })}
             </p>
           </div>
           <div className="p-4 border-t border-border flex items-center justify-end gap-2">
-            <button onClick={onCancel} className="px-4 py-1.5 bg-surface text-foreground-muted rounded-xl text-sm hover:bg-surface-hover transition-colors">Cancel</button>
+            <button onClick={onCancel} className="px-4 py-1.5 bg-surface text-foreground-muted rounded-xl text-sm hover:bg-surface-hover transition-colors">{t("cancel")}</button>
             <button
               onClick={() => onConfirm(reason)}
               disabled={reason.trim().length < 8 || loading}
               className="px-4 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-foreground rounded-xl text-sm transition-colors disabled:opacity-40 flex items-center gap-2"
             >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            Export Bundle
+            {t("exportBundle")}
           </button>
         </div>
         </div>
@@ -493,6 +509,7 @@ function RunDetailDrawer({
   onRunPolicyCheck,
   policyCheckLoading,
 }: RunDetailDrawerProps) {
+  const t = useTranslations("agentOps");
   const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
   const [flagStaleLoading, setFlagStaleLoading] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -503,14 +520,14 @@ function RunDetailDrawer({
     return () => window.clearTimeout(id);
   }, []);
   const tabs: { id: DrawerTab; label: string; icon: React.ReactNode }[] = [
-    { id: "overview",  label: "Overview",  icon: <Info className="w-3.5 h-3.5" />       },
-    { id: "timeline",  label: "Timeline",  icon: <Clock className="w-3.5 h-3.5" />      },
-    { id: "inputs",    label: "Inputs",    icon: <ClipboardList className="w-3.5 h-3.5" /> },
-    { id: "prompt",    label: "Prompt",    icon: <Hash className="w-3.5 h-3.5" />        },
-    { id: "knowledge", label: "Knowledge", icon: <Database className="w-3.5 h-3.5" />   },
-    { id: "policy",    label: "Policy",    icon: <Shield className="w-3.5 h-3.5" />      },
-    { id: "output",    label: "Output",    icon: <FileText className="w-3.5 h-3.5" />    },
-    { id: "evidence",  label: "Evidence",  icon: <Lock className="w-3.5 h-3.5" />        },
+    { id: "overview",  label: t("tabOverview"),  icon: <Info className="w-3.5 h-3.5" />       },
+    { id: "timeline",  label: t("tabTimeline"),  icon: <Clock className="w-3.5 h-3.5" />      },
+    { id: "inputs",    label: t("tabInputs"),    icon: <ClipboardList className="w-3.5 h-3.5" /> },
+    { id: "prompt",    label: t("tabPrompt"),    icon: <Hash className="w-3.5 h-3.5" />        },
+    { id: "knowledge", label: t("tabKnowledge"), icon: <Database className="w-3.5 h-3.5" />   },
+    { id: "policy",    label: t("tabPolicy"),    icon: <Shield className="w-3.5 h-3.5" />      },
+    { id: "output",    label: t("tabOutput"),    icon: <FileText className="w-3.5 h-3.5" />    },
+    { id: "evidence",  label: t("tabEvidence"),  icon: <Lock className="w-3.5 h-3.5" />        },
   ];
 
   const statusCfg = STATUS_CONFIG[run.status] || { label: run.status, color: "text-foreground-muted", bg: "bg-surface", border: "border-white/10", dot: "bg-gray-400", severity: "normal" };
@@ -521,7 +538,7 @@ function RunDetailDrawer({
       style={{ padding: "var(--app-header-height, 64px) 1rem 1rem 1rem" }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Run detail: ${run.agent_name || run.id}`}
+      aria-label={t("runDetailAria", { name: run.agent_name || run.id })}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
@@ -551,16 +568,16 @@ function RunDetailDrawer({
 
         {/* Drawer tabs */}
         <div className="flex items-center gap-0 px-4 border-b border-border overflow-x-auto shrink-0">
-          {tabs.map((t) => (
+          {tabs.map((tab) => (
             <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors ${
-                activeTab === t.id ? "border-indigo-500 text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
+                activeTab === tab.id ? "border-indigo-500 text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
               }`}
             >
-              {t.icon}
-              {t.label}
+              {tab.icon}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -572,20 +589,20 @@ function RunDetailDrawer({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: "Agent Type",       value: run.agent_type, link: run.agent_id ? `/agents/studio?id=${run.agent_id}` : undefined },
-                  { label: "Agent Version",    value: run.agent_version || "—", link: run.agent_id ? `/agents/studio?id=${run.agent_id}` : undefined },
-                  { label: "Workflow",         value: run.workflow_name, link: `/agents/workflows` },
-                  { label: "Workflow Version", value: run.workflow_version || "—", link: `/agents/workflows` },
-                  { label: "Current Step",     value: run.current_step || "—" },
-                  { label: "Trigger Source",   value: run.trigger_source || "—" },
-                  { label: "Owner",            value: run.owner_name },
-                  { label: "Priority",         value: String(run.priority) },
-                  { label: "Brand",            value: run.brand_name || "—" },
-                  { label: "Channel",          value: run.channel || "—" },
-                  { label: "Campaign",         value: run.campaign_name || "—" },
-                  { label: "Environment",      value: run.environment || "—" },
-                  { label: "Started",          value: run.started_at ? new Date(run.started_at).toLocaleString() : "—" },
-                  { label: "Due",              value: run.due_at ? new Date(run.due_at).toLocaleString() : "—" },
+                  { label: t("fieldAgentType"),       value: run.agent_type, link: run.agent_id ? `/agents/studio?id=${run.agent_id}` : undefined },
+                  { label: t("fieldAgentVersion"),    value: run.agent_version || "—", link: run.agent_id ? `/agents/studio?id=${run.agent_id}` : undefined },
+                  { label: t("fieldWorkflow"),        value: run.workflow_name, link: `/agents/workflows` },
+                  { label: t("fieldWorkflowVersion"), value: run.workflow_version || "—", link: `/agents/workflows` },
+                  { label: t("fieldCurrentStep"),     value: run.current_step || "—" },
+                  { label: t("fieldTriggerSource"),   value: run.trigger_source || "—" },
+                  { label: t("fieldOwner"),           value: run.owner_name },
+                  { label: t("fieldPriority"),        value: String(run.priority) },
+                  { label: t("fieldBrand"),           value: run.brand_name || "—" },
+                  { label: t("fieldChannel"),         value: run.channel || "—" },
+                  { label: t("fieldCampaign"),        value: run.campaign_name || "—" },
+                  { label: t("fieldEnvironment"),     value: run.environment || "—" },
+                  { label: t("fieldStarted"),         value: run.started_at ? new Date(run.started_at).toLocaleString() : "—" },
+                  { label: t("fieldDue"),             value: run.due_at ? new Date(run.due_at).toLocaleString() : "—" },
                 ].map((row) => (
                   <div key={row.label} className="bg-card rounded-xl p-3 border border-border">
                     <p className="text-[10px] text-foreground-muted mb-0.5">{row.label}</p>
@@ -599,7 +616,7 @@ function RunDetailDrawer({
               </div>
               {run.next_action && (
                 <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
-                  <p className="text-[10px] text-indigo-400 mb-0.5 font-semibold uppercase tracking-wide">Next Action</p>
+                  <p className="text-[10px] text-indigo-400 mb-0.5 font-semibold uppercase tracking-wide">{t("nextAction")}</p>
                   <p className="text-sm text-foreground">{run.next_action}</p>
                 </div>
               )}
@@ -612,10 +629,10 @@ function RunDetailDrawer({
               {loadingTimeline ? (
                 <div className="flex items-center justify-center py-12 gap-3 text-foreground-muted">
                   <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
-                  <span className="text-sm">Loading timeline…</span>
+                  <span className="text-sm">{t("loadingTimeline")}</span>
                 </div>
               ) : timeline.length === 0 ? (
-                <p className="text-center text-foreground-muted text-sm py-12">No events recorded for this run.</p>
+                <p className="text-center text-foreground-muted text-sm py-12">{t("noEvents")}</p>
               ) : (
                 <div className="relative space-y-0">
                   {timeline.map((event, i) => (
@@ -652,7 +669,7 @@ function RunDetailDrawer({
               {loadingDetail ? (
                 <div className="flex items-center justify-center py-12 gap-2 text-foreground-muted">
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-                  <span className="text-sm">Loading inputs…</span>
+                  <span className="text-sm">{t("loadingInputs")}</span>
                 </div>
               ) : detail?.inputs ? (
                 Object.entries(detail.inputs).map(([key, val]) => (
@@ -662,7 +679,7 @@ function RunDetailDrawer({
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-foreground-muted text-center py-12">No input data available.</p>
+                <p className="text-sm text-foreground-muted text-center py-12">{t("noInputData")}</p>
               )}
             </div>
           )}
@@ -679,7 +696,7 @@ function RunDetailDrawer({
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Hash className="w-4 h-4 text-indigo-400" />
-                      <span className="text-sm font-semibold text-foreground">Prompt Template</span>
+                      <span className="text-sm font-semibold text-foreground">{t("promptTemplate")}</span>
                     </div>
                   </div>
                   <div className="bg-background border border-border rounded-xl p-4 font-mono text-xs text-foreground-muted whitespace-pre-wrap max-h-64 overflow-y-auto">
@@ -689,11 +706,11 @@ function RunDetailDrawer({
                     href="/agents/prompts"
                     className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
                   >
-                    <ArrowRight className="w-3.5 h-3.5" /> Open Prompt Governance record
+                    <ArrowRight className="w-3.5 h-3.5" /> {t("openPromptGovernance")}
                   </a>
                 </>
               ) : (
-                <p className="text-sm text-foreground-muted text-center py-12">No prompt data available.</p>
+                <p className="text-sm text-foreground-muted text-center py-12">{t("noPromptData")}</p>
               )}
             </div>
           )}
@@ -711,16 +728,16 @@ function RunDetailDrawer({
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-sm font-semibold text-foreground">{ks.name}</p>
                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${ks.confidence >= 80 ? "bg-emerald-500/10 text-emerald-400" : ks.confidence >= 60 ? "bg-amber-500/10 text-amber-400" : "bg-rose-500/10 text-rose-400"}`}>
-                        {ks.confidence}% confidence
+                        {t("confidence", { confidence: String(ks.confidence) })}
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-[10px] text-foreground-muted">
                       <span>v{ks.version}</span>
-                      <span>Freshness: {ks.freshness}</span>
+                      <span>{t("freshness", { freshness: ks.freshness })}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
                       <a href="/agents/knowledge" className="text-[10px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                        <ArrowRight className="w-3 h-3" />Open source
+                        <ArrowRight className="w-3 h-3" />{t("openSource")}
                       </a>
                       <button
                         disabled={flagStaleLoading === ks.name}
@@ -734,13 +751,13 @@ function RunDetailDrawer({
                         {flagStaleLoading === ks.name
                           ? <Loader2 className="w-3 h-3 animate-spin" />
                           : <AlertTriangle className="w-3 h-3" />}
-                        Flag stale
+                        {t("flagStale")}
                       </button>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-foreground-muted text-center py-12">No knowledge sources accessed.</p>
+                <p className="text-sm text-foreground-muted text-center py-12">{t("noKnowledgeSources")}</p>
               )}
             </div>
           )}
@@ -749,14 +766,14 @@ function RunDetailDrawer({
           {activeTab === "policy" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-foreground-muted">Policy & platform-safety checks</p>
+                <p className="text-xs text-foreground-muted">{t("policyChecksHeading")}</p>
                 <button
                   onClick={() => onRunPolicyCheck(run.id)}
                   disabled={policyCheckLoading}
                   className="px-2.5 py-1 text-[11px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 rounded-lg hover:bg-indigo-500/20 transition-colors disabled:opacity-40 flex items-center gap-1.5"
                 >
                   {policyCheckLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldCheck className="w-3 h-3" />}
-                  Run Policy Check
+                  {t("runPolicyCheck")}
                 </button>
               </div>
               {loadingDetail ? (
@@ -770,23 +787,23 @@ function RunDetailDrawer({
                   return (
                     <div key={pr.id} className={`bg-card border rounded-xl p-4 ${outcomeKey === "BLOCKED" ? "border-rose-500/30" : outcomeKey === "WARNING" ? "border-amber-500/30" : "border-border"}`}>
                       <div className="flex items-center justify-between mb-2">
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded ${polCfg.bg} ${polCfg.color}`}>{polCfg.label}</span>
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded ${polCfg.bg} ${polCfg.color}`}>{t(policyLabelKey(pr.outcome))}</span>
                         <span className="text-[10px] text-foreground-muted">{new Date(pr.created_at).toLocaleString()}</span>
                       </div>
                       {pr.failed_rule && (
-                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">Failed rule:</span> {pr.failed_rule}</p>
+                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">{t("failedRuleLabel")}</span> {pr.failed_rule}</p>
                       )}
                       {pr.check_category && (
-                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">Category:</span> {pr.check_category}</p>
+                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">{t("categoryLabel")}</span> {pr.check_category}</p>
                       )}
                       {pr.platform && (
-                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">Platform:</span> {pr.platform}</p>
+                        <p className="text-xs text-foreground mb-1"><span className="text-foreground-muted">{t("platformLabel")}</span> {pr.platform}</p>
                       )}
                       {pr.remediation_path && (
-                        <p className="text-xs text-amber-300 mb-1"><span className="text-foreground-muted">Remediation:</span> {pr.remediation_path}</p>
+                        <p className="text-xs text-amber-300 mb-1"><span className="text-foreground-muted">{t("remediationLabel")}</span> {pr.remediation_path}</p>
                       )}
                       {(pr.notes || pr.policy_version) && (
-                        <p className="text-[10px] text-foreground-muted">Source policy: {pr.notes || "policy"} {pr.policy_version && `v${pr.policy_version}`}</p>
+                        <p className="text-[10px] text-foreground-muted">{t("sourcePolicyLabel")} {pr.notes || t("policyFallback")} {pr.policy_version && `v${pr.policy_version}`}</p>
                       )}
                       {pr.remediation_required && (
                         <div className="mt-2 flex items-center gap-2">
@@ -794,7 +811,7 @@ function RunDetailDrawer({
                             onClick={() => onEscalateForReview(run.id, `Policy violation sent to reviewer: ${pr.check_category || pr.failed_rule || 'policy check'}`)}
                             className="text-[10px] text-rose-400 hover:text-rose-300 flex items-center gap-1"
                           >
-                            <ArrowRight className="w-3 h-3" />Send to reviewer
+                            <ArrowRight className="w-3 h-3" />{t("sendToReviewer")}
                           </button>
                         </div>
                       )}
@@ -804,7 +821,7 @@ function RunDetailDrawer({
               ) : (
                 <div className="text-center py-12">
                   <ShieldCheck className="w-10 h-10 text-emerald-400/20 mx-auto mb-2" />
-                  <p className="text-sm text-foreground-muted">No policy results available.</p>
+                  <p className="text-sm text-foreground-muted">{t("noPolicyResults")}</p>
                 </div>
               )}
             </div>
@@ -820,7 +837,7 @@ function RunDetailDrawer({
               ) : detail?.output_snapshot ? (
                 <>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-semibold text-foreground">Generated Output</span>
+                    <span className="text-sm font-semibold text-foreground">{t("generatedOutput")}</span>
                     {detail.output_status && (
                       <span className="text-[10px] px-2 py-0.5 rounded bg-surface text-foreground-muted border border-border">{detail.output_status}</span>
                     )}
@@ -834,33 +851,33 @@ function RunDetailDrawer({
                       className="px-3 py-1.5 text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg hover:bg-emerald-500/20 transition-colors flex items-center gap-1.5"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      Approve
+                      {t("approve")}
                     </button>
                     <button
                       onClick={() => onRejectOutput(run)}
                       className="px-3 py-1.5 text-xs bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg hover:bg-rose-500/20 transition-colors flex items-center gap-1.5"
                     >
                       <XCircle className="w-3.5 h-3.5" />
-                      Reject
+                      {t("reject")}
                     </button>
                     <button
                       onClick={() => onRequestOutputChanges(run)}
                       className="px-3 py-1.5 text-xs bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-lg hover:bg-amber-500/20 transition-colors flex items-center gap-1.5"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" />
-                      Request Changes
+                      {t("requestChanges")}
                     </button>
                     <button
                       onClick={() => onExportSnapshot(run, detail)}
                       className="px-3 py-1.5 text-xs bg-surface border border-border text-foreground-muted rounded-lg hover:text-foreground transition-colors flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Export Snapshot
+                      {t("exportSnapshot")}
                     </button>
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-foreground-muted text-center py-12">No output available yet.</p>
+                <p className="text-sm text-foreground-muted text-center py-12">{t("noOutput")}</p>
               )}
             </div>
           )}
@@ -879,27 +896,27 @@ function RunDetailDrawer({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Lock className="w-4 h-4 text-indigo-400" />
-                          <span className="text-sm font-semibold text-foreground">Evidence Bundle</span>
+                          <span className="text-sm font-semibold text-foreground">{t("evidenceBundle")}</span>
                         </div>
                         <EvidenceBadge status={detail.evidence_bundle.status} />
                       </div>
                       {detail.evidence_bundle.hash && (
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-foreground-muted">Hash:</span>
+                          <span className="text-[10px] text-foreground-muted">{t("hashLabel")}</span>
                           <span className="font-mono text-[10px] text-foreground-muted">{detail.evidence_bundle.hash}</span>
                           <CopyButton text={detail.evidence_bundle.hash} />
                         </div>
                       )}
                       {detail.evidence_bundle.id && (
                         <a href={`/evidence/evidence-vault/items/${detail.evidence_bundle.id}`} className="text-[10px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1 underline underline-offset-2 decoration-[#333] hover:decoration-indigo-500/40">
-                          <ArrowRight className="w-3 h-3" /> Open in Evidence Vault
+                          <ArrowRight className="w-3 h-3" /> {t("openInEvidenceVault")}
                         </a>
                       )}
                       {detail.evidence_bundle.locked_at && (
-                        <p className="text-[10px] text-foreground-muted">Locked: {new Date(detail.evidence_bundle.locked_at).toLocaleString()}</p>
+                        <p className="text-[10px] text-foreground-muted">{t("lockedAt", { date: new Date(detail.evidence_bundle.locked_at).toLocaleString() })}</p>
                       )}
                       {detail.evidence_bundle.exported_by && (
-                        <p className="text-[10px] text-amber-400">Last exported by {detail.evidence_bundle.exported_by} · {detail.evidence_bundle.exported_at ? new Date(detail.evidence_bundle.exported_at).toLocaleString() : ""}</p>
+                        <p className="text-[10px] text-amber-400">{t("lastExportedBy", { name: detail.evidence_bundle.exported_by, date: detail.evidence_bundle.exported_at ? new Date(detail.evidence_bundle.exported_at).toLocaleString() : "" })}</p>
                       )}
                       <button
                         onClick={() => detail.evidence_bundle?.id && onExportEvidence(detail.evidence_bundle.id)}
@@ -907,19 +924,19 @@ function RunDetailDrawer({
                         className="flex items-center gap-2 px-3 py-1.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-lg text-xs hover:bg-indigo-500/20 transition-colors disabled:opacity-50"
                       >
                         {exportEvidenceLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-                        Export Bundle
+                        {t("exportBundle")}
                       </button>
                     </div>
                   ) : (
                     <div className="bg-card border border-amber-500/20 rounded-xl p-4 text-center">
                       <AlertTriangle className="w-8 h-8 text-amber-400/30 mx-auto mb-2" />
-                      <p className="text-sm text-amber-400">Evidence capture incomplete</p>
-                      <p className="text-xs text-foreground-muted mt-1">Missing artifacts detected. A remediation task may be required.</p>
+                      <p className="text-sm text-amber-400">{t("evidenceIncomplete")}</p>
+                      <p className="text-xs text-foreground-muted mt-1">{t("evidenceIncompleteDetail")}</p>
                     </div>
                   )}
                   {detail?.approval_chain?.length ? (
                     <div>
-                      <p className="text-xs font-semibold text-foreground-muted mb-2 uppercase tracking-wide">Approval Chain</p>
+                      <p className="text-xs font-semibold text-foreground-muted mb-2 uppercase tracking-wide">{t("approvalChain")}</p>
                       <div className="space-y-2">
                         {detail.approval_chain.map((a, i) => (
                           <div key={i} className="flex items-start gap-3 bg-card border border-border rounded-xl p-3">
@@ -943,7 +960,7 @@ function RunDetailDrawer({
         {/* Drawer footer */}
         <div className="p-4 border-t border-border flex items-center justify-end shrink-0">
           <button onClick={onClose} className="px-4 py-1.5 bg-surface text-foreground-muted rounded-xl text-xs hover:bg-surface-hover transition-colors">
-            Close
+            {t("close")}
           </button>
         </div>
       </div>
@@ -954,6 +971,7 @@ function RunDetailDrawer({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function AgentOperationsPage() {
+  const t = useTranslations("agentOps");
   // ── Data state ──
   const [stats, setStats] = useState<OperationsStats | null>(null);
   const [runs, setRuns] = useState<AgentRun[]>([]);
@@ -1038,7 +1056,7 @@ export default function AgentOperationsPage() {
       search: searchQuery, sortBy, sortDir, dateFrom, dateTo,
     };
     persistViews([...savedViews.filter((x) => x.name !== name), view]);
-    flashNotice(`Saved view "${name}".`);
+    flashNotice(t("savedView", { name }));
   };
 
   // ── Run detail state ──
@@ -1122,7 +1140,7 @@ export default function AgentOperationsPage() {
 
       setLastRefreshed(new Date());
     } catch {
-      setError("Failed to load operations data.");
+      setError(t("errorLoadOperations"));
       setRealtimeDegraded(true);
     } finally {
       // The fetch effect raises `loading` on every filter/search change, so the
@@ -1258,7 +1276,7 @@ export default function AgentOperationsPage() {
       if (detailRes.status === "fulfilled" && detailRes.value) setRunDetail(detailRes.value);
       if (timelineRes.status === "fulfilled" && timelineRes.value?.events) setRunTimeline(timelineRes.value.events);
     } catch {
-      setError("Failed to load run details.");
+      setError(t("errorLoadRunDetails"));
     } finally {
       setLoadingDetail(false);
       setLoadingTimeline(false);
@@ -1272,14 +1290,14 @@ export default function AgentOperationsPage() {
       const res = await api.runPolicyCheck(runId);
       const summary = (res as any)?.summary
         ? String((res as any).summary).replace(/_/g, " ")
-        : "completed";
+        : t("policyCheckSummaryCompleted");
       // Refresh the drawer (policy results + run state may have changed).
       const fresh = await api.getRunDetail(runId).catch(() => null);
       if (fresh) setRunDetail(fresh);
       await fetchData();
-      flashNotice(`Policy check ${summary}.`);
+      flashNotice(t("policyCheckNotice", { summary }));
     } catch (err: any) {
-      setError(err?.message || "Policy check failed.");
+      setError(err?.message || t("errorPolicyCheck"));
     } finally {
       setPolicyCheckLoading(false);
     }
@@ -1290,7 +1308,7 @@ export default function AgentOperationsPage() {
     try {
       const fresh = await api.getRunDetail(runId).catch(() => null);
       if (fresh?.run?.status && staleCheckRef.current[runId] && fresh.run.status !== staleCheckRef.current[runId]) {
-        setError(`Run state changed to "${fresh.run.status}" before action was applied. Please review the current state.`);
+        setError(t("errorRunStateChanged", { status: fresh.run.status }));
         await fetchData();
         return;
       }
@@ -1324,9 +1342,9 @@ export default function AgentOperationsPage() {
       setConfirmAction(null);
       if (wasRemoved) setRunDetail(null);
       await fetchData();
-      flashNotice(wasRemoved ? "Run archived; history and evidence preserved." : `Action "${actionLabel}" applied successfully.`);
+      flashNotice(wasRemoved ? t("runArchived") : t("actionApplied", { action: actionLabel }));
     } catch {
-      setError(`Failed to ${confirmAction.type} run. Please try again.`);
+      setError(t("errorActionFailed", { action: confirmAction.type }));
     } finally {
       setActionLoading(null);
     }
@@ -1340,9 +1358,9 @@ export default function AgentOperationsPage() {
       await api.exportEvidence(evidenceExportBundleId, reason);
       setEvidenceExportBundleId(null);
       setError(null);
-      flashNotice("Evidence bundle export recorded.");
+      flashNotice(t("evidenceExportRecorded"));
     } catch {
-      setError("Evidence export failed. Check your permissions.");
+      setError(t("errorEvidenceExport"));
     } finally {
       setEvidenceExportLoading(false);
     }
@@ -1362,39 +1380,39 @@ export default function AgentOperationsPage() {
   const handleQueueAssign = async (item: QueueItem) => {
     try {
       const res = await api.assignQueueItem(item.id);
-      if (!res?.success) throw new Error(res?.error || "Assign failed");
+      if (!res?.success) throw new Error(res?.error || t("errorAssignFailed"));
       await fetchData();
-      flashNotice("Queue item assigned.");
+      flashNotice(t("queueItemAssigned"));
     } catch (err: any) {
-      setError(err?.message || "Failed to assign queue item.");
+      setError(err?.message || t("errorAssignQueueItem"));
     }
   };
 
   const handleQueueHold = async (item: QueueItem) => {
     if (!item.run_id) {
-      setError("This queue item is not linked to a runnable task.");
+      setError(t("errorQueueItemNotLinked"));
       return;
     }
     try {
       const res = await api.holdRun(item.run_id, "Held from task queue");
-      if (!res?.success) throw new Error(res?.error || "Hold failed");
+      if (!res?.success) throw new Error(res?.error || t("errorHoldFailed"));
       await fetchData();
     } catch (err: any) {
-      setError(err?.message || "Failed to hold queue item.");
+      setError(err?.message || t("errorHoldQueueItem"));
     }
   };
 
   const handleQueueCancel = async (item: QueueItem) => {
     if (!item.run_id) {
-      setError("This queue item is not linked to a runnable task.");
+      setError(t("errorQueueItemNotLinked"));
       return;
     }
     try {
       const res = await api.stopRun(item.run_id, "Cancelled from task queue");
-      if (!res?.success) throw new Error(res?.error || "Cancel failed");
+      if (!res?.success) throw new Error(res?.error || t("errorCancelFailed"));
       await fetchData();
     } catch (err: any) {
-      setError(err?.message || "Failed to cancel queue item.");
+      setError(err?.message || t("errorCancelQueueItem"));
     }
   };
 
@@ -1404,9 +1422,9 @@ export default function AgentOperationsPage() {
     try {
       await api.deleteRun(runId);
       await fetchData();
-      flashNotice("Operation removed.");
+      flashNotice(t("operationRemoved"));
     } catch {
-      setError("Failed to remove operation. Please try again.");
+      setError(t("errorRemoveOperation"));
     } finally {
       setActionLoading(null);
     }
@@ -1414,15 +1432,15 @@ export default function AgentOperationsPage() {
 
   // Doc 6 §2/§10: resolve a queue item with a recorded resolution note.
   const handleQueueResolve = async (item: QueueItem) => {
-    const notes = window.prompt("Resolution note (recorded on the queue item):", "");
+    const notes = window.prompt(t("promptResolutionNote"), "");
     if (notes === null) return; // cancelled
     try {
       const res = await api.resolveQueueItem(item.id, notes.trim() || undefined);
-      if (!res?.success) throw new Error(res?.error || "Resolve failed");
+      if (!res?.success) throw new Error(res?.error || t("errorResolveFailed"));
       await fetchData();
-      flashNotice("Queue item resolved.");
+      flashNotice(t("queueItemResolved"));
     } catch (err: any) {
-      setError(err?.message || "Failed to resolve queue item.");
+      setError(err?.message || t("errorResolveQueueItem"));
     }
   };
 
@@ -1430,32 +1448,32 @@ export default function AgentOperationsPage() {
   // (duplicate-publication guard + retry-limit are enforced server-side).
   const handleQueueRetry = async (item: QueueItem) => {
     if (!item.run_id) {
-      setError("This queue item is not linked to a runnable task.");
+      setError(t("errorQueueItemNotLinked"));
       return;
     }
-    const reason = window.prompt("Reason for retry (required, min 8 chars):", "");
+    const reason = window.prompt(t("promptRetryReason"), "");
     if (reason === null) return;
     if (reason.trim().length < 8) {
-      setError("A reason of at least 8 characters is required to retry.");
+      setError(t("errorRetryReasonTooShort"));
       return;
     }
     try {
       const res = await api.retryRun(item.run_id, reason.trim());
-      if (!res?.success) throw new Error(res?.error || "Retry failed");
+      if (!res?.success) throw new Error(res?.error || t("errorRetryFailed"));
       await fetchData();
-      flashNotice("Retry attempt created.");
+      flashNotice(t("retryCreated"));
     } catch (err: any) {
-      setError(err?.message || "Failed to retry queue item.");
+      setError(err?.message || t("errorRetryQueueItem"));
     }
   };
 
   const handleEscalateForReview = async (runId: string, reason: string): Promise<void> => {
     try {
       const res = await api.escalateRun(runId, reason);
-      if (!res?.success) throw new Error(res?.error || "Escalation failed");
+      if (!res?.success) throw new Error(res?.error || t("errorEscalationFailed"));
       await fetchData();
     } catch (err: any) {
-      setError(err?.message || "Failed to escalate for review.");
+      setError(err?.message || t("errorEscalate"));
     }
   };
 
@@ -1464,34 +1482,34 @@ export default function AgentOperationsPage() {
       const queueItem = queues.find((item) => item.run_id === run.id && item.status !== "RESOLVED");
       if (queueItem) {
         const res = await api.resolveQueueItem(queueItem.id);
-        if (!res?.success) throw new Error(res?.error || "Approval failed");
+        if (!res?.success) throw new Error(res?.error || t("errorApprovalFailed"));
       }
       await fetchData();
       await handleViewRun(run);
     } catch (err: any) {
-      setError(err?.message || "Failed to approve output.");
+      setError(err?.message || t("errorApproveOutput"));
     }
   };
 
   const handleRejectOutput = async (run: AgentRun) => {
     try {
       const res = await api.quarantineRun(run.id, "Rejected from output review");
-      if (!res?.success) throw new Error(res?.error || "Reject failed");
+      if (!res?.success) throw new Error(res?.error || t("errorRejectFailed"));
       await fetchData();
       await handleViewRun(run);
     } catch (err: any) {
-      setError(err?.message || "Failed to reject output.");
+      setError(err?.message || t("errorRejectOutput"));
     }
   };
 
   const handleRequestOutputChanges = async (run: AgentRun) => {
     try {
       const res = await api.escalateRun(run.id, "Output review requested changes");
-      if (!res?.success) throw new Error(res?.error || "Request changes failed");
+      if (!res?.success) throw new Error(res?.error || t("errorRequestChangesFailed"));
       await fetchData();
       await handleViewRun(run);
     } catch (err: any) {
-      setError(err?.message || "Failed to request changes.");
+      setError(err?.message || t("errorRequestChanges"));
     }
   };
 
@@ -1500,11 +1518,11 @@ export default function AgentOperationsPage() {
       checkStaleAndAct(run.id, {
         type: "export_output_snapshot",
         runId: run.id,
-        label: "Export Output Snapshot",
-        description: "Export the output snapshot to the evidence vault? This will be recorded in the audit trail.",
-        impactPreview: "Creates an immutable evidence record linked to this run.",
+        label: t("exportOutputSnapshotTitle"),
+        description: t("exportOutputSnapshotDescription"),
+        impactPreview: t("exportOutputSnapshotImpact"),
         requireReason: true,
-        confirmLabel: "Export Snapshot",
+        confirmLabel: t("exportSnapshot"),
       } as typeof confirmAction);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1514,7 +1532,7 @@ export default function AgentOperationsPage() {
   // Doc 6 §2 — export the currently filtered operational run log to CSV.
   const handleExportFilteredRuns = () => {
     if (!filteredRuns.length) {
-      setError("No runs to export with the current filters.");
+      setError(t("errorNoRunsToExport"));
       return;
     }
     const cols: { key: keyof AgentRun; label: string }[] = [
@@ -1534,10 +1552,12 @@ export default function AgentOperationsPage() {
       { key: "due_at", label: "Due" },
       { key: "last_event_at", label: "Last Event" },
     ];
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const header = cols.map((c) => esc(c.label)).join(",");
-    const rows = filteredRuns.map((r) => cols.map((c) => esc(r[c.key])).join(","));
-    const csv = [header, ...rows].join("\r\n");
+    // Only the header row is localized; data cells stay raw (ISO timestamps, enum ids).
+    const headers = cols.map((c) =>
+      t.has(`runsCsvHeaders.${c.key}`) ? t(`runsCsvHeaders.${c.key}`) : c.label,
+    );
+    const rows = filteredRuns.map((r) => cols.map((c) => r[c.key]));
+    const csv = toCsv(rows, headers, { quoting: "all" });
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -1547,7 +1567,7 @@ export default function AgentOperationsPage() {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
-    flashNotice(`Exported ${filteredRuns.length} filtered run(s) to CSV.`);
+    flashNotice(t("exportedRunsCsv", { count: String(filteredRuns.length) }));
   };
 
   // ── Filtered runs ──
@@ -1573,10 +1593,10 @@ export default function AgentOperationsPage() {
         <div className="mb-4 p-3 rounded-xl flex items-center justify-between text-sm bg-amber-500/10 border border-amber-500/20 text-amber-400">
           <div className="flex items-center gap-2.5">
             <WifiOff className="w-4 h-4 shrink-0" />
-            <span>Degraded mode — realtime updates unavailable. Last synced: {lastRefreshed.toLocaleTimeString()}</span>
+            <span>{t("degradedMode", { time: lastRefreshed.toLocaleTimeString() })}</span>
           </div>
           <button onClick={fetchData} className="text-xs px-2.5 py-1 border border-amber-500/30 rounded-lg hover:bg-amber-500/20 transition-colors flex items-center gap-1">
-            <RefreshCcw className="w-3 h-3" /> Retry
+            <RefreshCcw className="w-3 h-3" /> {t("retry")}
           </button>
         </div>
       )}
@@ -1584,14 +1604,14 @@ export default function AgentOperationsPage() {
       {/* ── Top Command Bar ── */}
       <div className="mb-5 flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground mb-0.5">Agent Operations</h1>
-          <p className="text-foreground-muted text-sm">Live supervision · Runtime intervention · Evidence capture</p>
+          <h1 className="text-2xl font-bold text-foreground mb-0.5">{t("pageTitle")}</h1>
+          <p className="text-foreground-muted text-sm">{t("pageSubtitle")}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
 
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-[10px] text-emerald-400">
             <Radio className="w-3 h-3" />
-            <span className="hidden sm:inline">Auto-refresh 30s</span>
+            <span className="hidden sm:inline">{t("autoRefresh")}</span>
           </div>
           <button
             onClick={fetchData}
@@ -1611,7 +1631,7 @@ export default function AgentOperationsPage() {
         <input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search runs by agent name, objective, or Run ID…"
+          placeholder={t("searchPlaceholder")}
           className="w-full bg-card border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder-foreground-muted focus:outline-none focus:border-border transition-colors"
         />
       </div>
@@ -1634,7 +1654,7 @@ export default function AgentOperationsPage() {
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             {notice}
           </div>
-          <button onClick={() => setNotice(null)} className="text-emerald-400/60 hover:text-emerald-400" aria-label="Dismiss"><XCircle className="w-4 h-4" /></button>
+          <button onClick={() => setNotice(null)} className="text-emerald-400/60 hover:text-emerald-400" aria-label={t("dismiss")}><XCircle className="w-4 h-4" /></button>
         </div>
       )}
 
@@ -1642,12 +1662,12 @@ export default function AgentOperationsPage() {
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-6">
           {[
-            { label: "Successful Runs", val: stats.successful_runs ?? 0, icon: <CheckCircle2 className="w-3.5 h-3.5" />, color: "text-emerald-400", bg: "bg-emerald-500/10" },
-            { label: "Queued",         val: stats.queued_tasks,   icon: <Clock className="w-3.5 h-3.5" />,    color: "text-amber-400",   bg: "bg-amber-500/10"  },
-            { label: "Failed",         val: stats.failed_runs,    icon: <XCircle className="w-3.5 h-3.5" />, color: "text-red-400",      bg: "bg-red-500/10"    },
-            { label: "Policy Blocks",  val: stats.policy_blocks,  icon: <Ban className="w-3.5 h-3.5" />,     color: "text-rose-400",     bg: "bg-rose-500/10"   },
+            { label: t("statSuccessfulRuns"), val: stats.successful_runs ?? 0, icon: <CheckCircle2 className="w-3.5 h-3.5" />, color: "text-emerald-400", bg: "bg-emerald-500/10" },
+            { label: t("statQueued"),         val: stats.queued_tasks,   icon: <Clock className="w-3.5 h-3.5" />,    color: "text-amber-400",   bg: "bg-amber-500/10"  },
+            { label: t("statFailed"),         val: stats.failed_runs,    icon: <XCircle className="w-3.5 h-3.5" />, color: "text-red-400",      bg: "bg-red-500/10"    },
+            { label: t("statPolicyBlocks"),   val: stats.policy_blocks,  icon: <Ban className="w-3.5 h-3.5" />,     color: "text-rose-400",     bg: "bg-rose-500/10"   },
 
-            { label: "Ops Health",     val: `${stats.operations_health_score ?? stats.avg_trust_score ?? 0}%`, icon: <ShieldCheck className="w-3.5 h-3.5" />, color: (stats.operations_health_score ?? stats.avg_trust_score ?? 0) >= 80 ? "text-emerald-400" : "text-amber-400", bg: (stats.operations_health_score ?? stats.avg_trust_score ?? 0) >= 80 ? "bg-emerald-500/10" : "bg-amber-500/10" },
+            { label: t("statOpsHealth"),     val: `${stats.operations_health_score ?? stats.avg_trust_score ?? 0}%`, icon: <ShieldCheck className="w-3.5 h-3.5" />, color: (stats.operations_health_score ?? stats.avg_trust_score ?? 0) >= 80 ? "text-emerald-400" : "text-amber-400", bg: (stats.operations_health_score ?? stats.avg_trust_score ?? 0) >= 80 ? "bg-emerald-500/10" : "bg-amber-500/10" },
           ].map((card) => (
             <div key={card.label} className="bg-card border border-border rounded-xl p-3 flex items-center gap-2.5">
               <div className={`w-7 h-7 ${card.bg} rounded-lg flex items-center justify-center shrink-0 ${card.color}`}>
@@ -1665,8 +1685,8 @@ export default function AgentOperationsPage() {
       {/* ── Tab Bar ── */}
       <div className="flex items-center gap-0 mb-5 border-b border-border">
         {[
-          { id: "runs",      label: "Agent Runs",  icon: <Bot className="w-3.5 h-3.5" />,           count: runs.length         },
-          { id: "queues",    label: "Task Queue",  icon: <Clock className="w-3.5 h-3.5" />,          count: queues.length       },
+          { id: "runs",      label: t("tabAgentRuns"), icon: <Bot className="w-3.5 h-3.5" />,           count: runs.length         },
+          { id: "queues",    label: t("tabTaskQueue"), icon: <Clock className="w-3.5 h-3.5" />,          count: queues.length       },
 
         ].map((tab) => (
           <button
@@ -1696,18 +1716,18 @@ export default function AgentOperationsPage() {
           <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 text-[10px] text-foreground-muted">
-                <SeverityDot severity="critical" /><span>Critical</span>
+                <SeverityDot severity="critical" /><span>{t("severityCritical")}</span>
                 <span className="mx-1.5" />
-                <SeverityDot severity="warning" /><span>Warning</span>
+                <SeverityDot severity="warning" /><span>{t("severityWarning")}</span>
                 <span className="mx-1.5" />
-                <SeverityDot severity="normal" /><span>Normal</span>
+                <SeverityDot severity="normal" /><span>{t("severityNormal")}</span>
               </div>
               <button
                 onClick={handleExportFilteredRuns}
-                title="Export the currently filtered runs to CSV"
+                title={t("exportCsvTitle")}
                 className="flex items-center gap-1.5 bg-card border border-border rounded-xl px-2.5 py-1.5 text-xs text-foreground-muted hover:text-foreground hover:border-border transition-colors"
               >
-                <Download className="w-3.5 h-3.5" /> Export
+                <Download className="w-3.5 h-3.5" /> {t("export")}
               </button>
               <div className="flex items-center border border-border rounded-xl overflow-hidden">
                 <button onClick={() => setViewMode("list")} className={`p-1.5 ${viewMode === "list" ? "bg-surface text-foreground" : "text-foreground-muted hover:text-foreground-muted"} transition-colors`}><List className="w-3.5 h-3.5" /></button>
@@ -1719,15 +1739,15 @@ export default function AgentOperationsPage() {
           {loading ? (
             <div className="flex items-center justify-center py-16 text-foreground-muted gap-3">
               <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
-              <span className="text-sm">Loading agent runs…</span>
+              <span className="text-sm">{t("loadingRuns")}</span>
             </div>
           ) : filteredRuns.length === 0 ? (
             <div className="bg-card border border-border rounded-2xl p-10 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-400/20 mx-auto mb-3" />
-              <p className="text-emerald-400 font-semibold mb-1">No Active Runs</p>
-              <p className="text-foreground-muted text-sm mb-4">Agent operations are clear. No runs match the current filter.</p>
+              <p className="text-emerald-400 font-semibold mb-1">{t("noActiveRuns")}</p>
+              <p className="text-foreground-muted text-sm mb-4">{t("noActiveRunsDetail")}</p>
               <div className="flex items-center justify-center gap-3 flex-wrap">
-                <a href="/agents/studio" className="text-xs px-3 py-1.5 border border-border rounded-xl text-foreground-muted hover:text-foreground hover:border-border transition-colors flex items-center gap-1.5"><Bot className="w-3.5 h-3.5" />Agent Catalog</a>
+                <a href="/agents/studio" className="text-xs px-3 py-1.5 border border-border rounded-xl text-foreground-muted hover:text-foreground hover:border-border transition-colors flex items-center gap-1.5"><Bot className="w-3.5 h-3.5" />{t("agentCatalog")}</a>
               </div>
             </div>
           ) : viewMode === "list" ? (
@@ -1735,12 +1755,12 @@ export default function AgentOperationsPage() {
             <div className="bg-card border border-border rounded-2xl overflow-hidden">
               {/* Table header */}
               <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-3 px-4 py-2.5 items-center border-b border-border text-[10px] font-semibold text-foreground-muted uppercase tracking-wider">
-                <span>Run</span>
-                <span>Status</span>
-                <span>Policy</span>
-                <span>Evidence</span>
-                <span>Posted By</span>
-                <span>Actions</span>
+                <span>{t("colRun")}</span>
+                <span>{t("colStatus")}</span>
+                <span>{t("colPolicy")}</span>
+                <span>{t("colEvidence")}</span>
+                <span>{t("colPostedBy")}</span>
+                <span>{t("colActions")}</span>
               </div>
               <div className="divide-y divide-border">
                 {filteredRuns.map((run) => {
@@ -1759,7 +1779,7 @@ export default function AgentOperationsPage() {
                           {run.brand_name && <span className="text-[9px] px-1.5 py-0.5 rounded bg-surface text-foreground-muted border border-border">{run.brand_name}</span>}
                           {run.channel && <span className="text-[9px] px-1.5 py-0.5 rounded bg-surface text-foreground-muted border border-border">{run.channel}</span>}
                           {run.owner_name && <span className="text-[9px] text-foreground-muted">@{run.owner_name}</span>}
-                          <span className="text-[9px] text-foreground-muted">{timeAgo(run.last_event_at)}</span>
+                          <span className="text-[9px] text-foreground-muted">{timeAgo(run.last_event_at, t)}</span>
                         </div>
                       </div>
                       {/* Status */}
@@ -1795,7 +1815,7 @@ export default function AgentOperationsPage() {
 
                           // Scenario 1: agent auto-posted
                           if (type === "agent") {
-                            const label = publisher ? `${publisher} | Agent` : "Agent";
+                            const label = publisher ? t("postedByPublisherAgent", { publisher }) : t("postedByAgent");
                             return (
                               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
                                 <Bot className="w-3 h-3 shrink-0" />
@@ -1829,7 +1849,7 @@ export default function AgentOperationsPage() {
                       <div className="flex items-center">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDeleteRun(run.id); }}
-                          title="Remove operation"
+                          title={t("removeOperation")}
                           className="p-1.5 rounded-lg text-foreground-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                           disabled={actionLoading === run.id}
                         >
@@ -1845,7 +1865,7 @@ export default function AgentOperationsPage() {
             /* ── Card View ── */
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredRuns.map((run) => {
-                const sla = formatTimeRemaining(run.due_at);
+                const sla = formatTimeRemaining(run.due_at, t);
                 return (
                   <div key={run.id} className="bg-card border border-border rounded-2xl p-4 hover:border-border transition-colors">
                     <div className="flex items-start justify-between mb-3">
@@ -1867,11 +1887,11 @@ export default function AgentOperationsPage() {
                       <div className="flex items-center gap-1.5 text-[10px] text-foreground-muted">
                         {run.brand_name && <span>{run.brand_name}</span>}
                         {run.channel && <><span>·</span><span>{run.channel}</span></>}
-                        <span>·</span><span>{timeAgo(run.last_event_at)}</span>
+                        <span>·</span><span>{timeAgo(run.last_event_at, t)}</span>
                       </div>
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDeleteRun(run.id); }}
-                        title="Remove operation"
+                        title={t("removeOperation")}
                         className="p-1.5 rounded-lg text-foreground-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                         disabled={actionLoading === run.id}
                       >
@@ -1888,7 +1908,7 @@ export default function AgentOperationsPage() {
           {!loading && totalRuns > 0 && (
             <div className="flex items-center justify-between mt-4 text-xs text-foreground-muted">
               <span>
-                {totalRuns === 0 ? "No runs" : `Showing ${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, totalRuns)} of ${totalRuns}`}
+                {totalRuns === 0 ? t("noRuns") : t("showingRange", { from: String(page * PAGE_SIZE + 1), to: String(Math.min((page + 1) * PAGE_SIZE, totalRuns)), total: String(totalRuns) })}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -1896,15 +1916,15 @@ export default function AgentOperationsPage() {
                   disabled={page === 0}
                   className="px-3 py-1.5 bg-card border border-border rounded-xl text-xs text-foreground-muted hover:text-foreground hover:border-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Previous
+                  {t("previous")}
                 </button>
-                <span className="text-foreground-muted">Page {page + 1} of {totalPages}</span>
+                <span className="text-foreground-muted">{t("pageOf", { page: String(page + 1), total: String(totalPages) })}</span>
                 <button
                   onClick={() => setPage((p) => (p + 1 < totalPages ? p + 1 : p))}
                   disabled={page + 1 >= totalPages}
                   className="px-3 py-1.5 bg-card border border-border rounded-xl text-xs text-foreground-muted hover:text-foreground hover:border-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Next
+                  {t("next")}
                 </button>
               </div>
             </div>
@@ -1921,7 +1941,7 @@ export default function AgentOperationsPage() {
       {activeTab === "queues" && (
         <div>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-foreground-muted">{visibleQueues.length} item{visibleQueues.length !== 1 ? "s" : ""}{queueTypeFilter !== "ALL" ? ` · ${queueTypeFilter.replace(/_/g, " ")}` : " in queue"}</p>
+            <p className="text-sm text-foreground-muted">{queueTypeFilter !== "ALL" ? t("queueCountFiltered", { count: visibleQueues.length, type: queueTypeFilter.replace(/_/g, " ") }) : t("queueCountInQueue", { count: visibleQueues.length })}</p>
           </div>
           {/* Queue type tabs */}
           <div className="flex items-center gap-1.5 mb-4 overflow-x-auto">
@@ -1929,7 +1949,7 @@ export default function AgentOperationsPage() {
               onClick={() => setQueueTypeFilter("ALL")}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors border ${queueTypeFilter === "ALL" ? "bg-indigo-500/15 text-indigo-400 border-indigo-500/25" : "bg-card text-foreground-muted border-border hover:text-foreground"}`}
             >
-              All <span className="ml-1 text-[10px] opacity-70">{queues.length}</span>
+              {t("all")} <span className="ml-1 text-[10px] opacity-70">{queues.length}</span>
             </button>
             {queueTypes.map((qt) => {
               const count = queues.filter((q) => q.queue_type === qt).length;
@@ -1947,21 +1967,21 @@ export default function AgentOperationsPage() {
           {visibleQueues.length === 0 ? (
             <div className="bg-card border border-border rounded-2xl p-10 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-400/20 mx-auto mb-3" />
-              <p className="text-emerald-400 font-semibold mb-1">Queue Empty</p>
-              <p className="text-foreground-muted text-sm">No pending tasks in this queue.</p>
+              <p className="text-emerald-400 font-semibold mb-1">{t("queueEmpty")}</p>
+              <p className="text-foreground-muted text-sm">{t("queueEmptyDetail")}</p>
             </div>
           ) : (
             <div className="bg-card border border-border rounded-2xl overflow-hidden">
               <div className="grid grid-cols-[1fr_90px_150px_110px_150px] gap-4 px-4 py-2.5 border-b border-border text-[10px] font-semibold text-foreground-muted uppercase tracking-wider">
-                <span>Task</span>
-                <span>Priority</span>
-                <span>Assignee</span>
-                <span>SLA</span>
-                <span>Actions</span>
+                <span>{t("colTask")}</span>
+                <span>{t("colPriority")}</span>
+                <span>{t("colAssignee")}</span>
+                <span>{t("colSla")}</span>
+                <span>{t("colActions")}</span>
               </div>
               <div className="divide-y divide-border">
                 {visibleQueues.map((item) => {
-                  const sla = formatTimeRemaining(item.due_at);
+                  const sla = formatTimeRemaining(item.due_at, t);
                   const resolved = ["resolved", "cancelled"].includes(String(item.status).toLowerCase());
                   return (
                     <div key={item.id} className={`grid grid-cols-[1fr_90px_150px_110px_150px] gap-4 px-4 py-3.5 items-center hover:bg-surface-hover transition-colors ${item.sla_breached ? "border-l-2 border-l-rose-500/50" : ""}`}>
@@ -1976,9 +1996,9 @@ export default function AgentOperationsPage() {
                         {item.assignee_name ? (
                           <span className="text-xs text-foreground-muted">{item.assignee_name}</span>
                         ) : (
-                          <span className="text-xs text-amber-400">Unassigned</span>
+                          <span className="text-xs text-amber-400">{t("unassigned")}</span>
                         )}
-                        {item.claimed_by && <p className="text-[9px] text-foreground-muted">Claimed: {item.claimed_by}</p>}
+                        {item.claimed_by && <p className="text-[9px] text-foreground-muted">{t("claimedBy", { name: item.claimed_by })}</p>}
                       </div>
                       <div>
                         {sla.label ? (
@@ -1986,13 +2006,13 @@ export default function AgentOperationsPage() {
                         ) : <span className="text-foreground-muted">—</span>}
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => handleQueueAssign(item)} disabled={resolved} className="p-1.5 hover:bg-surface-hover rounded-lg text-foreground-muted hover:text-foreground transition-colors disabled:opacity-30" title={item.assignee_name ? "Reassign / claim" : "Assign"}><UserCheck className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleQueueAssign(item)} disabled={resolved} className="p-1.5 hover:bg-surface-hover rounded-lg text-foreground-muted hover:text-foreground transition-colors disabled:opacity-30" title={item.assignee_name ? t("reassignClaim") : t("assign")}><UserCheck className="w-3.5 h-3.5" /></button>
                         {isRetryableQueueItem(item) && (
-                          <button onClick={() => handleQueueRetry(item)} disabled={resolved} className="p-1.5 hover:bg-blue-500/10 rounded-lg text-blue-400/70 hover:text-blue-400 transition-colors disabled:opacity-30" title="Retry"><RotateCcw className="w-3.5 h-3.5" /></button>
+                          <button onClick={() => handleQueueRetry(item)} disabled={resolved} className="p-1.5 hover:bg-blue-500/10 rounded-lg text-blue-400/70 hover:text-blue-400 transition-colors disabled:opacity-30" title={t("retry")}><RotateCcw className="w-3.5 h-3.5" /></button>
                         )}
-                        <button onClick={() => handleQueueHold(item)} disabled={resolved} className="p-1.5 hover:bg-amber-500/10 rounded-lg text-amber-400/70 hover:text-amber-400 transition-colors disabled:opacity-30" title="Hold"><Pause className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => handleQueueResolve(item)} disabled={resolved} className="p-1.5 hover:bg-emerald-500/10 rounded-lg text-emerald-400/70 hover:text-emerald-400 transition-colors disabled:opacity-30" title="Resolve with note"><CheckSquare className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => handleQueueCancel(item)} disabled={resolved} className="p-1.5 hover:bg-rose-500/10 rounded-lg text-rose-400/70 hover:text-rose-400 transition-colors disabled:opacity-30" title="Cancel"><XCircle className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleQueueHold(item)} disabled={resolved} className="p-1.5 hover:bg-amber-500/10 rounded-lg text-amber-400/70 hover:text-amber-400 transition-colors disabled:opacity-30" title={t("hold")}><Pause className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleQueueResolve(item)} disabled={resolved} className="p-1.5 hover:bg-emerald-500/10 rounded-lg text-emerald-400/70 hover:text-emerald-400 transition-colors disabled:opacity-30" title={t("resolveWithNote")}><CheckSquare className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleQueueCancel(item)} disabled={resolved} className="p-1.5 hover:bg-rose-500/10 rounded-lg text-rose-400/70 hover:text-rose-400 transition-colors disabled:opacity-30" title={t("cancel")}><XCircle className="w-3.5 h-3.5" /></button>
                       </div>
                     </div>
                   );
@@ -2039,10 +2059,10 @@ export default function AgentOperationsPage() {
         open={showSaveViewModal}
         mode="prompt"
         variant="default"
-        title="Save Current Filter View"
-        message="Enter a name for the current filter set to reuse later."
-        confirmLabel="Save"
-        promptPlaceholder="View name..."
+        title={t("saveViewTitle")}
+        message={t("saveViewMessage")}
+        confirmLabel={t("save")}
+        promptPlaceholder={t("viewNamePlaceholder")}
         onConfirm={handleSaveViewConfirm}
         onCancel={() => setShowSaveViewModal(false)}
       />

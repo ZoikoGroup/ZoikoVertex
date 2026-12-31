@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import {
   Search, ChevronRight, BookOpen, Megaphone,
@@ -137,6 +138,7 @@ type Cat = (typeof CATS)[number];
 type Section = Cat["sections"][number];
 
 export default function DocsClient({ serializedSources }: { serializedSources: Record<string, MDXRemoteSerializeResult> }) {
+  const t = useTranslations("docsChrome");
   const [activeCatId, setActiveCatId]       = useState("getting-started");
   const [activeSectionId, setActiveSectionId] = useState("what-is");
   const [search, setSearch]                 = useState("");
@@ -206,7 +208,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
         <header style={{ height: 58, flexShrink: 0, borderBottom: `1px solid ${C.border}`, background: C.bgDeep, display: "flex", alignItems: "center", zIndex: 50 }}>
           <div style={{ width: 232, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: "0 20px", borderRight: `1px solid ${C.border}`, height: "100%" }}>
             <Image src="/images/logos/zoikovertex-logo.svg" alt="ZoikoVertex" width={130} height={28} style={{ objectFit: "contain" }} />
-            <span style={{ fontSize: 11, color: C.muted2, fontWeight: 600, background: C.accentDim, border: `1px solid ${C.border}`, padding: "2px 7px", borderRadius: 20, letterSpacing: "0.04em" }}>DOCS</span>
+            <span style={{ fontSize: 11, color: C.muted2, fontWeight: 600, background: C.accentDim, border: `1px solid ${C.border}`, padding: "2px 7px", borderRadius: 20, letterSpacing: "0.04em" }}>{t("badge")}</span>
           </div>
           <nav style={{ flex: 1, display: "flex", alignItems: "stretch", height: "100%", overflowX: "auto", padding: "0 8px", gap: 0 }}>
             {CATS.map(cat => {
@@ -224,13 +226,13 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", flexShrink: 0 }}>
             <div style={{ position: "relative" }}>
               <Search style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", width: 13, height: 13, color: C.muted2, pointerEvents: "none" }} />
-              <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search docs..."
+              <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder={t("searchPlaceholder")}
                 style={{ width: 190, paddingLeft: 30, paddingRight: 44, paddingTop: 7, paddingBottom: 7, background: "rgba(255,255,255,0.04)", border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, fontSize: 13, outline: "none" }} />
               <kbd style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", fontSize: 10, color: C.muted2, background: "rgba(255,255,255,0.05)", padding: "2px 5px", borderRadius: 4, border: `1px solid ${C.border}`, pointerEvents: "none" }}>⌘K</kbd>
               {searchResults && (
                 <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, width: 320, background: C.bgPanel, border: `1px solid ${C.borderHi}`, borderRadius: 12, boxShadow: "0 24px 48px rgba(0,0,0,0.6)", overflow: "hidden", zIndex: 200 }}>
                   {searchResults.length === 0
-                    ? <p style={{ padding: 16, color: C.muted, fontSize: 13, textAlign: "center" }}>No results found</p>
+                    ? <p style={{ padding: 16, color: C.muted, fontSize: 13, textAlign: "center" }}>{t("noResults")}</p>
                     : searchResults.map(s => (
                       <button key={s.id} onClick={() => navigate(s.catId, s.id)} className="search-result" style={{ width: "100%", textAlign: "left", padding: "10px 16px", background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, cursor: "pointer" }}>
                         <p style={{ color: C.text, fontSize: 13, fontWeight: 500, marginBottom: 2 }}>{s.title}</p>
@@ -242,7 +244,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
               )}
             </div>
             <Link href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", background: C.accent, borderRadius: 8, color: C.bgDeep, fontSize: 13, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}>
-              Open App <ExternalLink style={{ width: 11, height: 11 }} />
+              {t("openApp")} <ExternalLink style={{ width: 11, height: 11 }} />
             </Link>
           </div>
         </header>
@@ -260,7 +262,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
               </button>
             ))}
             <div style={{ marginTop: 28, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
-              <p style={{ padding: "0 16px 8px", fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em" }}>Other Sections</p>
+              <p style={{ padding: "0 16px 8px", fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em" }}>{t("otherSections")}</p>
               {CATS.filter(c => c.id !== activeCatId).map(cat => {
                 const Icon = cat.icon;
                 return (
@@ -291,7 +293,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
                         <p style={{ color: C.text, fontSize: 13.5, fontWeight: 600, marginBottom: 6 }}>{ql.title}</p>
                         <p style={{ color: C.muted, fontSize: 12, lineHeight: 1.65 }}>{ql.desc}</p>
                         <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 10, color: activeCat.color, fontSize: 12, fontWeight: 600 }}>
-                          Read <ChevronRight style={{ width: 12, height: 12 }} />
+                          {t("read")} <ChevronRight style={{ width: 12, height: 12 }} />
                         </div>
                       </button>
                     ))}
@@ -320,7 +322,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
                 return next ? (
                   <div style={{ marginTop: 56, paddingTop: 24, borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div>
-                      <p style={{ fontSize: 11, color: C.muted2, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 6 }}>Next</p>
+                      <p style={{ fontSize: 11, color: C.muted2, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 6 }}>{t("next")}</p>
                       <button onClick={() => navigate(activeCatId, next.id)} style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: activeCat.color, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
                         {next.title} <ChevronRight style={{ width: 15, height: 15 }} />
                       </button>
@@ -334,19 +336,19 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
           {/* RIGHT PANEL */}
           <aside style={{ width: 204, flexShrink: 0, borderLeft: `1px solid ${C.border}`, background: C.bgPanel, overflowY: "auto", padding: "28px 18px 32px", display: "flex", flexDirection: "column", gap: 28 }}>
             <div>
-              <p style={{ fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 10 }}>Is this helpful?</p>
+              <p style={{ fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 10 }}>{t("helpfulQuestion")}</p>
               <div style={{ display: "flex", gap: 8 }}>
                 {(["yes", "no"] as const).map(v => (
                   <button key={v} onClick={() => setHelpful(v)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8, border: `1px solid ${helpful === v ? activeCat.color : C.border}`, background: helpful === v ? C.accentDim : "transparent", color: helpful === v ? activeCat.color : C.muted, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>
                     {v === "yes" ? <ThumbsUp style={{ width: 13, height: 13 }} /> : <ThumbsDown style={{ width: 13, height: 13 }} />}
-                    {v === "yes" ? "Yes" : "No"}
+                    {v === "yes" ? t("yes") : t("no")}
                   </button>
                 ))}
               </div>
-              {helpful && <p style={{ marginTop: 8, fontSize: 11, color: C.muted2 }}>{helpful === "yes" ? "Thanks for the feedback!" : "We will work on improving this."}</p>}
+              {helpful && <p style={{ marginTop: 8, fontSize: 11, color: C.muted2 }}>{helpful === "yes" ? t("thanksFeedback") : t("willImprove")}</p>}
             </div>
             <div>
-              <p style={{ fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 10 }}>On this page</p>
+              <p style={{ fontSize: 10, color: C.muted2, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 10 }}>{t("onThisPage")}</p>
               {activeCat.sections.map(s => (
                 <button key={s.id} onClick={() => navigate(activeCatId, s.id)} style={{ display: "block", width: "100%", textAlign: "left", padding: "5px 0", background: "transparent", border: "none", borderLeft: `2px solid ${activeSectionId === s.id ? activeCat.color : "transparent"}`, paddingLeft: 8, color: activeSectionId === s.id ? C.text : C.muted, fontSize: 12, fontWeight: activeSectionId === s.id ? 600 : 400, cursor: "pointer", marginBottom: 2 }}>
                   {s.title}
@@ -355,7 +357,7 @@ export default function DocsClient({ serializedSources }: { serializedSources: R
             </div>
             <div style={{ marginTop: "auto" }}>
               <Link href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 6, color: C.muted2, fontSize: 12, textDecoration: "none" }}>
-                <ExternalLink style={{ width: 12, height: 12 }} /> Open ZoikoVertex
+                <ExternalLink style={{ width: 12, height: 12 }} /> {t("openZoikoVertex")}
               </Link>
             </div>
           </aside>

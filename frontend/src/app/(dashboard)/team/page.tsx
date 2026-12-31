@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
 import {
   Users, UserPlus, ShieldAlert, Check, X, Shield,
   RefreshCw, Trash2, AlertTriangle, Lock, ChevronDown,
 } from "lucide-react";
 import { ROLE_ARCHITECTURE } from "@/lib/roles";
+import { useRoleLabel } from "@/lib/i18nfx/labels";
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
@@ -44,15 +46,21 @@ const PLAN_LABELS: Record<string, string> = {
   FREE: "Starter", GROWTH: "Growth", SCALE: "Scale", ENTERPRISE: "Enterprise",
 };
 
+const PLAN_LABEL_KEYS: Record<string, string> = {
+  FREE: "planStarter", GROWTH: "planGrowth", SCALE: "planScale", ENTERPRISE: "planEnterprise",
+};
+
 const ROLE_GROUPS = [
-  { group: "Build Control",      roles: ["WORKSPACE_OWNER","ADMIN","AGENT_ARCHITECT","AGENT_OPERATOR","KNOWLEDGE_MANAGER","CAMPAIGN_MANAGER","CREATOR","DEVELOPER"] },
-  { group: "Commercial Control", roles: ["BILLING_ADMIN"] },
-  { group: "Governance Control", roles: ["GOVERNANCE_ADMIN","SECURITY_ADMIN","PRIVACY_ADMIN","COMPLIANCE_REVIEWER","AUDITOR"] },
-  { group: "Output Control",     roles: ["BRAND_REVIEWER","REVIEWER","VALIDATOR","APPROVER","PUBLISHER","ANALYST"] },
-  { group: "External",           roles: ["VIEWER"] },
+  { group: "Build Control",      groupKey: "groupBuild",      roles: ["WORKSPACE_OWNER","ADMIN","AGENT_ARCHITECT","AGENT_OPERATOR","KNOWLEDGE_MANAGER","CAMPAIGN_MANAGER","CREATOR","DEVELOPER"] },
+  { group: "Commercial Control", groupKey: "groupCommercial", roles: ["BILLING_ADMIN"] },
+  { group: "Governance Control", groupKey: "groupGovernance", roles: ["GOVERNANCE_ADMIN","SECURITY_ADMIN","PRIVACY_ADMIN","COMPLIANCE_REVIEWER","AUDITOR"] },
+  { group: "Output Control",     groupKey: "groupOutput",     roles: ["BRAND_REVIEWER","REVIEWER","VALIDATOR","APPROVER","PUBLISHER","ANALYST"] },
+  { group: "External",           groupKey: "groupExternal",   roles: ["VIEWER"] },
 ];
 
 export default function TeamPage() {
+  const t = useTranslations("teamPage");
+  const roleLabel = useRoleLabel();
   const { role: currentUserRole, isSuperAdmin, isLoading } = useRoles();
   const { planType } = useRoleContext();
   const [workspaceId, setWorkspaceId]     = useState<string | null>(null);
@@ -89,11 +97,12 @@ export default function TeamPage() {
   const isRoleLocked = (roleId: string) => !availableRoles.has(roleId);
   const getRequiredPlan = (roleId: string) => {
     for (const p of PLAN_ORDER) {
-      if (PLAN_ROLES[p].includes(roleId)) return PLAN_LABELS[p];
+      if (PLAN_ROLES[p].includes(roleId)) return PLAN_LABEL_KEYS[p] ? t(PLAN_LABEL_KEYS[p]) : PLAN_LABELS[p];
     }
-    return "Enterprise";
+    return t("planEnterprise");
   };
-  const selectedRoleName = ROLE_ARCHITECTURE.find(r => r.id === role)?.name ?? role;
+  const selectedRoleDef = ROLE_ARCHITECTURE.find(r => r.id === role);
+  const selectedRoleName = selectedRoleDef ? roleLabel(selectedRoleDef) : role;
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -149,7 +158,7 @@ export default function TeamPage() {
     setEditingRoleFor(null);
     // Pre-flight: block if trying to add a second Admin
     if (newRole === "ADMIN" && members.filter(m => m.id !== userId && m.role === "ADMIN").length >= 1) {
-      setMessage({ type: "error", text: "Only one Admin is allowed per workspace. Remove the existing Admin first." });
+      setMessage({ type: "error", text: t("onlyOneAdmin") });
       return;
     }
     setRoleChangeLoading(userId);
@@ -157,12 +166,12 @@ export default function TeamPage() {
       const res = await api.patch(`/api/v1/team/members/${userId}/role`, { role: newRole });
       if (res.success) {
         setMembers(prev => prev.map(m => m.id === userId ? { ...m, role: newRole } : m));
-        setMessage({ type: "success", text: `Role updated to ${newRole.replace(/_/g, " ")}.` });
+        setMessage({ type: "success", text: t("roleUpdated", { role: newRole.replace(/_/g, " ") }) });
       } else {
-        setMessage({ type: "error", text: res.error?.message || "Failed to update role." });
+        setMessage({ type: "error", text: res.error?.message || t("updateRoleFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to update role. Please try again." });
+      setMessage({ type: "error", text: t("updateRoleFailedRetry") });
     } finally {
       setRoleChangeLoading(null);
     }
@@ -171,9 +180,9 @@ export default function TeamPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canManageMembers) return;
-    if (password.length < 8) { setMessage({ type: "error", text: "Password must be at least 8 characters" }); return; }
+    if (password.length < 8) { setMessage({ type: "error", text: t("passwordMin") }); return; }
     if (role === "ADMIN" && adminCount >= 1) {
-      setMessage({ type: "error", text: "Only one Admin is allowed per workspace. Remove the existing Admin first." });
+      setMessage({ type: "error", text: t("onlyOneAdmin") });
       return;
     }
     setFormLoading(true);
@@ -182,12 +191,12 @@ export default function TeamPage() {
       const r = await api.post("/api/v1/users/provision", {
         full_name: fullName, email, role, password,
       });
-      if (r.success === false) { setMessage({ type: "error", text: r.error || "Failed" }); setFormLoading(false); return; }
-      setMessage({ type: "success", text: "User provisioned successfully!" });
+      if (r.success === false) { setMessage({ type: "error", text: r.error || t("failed") }); setFormLoading(false); return; }
+      setMessage({ type: "success", text: t("provisionSuccess") });
       setFullName(""); setEmail(""); setPassword("");
       fetchData();
     } catch {
-      setMessage({ type: "error", text: "Failed to provision user. Ensure server is running." });
+      setMessage({ type: "error", text: t("provisionFailed") });
     }
     setFormLoading(false);
   };
@@ -206,9 +215,9 @@ export default function TeamPage() {
             // Invited collaborators stay non-billable (ZV-COM-BILL-001 §20)
             identity_class: req.identity_class || "EXTERNAL_COLLABORATOR",
           });
-          if (r.success === false) { setMessage({ type: "error", text: r.error || "Failed" }); setFormLoading(false); return; }
+          if (r.success === false) { setMessage({ type: "error", text: r.error || t("failed") }); setFormLoading(false); return; }
         } catch {
-          setMessage({ type: "error", text: "Backend connection failed." });
+          setMessage({ type: "error", text: t("backendFailed") });
           setFormLoading(false);
           return;
         }
@@ -228,12 +237,12 @@ export default function TeamPage() {
       const res = await api.delete(`/api/v1/team/members/${userId}`);
       if (res.success) {
         setMembers(prev => prev.filter(m => m.id !== userId));
-        setMessage({ type: "success", text: "Member account permanently deleted." });
+        setMessage({ type: "success", text: t("memberDeleted") });
       } else {
-        setMessage({ type: "error", text: res.error?.message || "Failed to delete member." });
+        setMessage({ type: "error", text: res.error?.message || t("deleteFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to delete member. Please try again." });
+      setMessage({ type: "error", text: t("deleteFailedRetry") });
     } finally {
       setDeleting(null);
     }
@@ -244,14 +253,14 @@ export default function TeamPage() {
   // Max-1 ADMIN rule: drive locks and pre-flight checks from the live member list
   const adminCount = members.filter(m => m.role === "ADMIN").length;
 
-  if (loading) return <div className="text-[var(--foreground)] p-8">Loading...</div>;
+  if (loading) return <div className="text-[var(--foreground)] p-8">{t("loading")}</div>;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)] mb-2">Access & Organization</h1>
-          <p className="text-[var(--foreground-muted)] text-sm">Provision and manage RBAC roles for your workspace.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)] mb-2">{t("title")}</h1>
+          <p className="text-[var(--foreground-muted)] text-sm">{t("subtitle")}</p>
         </div>
       </div>
 
@@ -264,14 +273,14 @@ export default function TeamPage() {
               <div className="w-8 h-8 rounded-lg bg-info-text/10 flex items-center justify-center mr-3">
                 <UserPlus className="w-4 h-4 text-info-text" />
               </div>
-              <h2 className="text-lg font-bold text-[var(--foreground)]">Provision User</h2>
+              <h2 className="text-lg font-bold text-[var(--foreground)]">{t("provisionUser")}</h2>
             </div>
 
             {!canManageMembers && (
               <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
                 <Lock className="w-8 h-8 text-[var(--foreground-muted)]" />
-                <p className="text-sm font-medium text-[var(--foreground)]">Admin access required</p>
-                <p className="text-xs text-[var(--foreground-muted)]">Only Administrators and Workspace Owners can provision users. Contact your admin.</p>
+                <p className="text-sm font-medium text-[var(--foreground)]">{t("adminRequired")}</p>
+                <p className="text-xs text-[var(--foreground-muted)]">{t("adminRequiredDesc")}</p>
               </div>
             )}
 
@@ -289,14 +298,14 @@ export default function TeamPage() {
 
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">Full Name</label>
+                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">{t("fullName")}</label>
                 <input
                   type="text" required value={fullName} onChange={e => setFullName(e.target.value)}
                   className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] focus:outline-none focus:border-info-border text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">Corporate Email</label>
+                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">{t("corporateEmail")}</label>
                 <input
                   type="email" required value={email} onChange={e => setEmail(e.target.value)}
                   className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] focus:outline-none focus:border-info-border text-sm"
@@ -304,7 +313,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">Assign Role</label>
+                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">{t("assignRole")}</label>
                 <div ref={dropdownRef} className="relative">
                   {/* Trigger */}
                   <button
@@ -320,11 +329,11 @@ export default function TeamPage() {
                   {dropdownOpen && (
                     <div className="absolute z-50 mt-1 w-full bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden">
                       <div className="max-h-64 overflow-y-auto py-1">
-                        {ROLE_GROUPS.map(({ group, roles: groupRoles }) => (
+                        {ROLE_GROUPS.map(({ group, groupKey, roles: groupRoles }) => (
                           <div key={group}>
                             {/* Group header */}
                             <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)] bg-[var(--surface)]/60 border-b border-[var(--border)]/50">
-                              {group}
+                              {t(groupKey)}
                             </div>
                             {ROLE_ARCHITECTURE.filter(r => groupRoles.includes(r.id) && r.id !== "WORKSPACE_OWNER").map(r => {
                               const planLocked = isRoleLocked(r.id);
@@ -345,11 +354,11 @@ export default function TeamPage() {
                                         : "hover:bg-[var(--surface-hover)] text-[var(--foreground)]"
                                     }`}
                                 >
-                                  <span className="font-medium">{r.name}</span>
+                                  <span className="font-medium">{roleLabel(r)}</span>
                                   {adminFull ? (
                                     <span className="flex items-center gap-1 text-[10px] font-bold text-error-text/80 bg-error-text/10 border border-error-border/20 rounded px-1.5 py-0.5 shrink-0">
                                       <Lock className="w-2.5 h-2.5" />
-                                      Taken
+                                      {t("taken")}
                                     </span>
                                   ) : planLocked ? (
                                     <span className="flex items-center gap-1 text-[10px] font-bold text-warning-text/80 bg-warning-text/10 border border-warning-border/20 rounded px-1.5 py-0.5 shrink-0">
@@ -370,8 +379,9 @@ export default function TeamPage() {
                         <div className="px-3 py-2 border-t border-[var(--border)]/50 bg-[var(--surface)]/40 flex items-center gap-1.5">
                           <Lock className="w-3 h-3 text-warning-text/70 shrink-0" />
                           <span className="text-[10px] text-[var(--foreground-muted)]">
-                            Locked roles require a higher plan. Upgrade in{" "}
-                            <span className="text-warning-text/90 font-semibold">Settings → Billing</span>.
+                            {t.rich("lockedRolesNudge", {
+                              hl: (chunks) => <span className="text-warning-text/90 font-semibold">{chunks}</span>,
+                            })}
                           </span>
                         </div>
                       )}
@@ -381,7 +391,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">Temporary Password</label>
+                <label className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">{t("tempPassword")}</label>
                 <input
                   type="text" required value={password} onChange={e => setPassword(e.target.value)}
                   className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] focus:outline-none focus:border-info-border text-sm"
@@ -393,15 +403,16 @@ export default function TeamPage() {
                   type="submit" disabled={formLoading}
                   className="w-full flex items-center justify-center py-2.5 bg-white text-black hover:bg-zinc-200 font-medium rounded-lg transition-colors text-sm disabled:opacity-50"
                 >
-                  {formLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : "Provision Account Immediately"}
+                  {formLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : t("provisionSubmit")}
                 </button>
               </div>
             </form>
 
             <div className="mt-4 p-3 bg-[var(--surface)]/60 border border-[var(--border)]/50 rounded-lg">
               <p className="text-[10px] text-[var(--foreground-muted)] leading-relaxed">
-                <span className="font-semibold text-[var(--foreground)]">Workspace Owner</span> grants full workspace-level authority.{" "}
-                <span className="font-semibold text-[var(--foreground)]">Platform Owner</span> is a separate platform-level role managed outside this form.
+                {t.rich("ownerNote", {
+                  b: (chunks) => <span className="font-semibold text-[var(--foreground)]">{chunks}</span>,
+                })}
               </p>
             </div>
             </>)}
@@ -419,22 +430,22 @@ export default function TeamPage() {
               </div>
               <h2 className="text-lg font-bold text-[var(--foreground)] mb-1 flex items-center gap-2">
                 <Shield className="w-5 h-5 text-warning-text" />
-                Pending Account Approvals
+                {t("pendingApprovals")}
               </h2>
-              <p className="text-sm text-[var(--foreground-muted)] mb-6">Users provisioned by Managers requiring your authorization.</p>
+              <p className="text-sm text-[var(--foreground-muted)] mb-6">{t("pendingApprovalsDesc")}</p>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-sm text-[var(--foreground-muted)]">
                   <thead className="text-xs text-[var(--foreground-muted)] uppercase bg-[var(--surface)]/50">
                     <tr>
-                      <th className="px-4 py-3 font-medium rounded-tl-lg">User</th>
-                      <th className="px-4 py-3 font-medium">Requested Role</th>
-                      <th className="px-4 py-3 font-medium">Requested By</th>
-                      <th className="px-4 py-3 font-medium text-right rounded-tr-lg">Action</th>
+                      <th className="px-4 py-3 font-medium rounded-tl-lg">{t("colUser")}</th>
+                      <th className="px-4 py-3 font-medium">{t("colRequestedRole")}</th>
+                      <th className="px-4 py-3 font-medium">{t("colRequestedBy")}</th>
+                      <th className="px-4 py-3 font-medium text-right rounded-tr-lg">{t("colAction")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {requests.length === 0 ? (
-                      <tr><td colSpan={4} className="px-4 py-4 text-center">No pending requests.</td></tr>
+                      <tr><td colSpan={4} className="px-4 py-4 text-center">{t("noPendingRequests")}</td></tr>
                     ) : requests.map(req => (
                       <tr key={req.id} className="border-b border-[var(--border)]/50 hover:bg-[var(--surface-hover)] transition-colors">
                         <td className="px-4 py-3">
@@ -444,13 +455,13 @@ export default function TeamPage() {
                         <td className="px-4 py-3">
                           <span className="bg-info-text/10 text-info-text px-2 py-1 rounded-md text-xs font-semibold">{req.role}</span>
                         </td>
-                        <td className="px-4 py-3 text-xs">{req.users?.full_name || "Manager"}</td>
+                        <td className="px-4 py-3 text-xs">{req.users?.full_name || t("managerFallback")}</td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <button onClick={() => handleRequestAction(req.id, "APPROVED")} className="p-1.5 text-success-text hover:bg-success-text/10 rounded-md transition-colors" title="Approve">
+                            <button onClick={() => handleRequestAction(req.id, "APPROVED")} className="p-1.5 text-success-text hover:bg-success-text/10 rounded-md transition-colors" title={t("approve")}>
                               <Check className="w-4 h-4" />
                             </button>
-                            <button onClick={() => handleRequestAction(req.id, "REJECTED")} className="p-1.5 text-error-text hover:bg-error-text/10 rounded-md transition-colors" title="Reject">
+                            <button onClick={() => handleRequestAction(req.id, "REJECTED")} className="p-1.5 text-error-text hover:bg-error-text/10 rounded-md transition-colors" title={t("reject")}>
                               <X className="w-4 h-4" />
                             </button>
                           </div>
@@ -467,19 +478,19 @@ export default function TeamPage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
             <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 flex items-center gap-2">
               <Users className="w-5 h-5 text-info-text" />
-              Active Workspace Members
-              <span className="ml-auto text-xs text-[var(--foreground-muted)] font-normal">{members.length} members</span>
+              {t("activeMembers")}
+              <span className="ml-auto text-xs text-[var(--foreground-muted)] font-normal">{t("membersCount", { count: String(members.length) })}</span>
             </h2>
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm text-[var(--foreground-muted)]">
                 <thead className="text-xs text-[var(--foreground-muted)] uppercase bg-[var(--surface)]/50">
                   <tr>
-                    <th className="px-4 py-3 font-medium rounded-tl-lg">User</th>
-                    <th className="px-4 py-3 font-medium">Role</th>
-                    <th className="px-4 py-3 font-medium text-center">Status</th>
+                    <th className="px-4 py-3 font-medium rounded-tl-lg">{t("colUser")}</th>
+                    <th className="px-4 py-3 font-medium">{t("colRole")}</th>
+                    <th className="px-4 py-3 font-medium text-center">{t("colStatus")}</th>
                     {canManageMembers && (
-                      <th className="px-4 py-3 font-medium text-right rounded-tr-lg">Action</th>
+                      <th className="px-4 py-3 font-medium text-right rounded-tr-lg">{t("colAction")}</th>
                     )}
                   </tr>
                 </thead>
@@ -487,7 +498,7 @@ export default function TeamPage() {
                   {members.length === 0 ? (
                     <tr>
                       <td colSpan={canManageMembers ? 4 : 3} className="px-4 py-8 text-center text-[var(--foreground-muted)]">
-                        No active members found.
+                        {t("noMembers")}
                       </td>
                     </tr>
                   ) : members.map((member, i) => {
@@ -507,10 +518,10 @@ export default function TeamPage() {
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="text-[var(--foreground)] font-bold text-sm group-hover:text-info-text transition-colors">
-                                  {member.full_name || "Zoiko Employee"}
+                                  {member.full_name || t("employeeFallback")}
                                 </span>
                                 {isSelf && (
-                                  <span className="text-[10px] px-1.5 py-0.5 bg-info-text/10 border border-info-border/20 text-info-text rounded font-semibold">You</span>
+                                  <span className="text-[10px] px-1.5 py-0.5 bg-info-text/10 border border-info-border/20 text-info-text rounded font-semibold">{t("you")}</span>
                                 )}
                               </div>
                               <div className="text-xs text-[var(--foreground-muted)]">{member.email}</div>
@@ -525,7 +536,7 @@ export default function TeamPage() {
                               <button
                                 onClick={() => setEditingRoleFor(editingRoleFor === member.id ? null : member.id)}
                                 disabled={roleChangeLoading === member.id}
-                                title="Click to change role"
+                                title={t("changeRoleTitle")}
                                 className={`px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider font-bold cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1 ${
                                   member.role === "ADMIN" || member.role?.includes("ADMIN") || member.role?.includes("OWNER")
                                     ? "bg-error-text/10 border border-error-border/20 text-error-text"
@@ -541,9 +552,9 @@ export default function TeamPage() {
                               {editingRoleFor === member.id && (
                                 <div className="absolute z-50 left-0 top-full mt-1 w-52 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden">
                                   <div className="max-h-56 overflow-y-auto py-1">
-                                    {ROLE_GROUPS.map(({ group, roles: groupRoles }) => (
+                                    {ROLE_GROUPS.map(({ group, groupKey, roles: groupRoles }) => (
                                       <div key={group}>
-                                        <div className="px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--foreground-muted)] bg-[var(--surface)]/60 border-b border-[var(--border)]/50">{group}</div>
+                                        <div className="px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--foreground-muted)] bg-[var(--surface)]/60 border-b border-[var(--border)]/50">{t(groupKey)}</div>
                                         {ROLE_ARCHITECTURE.filter(r => groupRoles.includes(r.id) && r.id !== "WORKSPACE_OWNER").map(r => {
                                           const planLocked = isRoleLocked(r.id);
                                           // Admin seat is taken if another member (not this one) is already ADMIN
@@ -561,9 +572,9 @@ export default function TeamPage() {
                                                 "hover:bg-[var(--surface-hover)] text-[var(--foreground)]"
                                               }`}
                                             >
-                                              <span>{r.name}</span>
+                                              <span>{roleLabel(r)}</span>
                                               {member.role === r.id && <Check className="w-3 h-3 text-info-text shrink-0" />}
-                                              {adminFull && <span className="text-[9px] text-error-text/70 font-bold">Taken</span>}
+                                              {adminFull && <span className="text-[9px] text-error-text/70 font-bold">{t("taken")}</span>}
                                               {planLocked && !adminFull && <Lock className="w-2.5 h-2.5 text-warning-text/60 shrink-0" />}
                                             </button>
                                           );
@@ -591,7 +602,7 @@ export default function TeamPage() {
                         <td className="px-4 py-4 text-center">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-text/10 border border-success-border/20 text-success-text text-xs font-bold">
                             <div className="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse" />
-                            Active
+                            {t("active")}
                           </span>
                         </td>
 
@@ -607,11 +618,11 @@ export default function TeamPage() {
                                 {deleting === member.id
                                   ? <RefreshCw className="w-3 h-3 animate-spin" />
                                   : <Trash2 className="w-3 h-3" />}
-                                Remove
+                                {t("remove")}
                               </button>
                             ) : (
                               <span className="text-[10px] text-[var(--foreground-muted)] opacity-40 select-none">
-                                {isSelf ? "You" : isOwner ? "Owner" : ""}
+                                {isSelf ? t("you") : isOwner ? t("owner") : ""}
                               </span>
                             )}
                           </td>
@@ -625,7 +636,7 @@ export default function TeamPage() {
 
             {canManageMembers && (
               <p className="text-[11px] text-[var(--foreground-muted)] mt-4 opacity-60">
-                Deleting a member permanently removes their account and access. Their name will appear as &quot;Name (ex-Role)&quot; in audit logs.
+                {t("deleteNote")}
               </p>
             )}
           </div>
@@ -645,8 +656,8 @@ export default function TeamPage() {
                   <AlertTriangle className="w-5 h-5 text-error-text" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[var(--foreground)]">Delete Member Account</h3>
-                  <p className="text-xs text-[var(--foreground-muted)] mt-0.5">This action is permanent and cannot be undone.</p>
+                  <h3 className="text-sm font-bold text-[var(--foreground)]">{t("deleteTitle")}</h3>
+                  <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{t("deletePermanent")}</p>
                 </div>
               </div>
 
@@ -656,7 +667,7 @@ export default function TeamPage() {
                     {(target.full_name || target.email || "?").charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-[var(--foreground)]">{target.full_name || "Unknown"}</p>
+                    <p className="text-sm font-semibold text-[var(--foreground)]">{target.full_name || t("unknown")}</p>
                     <p className="text-xs text-[var(--foreground-muted)]">{target.email}</p>
                   </div>
                   <span className="ml-auto text-[10px] px-2 py-0.5 bg-info-text/10 border border-info-border/20 text-info-text rounded font-bold">
@@ -666,10 +677,11 @@ export default function TeamPage() {
               </div>
 
               <p className="text-xs text-[var(--foreground-muted)] mb-5 leading-relaxed">
-                Their account will be permanently deleted. In audit logs they will appear as{" "}
-                <span className="font-semibold text-[var(--foreground)]">
-                  {target.full_name?.split(" ")[0] || target.email?.split("@")[0]} (ex-{(target.role || "Member").replace(/_/g, " ")})
-                </span>.
+                {t.rich("deleteAuditNote", {
+                  name: target.full_name?.split(" ")[0] || target.email?.split("@")[0] || "",
+                  role: target.role ? target.role.replace(/_/g, " ") : t("memberFallback"),
+                  hl: (chunks) => <span className="font-semibold text-[var(--foreground)]">{chunks}</span>,
+                })}
               </p>
 
               <div className="flex gap-3">
@@ -677,7 +689,7 @@ export default function TeamPage() {
                   onClick={() => setConfirmDelete(null)}
                   className="flex-1 px-4 py-2.5 text-sm font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-xl transition-all"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   onClick={() => handleDeleteMember(target.id)}
@@ -686,7 +698,7 @@ export default function TeamPage() {
                 >
                   {deleting === target.id
                     ? <RefreshCw className="w-4 h-4 animate-spin" />
-                    : <><Trash2 className="w-4 h-4" /> Delete Account</>
+                    : <><Trash2 className="w-4 h-4" /> {t("deleteAccount")}</>
                   }
                 </button>
               </div>

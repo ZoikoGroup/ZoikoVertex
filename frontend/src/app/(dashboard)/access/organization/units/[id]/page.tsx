@@ -9,6 +9,7 @@ import {
   Archive, RotateCcw, Trash2, Eye,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -55,57 +56,59 @@ interface BusinessUnitExtended extends BusinessUnit {
 
 // ─── Status config ────────────────────────────────────────────────────────────
 
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  ACTIVE:   { label: "Active",   color: "bg-success-text/10 text-success-text" },
-  ARCHIVED: { label: "Archived", color: "bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" },
-  DRAFT:    { label: "Draft",    color: "bg-warning-text/10 text-warning-text" },
+const STATUS_CONFIG: Record<string, { label: string; labelKey: string; color: string }> = {
+  ACTIVE:   { label: "Active",   labelKey: "statusActive",   color: "bg-success-text/10 text-success-text" },
+  ARCHIVED: { label: "Archived", labelKey: "statusArchived", color: "bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" },
+  DRAFT:    { label: "Draft",    labelKey: "statusDraft",    color: "bg-warning-text/10 text-warning-text" },
 };
 
-const EVENT_META: Record<string, { label: string }> = {
-  "unit.created":     { label: "Created" },
-  "unit.updated":     { label: "Updated" },
-  "unit.archived":    { label: "Archived" },
-  "unit.restored":    { label: "Restored" },
-  "unit.member.added":   { label: "Member Added" },
-  "unit.member.removed": { label: "Member Removed" },
-  "unit.brand.linked":   { label: "Brand Linked" },
-  "unit.brand.unlinked": { label: "Brand Unlinked" },
-  "unit.evidence.scoped": { label: "Evidence Scoped" },
+const EVENT_META: Record<string, { label: string; labelKey?: string }> = {
+  "unit.created":     { label: "Created", labelKey: "eventCreated" },
+  "unit.updated":     { label: "Updated", labelKey: "eventUpdated" },
+  "unit.archived":    { label: "Archived", labelKey: "eventArchived" },
+  "unit.restored":    { label: "Restored", labelKey: "eventRestored" },
+  "unit.member.added":   { label: "Member Added", labelKey: "eventMemberAdded" },
+  "unit.member.removed": { label: "Member Removed", labelKey: "eventMemberRemoved" },
+  "unit.brand.linked":   { label: "Brand Linked", labelKey: "eventBrandLinked" },
+  "unit.brand.unlinked": { label: "Brand Unlinked", labelKey: "eventBrandUnlinked" },
+  "unit.evidence.scoped": { label: "Evidence Scoped", labelKey: "eventEvidenceScoped" },
 };
 
-function timeAgo(d: string | null | undefined): string {
+function timeAgo(d: string | null | undefined, t: ReturnType<typeof useTranslations>): string {
   if (!d) return "—";
   const sec = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
-  if (sec < 60) return "just now";
+  if (sec < 60) return t("justNow");
   const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m ago`;
+  if (min < 60) return t("minutesAgo", { min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
+  if (hr < 24) return t("hoursAgo", { hr });
   const days = Math.floor(hr / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return t("daysAgo", { days });
   return new Date(d).toLocaleDateString();
 }
 
-function formatDate(d: string | null | undefined): string {
+function formatDate(d: string | null | undefined, locale: string = "en-US"): string {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return new Date(d).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 // ─── Tab configuration ────────────────────────────────────────────────────────
 
 const DETAIL_TABS = [
-  { key: "overview",    label: "Overview",       icon: Info },
+  { key: "overview",    label: "Overview",       labelKey: "tabOverview",  icon: Info },
 
-  { key: "members",     label: "Members",        icon: Users },
-  { key: "brands",      label: "Brands & Assets", icon: BookOpen },
-  { key: "evidence",    label: "Evidence Scope", icon: Eye },
-  { key: "activity",    label: "Activity Log",   icon: History },
-  { key: "settings",    label: "Settings",       icon: Settings },
+  { key: "members",     label: "Members",        labelKey: "tabMembers",   icon: Users },
+  { key: "brands",      label: "Brands & Assets", labelKey: "tabBrands",   icon: BookOpen },
+  { key: "evidence",    label: "Evidence Scope", labelKey: "tabEvidence",  icon: Eye },
+  { key: "activity",    label: "Activity Log",   labelKey: "tabActivity",  icon: History },
+  { key: "settings",    label: "Settings",       labelKey: "tabSettings",  icon: Settings },
 ];
 
 // ─── Overview Tab ─────────────────────────────────────────────────────────────
 
 function OverviewTab({ unit, unitId }: { unit: BusinessUnitExtended; unitId: string }) {
+  const t = useTranslations("accessUnitDetail");
+  const locale = useLocale();
   const statusCfg = STATUS_CONFIG[unit.status] || STATUS_CONFIG.DRAFT;
   const [parentName, setParentName] = useState<string | null>(null);
   const [parentNameFailed, setParentNameFailed] = useState(false);
@@ -132,47 +135,47 @@ function OverviewTab({ unit, unitId }: { unit: BusinessUnitExtended; unitId: str
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Status</p>
-          <span className={`px-2.5 py-1 rounded text-[10px] font-black uppercase ${statusCfg.color}`}>{statusCfg.label}</span>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("status")}</p>
+          <span className={`px-2.5 py-1 rounded text-[10px] font-black uppercase ${statusCfg.color}`}>{t(statusCfg.labelKey)}</span>
         </div>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Type</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("type")}</p>
           <p className="text-sm font-semibold text-[var(--foreground)] capitalize">{unit.unit_type}</p>
         </div>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Created</p>
-          <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.created_at)}</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("created")}</p>
+          <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.created_at, locale)}</p>
         </div>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Owner</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("owner")}</p>
           <p className="text-sm font-semibold text-[var(--foreground)]">
-            {unit.owner_id ? (unit.owner_name || "Assigned") : "Not assigned"}
+            {unit.owner_id ? (unit.owner_name || t("assigned")) : t("notAssigned")}
           </p>
         </div>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Last Updated</p>
-          <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.updated_at)}</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("lastUpdated")}</p>
+          <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.updated_at, locale)}</p>
         </div>
         {unit.archived_at && (
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-            <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Archived</p>
-            <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.archived_at)}</p>
+            <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("statusArchived")}</p>
+            <p className="text-sm font-semibold text-[var(--foreground)]">{formatDate(unit.archived_at, locale)}</p>
           </div>
         )}
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Parent Unit</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("parentUnit")}</p>
           <p className="text-sm font-semibold text-[var(--foreground)]">
-            {unit.parent_id ? (parentName || (parentNameFailed ? "Unknown" : "Loading...")) : "Top-level (no parent)"}
+            {unit.parent_id ? (parentName || (parentNameFailed ? t("unknown") : t("loading"))) : t("topLevelNoParent")}
           </p>
         </div>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">Child Units</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-1">{t("childUnits")}</p>
           <p className="text-sm font-semibold text-[var(--foreground)]">{childCount}</p>
         </div>
       </div>
       {unit.description && (
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-2">Description</p>
+          <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-2">{t("description")}</p>
           <p className="text-sm text-[var(--foreground)]">{unit.description}</p>
         </div>
       )}
@@ -185,6 +188,7 @@ function OverviewTab({ unit, unitId }: { unit: BusinessUnitExtended; unitId: str
 // ─── Members Tab ──────────────────────────────────────────────────────────────
 
 function MembersTab({ unitId }: { unitId: string }) {
+  const t = useTranslations("accessUnitDetail");
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [available, setAvailable] = useState<AvailableMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -198,11 +202,11 @@ function MembersTab({ unitId }: { unitId: string }) {
         api.get(`/api/v1/units/${unitId}/members`),
         api.get(`/api/v1/units/${unitId}/members/available`),
       ]);
-      if (membersRes.success === false) { setToast(String(membersRes.error || "Failed to load members")); return; }
-      if (availRes.success === false) { setToast(String(availRes.error || "Failed to load available members")); return; }
+      if (membersRes.success === false) { setToast(String(membersRes.error || t("loadMembersFailed"))); return; }
+      if (availRes.success === false) { setToast(String(availRes.error || t("loadAvailableFailed"))); return; }
       setMembers(membersRes.data || []);
       setAvailable(availRes.data || []);
-    } catch { setToast("Failed to load members"); } finally { setLoading(false); }
+    } catch { setToast(t("loadMembersFailed")); } finally { setLoading(false); }
   }, [unitId]);
 
   useEffect(() => { fetchMembers(); }, [fetchMembers]);
@@ -210,20 +214,20 @@ function MembersTab({ unitId }: { unitId: string }) {
   const handleAdd = async (memberId: string) => {
     try {
       const res = await api.post(`/api/v1/units/${unitId}/members`, { member_id: memberId });
-      if (res.success === false) { setToast(String(res.error || "Failed to add member")); return; }
-      setToast("Member added");
+      if (res.success === false) { setToast(String(res.error || t("addMemberFailed"))); return; }
+      setToast(t("memberAdded"));
       fetchMembers();
       setShowAdd(false);
-    } catch { setToast("Failed to add member"); }
+    } catch { setToast(t("addMemberFailed")); }
   };
 
   const handleRemove = async (memberId: string) => {
     try {
       const res = await api.delete(`/api/v1/units/${unitId}/members/${memberId}`);
-      if (res.success === false) { setToast(String(res.error || "Failed to remove member")); return; }
-      setToast("Member removed");
+      if (res.success === false) { setToast(String(res.error || t("removeMemberFailed"))); return; }
+      setToast(t("memberRemoved"));
       fetchMembers();
-    } catch { setToast("Failed to remove member"); }
+    } catch { setToast(t("removeMemberFailed")); }
   };
 
   return (
@@ -235,19 +239,19 @@ function MembersTab({ unitId }: { unitId: string }) {
       )}
 
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm font-semibold text-[var(--foreground)]">{members.length} member(s)</p>
+        <p className="text-sm font-semibold text-[var(--foreground)]">{t("memberCount", { count: members.length })}</p>
         <button onClick={() => setShowAdd(true)}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-info-text hover:bg-info-text text-foreground text-xs font-semibold rounded-xl transition-colors">
-          <UserPlus className="w-3.5 h-3.5" /> Add Member
+          <UserPlus className="w-3.5 h-3.5" /> {t("addMember")}
         </button>
       </div>
 
       {/* Add member panel */}
       {showAdd && (
         <div className="mb-4 p-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl space-y-2">
-          <p className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Available Members</p>
+          <p className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("availableMembers")}</p>
           {available.length === 0 ? (
-            <p className="text-xs text-[var(--foreground-muted)]">No available members to add.</p>
+            <p className="text-xs text-[var(--foreground-muted)]">{t("noAvailableMembers")}</p>
           ) : (
             <div className="space-y-1 max-h-48 overflow-y-auto">
               {available.map((m) => (
@@ -264,7 +268,7 @@ function MembersTab({ unitId }: { unitId: string }) {
               ))}
             </div>
           )}
-          <button onClick={() => setShowAdd(false)} className="text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)]">Cancel</button>
+          <button onClick={() => setShowAdd(false)} className="text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)]">{t("cancel")}</button>
         </div>
       )}
 
@@ -273,17 +277,17 @@ function MembersTab({ unitId }: { unitId: string }) {
       ) : members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Users className="w-10 h-10 text-[var(--foreground-muted)] mb-3" />
-          <p className="text-sm text-[var(--foreground-muted)]">No members assigned to this unit.</p>
+          <p className="text-sm text-[var(--foreground-muted)]">{t("noMembers")}</p>
         </div>
       ) : (
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-hover)]/50">
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Name</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Role in Unit</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Workspace Role</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Assigned</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colName")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colRoleInUnit")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colWorkspaceRole")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colAssigned")}</th>
                 <th className="py-2.5 px-4" />
               </tr>
             </thead>
@@ -301,11 +305,11 @@ function MembersTab({ unitId }: { unitId: string }) {
                     <span className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase">{m.workspace_role}</span>
                   </td>
                   <td className="py-2.5 px-4">
-                    <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(m.assigned_at)}</span>
+                    <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(m.assigned_at, t)}</span>
                   </td>
                   <td className="py-2.5 px-4">
                     <button onClick={() => handleRemove(m.member_id)}
-                      className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title="Remove">
+                      className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title={t("remove")}>
                       <UserMinus className="w-3.5 h-3.5" />
                     </button>
                   </td>
@@ -322,6 +326,7 @@ function MembersTab({ unitId }: { unitId: string }) {
 // ─── Brands Tab ───────────────────────────────────────────────────────────────
 
 function BrandsTab({ unitId }: { unitId: string }) {
+  const t = useTranslations("accessUnitDetail");
   const [brands, setBrands] = useState<UnitBrand[]>([]);
   const [allBrands, setAllBrands] = useState<BrandProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -339,11 +344,11 @@ function BrandsTab({ unitId }: { unitId: string }) {
         api.get(`/api/v1/units/${unitId}/brands`),
         api.get("/api/v1/governance/brand/profiles"),
       ]);
-      if (linkedRes.success === false) { setToast(String(linkedRes.error || "Failed to load brands")); setLoading(false); return; }
-      if (allRes.success === false) { setToast(String(allRes.error || "Failed to load brand profiles")); setLoading(false); return; }
+      if (linkedRes.success === false) { setToast(String(linkedRes.error || t("loadBrandsFailed"))); setLoading(false); return; }
+      if (allRes.success === false) { setToast(String(allRes.error || t("loadBrandProfilesFailed"))); setLoading(false); return; }
       setBrands(linkedRes.data || []);
       setAllBrands(allRes.data || []);
-    } catch { setToast("Failed to load brands"); } finally { setLoading(false); }
+    } catch { setToast(t("loadBrandsFailed")); } finally { setLoading(false); }
   }, [unitId]);
 
   useEffect(() => { fetchBrands(); }, [fetchBrands]);
@@ -352,21 +357,21 @@ function BrandsTab({ unitId }: { unitId: string }) {
     if (!brandId) return;
     try {
       const res = await api.post(`/api/v1/units/${unitId}/brands`, { brand_id: brandId });
-      if (res.success === false) { setToast(String(res.error || "Failed to link")); return; }
-      setToast("Brand linked");
+      if (res.success === false) { setToast(String(res.error || t("linkFailed"))); return; }
+      setToast(t("brandLinked"));
       setSelectedBrandId("");
       setManualBrandId("");
       fetchBrands();
-    } catch { setToast("Failed to link brand"); }
+    } catch { setToast(t("linkBrandFailed")); }
   };
 
   const handleUnlink = async (brandId: string) => {
     try {
       const res = await api.delete(`/api/v1/units/${unitId}/brands/${brandId}`);
-      if (res.success === false) { setToast(String(res.error || "Failed to unlink")); return; }
-      setToast("Brand unlinked");
+      if (res.success === false) { setToast(String(res.error || t("unlinkFailed"))); return; }
+      setToast(t("brandUnlinked"));
       fetchBrands();
-    } catch { setToast("Failed to unlink brand"); }
+    } catch { setToast(t("unlinkBrandFailed")); }
   };
 
   return (
@@ -382,27 +387,27 @@ function BrandsTab({ unitId }: { unitId: string }) {
           <>
             <select value={selectedBrandId} onChange={(e) => setSelectedBrandId(e.target.value)}
               className="flex-1 min-w-[200px] bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-              <option value="">— Select a brand —</option>
+              <option value="">{t("selectBrand")}</option>
               {availableBrands.map((b) => (
                 <option key={b.id} value={b.id}>{b.name}</option>
               ))}
             </select>
             <button onClick={() => handleLink(selectedBrandId)} disabled={!selectedBrandId}
               className="flex items-center gap-1.5 px-3 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-xs font-semibold rounded-xl transition-colors">
-              <Link2 className="w-3.5 h-3.5" /> Link
+              <Link2 className="w-3.5 h-3.5" /> {t("link")}
             </button>
           </>
         ) : (
           <>
             <input type="text" value={manualBrandId} onChange={(e) => setManualBrandId(e.target.value)}
-              placeholder="Enter brand ID…"
+              placeholder={t("enterBrandId")}
               className="flex-1 min-w-[200px] bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
             <button onClick={() => handleLink(manualBrandId.trim())} disabled={!manualBrandId.trim()}
               className="flex items-center gap-1.5 px-3 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-xs font-semibold rounded-xl transition-colors">
-              <Link2 className="w-3.5 h-3.5" /> Link
+              <Link2 className="w-3.5 h-3.5" /> {t("link")}
             </button>
             <a href="/governance/brand-library" className="text-xs text-info-text hover:underline shrink-0">
-              Brand Library
+              {t("brandLibrary")}
             </a>
           </>
         )}
@@ -413,10 +418,10 @@ function BrandsTab({ unitId }: { unitId: string }) {
       ) : brands.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <BookOpen className="w-10 h-10 text-[var(--foreground-muted)] mb-3" />
-          <p className="text-sm text-[var(--foreground-muted)]">No brands linked to this unit.</p>
+          <p className="text-sm text-[var(--foreground-muted)]">{t("noBrands")}</p>
           {allBrands.length === 0 && (
             <a href="/governance/brand-library" className="mt-2 text-xs text-info-text hover:underline">
-              Create brands in Brand Library
+              {t("createBrandsInLibrary")}
             </a>
           )}
         </div>
@@ -425,9 +430,9 @@ function BrandsTab({ unitId }: { unitId: string }) {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-hover)]/50">
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Brand</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Status</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Linked</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colBrand")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("status")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colLinked")}</th>
                 <th className="py-2.5 px-4" />
               </tr>
             </thead>
@@ -444,17 +449,17 @@ function BrandsTab({ unitId }: { unitId: string }) {
                     </td>
                     <td className="py-2.5 px-4">
                       {profile ? (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-success-text/10 text-success-text">{profile.status || "Active"}</span>
+                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-success-text/10 text-success-text">{profile.status || t("statusActive")}</span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-warning-text/10 text-warning-text">Unknown</span>
+                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-warning-text/10 text-warning-text">{t("unknown")}</span>
                       )}
                     </td>
                     <td className="py-2.5 px-4">
-                      <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(b.linked_at)}</span>
+                      <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(b.linked_at, t)}</span>
                     </td>
                     <td className="py-2.5 px-4">
                       <button onClick={() => handleUnlink(b.brand_id)}
-                        className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title="Unlink">
+                        className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title={t("unlink")}>
                         <Unlink className="w-3.5 h-3.5" />
                       </button>
                     </td>
@@ -472,6 +477,7 @@ function BrandsTab({ unitId }: { unitId: string }) {
 // ─── Evidence Scope Tab ────────────────────────────────────────────────────────
 
 function EvidenceScopesTab({ unitId }: { unitId: string }) {
+  const t = useTranslations("accessUnitDetail");
   const [scopes, setScopes] = useState<UnitEvidence[]>([]);
   const [loading, setLoading] = useState(true);
   const [evidenceId, setEvidenceId] = useState("");
@@ -482,9 +488,9 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
     setLoading(true);
     try {
       const res = await api.get(`/api/v1/units/${unitId}/evidence-scope`);
-      if (res.success === false) { setToast(String(res.error || "Failed to load")); return; }
+      if (res.success === false) { setToast(String(res.error || t("loadFailed"))); return; }
       setScopes(res.data || []);
-    } catch { setToast("Failed to load evidence scopes"); } finally { setLoading(false); }
+    } catch { setToast(t("loadScopesFailed")); } finally { setLoading(false); }
   }, [unitId]);
 
   useEffect(() => { fetchScopes(); }, [fetchScopes]);
@@ -496,20 +502,20 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
         evidence_id: evidenceId.trim(),
         scope_type: scopeType,
       });
-      if (res.success === false) { setToast(String(res.error || "Failed to add")); return; }
-      setToast("Evidence scope added");
+      if (res.success === false) { setToast(String(res.error || t("addFailed"))); return; }
+      setToast(t("scopeAdded"));
       setEvidenceId("");
       fetchScopes();
-    } catch { setToast("Failed to add evidence scope"); }
+    } catch { setToast(t("addScopeFailed")); }
   };
 
   const handleRemove = async (scopeId: string) => {
     try {
       const res = await api.delete(`/api/v1/units/${unitId}/evidence-scope/${scopeId}`);
-      if (res.success === false) { setToast(String(res.error || "Failed to remove")); return; }
-      setToast("Evidence scope removed");
+      if (res.success === false) { setToast(String(res.error || t("removeFailed"))); return; }
+      setToast(t("scopeRemoved"));
       fetchScopes();
-    } catch { setToast("Failed to remove evidence scope"); }
+    } catch { setToast(t("removeScopeFailed")); }
   };
 
   return (
@@ -522,17 +528,17 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
 
       <div className="flex items-center gap-2 mb-4 flex-wrap">
         <input type="text" value={evidenceId} onChange={(e) => setEvidenceId(e.target.value)}
-          placeholder="Enter evidence ID…"
+          placeholder={t("enterEvidenceId")}
           className="flex-1 min-w-[200px] bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
         <select value={scopeType} onChange={(e) => setScopeType(e.target.value)}
           className="bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-          <option value="restricted">Restricted</option>
-          <option value="full">Full</option>
-          <option value="readonly">Read-Only</option>
+          <option value="restricted">{t("scopeRestricted")}</option>
+          <option value="full">{t("scopeFull")}</option>
+          <option value="readonly">{t("scopeReadOnly")}</option>
         </select>
         <button onClick={handleAdd} disabled={!evidenceId.trim()}
           className="flex items-center gap-1.5 px-3 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-xs font-semibold rounded-xl transition-colors">
-          <Link2 className="w-3.5 h-3.5" /> Add Scope
+          <Link2 className="w-3.5 h-3.5" /> {t("addScope")}
         </button>
       </div>
 
@@ -541,16 +547,16 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
       ) : scopes.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Eye className="w-10 h-10 text-[var(--foreground-muted)] mb-3" />
-          <p className="text-sm text-[var(--foreground-muted)]">No evidence scopes configured.</p>
+          <p className="text-sm text-[var(--foreground-muted)]">{t("noScopes")}</p>
         </div>
       ) : (
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-hover)]/50">
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Evidence ID</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Scope Type</th>
-                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Linked</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colEvidenceId")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colScopeType")}</th>
+                <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colLinked")}</th>
                 <th className="py-2.5 px-4" />
               </tr>
             </thead>
@@ -564,11 +570,11 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
                     <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-info-text/10 text-info-text">{s.scope_type}</span>
                   </td>
                   <td className="py-2.5 px-4">
-                    <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(s.linked_at)}</span>
+                    <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(s.linked_at, t)}</span>
                   </td>
                   <td className="py-2.5 px-4">
                     <button onClick={() => handleRemove(s.id)}
-                      className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title="Remove scope">
+                      className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title={t("removeScope")}>
                       <Unlink className="w-3.5 h-3.5" />
                     </button>
                   </td>
@@ -585,6 +591,7 @@ function EvidenceScopesTab({ unitId }: { unitId: string }) {
 // ─── Activity Log Tab ─────────────────────────────────────────────────────────
 
 function ActivityLogTab({ unitId }: { unitId: string }) {
+  const t = useTranslations("accessUnitDetail");
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -592,7 +599,7 @@ function ActivityLogTab({ unitId }: { unitId: string }) {
   useEffect(() => {
     setLoading(true);
     api.get(`/api/v1/units/${unitId}/activity`).then((res) => {
-      if (res.success === false) { setToast(String(res.error || "Failed to load activity")); setEntries([]); return; }
+      if (res.success === false) { setToast(String(res.error || t("loadActivityFailed"))); setEntries([]); return; }
       setEntries(res.data || []);
     }).catch(() => {}).finally(() => setLoading(false));
   }, [unitId]);
@@ -603,7 +610,7 @@ function ActivityLogTab({ unitId }: { unitId: string }) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <History className="w-10 h-10 text-[var(--foreground-muted)] mb-3" />
-        <p className="text-sm text-[var(--foreground-muted)]">No activity recorded yet.</p>
+        <p className="text-sm text-[var(--foreground-muted)]">{t("noActivity")}</p>
       </div>
     );
   }
@@ -613,19 +620,19 @@ function ActivityLogTab({ unitId }: { unitId: string }) {
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-[var(--border)] bg-[var(--surface-hover)]/50">
-            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Event Type</th>
-            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Actor</th>
-            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Description</th>
-            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">When</th>
+            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colEventType")}</th>
+            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colActor")}</th>
+            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("description")}</th>
+            <th className="py-2.5 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colWhen")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--border)]">
           {entries.map((e) => {
-            const meta = EVENT_META[e.event_type] || { label: e.event_type };
+            const meta: { label: string; labelKey?: string } = EVENT_META[e.event_type] || { label: e.event_type };
             return (
               <tr key={e.id} className="hover:bg-[var(--surface-hover)]/30 transition-colors">
                 <td className="py-2.5 px-4">
-                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-info-text/10 text-info-text">{meta.label}</span>
+                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-info-text/10 text-info-text">{meta.labelKey ? t(meta.labelKey) : meta.label}</span>
                 </td>
                 <td className="py-2.5 px-4">
                   <p className="text-xs text-[var(--foreground)] font-medium">{e.actor_name}</p>
@@ -635,7 +642,7 @@ function ActivityLogTab({ unitId }: { unitId: string }) {
                   <p className="text-xs text-[var(--foreground)]">{e.description}</p>
                 </td>
                 <td className="py-2.5 px-4">
-                  <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(e.created_at)}</span>
+                  <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(e.created_at, t)}</span>
                 </td>
               </tr>
             );
@@ -649,6 +656,7 @@ function ActivityLogTab({ unitId }: { unitId: string }) {
 // ─── Settings Tab ─────────────────────────────────────────────────────────────
 
 function SettingsTab({ unit, onUpdated }: { unit: BusinessUnit; onUpdated: () => void }) {
+  const t = useTranslations("accessUnitDetail");
   const [name, setName] = useState(unit.name);
   const [description, setDescription] = useState(unit.description || "");
   const [color, setColor] = useState(unit.color);
@@ -676,11 +684,11 @@ function SettingsTab({ unit, onUpdated }: { unit: BusinessUnit; onUpdated: () =>
         color,
         unit_type: unitType,
       });
-      if (res.success === false) { setToast(String(res.error || "Failed to save settings")); setSaving(false); return; }
+      if (res.success === false) { setToast(String(res.error || t("saveFailed"))); setSaving(false); return; }
       setDirty(false);
-      setToast("Settings saved");
+      setToast(t("settingsSaved"));
       onUpdated();
-    } catch { setToast("Failed to save settings"); } finally { setSaving(false); }
+    } catch { setToast(t("saveFailed")); } finally { setSaving(false); }
   };
 
   return (
@@ -691,24 +699,24 @@ function SettingsTab({ unit, onUpdated }: { unit: BusinessUnit; onUpdated: () =>
         </div>
       )}
       <div>
-        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Name</label>
+        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("colName")}</label>
         <input type="text" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }}
           className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all" />
       </div>
       <div>
-        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Description</label>
+        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("description")}</label>
         <input type="text" value={description} onChange={(e) => { setDescription(e.target.value); setDirty(true); }}
           className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all" />
       </div>
       <div>
-        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Unit Type</label>
+        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("unitType")}</label>
         <select value={unitType} onChange={(e) => { setUnitType(e.target.value); setDirty(true); }}
           className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-          {["department","region","team","division","project"].map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+          {["department","region","team","division","project"].map(ut => <option key={ut} value={ut}>{t(`type${ut.charAt(0).toUpperCase() + ut.slice(1)}`)}</option>)}
         </select>
       </div>
       <div>
-        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">Colour</label>
+        <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">{t("colour")}</label>
         <div className="flex items-center gap-2 flex-wrap">
           {["#6366f1","#8b5cf6","#ec4899","#f43f5e","#f97316","#eab308","#22c55e","#14b8a6","#3b82f6","#06b6d4","#64748b","#a16207"].map((c) => (
             <button key={c} onClick={() => { setColor(c); setDirty(true); }}
@@ -720,7 +728,7 @@ function SettingsTab({ unit, onUpdated }: { unit: BusinessUnit; onUpdated: () =>
       <button onClick={handleSave} disabled={saving || !name.trim()}
         className="px-5 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-        {saving ? "Saving…" : "Save Changes"}
+        {saving ? t("saving") : t("saveChanges")}
       </button>
     </div>
   );
@@ -730,6 +738,7 @@ function SettingsTab({ unit, onUpdated }: { unit: BusinessUnit; onUpdated: () =>
 
 export default function UnitDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const t = useTranslations("accessUnitDetail");
   const router = useRouter();
   const [unit, setUnit] = useState<BusinessUnitExtended | null>(null);
   const [loading, setLoading] = useState(true);
@@ -745,10 +754,10 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
     setLoading(true);
     try {
       const res = await api.get(`/api/v1/units/${id}`);
-      if (res.success === false) { setError(String(res.error || "Failed to load")); return; }
+      if (res.success === false) { setError(String(res.error || t("loadFailed"))); return; }
       setUnit(res.data || null);
     } catch {
-      setError("Business unit not found.");
+      setError(t("unitNotFoundError"));
     } finally {
       setLoading(false);
     }
@@ -760,30 +769,30 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
     setArchiving(true);
     try {
       const res = await api.post(`/api/v1/units/${id}/archive`, {});
-      if (res.success === false) { setActionToast({ message: String(res.error || "Failed to archive"), type: "error" }); return; }
-      setActionToast({ message: "Unit archived", type: "success" });
+      if (res.success === false) { setActionToast({ message: String(res.error || t("archiveFailed")), type: "error" }); return; }
+      setActionToast({ message: t("unitArchived"), type: "success" });
       fetchUnit();
-    } catch { setActionToast({ message: "Failed to archive", type: "error" }); } finally { setArchiving(false); }
+    } catch { setActionToast({ message: t("archiveFailed"), type: "error" }); } finally { setArchiving(false); }
   };
 
   const handleRestore = async () => {
     setRestoring(true);
     try {
       const res = await api.post(`/api/v1/units/${id}/restore`, {});
-      if (res.success === false) { setActionToast({ message: String(res.error || "Failed to restore"), type: "error" }); return; }
-      setActionToast({ message: "Unit restored", type: "success" });
+      if (res.success === false) { setActionToast({ message: String(res.error || t("restoreFailed")), type: "error" }); return; }
+      setActionToast({ message: t("unitRestored"), type: "success" });
       fetchUnit();
-    } catch { setActionToast({ message: "Failed to restore", type: "error" }); } finally { setRestoring(false); }
+    } catch { setActionToast({ message: t("restoreFailed"), type: "error" }); } finally { setRestoring(false); }
   };
 
   const handleDelete = async () => {
     setDeleting(true);
     try {
       const res = await api.delete(`/api/v1/units/${id}`);
-      if (res.success === false) { setActionToast({ message: String(res.error || "Failed to delete"), type: "error" }); setShowDeleteConfirm(false); return; }
-      setActionToast({ message: res.archived ? "Unit archived (has dependent data)" : (res.message || "Unit deleted permanently"), type: "success" });
+      if (res.success === false) { setActionToast({ message: String(res.error || t("deleteFailed")), type: "error" }); setShowDeleteConfirm(false); return; }
+      setActionToast({ message: res.archived ? t("unitArchivedDependent") : (res.message || t("unitDeleted")), type: "success" });
       setTimeout(() => router.push("/access/organization"), 1200);
-    } catch { setActionToast({ message: "Failed to delete", type: "error" }); } finally { setDeleting(false); setShowDeleteConfirm(false); }
+    } catch { setActionToast({ message: t("deleteFailed"), type: "error" }); } finally { setDeleting(false); setShowDeleteConfirm(false); }
   };
 
   if (loading) {
@@ -802,10 +811,10 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <AlertTriangle className="w-14 h-14 text-red-400 mb-4" />
-          <p className="text-[var(--foreground)] font-semibold mb-1">{error || "Unit not found"}</p>
+          <p className="text-[var(--foreground)] font-semibold mb-1">{error || t("unitNotFound")}</p>
           <button onClick={() => router.push("/access/organization")}
             className="mt-4 px-4 py-2 bg-info-text hover:bg-info-text text-foreground text-sm font-semibold rounded-xl transition-colors">
-            Back to Organization
+            {t("backToOrganization")}
           </button>
         </div>
       </div>
@@ -833,7 +842,7 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
       <div className="mb-8">
         <button onClick={() => router.push("/access/organization")}
           className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors mb-4">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Organization
+          <ArrowLeft className="w-3.5 h-3.5" /> {t("backToOrganization")}
         </button>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -844,7 +853,7 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="text-2xl font-bold text-[var(--foreground)]">{unit.name}</h1>
-                <span className={`px-2.5 py-1 rounded text-[9px] font-black uppercase ${statusCfg.color}`}>{statusCfg.label}</span>
+                <span className={`px-2.5 py-1 rounded text-[9px] font-black uppercase ${statusCfg.color}`}>{t(statusCfg.labelKey)}</span>
               </div>
               <p className="text-sm text-[var(--foreground-muted)] mt-0.5 capitalize">{unit.unit_type}</p>
             </div>
@@ -854,19 +863,19 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
               <button onClick={handleArchive} disabled={archiving}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-warning-text/10 border border-warning-border/20 text-warning-text text-xs font-semibold rounded-xl hover:bg-warning-text/20 transition-all disabled:opacity-50">
                 {archiving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Archive className="w-3.5 h-3.5" />}
-                Archive
+                {t("archive")}
               </button>
             )}
             {unit.status === "ARCHIVED" && (
               <button onClick={handleRestore} disabled={restoring}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-success-text/10 border border-success-border/20 text-success-text text-xs font-semibold rounded-xl hover:bg-success-text/20 transition-all disabled:opacity-50">
                 {restoring ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
-                Restore
+                {t("restore")}
               </button>
             )}
             <button onClick={() => setShowDeleteConfirm(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold rounded-xl hover:bg-red-500/20 transition-all">
-              <Trash2 className="w-3.5 h-3.5" /> Delete
+              <Trash2 className="w-3.5 h-3.5" /> {t("delete")}
             </button>
           </div>
         </div>
@@ -880,25 +889,25 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
                   <AlertTriangle className="w-5 h-5 text-red-400" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[var(--foreground)]">Delete Unit</h3>
-                  <p className="text-xs text-[var(--foreground-muted)]">This action cannot be undone.</p>
+                  <h3 className="text-base font-bold text-[var(--foreground)]">{t("deleteUnitTitle")}</h3>
+                  <p className="text-xs text-[var(--foreground-muted)]">{t("cannotBeUndone")}</p>
                 </div>
               </div>
               <p className="text-sm text-[var(--foreground)] mb-2">
-                Are you sure you want to delete <strong>{unit.name}</strong>?
+                {t.rich("deleteConfirm", { name: unit.name, strong: (chunks) => <strong>{chunks}</strong> })}
               </p>
               <p className="text-xs text-[var(--foreground-muted)] mb-6">
-                If the unit has campaigns, evidence, or activity history, it will be archived instead of permanently deleted.
+                {t("deleteHint")}
               </p>
               <div className="flex items-center justify-end gap-2">
                 <button onClick={() => setShowDeleteConfirm(false)}
                   className="px-4 py-2 text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors">
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button onClick={handleDelete} disabled={deleting}
                   className="px-4 py-2 bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
                   {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {deleting ? "Deleting…" : "Delete"}
+                  {deleting ? t("deleting") : t("delete")}
                 </button>
               </div>
             </div>
@@ -908,17 +917,17 @@ export default function UnitDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Tab bar */}
       <div className="flex gap-1 p-1 bg-[var(--surface-hover)] rounded-xl w-fit mb-8 overflow-x-auto">
-        {DETAIL_TABS.map((t) => {
-          const Icon = t.icon;
+        {DETAIL_TABS.map((dt) => {
+          const Icon = dt.icon;
           return (
-            <button key={t.key} onClick={() => setActiveTab(t.key)}
+            <button key={dt.key} onClick={() => setActiveTab(dt.key)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                activeTab === t.key
+                activeTab === dt.key
                   ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm"
                   : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
               }`}>
               <Icon className="w-3.5 h-3.5" />
-              {t.label}
+              {t(dt.labelKey)}
             </button>
           );
         })}

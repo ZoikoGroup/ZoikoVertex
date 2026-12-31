@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function GovernanceAuditEventRedirect() {
+  const t = useTranslations("govOverview");
   const router = useRouter();
   const params = useParams();
   useEffect(() => {
@@ -13,7 +15,7 @@ export default function GovernanceAuditEventRedirect() {
   }, [router, params.id]);
   return (
     <div className="p-8 text-[#888] flex items-center gap-2">
-      <span className="animate-pulse">Redirecting to Audit Event...</span>
+      <span className="animate-pulse">{t("redirectingAuditEvent")}</span>
     </div>
   );
 }

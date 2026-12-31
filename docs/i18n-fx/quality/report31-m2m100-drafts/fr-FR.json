@@ -1,0 +1,50 @@
+{
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "Réfrigérer",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "�Système",
+  "reason": "unexpected character U+FFFD (whole-unit attempt: unexpected character U+FFFD)",
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# matchs} other {# matchs}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Page n’a pas été trouvée.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "La page que vous recherchez n’existe pas ou peut-être a été déplacée.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Allez sur Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Switch à la mode lumineuse",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Switch à la mode sombre",
+  "reason": null,
+  "previous": null
+ }
+}

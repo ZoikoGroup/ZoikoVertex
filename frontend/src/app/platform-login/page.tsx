@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 const PLATFORM_EMAIL = "info@zoikogroup.com";
 
 export default function PlatformLoginPage() {
+  const t = useTranslations("authPlatform");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -41,18 +43,18 @@ export default function PlatformLoginPage() {
         password,
       });
       if (authError) throw authError;
-      if (!session) throw new Error("Authentication failed.");
+      if (!session) throw new Error(t("authFailed"));
 
       const result = await api.get("/api/v1/user/context");
       if (!result?.success || !result.data?.is_superadmin) {
         await supabase.auth.signOut();
-        throw new Error("This account does not have Platform Owner privileges.");
+        throw new Error(t("notOwner"));
       }
 
       document.cookie = "zv_auth=1; path=/; SameSite=Strict; max-age=3600";
       router.replace("/superadmin/analytics");
     } catch (err: any) {
-      setError(err.message || "Authentication failed.");
+      setError(err.message || t("authFailed"));
       setLoading(false);
     }
   };
@@ -78,35 +80,35 @@ export default function PlatformLoginPage() {
         <div className="space-y-8">
           <div>
             <p className="text-[10px] font-semibold tracking-[0.3em] uppercase text-zinc-500 mb-3">
-              Platform Administration
+              {t("eyebrow")}
             </p>
             <h2 className="text-2xl font-bold text-white leading-snug">
-              Centralised control for the entire platform.
+              {t("headline")}
             </h2>
             <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
-              Manage workspaces, organisations, system-wide configuration, and platform health from a single secure interface.
+              {t("description")}
             </p>
           </div>
 
           <div className="space-y-3">
             {[
-              "Workspace & organisation management",
-              "System-wide billing and subscriptions",
-              "Platform health and diagnostics",
-              "Audit logs and access controls",
+              "featureWorkspaces",
+              "featureBilling",
+              "featureHealth",
+              "featureAudit",
             ].map((item) => (
               <div key={item} className="flex items-start gap-3">
                 <div className="mt-0.5 h-4 w-4 shrink-0 rounded-full border border-zinc-600 flex items-center justify-center">
                   <div className="h-1.5 w-1.5 rounded-full bg-white" />
                 </div>
-                <span className="text-sm text-zinc-400">{item}</span>
+                <span className="text-sm text-zinc-400">{t(item)}</span>
               </div>
             ))}
           </div>
         </div>
 
         <p className="text-[11px] text-zinc-600">
-          &copy; {new Date().getFullYear()} ZoikoGroup. All rights reserved.
+          {t("copyright", { year: String(new Date().getFullYear()) })}
         </p>
       </div>
 
@@ -123,7 +125,7 @@ export default function PlatformLoginPage() {
           />
           <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.25em] uppercase text-zinc-500">
             <Shield className="h-3 w-3" />
-            Restricted Portal
+            {t("restricted")}
           </span>
         </header>
 
@@ -132,9 +134,9 @@ export default function PlatformLoginPage() {
           <div className="w-full max-w-[380px]">
 
             <div className="mb-8">
-              <h1 className="text-[22px] font-bold text-white tracking-tight">Platform Owner Login</h1>
+              <h1 className="text-[22px] font-bold text-white tracking-tight">{t("title")}</h1>
               <p className="mt-1.5 text-sm text-zinc-500">
-                Authorised person only. All sessions are recorded.
+                {t("subtitle")}
               </p>
             </div>
 
@@ -148,7 +150,7 @@ export default function PlatformLoginPage() {
               {/* Locked account */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold tracking-[0.25em] uppercase text-zinc-500">
-                  Account
+                  {t("account")}
                 </label>
                 <div className="flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3">
                   <Lock className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
@@ -159,7 +161,7 @@ export default function PlatformLoginPage() {
               {/* Password */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold tracking-[0.25em] uppercase text-zinc-500">
-                  Password
+                  {t("password")}
                 </label>
                 <div className="relative">
                   <input
@@ -168,7 +170,7 @@ export default function PlatformLoginPage() {
                     autoFocus
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={t("passwordPlaceholder")}
                     className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 pr-11 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-zinc-600 focus:ring-1 focus:ring-zinc-700"
                   />
                   <button
@@ -190,11 +192,11 @@ export default function PlatformLoginPage() {
                 {loading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Authenticating…
+                    {t("authenticating")}
                   </>
                 ) : (
                   <>
-                    Sign In
+                    {t("signIn")}
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -203,13 +205,13 @@ export default function PlatformLoginPage() {
 
             <div className="mt-8 border-t border-zinc-800 pt-6">
               <p className="text-[11px] text-zinc-600 leading-relaxed">
-                This portal is monitored. Unauthorised access attempts are logged and reported to system administrators.
+                {t("monitored")}
               </p>
               <a
                 href="/login"
                 className="mt-4 inline-block text-[11px] text-zinc-600 hover:text-zinc-400 transition-colors underline underline-offset-2"
               >
-                Go to workspace login
+                {t("workspaceLogin")}
               </a>
             </div>
           </div>

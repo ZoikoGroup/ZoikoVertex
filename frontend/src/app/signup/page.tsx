@@ -12,6 +12,8 @@ import SplitAuthLayout, {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "next-intl";
+import { localizeServerError } from "@/lib/i18nfx/serverErrors";
 // Note: supabaseAdmin is only available on the backend, for frontend we'll use a different approach
 // We'll call a backend endpoint to resend verification emails
 
@@ -52,6 +54,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 
 /* ΓöÇΓöÇ OTP input boxes ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 function OtpInput({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const t = useTranslations("authSignup");
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
   const handleKey = (idx: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -91,7 +94,7 @@ function OtpInput({ value, onChange }: { value: string[]; onChange: (v: string[]
           onChange={(e) => handleChange(idx, e.target.value)}
           onKeyDown={(e) => handleKey(idx, e)}
           onPaste={idx === 0 ? handlePaste : undefined}
-          aria-label={`Digit ${idx + 1}`}
+          aria-label={t("digitN", { n: idx + 1 })}
           className="h-12 w-9 rounded-lg border bg-white text-center text-xl font-semibold text-slate-900 outline-none transition focus:ring-2 focus:ring-[#1d5fe0]/30 sm:w-11"
           style={{ borderColor: value[idx] ? "#1d5fe0" : undefined }}
         />
@@ -102,6 +105,7 @@ function OtpInput({ value, onChange }: { value: string[]; onChange: (v: string[]
 
 /* ΓöÇΓöÇ Main component ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 export default function SignupPage() {
+  const t = useTranslations("authSignup");
   const router = useRouter();
   const [step, setStep]   = useState(1);
   const [loading, setLoading] = useState(false);
@@ -154,10 +158,10 @@ export default function SignupPage() {
   const handleStep2 = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 8) { setError("Password must be at least 8 characters"); return; }
-    if (password !== confirmPwd) { setError("Passwords do not match"); return; }
-    if (strength < 3) { setError("Password too weak - add numbers and special characters"); return; }
-    if (!agreedToS) { setError("Please agree to the Terms of Service and Privacy Policy"); return; }
+    if (password.length < 8) { setError(t("tooShort")); return; }
+    if (password !== confirmPwd) { setError(t("mismatch")); return; }
+    if (strength < 3) { setError(t("tooWeak")); return; }
+    if (!agreedToS) { setError(t("mustAgree")); return; }
     setLoading(true);
     try {
       // Public endpoint ΓÇö no auth token required, use raw fetch
@@ -176,10 +180,10 @@ export default function SignupPage() {
         setStep(3);
         setResendTimer(60);
       } else {
-        setError(res.error || `Failed to send code (${response.status})`);
+        setError(localizeServerError(res.error) || t("sendFailed", { status: response.status }));
       }
     } catch (err: any) {
-      setError(err.message || "Network error. Please check your connection and try again.");
+      setError(err.message || t("networkErrorRetry"));
     } finally {
       setLoading(false);
     }
@@ -188,7 +192,7 @@ export default function SignupPage() {
   /* Step 3 -> 4 (verify OTP, create account, sign in) */
   const handleVerifyOtp = async () => {
     const code = otp.join("");
-    if (code.length !== 6) { setVerifyError("Enter the full 6-digit code"); return; }
+    if (code.length !== 6) { setVerifyError(t("enterFullCode")); return; }
     setVerifying(true);
     setVerifyError("");
     setLoading(true);
@@ -223,10 +227,10 @@ export default function SignupPage() {
         document.cookie = "zv_otp_verified=1; path=/; SameSite=Lax; max-age=3600";
         window.location.href = `/onboarding`;
       } else {
-        setVerifyError(res.error || "Verification failed. Please try again.");
+        setVerifyError(res.error || t("verificationFailed"));
       }
     } catch {
-      setVerifyError("Network error. Please check your connection.");
+      setVerifyError(t("networkError"));
     } finally {
       setVerifying(false);
       setLoading(false);
@@ -247,10 +251,10 @@ export default function SignupPage() {
         setResendTimer(60);
         setOtp(["", "", "", "", "", ""]);
       } else {
-        setError(res.error || "Failed to resend code");
+        setError(localizeServerError(res.error) || t("resendFailed"));
       }
     } catch {
-      setError("Network error. Please check your connection.");
+      setError(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -260,42 +264,42 @@ export default function SignupPage() {
         {/* STEP 1: Basic info */}
         {step === 1 && (
           <>
-            <CardTitle title="Start for free" subtitle="Starting with Vertex Starter — free, no credit card needed." />
+            <CardTitle title={t("step1Title")} subtitle={t("step1Subtitle")} />
             <ErrorBox message={error} />
             <SocialProviders onOAuth={handleOAuth} disabled={loading} />
-            <Divider label="or sign up with email" />
+            <Divider label={t("orSignUpWithEmail")} />
 
             <form onSubmit={handleStep1} className="space-y-3 min-[68.75rem]:space-y-2.5">
               <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="firstName" className={labelCls}>First name</label>
+                <label htmlFor="firstName" className={labelCls}>{t("firstNameLabel")}</label>
                 <input id="firstName" type="text" required autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="Sarah" className={inputCls} />
+                  placeholder={t("firstNamePlaceholder")} className={inputCls} />
               </div>
               <div>
-                <label htmlFor="lastName" className={labelCls}>Last name</label>
+                <label htmlFor="lastName" className={labelCls}>{t("lastNameLabel")}</label>
                 <input id="lastName" type="text" required autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Chen" className={inputCls} />
+                  placeholder={t("lastNamePlaceholder")} className={inputCls} />
               </div>
               </div>
               <div>
-                <label htmlFor="email" className={labelCls}>Work email</label>
+                <label htmlFor="email" className={labelCls}>{t("workEmailLabel")}</label>
                 <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  placeholder="sarah@company.com" className={inputCls} />
+                  placeholder={t("emailPlaceholder")} className={inputCls} />
               </div>
               <div>
-                <label htmlFor="company" className={labelCls}>Company name</label>
+                <label htmlFor="company" className={labelCls}>{t("companyNameLabel")}</label>
                 <input id="company" type="text" required autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Acme Corp" className={inputCls} />
+                  placeholder={t("companyPlaceholder")} className={inputCls} />
               </div>
               <button type="submit" className={primaryCls}>
-                Continue <ArrowRight className="h-4 w-4" />
+                {t("continue")} <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
             <p className="mt-3 text-center text-[13px] text-slate-600">
-              Already have an account?{" "}
-              <Link href="/login" className={linkCls}>Sign in</Link>
+              {t("alreadyHaveAccount")}{" "}
+              <Link href="/login" className={linkCls}>{t("signIn")}</Link>
             </p>
             <StepDots current={1} total={4} />
           </>
@@ -305,19 +309,19 @@ export default function SignupPage() {
         {step === 2 && (
           <form onSubmit={handleStep2} className="space-y-4">
             <div>
-              <CardTitle title="Set your password" subtitle="Choose a strong password for your governed workspace." />
+              <CardTitle title={t("step2Title")} subtitle={t("step2Subtitle")} />
               <ErrorBox message={error} />
             </div>
 
             <div>
-              <label htmlFor="password" className={labelCls}>Password</label>
+              <label htmlFor="password" className={labelCls}>{t("password")}</label>
               <div className="relative">
                 <input id="password" type={showPwd ? "text" : "password"} required autoComplete="new-password" value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
+                  placeholder={t("passwordPlaceholder")}
                   className={`${inputCls} pr-12`} />
                 <button type="button" onClick={() => setShowPwd(!showPwd)}
-                  aria-label={showPwd ? "Hide password" : "Show password"}
+                  aria-label={showPwd ? t("hidePassword") : t("showPassword")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 transition hover:text-slate-800">
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -330,17 +334,17 @@ export default function SignupPage() {
                   }`} />
                 ))}
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">Min. 8 characters, one number, one special character</p>
+              <p className="mt-1 text-[11px] text-slate-500">{t("passwordHint")}</p>
             </div>
             <div>
-              <label htmlFor="confirmPassword" className={labelCls}>Confirm password</label>
+              <label htmlFor="confirmPassword" className={labelCls}>{t("confirmPasswordLabel")}</label>
               <div className="relative">
                 <input id="confirmPassword" type={showConfirm ? "text" : "password"} required autoComplete="new-password" value={confirmPwd}
                   onChange={(e) => setConfirmPwd(e.target.value)}
-                  placeholder="Repeat your password"
+                  placeholder={t("confirmPlaceholder")}
                   className={`${inputCls} pr-12`} />
                 <button type="button" onClick={() => setShowConfirm(!showConfirm)}
-                  aria-label={showConfirm ? "Hide password" : "Show password"}
+                  aria-label={showConfirm ? t("hidePassword") : t("showPassword")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 transition hover:text-slate-800">
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -352,24 +356,24 @@ export default function SignupPage() {
               <input type="checkbox" checked={agreedToS} onChange={(e) => setAgreedToS(e.target.checked)}
                 className="mt-1 h-4 w-4 shrink-0 accent-[#1d5fe0]" />
               <span>
-                I agree to the{" "}
-                <Link href="/terms" className={linkCls}>Terms of Service</Link>
-                {" "}and{" "}
-                <Link href="/privacy" className={linkCls}>Privacy Policy</Link>
+                {t.rich("agreeTos", {
+                  terms: (chunks) => <Link href="/terms" className={linkCls}>{chunks}</Link>,
+                  privacy: (chunks) => <Link href="/privacy" className={linkCls}>{chunks}</Link>,
+                })}
               </span>
             </label>
 
             <button type="submit" disabled={loading} className={primaryCls}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Create Account <ArrowRight className="h-4 w-4" /></>}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>{t("createAccount")} <ArrowRight className="h-4 w-4" /></>}
             </button>
 
             <button type="button" onClick={() => { setStep(1); setError(""); }} className={secondaryCls}>
-              <ArrowLeft className="h-4 w-4" /> Back
+              <ArrowLeft className="h-4 w-4" /> {t("back")}
             </button>
 
             <p className="mt-3 text-center text-[13px] text-slate-600">
-              Already have an account?{" "}
-              <Link href="/login" className={linkCls}>Sign in</Link>
+              {t("alreadyHaveAccount")}{" "}
+              <Link href="/login" className={linkCls}>{t("signIn")}</Link>
             </p>
             <StepDots current={2} total={4} />
           </form>
@@ -383,8 +387,8 @@ export default function SignupPage() {
             </div>
 
             <CardTitle
-              title="Check your inbox"
-              subtitle={<>We sent a 6-digit verification code to<br /><span className="font-medium text-slate-900">{email}</span></>}
+              title={t("checkInbox")}
+              subtitle={<>{t("sentCodeTo")}<br /><span className="font-medium text-slate-900">{email}</span></>}
             />
             <ErrorBox message={error} />
 
@@ -399,22 +403,22 @@ export default function SignupPage() {
             )}
 
             <button type="button" onClick={handleVerifyOtp} disabled={verifying || otp.join("").length !== 6} className={primaryCls}>
-              {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify and continue"}
+              {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t("verifyContinue")}
             </button>
 
             <p className="mt-4 text-[13px] text-slate-600">
-              Didn&apos;t receive it?{" "}
+              {t("didntReceive")}{" "}
               {resendTimer > 0 ? (
-                <span className="text-slate-500">Resend in {resendTimer}s</span>
+                <span className="text-slate-500">{t("resendIn", { seconds: resendTimer })}</span>
               ) : (
-                <button type="button" onClick={handleResend} className={linkCls}>Resend code</button>
+                <button type="button" onClick={handleResend} className={linkCls}>{t("resendCode")}</button>
               )}
             </p>
 
             <StepDots current={3} total={4} />
             <p className="mt-3 text-center text-[13px] text-slate-600">
-              Already have an account?{" "}
-              <Link href="/login" className={linkCls}>Sign in</Link>
+              {t("alreadyHaveAccount")}{" "}
+              <Link href="/login" className={linkCls}>{t("signIn")}</Link>
             </p>
           </div>
         )}

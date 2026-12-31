@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, act, fireEvent } from '@testing-library/react';
+import { act, fireEvent } from '@testing-library/react';
+import { renderWithIntl as render } from '../../../test-utils/intl';
 import { screen } from '@testing-library/dom';
 import AgentToast from '../AgentToast';
 

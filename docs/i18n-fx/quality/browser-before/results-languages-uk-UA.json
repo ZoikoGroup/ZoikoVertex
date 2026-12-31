@@ -1,0 +1,536 @@
+{
+  "started": "2026-12-26T04:41:23.385Z",
+  "languages": {
+    "uk-UA": {
+      "/dashboard": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Соціальна швидкодія",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 5,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Meta Pixels",
+          "Connect your Meta account"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Проникливість і РІ",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Вхідні",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 4,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Соціальний видавець",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 7,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Entertainment",
+          "AI Studio",
+          "Instagram",
+          "Tmrw"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 5,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "PNG, JPG, or WebP — automatically resized to 256×256.",
+          "How ZoikoVertex shows text, dates, numbers and amounts to you. This does not change any stored amounts."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "чернетки перекладів",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "& Організація доступу",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 4,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Provision and manage RBAC roles for your workspace."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Ролі та одиниці",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 11,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "AI Engineering",
+          "AI Engineering",
+          "AI Engineering",
+          "Manages knowledge bases, RAG integrity, and information source freshness.",
+          "Brand Manager"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Agent Studio",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 7,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Agent Studio",
+          "Workspace Owner",
+          "Agent Studio",
+          "Evidence / KB",
+          "Compliance Review Agent"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Дії агента",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 4,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Auto-refresh 30s"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Центр управління",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Перевірка якості",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Траєкторія перевірки",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 785,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Параметри робочого простору",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 5,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Control which alerts you receive in-app.",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Сповіщення",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Загальна бібліотека носіїв",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Деск підтвердження",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 6,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Live",
+          "Vault",
+          "Vault"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Перегляд черги",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 5,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "API & Webhooks",
+          "Workspace Owner",
+          "API & Webhooks"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "uk-UA",
+        "dir": "ltr",
+        "title": "Чернетки",
+        "sidebarSample": [
+          "Панель приладів",
+          "Панель приладів",
+          "Спостереження за виконавцями",
+          "Спостереження за виконавцями"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 3,
+        "englishSample": [
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:44:16.015Z"
+}

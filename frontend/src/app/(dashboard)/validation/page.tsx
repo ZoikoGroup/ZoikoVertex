@@ -8,6 +8,7 @@ import {
   FileText, AlertTriangle, Shield, ArrowRight,
   User, Calendar
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 // ——— Types —————————————————————————————————————————————————————————————————————
@@ -79,18 +80,18 @@ interface TimelineEntry {
 
 // ——— Config Maps ———————————————————————————————————————————————————————————————
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  PENDING_VALIDATION:    { label: "Pending",          color: "bg-blue-500/15 text-blue-300 border-blue-500/25",       icon: <Clock className="w-3 h-3" /> },
-  IN_VALIDATION:         { label: "Validating",        color: "bg-info-text/15 text-info-text border-info-border/25", icon: <RefreshCcw className="w-3 h-3 animate-spin" /> },
-  PASSED:                { label: "Passed",            color: "bg-success-text/15 text-success-text border-success-border/25", icon: <CheckCircle2 className="w-3 h-3" /> },
-  WARNING:               { label: "Warning",           color: "bg-warning-text/15 text-warning-text border-warning-border/25",    icon: <AlertTriangle className="w-3 h-3" /> },
-  FAILED:                { label: "Failed",            color: "bg-error-text/15 text-error-text border-error-border/25",       icon: <AlertCircle className="w-3 h-3" /> },
-  BLOCKED:               { label: "Blocked",           color: "bg-red-600/15 text-red-400 border-red-600/25",          icon: <Ban className="w-3 h-3" /> },
-  NEEDS_REVISION:        { label: "Returned",          color: "bg-orange-500/15 text-orange-300 border-orange-500/25", icon: <RotateCcw className="w-3 h-3" /> },
-  MANUAL_CHECK_REQUIRED: { label: "In Review Queue",   color: "bg-warning-text/15 text-warning-text border-warning-border/25",    icon: <Layers className="w-3 h-3" /> },
-  ESCALATION_REQUIRED:   { label: "Escalated",         color: "bg-red-500/15 text-red-400 border-red-500/25",          icon: <AlertCircle className="w-3 h-3" /> },
-  COMPLETED:             { label: "Completed",         color: "bg-success-text/15 text-success-text border-success-border/25", icon: <CheckCircle2 className="w-3 h-3" /> },
-  PASSED_WITH_OVERRIDE:  { label: "Passed (Override)", color: "bg-teal-500/15 text-teal-300 border-teal-500/25",       icon: <Shield className="w-3 h-3" /> },
+const STATUS_CONFIG: Record<string, { label: string; labelKey?: string; color: string; icon: React.ReactNode }> = {
+  PENDING_VALIDATION:    { label: "Pending",          labelKey: "statusPending", color: "bg-blue-500/15 text-blue-300 border-blue-500/25",       icon: <Clock className="w-3 h-3" /> },
+  IN_VALIDATION:         { label: "Validating",        labelKey: "statusValidating", color: "bg-info-text/15 text-info-text border-info-border/25", icon: <RefreshCcw className="w-3 h-3 animate-spin" /> },
+  PASSED:                { label: "Passed",            labelKey: "statusPassed", color: "bg-success-text/15 text-success-text border-success-border/25", icon: <CheckCircle2 className="w-3 h-3" /> },
+  WARNING:               { label: "Warning",           labelKey: "statusWarning", color: "bg-warning-text/15 text-warning-text border-warning-border/25",    icon: <AlertTriangle className="w-3 h-3" /> },
+  FAILED:                { label: "Failed",            labelKey: "statusFailed", color: "bg-error-text/15 text-error-text border-error-border/25",       icon: <AlertCircle className="w-3 h-3" /> },
+  BLOCKED:               { label: "Blocked",           labelKey: "statusBlocked", color: "bg-red-600/15 text-red-400 border-red-600/25",          icon: <Ban className="w-3 h-3" /> },
+  NEEDS_REVISION:        { label: "Returned",          labelKey: "statusReturned", color: "bg-orange-500/15 text-orange-300 border-orange-500/25", icon: <RotateCcw className="w-3 h-3" /> },
+  MANUAL_CHECK_REQUIRED: { label: "In Review Queue",   labelKey: "statusInReviewQueue", color: "bg-warning-text/15 text-warning-text border-warning-border/25",    icon: <Layers className="w-3 h-3" /> },
+  ESCALATION_REQUIRED:   { label: "Escalated",         labelKey: "statusEscalated", color: "bg-red-500/15 text-red-400 border-red-500/25",          icon: <AlertCircle className="w-3 h-3" /> },
+  COMPLETED:             { label: "Completed",         labelKey: "statusCompleted", color: "bg-success-text/15 text-success-text border-success-border/25", icon: <CheckCircle2 className="w-3 h-3" /> },
+  PASSED_WITH_OVERRIDE:  { label: "Passed (Override)", labelKey: "statusPassedOverride", color: "bg-teal-500/15 text-teal-300 border-teal-500/25",       icon: <Shield className="w-3 h-3" /> },
 };
 
 const RISK_CONFIG: Record<string, { badge: string }> = {
@@ -101,9 +102,9 @@ const RISK_CONFIG: Record<string, { badge: string }> = {
 };
 
 const VALIDATION_TABS = [
-  { key: "queue",    label: "Pending",  desc: "Awaiting automated scan" },
-  { key: "passed",   label: "Passed",   desc: "Auto-approved & safe" },
-  { key: "rejected", label: "Flagged",  desc: "Blocked / In review queue" },
+  { key: "queue",    label: "Pending",  labelKey: "tabPending", desc: "Awaiting automated scan" },
+  { key: "passed",   label: "Passed",   labelKey: "tabPassed", desc: "Auto-approved & safe" },
+  { key: "rejected", label: "Flagged",  labelKey: "tabFlagged", desc: "Blocked / In review queue" },
 ];
 
 const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
@@ -116,31 +117,34 @@ const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
   "campaign_asset":  <Image className="w-3.5 h-3.5" />,
 };
 
-function formatDate(dateStr?: string): string {
+function formatDate(dateStr?: string, locale: string = "en-US"): string {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(dateStr).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
 }
 
-function formatShortDate(dateStr?: string): string {
+function formatShortDate(dateStr?: string, locale: string = "en-US"): string {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(dateStr).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-function formatRelativeTime(dateStr?: string): string {
+// Returns a message key + value for the "validation" namespace; "—" when no date.
+function formatRelativeTime(dateStr?: string): { key: string; n?: string } | "—" {
   if (!dateStr) return "—";
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   const hours = Math.floor(mins / 60);
   const days = Math.floor(hours / 24);
-  if (days > 0) return `${days}d ago`;
-  if (hours > 0) return `${hours}h ago`;
-  if (mins > 0) return `${mins}m ago`;
-  return "Just now";
+  if (days > 0) return { key: "daysAgo", n: String(days) };
+  if (hours > 0) return { key: "hoursAgo", n: String(hours) };
+  if (mins > 0) return { key: "minutesAgo", n: String(mins) };
+  return { key: "justNow" };
 }
 
 // ——— Main Component ————————————————————————————————————————————————————————————
 
 export default function ValidationDeskPage() {
+  const t = useTranslations("validation");
+  const locale = useLocale();
   const [items, setItems] = useState<ValidationItem[]>([]);
   const [stats, setStats] = useState<ValidationStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -179,7 +183,7 @@ export default function ValidationDeskPage() {
       }
       if (statsRes.success) setStats(statsRes.data as ValidationStats);
     } catch {
-      setError("Validation Desk could not be loaded. Try again.");
+      setError(t("loadError"));
     } finally {
       setLoading(false);
     }
@@ -223,12 +227,12 @@ export default function ValidationDeskPage() {
     try {
       const result = await api.post(`/api/v1/validation/items/${selectedItem.id}/run`, {});
       if (result.success) {
-        setMessage({ type: "success", text: "Automated checks completed successfully." });
+        setMessage({ type: "success", text: t("checksCompleted") });
         fetchData();
         fetchItemDetails(selectedItem.id);
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to run validation checks." });
+      setMessage({ type: "error", text: t("checksFailed") });
     } finally {
       setActionLoading(null);
     }
@@ -241,14 +245,14 @@ export default function ValidationDeskPage() {
     try {
       const result = await api.post(`/api/v1/validation/items/${selectedItem.id}/return-to-creator`, { note: feedbackText });
       if (result.success) {
-        setMessage({ type: "success", text: "Returned to creator. Notification sent." });
+        setMessage({ type: "success", text: t("returnedToCreator") });
         setFeedbackText("");
         setShowReturnDrawer(false);
         fetchData();
         fetchItemDetails(selectedItem.id);
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to return item to creator." });
+      setMessage({ type: "error", text: t("returnFailed") });
     } finally {
       setActionLoading(null);
     }
@@ -316,10 +320,10 @@ export default function ValidationDeskPage() {
             <div className="w-7 h-7 bg-info-text/15 rounded-lg flex items-center justify-center">
               <Shield className="w-4 h-4 text-info-text" />
             </div>
-            <h1 className="text-lg font-bold text-foreground">Validation Desk</h1>
+            <h1 className="text-lg font-bold text-foreground">{t("title")}</h1>
           </div>
           <p className="text-[11px] text-foreground-muted ml-9">
-            Automated media safety scanning. Violations are blocked from vault and returned to creator.
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -350,16 +354,16 @@ export default function ValidationDeskPage() {
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           {[
-            { label: "Pending Scan",  value: stats.pending ?? stats.pending_validation ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-blue-400",    bg: "bg-blue-500/10" },
-            { label: "Auto-Passed",   value: stats.passed,                                   icon: <CheckCircle2 className="w-4 h-4" />,  color: "text-success-text", bg: "bg-success-text/10" },
-            { label: "Blocked",       value: stats.blocked,                                   icon: <Ban className="w-4 h-4" />,           color: "text-red-400",     bg: "bg-red-500/10" },
-            { label: "Returned",      value: (stats.failed || 0) + (stats.needs_revision ?? 0), icon: <RotateCcw className="w-4 h-4" />, color: "text-orange-400",  bg: "bg-orange-500/10" },
+            { label: "Pending Scan",  text: t("statPendingScan"), value: stats.pending ?? stats.pending_validation ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-blue-400",    bg: "bg-blue-500/10" },
+            { label: "Auto-Passed",   text: t("statAutoPassed"), value: stats.passed,                                   icon: <CheckCircle2 className="w-4 h-4" />,  color: "text-success-text", bg: "bg-success-text/10" },
+            { label: "Blocked",       text: t("statBlocked"), value: stats.blocked,                                   icon: <Ban className="w-4 h-4" />,           color: "text-red-400",     bg: "bg-red-500/10" },
+            { label: "Returned",      text: t("statReturned"), value: (stats.failed || 0) + (stats.needs_revision ?? 0), icon: <RotateCcw className="w-4 h-4" />, color: "text-orange-400",  bg: "bg-orange-500/10" },
           ].map(stat => (
             <div key={stat.label} className="bg-surface border border-border rounded-lg p-3.5 flex items-center gap-3">
               <div className={`w-9 h-9 ${stat.bg} ${stat.color} rounded-lg flex items-center justify-center shrink-0`}>{stat.icon}</div>
               <div>
                 <p className="text-lg font-bold text-foreground leading-none">{stat.value}</p>
-                <p className="text-[9px] text-foreground-muted font-semibold uppercase tracking-wider mt-0.5">{stat.label}</p>
+                <p className="text-[9px] text-foreground-muted font-semibold uppercase tracking-wider mt-0.5">{stat.text}</p>
               </div>
             </div>
           ))}
@@ -375,8 +379,8 @@ export default function ValidationDeskPage() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-info-text opacity-50" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-info-text" />
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-foreground">AI Governance Pipeline</span>
-          <span className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-info-text/10 border border-info-border/30 text-info-text">Live</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-foreground">{t("pipelineTitle")}</span>
+          <span className="text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-info-text/10 border border-info-border/30 text-info-text">{t("live")}</span>
         </div>
 
         {/* ── Mobile / Tablet: vertical stacked layout (< lg) ── */}
@@ -388,8 +392,8 @@ export default function ValidationDeskPage() {
               <FileText className="w-3 h-3 text-foreground-muted" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-foreground-muted">Upload</p>
-              <p className="text-[9px] text-foreground-muted/60 hidden sm:block">Asset enters validation queue</p>
+              <p className="text-[11px] font-bold text-foreground-muted">{t("stageUpload")}</p>
+              <p className="text-[9px] text-foreground-muted/60 hidden sm:block">{t("stageUploadDesc")}</p>
             </div>
           </div>
 
@@ -403,10 +407,10 @@ export default function ValidationDeskPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <p className="text-[11px] font-bold text-info-text">AI Scan</p>
-                <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-info-text/15 border border-info-border/30 rounded text-info-text">automated</span>
+                <p className="text-[11px] font-bold text-info-text">{t("stageAiScan")}</p>
+                <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-info-text/15 border border-info-border/30 rounded text-info-text">{t("badgeAutomated")}</span>
               </div>
-              <p className="text-[9px] text-info-text/60 hidden sm:block">Keyword detection + image analysis</p>
+              <p className="text-[9px] text-info-text/60 hidden sm:block">{t("stageAiScanDesc")}</p>
             </div>
           </div>
 
@@ -419,15 +423,15 @@ export default function ValidationDeskPage() {
               {/* IF SAFE column */}
               <div className="flex-1 flex flex-col items-center gap-0">
                 <div className="w-px h-3 bg-success-text/40" />
-                <span className="text-[8px] font-bold uppercase tracking-wider text-success-text bg-success-text/10 border border-success-border/25 rounded px-2 py-0.5 mb-2.5">If Safe</span>
+                <span className="text-[8px] font-bold uppercase tracking-wider text-success-text bg-success-text/10 border border-success-border/25 rounded px-2 py-0.5 mb-2.5">{t("ifSafe")}</span>
                 <div className="w-px h-2 bg-success-text/30" />
                 <div className="flex items-center gap-2 px-2.5 py-2 bg-success-text/10 border border-success-border/30 border-l-2 border-l-success-border rounded-xl w-full">
                   <div className="w-5 h-5 bg-success-text/15 rounded-lg flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-3 h-3 text-success-text" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-success-text">Vault</p>
-                    <p className="text-[8px] text-success-text/60 hidden sm:block">Approved &amp; stored</p>
+                    <p className="text-[10px] font-bold text-success-text">{t("stageVault")}</p>
+                    <p className="text-[8px] text-success-text/60 hidden sm:block">{t("stageVaultDesc")}</p>
                   </div>
                 </div>
               </div>
@@ -435,15 +439,15 @@ export default function ValidationDeskPage() {
               {/* IF VIOLATIONS column */}
               <div className="flex-1 flex flex-col items-center gap-0">
                 <div className="w-px h-3 bg-red-500/40" />
-                <span className="text-[8px] font-bold uppercase tracking-wider text-red-400 bg-red-500/10 border border-red-500/25 rounded px-2 py-0.5 mb-2.5 text-center">If Violations</span>
+                <span className="text-[8px] font-bold uppercase tracking-wider text-red-400 bg-red-500/10 border border-red-500/25 rounded px-2 py-0.5 mb-2.5 text-center">{t("ifViolations")}</span>
                 <div className="w-px h-2 bg-red-500/30" />
                 <div className="flex items-center gap-2 px-2.5 py-2 bg-red-500/10 border border-red-500/40 border-l-2 border-l-red-500 rounded-xl w-full">
                   <div className="w-5 h-5 bg-red-500/20 rounded-lg flex items-center justify-center shrink-0">
                     <Ban className="w-3 h-3 text-red-400" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-red-400">Blocked</p>
-                    <p className="text-[8px] text-red-400/60 hidden sm:block">Removed from publish</p>
+                    <p className="text-[10px] font-bold text-red-400">{t("stageBlocked")}</p>
+                    <p className="text-[8px] text-red-400/60 hidden sm:block">{t("stageBlockedDesc")}</p>
                   </div>
                 </div>
                 <div className="w-px h-3 bg-gradient-to-b from-red-500/40 to-warning-text/40" />
@@ -453,8 +457,8 @@ export default function ValidationDeskPage() {
                     <User className="w-3 h-3 text-warning-text" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-warning-text">Review Queue</p>
-                    <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-warning-text/10 border border-warning-border/30 rounded text-warning-text">human</span>
+                    <p className="text-[10px] font-bold text-warning-text">{t("stageReviewQueue")}</p>
+                    <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-warning-text/10 border border-warning-border/30 rounded text-warning-text">{t("badgeHuman")}</span>
                   </div>
                 </div>
               </div>
@@ -474,7 +478,7 @@ export default function ValidationDeskPage() {
               <div className="w-5 h-5 bg-surface border border-border rounded-md flex items-center justify-center shrink-0">
                 <FileText className="w-2.5 h-2.5 text-foreground-muted" />
               </div>
-              <p className="text-[10px] font-bold text-foreground-muted whitespace-nowrap">Upload</p>
+              <p className="text-[10px] font-bold text-foreground-muted whitespace-nowrap">{t("stageUpload")}</p>
             </div>
             <div className="w-px h-3 bg-gradient-to-b from-border to-info-text/30 mx-auto" />
             <div className="flex items-center gap-2 px-3 py-2 bg-info-text/10 border border-info-border/40 border-l-2 border-l-info-border rounded-xl">
@@ -482,8 +486,8 @@ export default function ValidationDeskPage() {
                 <Zap className="w-2.5 h-2.5 text-info-text" />
               </div>
               <div className="flex items-center gap-1.5">
-                <p className="text-[10px] font-bold text-info-text whitespace-nowrap">AI Scan</p>
-                <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-info-text/15 border border-info-border/30 rounded text-info-text">auto</span>
+                <p className="text-[10px] font-bold text-info-text whitespace-nowrap">{t("stageAiScan")}</p>
+                <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-info-text/15 border border-info-border/30 rounded text-info-text">{t("badgeAuto")}</span>
               </div>
             </div>
           </div>
@@ -494,26 +498,26 @@ export default function ValidationDeskPage() {
             {/* Row 1: Safe path → Vault */}
             <div className="flex items-center gap-2">
               <div className="h-px w-4 bg-success-text/40 shrink-0" />
-              <span className="text-[8px] font-bold uppercase tracking-wider text-success-text whitespace-nowrap shrink-0">If Safe</span>
+              <span className="text-[8px] font-bold uppercase tracking-wider text-success-text whitespace-nowrap shrink-0">{t("ifSafe")}</span>
               <div className="h-px w-3 bg-success-text/40 shrink-0" />
               <div className="flex items-center gap-2 px-3 py-2 bg-success-text/10 border border-success-border/30 border-l-2 border-l-success-border rounded-xl shrink-0">
                 <div className="w-5 h-5 bg-success-text/15 rounded-md flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-2.5 h-2.5 text-success-text" />
                 </div>
-                <p className="text-[10px] font-bold text-success-text whitespace-nowrap">Vault</p>
+                <p className="text-[10px] font-bold text-success-text whitespace-nowrap">{t("stageVault")}</p>
               </div>
             </div>
 
             {/* Row 2: Violation path → Blocked → Review Queue */}
             <div className="flex items-center gap-2">
               <div className="h-px w-4 bg-red-500/40 shrink-0" />
-              <span className="text-[8px] font-bold uppercase tracking-wider text-red-400 whitespace-nowrap shrink-0">If Violations</span>
+              <span className="text-[8px] font-bold uppercase tracking-wider text-red-400 whitespace-nowrap shrink-0">{t("ifViolations")}</span>
               <div className="h-px w-3 bg-red-500/40 shrink-0" />
               <div className="flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/40 border-l-2 border-l-red-500 rounded-xl shrink-0">
                 <div className="w-5 h-5 bg-red-500/20 rounded-md flex items-center justify-center shrink-0">
                   <Ban className="w-2.5 h-2.5 text-red-400" />
                 </div>
-                <p className="text-[10px] font-bold text-red-400 whitespace-nowrap">Blocked</p>
+                <p className="text-[10px] font-bold text-red-400 whitespace-nowrap">{t("stageBlocked")}</p>
               </div>
               <div className="h-px w-5 bg-gradient-to-r from-red-500/40 to-warning-text/40 shrink-0" />
               <div className="flex items-center gap-2 px-3 py-2 bg-warning-text/10 border border-dashed border-warning-border/50 rounded-xl shrink-0">
@@ -521,8 +525,8 @@ export default function ValidationDeskPage() {
                   <User className="w-2.5 h-2.5 text-warning-text" />
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[10px] font-bold text-warning-text whitespace-nowrap">Review Queue</p>
-                  <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-warning-text/10 border border-warning-border/30 rounded text-warning-text">human</span>
+                  <p className="text-[10px] font-bold text-warning-text whitespace-nowrap">{t("stageReviewQueue")}</p>
+                  <span className="text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 bg-warning-text/10 border border-warning-border/30 rounded text-warning-text">{t("badgeHuman")}</span>
                 </div>
               </div>
             </div>
@@ -542,7 +546,7 @@ export default function ValidationDeskPage() {
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
             <input
               type="text"
-              placeholder="Search validations..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-8 pr-3 py-2 bg-surface border border-border rounded-lg text-xs text-foreground placeholder-zinc-600 focus:outline-none focus:border-info-border/40 transition-colors"
@@ -560,7 +564,7 @@ export default function ValidationDeskPage() {
                     : "text-foreground-muted hover:text-foreground-muted border border-transparent"
                 }`}
               >
-                {tab.label}
+                {t(tab.labelKey)}
                 {tabCounts[tab.key as keyof typeof tabCounts] > 0 && (
                   <span className={`ml-1 px-1 rounded text-[8px] font-bold ${
                     activeTab === tab.key ? "bg-info-text/30 text-info-text" : "bg-white/5 text-foreground-muted"
@@ -576,12 +580,12 @@ export default function ValidationDeskPage() {
             {loading ? (
               <div className="flex flex-col items-center py-12 text-foreground-muted gap-3">
                 <div className="w-6 h-6 border-2 border-info-border/50 border-t-indigo-500 rounded-full animate-spin" />
-                <p className="text-[10px]">Loading validations...</p>
+                <p className="text-[10px]">{t("loading")}</p>
               </div>
             ) : sortedItems.length === 0 ? (
               <div className="bg-surface border border-border rounded-lg p-8 text-center">
                 <Shield className="w-5 h-5 text-foreground-muted mx-auto mb-3" />
-                <p className="text-[11px] text-foreground-muted font-medium">No items in this queue</p>
+                <p className="text-[11px] text-foreground-muted font-medium">{t("emptyQueue")}</p>
               </div>
             ) : (
               sortedItems.map(item => {
@@ -605,15 +609,15 @@ export default function ValidationDeskPage() {
                     </div>
                     <div className="flex items-center gap-1.5 mb-2">
                       <span className={`inline-flex items-center gap-1 px-1.5 py-[0.5px] rounded-md border text-[8px] font-bold ${status.color}`}>
-                        {status.icon}{status.label}
+                        {status.icon}{status.labelKey ? t(status.labelKey) : status.label}
                       </span>
                       <span className={`px-1.5 py-[0.5px] rounded border text-[8px] font-bold ${RISK_CONFIG[item.risk_level]?.badge || "bg-white/5 text-foreground-muted border-white/10"}`}>
                         {item.risk_level}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[9px] text-foreground-muted">
-                      <span>{item.submitter_name || item.submitted_by?.slice(0, 10) || "Unknown"}</span>
-                      <span>{formatRelativeTime(item.submitted_at)}</span>
+                      <span>{item.submitter_name || item.submitted_by?.slice(0, 10) || t("unknown")}</span>
+                      <span>{(() => { const rel = formatRelativeTime(item.submitted_at); return rel === "—" ? rel : t(rel.key, { n: rel.n ?? "" }); })()}</span>
                     </div>
                   </button>
                 );
@@ -627,8 +631,8 @@ export default function ValidationDeskPage() {
           {!selectedItem ? (
             <div className="bg-surface border border-border rounded-lg p-16 text-center">
               <Eye className="w-7 h-7 text-zinc-800 mx-auto mb-4" />
-              <p className="text-[13px] font-semibold text-foreground-muted">Select an item to view</p>
-              <p className="text-[11px] text-foreground-muted mt-1">Choose a validation item from the list</p>
+              <p className="text-[13px] font-semibold text-foreground-muted">{t("selectItemTitle")}</p>
+              <p className="text-[11px] text-foreground-muted mt-1">{t("selectItemHint")}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -646,7 +650,7 @@ export default function ValidationDeskPage() {
                       <div className="flex items-center gap-1.5 flex-wrap mb-2">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[8px] font-bold ${STATUS_CONFIG[selectedItem.validation_status]?.color || "bg-white/5 text-foreground-muted border-white/10"}`}>
                           {STATUS_CONFIG[selectedItem.validation_status]?.icon}
-                          {STATUS_CONFIG[selectedItem.validation_status]?.label || selectedItem.validation_status}
+                          {(STATUS_CONFIG[selectedItem.validation_status]?.labelKey ? t(STATUS_CONFIG[selectedItem.validation_status].labelKey!) : STATUS_CONFIG[selectedItem.validation_status]?.label) || selectedItem.validation_status}
                         </span>
                         <span className={`px-1.5 py-0.5 rounded border text-[8px] font-bold ${RISK_CONFIG[selectedItem.risk_level]?.badge || ""}`}>
                           {selectedItem.risk_level}
@@ -655,7 +659,7 @@ export default function ValidationDeskPage() {
                       <div className="space-y-0.5 text-[9px] text-foreground-muted">
                         <div className="flex items-center gap-1.5">
                           <User className="w-3 h-3 shrink-0" />
-                          <span className="text-foreground font-medium">{selectedItem.submitter_name || selectedItem.submitted_by?.slice(0, 10) || "Unknown"}</span>
+                          <span className="text-foreground font-medium">{selectedItem.submitter_name || selectedItem.submitted_by?.slice(0, 10) || t("unknown")}</span>
                           {selectedItem.submitter_role && (
                             <span className="px-1 py-[1px] bg-info-text/10 border border-info-border/20 text-info-text text-[7px] font-bold rounded capitalize">
                               {selectedItem.submitter_role.toLowerCase()}
@@ -664,8 +668,8 @@ export default function ValidationDeskPage() {
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Calendar className="w-3 h-3 shrink-0" />
-                          <span>{formatDate(selectedItem.submitted_at)}</span>
-                          <span className="text-foreground-muted">{new Date(selectedItem.submitted_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                          <span>{formatDate(selectedItem.submitted_at, locale)}</span>
+                          <span className="text-foreground-muted">{new Date(selectedItem.submitted_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}</span>
                         </div>
                         {selectedItem.item_type && (
                           <p className="capitalize">{selectedItem.item_type.replace(/_/g, " ")} · {selectedItem.source_module}</p>
@@ -685,7 +689,7 @@ export default function ValidationDeskPage() {
                       <div className="flex items-start gap-2 p-2.5 bg-red-500/[0.06] border border-red-500/20 rounded-lg">
                         <Ban className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-[8px] font-bold text-red-300 mb-0.5 uppercase tracking-wide">Block Reason</p>
+                          <p className="text-[8px] font-bold text-red-300 mb-0.5 uppercase tracking-wide">{t("blockReason")}</p>
                           <p className="text-[10px] text-red-200 leading-relaxed">{mediaViolation}</p>
                         </div>
                       </div>
@@ -696,7 +700,7 @@ export default function ValidationDeskPage() {
                     {!hasMedia && !mediaCopy && !mediaViolation && (
                       <div className="flex items-center gap-2 text-foreground-muted py-2">
                         <FileText className="w-4 h-4" />
-                        <p className="text-xs">{mediaFt || "unknown type"}</p>
+                        <p className="text-xs">{mediaFt || t("unknownType")}</p>
                       </div>
                     )}
 
@@ -710,7 +714,7 @@ export default function ValidationDeskPage() {
                         {actionLoading === "run_validation"
                           ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
                           : <Play className="w-3.5 h-3.5" />}
-                        Run Automated Checks
+                        {t("runChecks")}
                       </button>
                     )}
                   </div>
@@ -733,7 +737,7 @@ export default function ValidationDeskPage() {
                             <div className="absolute inset-0 bg-red-950/50 flex items-center justify-center backdrop-blur-[1px]">
                               <div className="flex items-center gap-2 bg-red-500/20 border border-red-500/40 px-3 py-1.5 rounded-lg">
                                 <Ban className="w-4 h-4 text-red-400" />
-                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">Blocked</span>
+                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">{t("overlayBlocked")}</span>
                               </div>
                             </div>
                           )}
@@ -758,7 +762,7 @@ export default function ValidationDeskPage() {
                             <div className="absolute inset-0 bg-red-950/50 flex items-center justify-center backdrop-blur-[1px] pointer-events-none">
                               <div className="flex items-center gap-2 bg-red-500/20 border border-red-500/40 px-3 py-1.5 rounded-lg">
                                 <Ban className="w-4 h-4 text-red-400" />
-                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">Blocked</span>
+                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">{t("overlayBlocked")}</span>
                               </div>
                             </div>
                           )}
@@ -802,9 +806,9 @@ export default function ValidationDeskPage() {
                     <CheckCircle2 className="w-4 h-4 text-success-text" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-success-text mb-0.5">Media Auto-Approved & Added to Vault</p>
+                    <p className="text-xs font-bold text-success-text mb-0.5">{t("autoApprovedTitle")}</p>
                     <p className="text-[10px] text-success-text/60 leading-relaxed">
-                      This media passed all automated safety checks and has been added to the media vault. It is available for use.
+                      {t("autoApprovedBody")}
                     </p>
                   </div>
                 </div>
@@ -818,14 +822,14 @@ export default function ValidationDeskPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-red-300 mb-0.5">
-                      {selectedItem.validation_status === "BLOCKED"        ? "Permanently Blocked from Vault" :
-                       selectedItem.validation_status === "NEEDS_REVISION" ? "Returned to Creator — Awaiting Resubmission" :
-                       "Failed Safety Scan"}
+                      {selectedItem.validation_status === "BLOCKED"        ? t("blockedTitle") :
+                       selectedItem.validation_status === "NEEDS_REVISION" ? t("needsRevisionTitle") :
+                       t("failedScanTitle")}
                     </p>
                     <p className="text-[10px] text-red-400/60 leading-relaxed">
                       {selectedItem.validation_status === "BLOCKED"
-                        ? "This media violated safety rules and is permanently blocked."
-                        : "This media was automatically returned to the creator with violation details."}
+                        ? t("blockedBody")
+                        : t("returnedBody")}
                     </p>
                   </div>
                 </div>
@@ -836,9 +840,9 @@ export default function ValidationDeskPage() {
                 <div className="bg-orange-500/5 border border-orange-500/15 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <RotateCcw className="w-3.5 h-3.5 text-orange-400" />
-                    <span className="text-[11px] font-bold text-orange-300">Feedback Sent to Creator</span>
+                    <span className="text-[11px] font-bold text-orange-300">{t("feedbackSent")}</span>
                     <span className="ml-auto text-[9px] text-orange-400/50 bg-orange-500/10 px-1.5 py-0.5 rounded border border-orange-500/20">
-                      {notes.length} note{notes.length > 1 ? "s" : ""}
+                      {t("noteCount", { count: notes.length })}
                     </span>
                   </div>
                   <div className="space-y-2 max-h-36 overflow-y-auto scrollbar-none">
@@ -846,8 +850,8 @@ export default function ValidationDeskPage() {
                       <div key={note.id} className="border-l-2 border-orange-500/30 pl-3 space-y-0.5">
                         <p className="text-xs text-foreground leading-relaxed">{note.note_body}</p>
                         <p className="text-[9px] text-foreground-muted">
-                          {note.created_by === "system" ? "âš¡ System" : `Validator ${note.created_by?.slice(0, 8)}`}
-                          {" ¢ "}{formatShortDate(note.created_at)}
+                          {note.created_by === "system" ? t("systemAuthor") : t("validatorId", { id: String(note.created_by?.slice(0, 8)) })}
+                          {" • "}{formatShortDate(note.created_at, locale)}
                         </p>
                       </div>
                     ))}
@@ -860,23 +864,23 @@ export default function ValidationDeskPage() {
                 <div className="bg-surface border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <ShieldAlert className="w-3.5 h-3.5 text-info-text" />
-                    <h4 className="text-[11px] font-bold text-foreground">Automated Scan Results</h4>
+                    <h4 className="text-[11px] font-bold text-foreground">{t("scanResults")}</h4>
                     <div className="ml-auto flex gap-1.5">
                       {failedRules.length > 0 && (
                         <span className="text-[9px] px-1.5 py-0.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded font-bold">
-                          {failedRules.length} Failed
+                          {t("failedCount", { count: String(failedRules.length) })}
                         </span>
                       )}
                       {passedRules.length > 0 && (
                         <span className="text-[9px] px-1.5 py-0.5 bg-success-text/10 border border-success-border/20 text-success-text rounded font-bold">
-                          {passedRules.length} Passed
+                          {t("passedCount", { count: String(passedRules.length) })}
                         </span>
                       )}
                     </div>
                   </div>
                   {failedRules.length > 0 && (
                     <div className="mb-3 space-y-2">
-                      <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider">Violations Detected</p>
+                      <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider">{t("violationsDetected")}</p>
                       {failedRules.map(rr => (
                         <div key={rr.id} className="p-3 rounded-lg bg-red-500/[0.04] border border-red-500/15">
                           <div className="flex justify-between items-center mb-1">
@@ -895,7 +899,7 @@ export default function ValidationDeskPage() {
                   )}
                   {passedRules.length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider">Checks Passed</p>
+                      <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider">{t("checksPassed")}</p>
                       {passedRules.map(rr => (
                         <div key={rr.id} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-success-text/[0.03] border border-success-border/10">
                           <CheckCircle2 className="w-3 h-3 text-success-text/60 shrink-0" />
@@ -911,7 +915,7 @@ export default function ValidationDeskPage() {
               {/* —— Audit Timeline —————————————————————————————————————————————— */}
               {timeline.length > 0 && (
                 <div className="bg-surface border border-border rounded-lg p-4">
-                  <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-3">Audit History</p>
+                  <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-3">{t("auditHistory")}</p>
                   <div className="space-y-2">
                     {timeline.slice(0, 5).map((entry, i) => (
                       <div key={entry.id || i} className="flex items-start gap-2 text-[10px]">
@@ -919,7 +923,7 @@ export default function ValidationDeskPage() {
                         <div className="min-w-0">
                           <p className="text-foreground-muted leading-snug">{entry.action?.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</p>
                           <p className="text-[9px] text-foreground-muted">
-                            {formatShortDate(entry.performed_at)} — {entry.performed_by === "system" ? "System (Automated)" : entry.performed_by?.slice(0, 10)}
+                            {formatShortDate(entry.performed_at, locale)} — {entry.performed_by === "system" ? t("systemAutomated") : entry.performed_by?.slice(0, 10)}
                           </p>
                         </div>
                       </div>
@@ -935,13 +939,13 @@ export default function ValidationDeskPage() {
                     <Layers className="w-4 h-4 text-warning-text" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-warning-text mb-0.5">Sent to Review Queue</p>
+                    <p className="text-xs font-bold text-warning-text mb-0.5">{t("sentToReviewQueue")}</p>
                     <p className="text-[10px] text-warning-text/70 leading-relaxed">
-                      This asset was flagged by the AI scan and added to the Review Queue for a human reviewer to decide.
+                      {t("sentToReviewQueueBody")}
                     </p>
                     <a href="/review-queue"
                       className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-warning-text/15 hover:bg-warning-text/25 border border-warning-border/25 rounded-lg text-warning-text text-[10px] font-bold transition-colors">
-                      <ArrowRight className="w-3 h-3" /> Go to Review Queue
+                      <ArrowRight className="w-3 h-3" /> {t("goToReviewQueue")}
                     </a>
                   </div>
                 </div>

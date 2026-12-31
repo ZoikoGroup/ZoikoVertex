@@ -6,6 +6,7 @@ import {
   Loader2, RefreshCw, User, ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface AuditEvent {
@@ -37,6 +38,7 @@ const SEVERITY_STYLES: Record<string, string> = {
 };
 
 export default function SecurityCenterPage() {
+  const t = useTranslations("adminSecurity");
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [members, setMembers]         = useState<TeamMember[]>([]);
   const [loading, setLoading]         = useState(true);
@@ -53,7 +55,7 @@ export default function SecurityCenterPage() {
       setAuditEvents(Array.isArray(auditRes?.data) ? auditRes.data : []);
       setMembers(Array.isArray(membersRes?.data) ? membersRes.data : []);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load security data");
+      setError(err instanceof Error ? err.message : t("errLoad"));
     } finally {
       setLoading(false);
     }
@@ -77,16 +79,16 @@ export default function SecurityCenterPage() {
         <div>
           <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
             <Lock className="w-8 h-8 text-info-text" />
-            Security Center
+            {t("title")}
           </h1>
-          <p className="text-foreground-muted mt-1 text-sm">Monitor authentication events, audit activity, and workspace access.</p>
+          <p className="text-foreground-muted mt-1 text-sm">{t("subtitle")}</p>
         </div>
         <button
           onClick={load}
           className="flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground-muted rounded-xl text-sm font-medium transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -101,17 +103,17 @@ export default function SecurityCenterPage() {
       <div className="grid grid-cols-3 gap-4">
         <div className="p-5 bg-card border border-border rounded-2xl overflow-hidden">
           <Users className="w-5 h-5 text-info-text mb-3" />
-          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">Team Members</p>
+          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">{t("statTeamMembers")}</p>
           <p className="text-3xl font-black text-foreground mt-1">{members.length}</p>
         </div>
         <div className="p-5 bg-card border border-border rounded-2xl overflow-hidden">
           <FileSearch className="w-5 h-5 text-success-text mb-3" />
-          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">Recent Events</p>
+          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">{t("statRecentEvents")}</p>
           <p className="text-3xl font-black text-foreground mt-1">{auditEvents.length}</p>
         </div>
         <div className="p-5 bg-card border border-border rounded-2xl overflow-hidden">
           <ShieldCheck className={`w-5 h-5 mb-3 ${highCount > 0 ? "text-error-text" : "text-success-text"}`} />
-          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">High Severity</p>
+          <p className="text-xs text-foreground-muted font-medium uppercase tracking-wide leading-tight break-words">{t("statHighSeverity")}</p>
           <p className={`text-3xl font-black mt-1 ${highCount > 0 ? "text-error-text" : "text-foreground"}`}>{highCount}</p>
         </div>
       </div>
@@ -119,14 +121,14 @@ export default function SecurityCenterPage() {
       {/* Team Members */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="px-6 py-5 border-b border-border flex items-center justify-between">
-          <h2 className="font-bold text-foreground">Team Members &amp; Access</h2>
+          <h2 className="font-bold text-foreground">{t("membersTitle")}</h2>
           <Link href="/team" className="flex items-center gap-1 text-xs text-info-text hover:underline">
-            Manage <ExternalLink className="w-3 h-3" />
+            {t("manage")} <ExternalLink className="w-3 h-3" />
           </Link>
         </div>
         <div className="divide-y divide-border">
           {members.length === 0 ? (
-            <p className="px-6 py-8 text-center text-foreground-muted text-sm">No members found</p>
+            <p className="px-6 py-8 text-center text-foreground-muted text-sm">{t("noMembers")}</p>
           ) : members.map((m, i) => (
             <div key={m.id || i} className="px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -149,14 +151,14 @@ export default function SecurityCenterPage() {
       {/* Audit Events */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="px-6 py-5 border-b border-border flex items-center justify-between">
-          <h2 className="font-bold text-foreground">Recent Audit Events</h2>
+          <h2 className="font-bold text-foreground">{t("auditTitle")}</h2>
           <Link href="/governance/audit" className="flex items-center gap-1 text-xs text-info-text hover:underline">
-            Full trail <ExternalLink className="w-3 h-3" />
+            {t("fullTrail")} <ExternalLink className="w-3 h-3" />
           </Link>
         </div>
         <div className="divide-y divide-border">
           {auditEvents.length === 0 ? (
-            <p className="px-6 py-8 text-center text-foreground-muted text-sm">No recent audit events</p>
+            <p className="px-6 py-8 text-center text-foreground-muted text-sm">{t("noAuditEvents")}</p>
           ) : auditEvents.slice(0, 20).map((event, i) => {
             const sev = (event.severity || "INFO").toUpperCase();
             const style = SEVERITY_STYLES[sev] || SEVERITY_STYLES.INFO;

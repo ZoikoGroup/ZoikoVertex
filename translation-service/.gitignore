@@ -1,0 +1,7 @@
+.venv/
+models/
+__pycache__/
+.pytest_cache/
+*.pyc
+# pipeline working files (dry runs, LLM caches): results worth keeping are copied into docs/i18n-fx/quality
+work/

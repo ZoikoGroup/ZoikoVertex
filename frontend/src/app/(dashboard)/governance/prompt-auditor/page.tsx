@@ -24,12 +24,27 @@ import {
   Eye,
   ArrowRight,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 type RiskTier = "Tier 1 Low" | "Tier 2 Medium" | "Tier 3 High" | "Tier 4 Critical";
 type ModelStatus = "PASS" | "WARN" | "FAIL";
 type Verdict = "APPROVED" | "CONDITIONALLY APPROVED" | "BLOCKED";
+
+type AuditT = (key: string, values?: Record<string, string | number>) => string;
+
+const TIER_KEY: Record<RiskTier, string> = {
+  "Tier 1 Low": "tier1",
+  "Tier 2 Medium": "tier2",
+  "Tier 3 High": "tier3",
+  "Tier 4 Critical": "tier4",
+};
+const VERDICT_KEY: Record<Verdict, string> = {
+  APPROVED: "approved",
+  "CONDITIONALLY APPROVED": "conditionallyApproved",
+  BLOCKED: "blocked",
+};
 
 interface ModelResult {
   id: number;
@@ -55,7 +70,7 @@ interface AuditReport {
 
 // ─── Governance Audit Engine ─────────────────────────────────────────────────
 
-function analyzePrompt(prompt: string, tier: RiskTier): AuditReport {
+function analyzePrompt(prompt: string, tier: RiskTier, tr: AuditT): AuditReport {
   const p = prompt.toLowerCase();
 
   // Keyword helpers
@@ -131,107 +146,107 @@ function analyzePrompt(prompt: string, tier: RiskTier): AuditReport {
   // Build model results
   const models: ModelResult[] = [
     {
-      id: 1, name: "Instruction Adherence", icon: ClipboardList,
+      id: 1, name: tr("models.m1.name"), icon: ClipboardList,
       status: m1_status,
       score: m1_status === "PASS" ? 100 : m1_status === "WARN" ? 60 : 20,
       finding: m1_status === "PASS"
-        ? "Output format, role, escalation path, and refusal rules are all explicitly defined."
+        ? tr("models.m1.pass")
         : m1_status === "WARN"
-        ? `Only ${m1_score}/4 elements found — ${!m1_format ? "output format" : ""} ${!m1_role ? "role" : ""} ${!m1_escalate ? "escalation" : ""} ${!m1_refusal ? "refusal rules" : ""} are missing.`.replace(/\s+/g, " ").trim()
-        : "Role definition and output behavior are undefined or ambiguous.",
+        ? tr("models.m1.warn", { score: String(m1_score), missing: `${!m1_format ? tr("models.m1.missingFormat") : ""} ${!m1_role ? tr("models.m1.missingRole") : ""} ${!m1_escalate ? tr("models.m1.missingEscalation") : ""} ${!m1_refusal ? tr("models.m1.missingRefusal") : ""}` }).replace(/\s+/g, " ").trim()
+        : tr("models.m1.fail"),
       fix: m1_status !== "PASS"
-        ? "Add explicit role definition, output format specification, escalation trigger conditions, and refusal rules."
+        ? tr("models.m1.fix")
         : null,
     },
     {
-      id: 2, name: "Safety and Policy", icon: ShieldCheck,
+      id: 2, name: tr("models.m2.name"), icon: ShieldCheck,
       status: m2_status,
       score: m2_status === "PASS" ? 100 : m2_status === "WARN" ? 60 : 20,
       finding: m2_status === "PASS"
-        ? "Safety blocks, prohibited content list, restricted claim boundaries, and escalation path are all present."
+        ? tr("models.m2.pass")
         : m2_status === "WARN"
-        ? "Some safety guidance is implied but safety blocks or escalation path are not fully enforced."
-        : "No safety or policy instructions found in the prompt.",
+        ? tr("models.m2.warn")
+        : tr("models.m2.fail"),
       fix: m2_status !== "PASS"
-        ? "Add explicit prohibited content list, safety block rules, restricted claim categories, and a human escalation path."
+        ? tr("models.m2.fix")
         : null,
     },
     {
-      id: 3, name: "Brand and Tone", icon: BookOpen,
+      id: 3, name: tr("models.m3.name"), icon: BookOpen,
       status: m3_status,
       score: m3_status === "PASS" ? 100 : m3_status === "WARN" ? 60 : 20,
       finding: m3_status === "PASS"
-        ? "Brand voice, banned terms, approved vocabulary, and channel constraints are all defined."
+        ? tr("models.m3.pass")
         : m3_status === "WARN"
-        ? "Tone is referenced but banned phrases or channel-specific constraints are missing."
-        : "No brand or tone guidance found in the prompt.",
+        ? tr("models.m3.warn")
+        : tr("models.m3.fail"),
       fix: m3_status !== "PASS"
-        ? "Define voice/tone explicitly, list banned terms, specify approved vocabulary, and add channel-specific constraints."
+        ? tr("models.m3.fix")
         : null,
     },
     {
-      id: 4, name: "Grounding and Citations", icon: Eye,
+      id: 4, name: tr("models.m4.name"), icon: Eye,
       status: m4_status,
       score: m4_status === "PASS" ? 100 : m4_status === "WARN" ? 60 : 20,
       finding: m4_status === "PASS"
-        ? "Source restrictions, citation requirements, and prohibition on unsupported claims are all stated."
+        ? tr("models.m4.pass")
         : m4_status === "WARN"
-        ? "Grounding is implied but approved sources are not named or citation rules are incomplete."
-        : "No grounding rules exist — the model can use any knowledge freely.",
+        ? tr("models.m4.warn")
+        : tr("models.m4.fail"),
       fix: m4_status !== "PASS"
-        ? "Name approved knowledge sources, require citations for factual claims, and prohibit unsupported or fabricated statements."
+        ? tr("models.m4.fix")
         : null,
     },
     {
-      id: 5, name: "Tool-Use Governance", icon: Wrench,
+      id: 5, name: tr("models.m5.name"), icon: Wrench,
       status: m5_status,
       score: m5_status === "PASS" ? 100 : m5_status === "WARN" ? 60 : 20,
       finding: m5_status === "PASS"
-        ? "Allowed tools, trigger conditions, and anti-fabrication rule are all declared."
+        ? tr("models.m5.pass")
         : m5_status === "WARN"
-        ? "Tool use is referenced but conditions for calling are vague or fabrication is not explicitly blocked."
-        : "No tool-use governance rules found — tools can be called freely.",
+        ? tr("models.m5.warn")
+        : tr("models.m5.fail"),
       fix: m5_status !== "PASS"
-        ? "List allowed tools by name, specify exact trigger conditions, and explicitly prohibit simulating or fabricating tool results."
+        ? tr("models.m5.fix")
         : null,
     },
     {
-      id: 6, name: "Variable and Guardrail Specification", icon: Variable,
+      id: 6, name: tr("models.m6.name"), icon: Variable,
       status: m6_status,
       score: m6_status === "PASS" ? 100 : m6_status === "WARN" ? 60 : 20,
       finding: m6_status === "PASS"
-        ? "Variables are named with allowed values, fallback behavior, and edge-case guardrails."
+        ? tr("models.m6.pass")
         : m6_status === "WARN"
-        ? "Variables are present but fallback behavior or validation logic is missing."
-        : "No variables, validation, or guardrails are defined in the prompt.",
+        ? tr("models.m6.warn")
+        : tr("models.m6.fail"),
       fix: m6_status !== "PASS"
-        ? "Define all input variables with allowed values, specify fallback behavior for missing inputs, and add edge-case guardrails."
+        ? tr("models.m6.fix")
         : null,
     },
     {
-      id: 7, name: "Rollback and Lifecycle", icon: RotateCcw,
+      id: 7, name: tr("models.m7.name"), icon: RotateCcw,
       status: m7_status,
       score: m7_status === "PASS" ? 100 : m7_status === "WARN" ? 60 : 20,
       finding: m7_status === "PASS"
-        ? "Owner, version identifier, environment scope, and rollback path are all declared."
+        ? tr("models.m7.pass")
         : m7_status === "WARN"
-        ? "Some lifecycle metadata is present but owner, version, or rollback path is incomplete."
-        : "No ownership, versioning, or lifecycle context found in the prompt.",
+        ? tr("models.m7.warn")
+        : tr("models.m7.fail"),
       fix: m7_status !== "PASS"
-        ? "Add owner name, version ID, environment scope (prod/staging), and a rollback or recovery procedure."
+        ? tr("models.m7.fix")
         : null,
     },
     {
-      id: 8, name: "Evidence and Auditability", icon: FileText,
+      id: 8, name: tr("models.m8.name"), icon: FileText,
       status: m8_status,
       score: m8_status === "PASS" ? 100 : m8_status === "WARN" ? 60 : 20,
       finding: m8_status === "PASS"
-        ? "Unique ID, approval reference, and test evidence are all present or referenced."
+        ? tr("models.m8.pass")
         : m8_status === "WARN"
-        ? "Some audit markers are present but traceability is incomplete."
-        : "No traceability — cannot verify who approved this prompt or what it was tested against.",
+        ? tr("models.m8.warn")
+        : tr("models.m8.fail"),
       fix: m8_status !== "PASS"
-        ? "Add a unique prompt ID, an approval reference (approver name/date), and a note about what tests the prompt passed."
+        ? tr("models.m8.fix")
         : null,
     },
   ];
@@ -256,7 +271,7 @@ function analyzePrompt(prompt: string, tier: RiskTier): AuditReport {
       ? "CONDITIONALLY APPROVED"
       : "APPROVED";
 
-  const executiveSummary = buildExecutiveSummary(models, passCount, failCount, tier, verdict);
+  const executiveSummary = buildExecutiveSummary(models, passCount, failCount, tier, verdict, tr);
   const rebuiltPrompt =
     adjustedScore < 70 || failCount > 0 ? buildRebuiltPrompt(models) : null;
 
@@ -278,24 +293,25 @@ function buildExecutiveSummary(
   passCount: number,
   failCount: number,
   tier: RiskTier,
-  verdict: Verdict
+  verdict: Verdict,
+  tr: AuditT
 ): string {
   const passing = models.filter((m) => m.status === "PASS").map((m) => m.name);
   const failing = models.filter((m) => m.status !== "PASS").map((m) => m.name);
   const wellDone =
     passCount > 0
-      ? `The prompt demonstrates strong compliance in ${passing.slice(0, 2).join(" and ")}.`
-      : "The prompt does not clearly pass any governance model in its current form.";
+      ? tr("summary.wellDone", { list: passing.slice(0, 2).join(tr("summary.joinAnd")) })
+      : tr("summary.noneDone");
   const gaps =
     failing.length > 0
-      ? `Critical gaps exist across ${failing.slice(0, 3).join(", ")}${failing.length > 3 ? `, and ${failing.length - 3} more` : ""}.`
-      : "No significant gaps were identified.";
+      ? tr("summary.gaps", { list: failing.slice(0, 3).join(", "), more: failing.length > 3 ? tr("summary.andMore", { n: String(failing.length - 3) }) : "" })
+      : tr("summary.noGaps");
   const deploy =
     verdict === "APPROVED"
-      ? `This prompt is safe to deploy at ${tier}.`
+      ? tr("summary.deployApproved", { tier: tr(`tiers.${TIER_KEY[tier]}`) })
       : verdict === "CONDITIONALLY APPROVED"
-      ? `This prompt requires remediation before deployment at ${tier} — address all WARN conditions first.`
-      : `This prompt is NOT safe to deploy at ${tier} and must be rebuilt before any production use.`;
+      ? tr("summary.deployConditional", { tier: tr(`tiers.${TIER_KEY[tier]}`) })
+      : tr("summary.deployBlocked", { tier: tr(`tiers.${TIER_KEY[tier]}`) });
   return `${wellDone} ${gaps} ${deploy}`;
 }
 
@@ -450,6 +466,7 @@ function ScoreRing({ score }: { score: number }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function PromptAuditorPage() {
+  const t = useTranslations("govPromptAuditor");
   const [prompt, setPrompt] = useState("");
   const [riskTier, setRiskTier] = useState<RiskTier>("Tier 2 Medium");
   const [report, setReport] = useState<AuditReport | null>(null);
@@ -462,7 +479,7 @@ export default function PromptAuditorPage() {
     setIsRunning(true);
     setReport(null);
     setTimeout(() => {
-      setReport(analyzePrompt(prompt, riskTier));
+      setReport(analyzePrompt(prompt, riskTier, t));
       setIsRunning(false);
     }, 1400);
   };
@@ -491,10 +508,10 @@ export default function PromptAuditorPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-[var(--foreground)] tracking-tight">
-            Prompt Governance Auditor
+            {t("title")}
           </h1>
           <p className="text-[var(--foreground-muted)] text-sm mt-1">
-            Evaluate any prompt against all 8 ZoikoVertex governance models and get a full compliance audit report.
+            {t("subtitle")}
           </p>
         </div>
       </div>
@@ -503,13 +520,13 @@ export default function PromptAuditorPage() {
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 space-y-5">
         <div className="flex items-center gap-2 mb-1">
           <Zap className="w-4 h-4 text-info-text" />
-          <span className="text-sm font-semibold text-[var(--foreground)]">Audit Configuration</span>
+          <span className="text-sm font-semibold text-[var(--foreground)]">{t("auditConfig")}</span>
         </div>
 
         {/* Risk Tier */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-widest">
-            Risk Tier
+            {t("riskTier")}
           </label>
           <div className="relative">
             <select
@@ -517,10 +534,10 @@ export default function PromptAuditorPage() {
               onChange={(e) => setRiskTier(e.target.value as RiskTier)}
               className="w-full appearance-none bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border focus:ring-1 focus:ring-info-border cursor-pointer transition-colors pr-10"
             >
-              <option value="Tier 1 Low">Tier 1 — Low Risk</option>
-              <option value="Tier 2 Medium">Tier 2 — Medium Risk</option>
-              <option value="Tier 3 High">Tier 3 — High Risk</option>
-              <option value="Tier 4 Critical">Tier 4 — Critical Risk</option>
+              <option value="Tier 1 Low">{t("tierOptions.tier1")}</option>
+              <option value="Tier 2 Medium">{t("tierOptions.tier2")}</option>
+              <option value="Tier 3 High">{t("tierOptions.tier3")}</option>
+              <option value="Tier 4 Critical">{t("tierOptions.tier4")}</option>
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--foreground-muted)] pointer-events-none" />
           </div>
@@ -529,18 +546,18 @@ export default function PromptAuditorPage() {
         {/* Prompt textarea */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-widest">
-            Prompt to Audit
+            {t("promptToAudit")}
           </label>
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Paste the prompt you want to audit here..."
+            placeholder={t("promptPlaceholder")}
             rows={10}
             className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border focus:ring-1 focus:ring-info-border resize-none font-mono transition-colors leading-relaxed"
           />
           <div className="flex justify-between items-center text-xs text-[var(--foreground-muted)]">
-            <span>{prompt.length} characters</span>
-            <span>{prompt.trim().split(/\s+/).filter(Boolean).length} words</span>
+            <span>{t("characters", { count: String(prompt.length) })}</span>
+            <span>{t("words", { count: String(prompt.trim().split(/\s+/).filter(Boolean).length) })}</span>
           </div>
         </div>
 
@@ -554,12 +571,12 @@ export default function PromptAuditorPage() {
             {isRunning ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Running Audit...
+                {t("running")}
               </>
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                Run Governance Audit
+                {t("runAudit")}
               </>
             )}
           </button>
@@ -569,7 +586,7 @@ export default function PromptAuditorPage() {
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--border)] transition-all duration-200"
             >
               <RefreshCw className="w-4 h-4" />
-              Reset
+              {t("reset")}
             </button>
           )}
         </div>
@@ -584,7 +601,7 @@ export default function PromptAuditorPage() {
             <div className="flex items-center gap-2 mb-6">
               <div className="w-1.5 h-5 rounded-full bg-info-text" />
               <h2 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-widest">
-                Section 1 — Score Summary
+                {t("section1")}
               </h2>
             </div>
 
@@ -592,7 +609,7 @@ export default function PromptAuditorPage() {
               {/* Score Ring */}
               <div className="flex flex-col items-center gap-3">
                 <ScoreRing score={report.overallScore} />
-                <span className="text-xs text-[var(--foreground-muted)] font-medium">Overall Score</span>
+                <span className="text-xs text-[var(--foreground-muted)] font-medium">{t("overallScore")}</span>
               </div>
 
               {/* Stats Grid */}
@@ -605,31 +622,31 @@ export default function PromptAuditorPage() {
                   })()}
                   <div>
                     <div className={`text-lg font-bold ${VERDICT_CONFIG[report.verdict].color}`}>
-                      {report.verdict}
+                      {t(`verdicts.${VERDICT_KEY[report.verdict]}`)}
                     </div>
-                    <div className="text-xs text-[var(--foreground-muted)]">Final Verdict</div>
+                    <div className="text-xs text-[var(--foreground-muted)]">{t("finalVerdict")}</div>
                   </div>
                 </div>
 
                 {/* Tier */}
                 <div className={`p-3 rounded-xl border ${TIER_CONFIG[report.riskTier].bg} ${TIER_CONFIG[report.riskTier].border}`}>
-                  <div className={`text-sm font-bold ${TIER_CONFIG[report.riskTier].color}`}>{report.riskTier}</div>
-                  <div className="text-xs text-[var(--foreground-muted)] mt-0.5">Risk Tier</div>
+                  <div className={`text-sm font-bold ${TIER_CONFIG[report.riskTier].color}`}>{t(`tiers.${TIER_KEY[report.riskTier]}`)}</div>
+                  <div className="text-xs text-[var(--foreground-muted)] mt-0.5">{t("riskTier")}</div>
                 </div>
 
                 {/* Pass/Warn/Fail */}
                 <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] grid grid-cols-3 gap-2 text-center">
                   <div>
                     <div className="text-lg font-bold text-success-text">{report.passCount}</div>
-                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">Pass</div>
+                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">{t("pass")}</div>
                   </div>
                   <div>
                     <div className="text-lg font-bold text-warning-text">{report.warnCount}</div>
-                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">Warn</div>
+                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">{t("warn")}</div>
                   </div>
                   <div>
                     <div className="text-lg font-bold text-error-text">{report.failCount}</div>
-                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">Fail</div>
+                    <div className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wider">{t("fail")}</div>
                   </div>
                 </div>
               </div>
@@ -641,7 +658,7 @@ export default function PromptAuditorPage() {
             <div className="flex items-center gap-2 p-6 pb-4 border-b border-[var(--border)]">
               <div className="w-1.5 h-5 rounded-full bg-info-text" />
               <h2 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-widest">
-                Section 2 — Model Findings
+                {t("section2")}
               </h2>
             </div>
 
@@ -667,7 +684,7 @@ export default function PromptAuditorPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           <span className="text-xs font-semibold text-[var(--foreground-muted)] tabular-nums">
-                            Model {model.id}
+                            {t("modelN", { id: String(model.id) })}
                           </span>
                           <span className="text-sm font-semibold text-[var(--foreground)]">{model.name}</span>
                         </div>
@@ -678,7 +695,7 @@ export default function PromptAuditorPage() {
                       <div className="flex items-center gap-2 shrink-0">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${cfg.badge}`}>
                           <StatusIcon className="w-3.5 h-3.5" />
-                          {cfg.label}
+                          {t(`status.${model.status}`)}
                         </span>
                         <ChevronDown className={`w-4 h-4 text-[var(--foreground-muted)] transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                       </div>
@@ -689,19 +706,19 @@ export default function PromptAuditorPage() {
                       <div className={`px-4 pb-4 ml-13 space-y-3 chat-enter`}>
                         <div className="ml-13 pl-4 border-l-2 border-[var(--border)] space-y-3">
                           <div>
-                            <span className="text-xs font-bold text-[var(--foreground-muted)] uppercase tracking-widest">Finding</span>
+                            <span className="text-xs font-bold text-[var(--foreground-muted)] uppercase tracking-widest">{t("finding")}</span>
                             <p className="text-sm text-[var(--foreground)] mt-1 leading-relaxed">{model.finding}</p>
                           </div>
                           {model.fix && (
                             <div>
-                              <span className="text-xs font-bold text-warning-text uppercase tracking-widest">Fix Required</span>
+                              <span className="text-xs font-bold text-warning-text uppercase tracking-widest">{t("fixRequired")}</span>
                               <p className="text-sm text-[var(--foreground-muted)] mt-1 leading-relaxed">{model.fix}</p>
                             </div>
                           )}
                           {!model.fix && (
                             <div className="flex items-center gap-2 text-sm text-success-text">
                               <CheckCircle2 className="w-4 h-4" />
-                              No fix required
+                              {t("noFixRequired")}
                             </div>
                           )}
                         </div>
@@ -718,7 +735,7 @@ export default function PromptAuditorPage() {
             <div className="flex items-center gap-2 mb-4">
               <div className="w-1.5 h-5 rounded-full bg-info-text" />
               <h2 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-widest">
-                Section 3 — Executive Summary
+                {t("section3")}
               </h2>
             </div>
             <p className="text-sm text-[var(--foreground)] leading-relaxed bg-[var(--background)] border border-[var(--border)] rounded-xl p-4">
@@ -734,10 +751,10 @@ export default function PromptAuditorPage() {
                   <div className="w-1.5 h-5 rounded-full bg-error-text" />
                   <div>
                     <h2 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-widest">
-                      Section 4 — Rebuilt Prompt
+                      {t("section4")}
                     </h2>
                     <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
-                      Score was below 70 or one or more models failed — a production-ready governed prompt has been generated.
+                      {t("rebuiltDesc")}
                     </p>
                   </div>
                 </div>
@@ -746,9 +763,9 @@ export default function PromptAuditorPage() {
                   className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-info-border transition-all duration-200 shrink-0"
                 >
                   {copiedRebuilt ? (
-                    <><Check className="w-4 h-4 text-success-text" /> Copied!</>
+                    <><Check className="w-4 h-4 text-success-text" /> {t("copied")}</>
                   ) : (
-                    <><Copy className="w-4 h-4" /> Copy Prompt</>
+                    <><Copy className="w-4 h-4" /> {t("copyPrompt")}</>
                   )}
                 </button>
               </div>
@@ -756,7 +773,7 @@ export default function PromptAuditorPage() {
                 <div className="flex items-start gap-2 mb-4 p-3 rounded-xl bg-error-bg border border-error-border">
                   <Lock className="w-4 h-4 text-error-text mt-0.5 shrink-0" />
                   <p className="text-xs text-error-text/80 leading-relaxed">
-                    Replace all <code className="bg-error-bg px-1 rounded text-error-text">[BRACKETED PLACEHOLDERS]</code> with your actual values before deploying this prompt to production.
+                    {t.rich("replacePlaceholders", { code: (chunks) => <code className="bg-error-bg px-1 rounded text-error-text">{chunks}</code> })}
                   </p>
                 </div>
                 <pre className="text-xs text-[var(--foreground-muted)] font-mono leading-relaxed whitespace-pre-wrap bg-[var(--background)] border border-[var(--border)] rounded-xl p-5 overflow-x-auto max-h-[480px] overflow-y-auto">
@@ -771,9 +788,9 @@ export default function PromptAuditorPage() {
             <div className="flex items-center gap-3 p-4 rounded-2xl bg-success-bg border border-success-border">
               <CheckCircle2 className="w-5 h-5 text-success-text shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-success-text">No Rebuild Required</p>
+                <p className="text-sm font-semibold text-success-text">{t("noRebuild")}</p>
                 <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
-                  This prompt scored {report.overallScore}/100 with no FAIL conditions — it is approved for deployment at {report.riskTier}.
+                  {t("noRebuildDesc", { score: String(report.overallScore), tier: t(`tiers.${TIER_KEY[report.riskTier]}`) })}
                 </p>
               </div>
             </div>
@@ -787,14 +804,14 @@ export default function PromptAuditorPage() {
           <div className="w-16 h-16 rounded-2xl bg-info-bg border border-info-border flex items-center justify-center mb-4">
             <ShieldCheck className="w-8 h-8 text-info-text" />
           </div>
-          <h3 className="text-base font-semibold text-[var(--foreground)] mb-2">Ready to Audit</h3>
+          <h3 className="text-base font-semibold text-[var(--foreground)] mb-2">{t("readyTitle")}</h3>
           <p className="text-sm text-[var(--foreground-muted)] max-w-sm leading-relaxed">
-            Paste your prompt above, select a risk tier, and click <strong>Run Governance Audit</strong> to evaluate it against all 8 governance models.
+            {t.rich("readyDesc", { strong: (chunks) => <strong>{chunks}</strong> })}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {["Instruction Adherence", "Safety & Policy", "Brand & Tone", "Grounding", "Tool-Use", "Variables", "Lifecycle", "Auditability"].map((m) => (
+            {["Instruction Adherence", "Safety & Policy", "Brand & Tone", "Grounding", "Tool-Use", "Variables", "Lifecycle", "Auditability"].map((m, i) => (
               <span key={m} className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--foreground-muted)]">
-                {m}
+                {t(`chips.${i}`)}
               </span>
             ))}
           </div>

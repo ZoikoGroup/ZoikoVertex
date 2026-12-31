@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
 import Image from "next/image";
 import {
   User, Shield, History, Save, Camera,
@@ -11,6 +13,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import GlobalPreferencesCard from "@/components/settings/GlobalPreferencesCard";
 
 type Tab = "overview" | "security" | "access";
 
@@ -41,6 +44,8 @@ interface AccessLog {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const t = useTranslations("profile");
+  const lf = useLocaleFormat();
   const fileRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [userId, setUserId] = useState<string | null>(null);
@@ -195,8 +200,8 @@ export default function ProfilePage() {
       phone_number: profile.phone_number,
     }).eq("id", userId);
     setSaving(false);
-    if (error) showToast("error", "Failed to save: " + error.message);
-    else showToast("success", "Profile updated successfully!");
+    if (error) showToast("error", t("toastSaveFailed", { message: error.message }));
+    else showToast("success", t("toastProfileUpdated"));
   };
 
   /* ── Avatar upload ─────────────────────────── */
@@ -206,7 +211,7 @@ export default function ProfilePage() {
     
     // Check file size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
-      showToast("error", "Image must be less than 2MB");
+      showToast("error", t("toastImageTooLarge"));
       return;
     }
 
@@ -217,25 +222,25 @@ export default function ProfilePage() {
     const path = `avatars/${userId}-${Date.now()}.${ext}`;
     
     const { error: uploadErr } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
-    if (uploadErr) { showToast("error", "Upload failed: " + uploadErr.message); return; }
+    if (uploadErr) { showToast("error", t("toastUploadFailed", { message: uploadErr.message })); return; }
     
     const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(path);
     
     await supabase.from("users").update({ avatar_url: publicUrl }).eq("id", userId);
     setProfile(p => ({ ...p, avatar_url: publicUrl }));
-    showToast("success", "Profile picture updated!");
+    showToast("success", t("toastAvatarUpdated"));
   };
 
   /* ── Change password ───────────────────────── */
   const changePassword = async () => {
     if (!pwForm.newPw || !pwForm.confirm) {
-      showToast("error", "Please fill in all fields."); return;
+      showToast("error", t("toastFillAllFields")); return;
     }
     if (pwForm.newPw !== pwForm.confirm) {
-      showToast("error", "Passwords do not match."); return;
+      showToast("error", t("toastPasswordsMismatch")); return;
     }
     if (pwForm.newPw.length < 8) {
-      showToast("error", "Minimum 8 characters required."); return;
+      showToast("error", t("toastPasswordTooShort")); return;
     }
     
     setPwSaving(true);
@@ -244,7 +249,7 @@ export default function ProfilePage() {
     
     if (error) showToast("error", error.message);
     else {
-      showToast("success", "Password updated successfully!");
+      showToast("success", t("toastPasswordUpdated"));
       setPwForm({ current: "", newPw: "", confirm: "" });
       if (userId) {
         await supabase.from("user_access_logs").insert({
@@ -281,13 +286,13 @@ export default function ProfilePage() {
     : profile.email?.[0]?.toUpperCase() ?? "?";
 
   const formatDate = (iso: string) => 
-    new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    lf.date(iso, { month: "short", day: "numeric", year: "numeric" }, "en-US");
 
   // Parse a user-agent string into a human-readable label
   const parseUA = (ua: string) => {
     const isMobile = /iphone|android|mobile/i.test(ua);
-    let os = "Unknown OS";
-    let browser = "Unknown Browser";
+    let os = t("unknownOs");
+    let browser = t("unknownBrowser");
     if (/windows/i.test(ua)) os = "Windows";
     else if (/macintosh|mac os/i.test(ua)) os = "macOS";
     else if (/linux/i.test(ua)) os = "Linux";
@@ -302,10 +307,25 @@ export default function ProfilePage() {
   };
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "security", label: "Security" },
-    { id: "access", label: "Access" },
+    { id: "overview", label: t("tabOverview") },
+    { id: "security", label: t("tabSecurity") },
+    { id: "access", label: t("tabAccess") },
   ];
+
+  // Display labels for location sentinels (state/cache keep the raw English values)
+  const LOCATION_LABELS: Record<string, string> = {
+    "Unknown location": t("locationUnknown"),
+    "Location unavailable": t("locationUnavailable"),
+    "Permission denied": t("locationPermissionDenied"),
+  };
+  const locationLabel = (loc: string) => LOCATION_LABELS[loc] ?? loc;
+
+  // Display labels for access-log actions (fallback: raw value with underscores as spaces)
+  const ACTION_LABELS: Record<string, string> = {
+    sign_in: t("actionSignIn"),
+    password_change: t("actionPasswordChange"),
+  };
+  const actionLabel = (action: string) => ACTION_LABELS[action] ?? action.replace(/_/g, " ");
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-[60vh]">
@@ -330,18 +350,18 @@ export default function ProfilePage() {
 
       {/* Tabs Navigation (Screenshot Style) */}
       <div className="relative flex items-center gap-8 border-b border-[var(--border)] mb-8 overflow-x-auto no-scrollbar">
-        {TABS.map(t => (
+        {TABS.map(tabItem => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
+            key={tabItem.id}
+            onClick={() => setTab(tabItem.id)}
             className={`relative flex items-center gap-2 py-4 text-sm font-semibold transition-all whitespace-nowrap ${
-              tab === t.id
+              tab === tabItem.id
                 ? "text-[var(--foreground)]"
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
           >
-            {t.label}
-            {tab === t.id && (
+            {tabItem.label}
+            {tab === tabItem.id && (
               <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-info-text rounded-full animate-tab-line" />
             )}
           </button>
@@ -354,14 +374,14 @@ export default function ProfilePage() {
           <div className="px-8 py-6 border-b border-[var(--border)] flex items-center justify-between">
             <div className="flex items-center gap-3">
               <User className="w-5 h-5 text-[var(--foreground-muted)]" />
-              <h2 className="text-base font-bold text-[var(--foreground)]">Personal Information</h2>
+              <h2 className="text-base font-bold text-[var(--foreground)]">{t("personalInformation")}</h2>
             </div>
             <button
               onClick={saveProfile}
               disabled={saving}
               className="px-6 py-2 bg-[#1a365d] hover:bg-[#1e3a8a] disabled:opacity-60 text-foreground text-sm font-bold rounded-lg transition-all active:scale-95 shadow-md"
             >
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? t("saving") : t("saveChanges")}
             </button>
           </div>
 
@@ -369,7 +389,7 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
               {/* Full Name */}
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-[var(--foreground)]">Full Name</label>
+                <label className="block text-sm font-bold text-[var(--foreground)]">{t("fullName")}</label>
                 <input
                   type="text"
                   value={profile.full_name}
@@ -381,19 +401,19 @@ export default function ProfilePage() {
 
               {/* Email */}
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-[var(--foreground)]">Email Address</label>
+                <label className="block text-sm font-bold text-[var(--foreground)]">{t("emailAddress")}</label>
                 <input
                   type="email"
                   value={profile.email}
                   readOnly
                   className="w-full bg-[var(--surface)]/50 border border-[var(--border)] rounded-lg px-4 py-3 text-sm text-[var(--foreground-muted)] outline-none cursor-not-allowed"
                 />
-                <p className="text-xs text-[var(--foreground-muted)]">Email is your login identity and can&apos;t be changed here.</p>
+                <p className="text-xs text-[var(--foreground-muted)]">{t("emailHelp")}</p>
               </div>
 
               {/* Phone */}
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-[var(--foreground)]">Phone Number</label>
+                <label className="block text-sm font-bold text-[var(--foreground)]">{t("phoneNumber")}</label>
                 <input
                   type="tel"
                   value={profile.phone_number}
@@ -405,14 +425,14 @@ export default function ProfilePage() {
 
               {/* Designation — auto-fetched from workspace role */}
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-[var(--foreground)]">Designation</label>
+                <label className="block text-sm font-bold text-[var(--foreground)]">{t("designation")}</label>
                 <input
                   type="text"
                   value={formatRole(role)}
                   readOnly
                   className="w-full bg-[var(--surface)]/50 border border-[var(--border)] rounded-lg px-4 py-3 text-sm text-[var(--foreground-muted)] outline-none cursor-not-allowed"
                 />
-                <p className="text-xs text-[var(--foreground-muted)]">Set by your workspace role assignment.</p>
+                <p className="text-xs text-[var(--foreground-muted)]">{t("designationHelp")}</p>
               </div>
             </div>
 
@@ -421,7 +441,7 @@ export default function ProfilePage() {
               <div className="relative group cursor-pointer" onClick={() => fileRef.current?.click()}>
                 <div className="w-16 h-16 rounded-full overflow-hidden bg-[#002b4e] flex items-center justify-center text-foreground text-2xl font-bold border-2 border-[var(--border)] shadow-inner">
                   {avatarPreview ? (
-                    <Image src={avatarPreview} alt="Avatar" fill className="object-cover" />
+                    <Image src={avatarPreview} alt={t("avatarAlt")} fill className="object-cover" />
                   ) : (
                     initials
                   )}
@@ -431,12 +451,14 @@ export default function ProfilePage() {
                 </div>
               </div>
               <div>
-                <p className="text-sm font-bold text-[var(--foreground)]">Profile picture</p>
-                <p className="text-xs text-[var(--foreground-muted)] mt-1">PNG, JPG, or WebP — automatically resized to 256×256.</p>
+                <p className="text-sm font-bold text-[var(--foreground)]">{t("profilePicture")}</p>
+                <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("profilePictureHelp")}</p>
               </div>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
             </div>
           </div>
+          {/* i18n: renders nothing unless I18N preferences are enabled */}
+          <GlobalPreferencesCard />
         </div>
       )}
 
@@ -446,12 +468,12 @@ export default function ProfilePage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm">
             <div className="px-8 py-6 border-b border-[var(--border)] flex items-center gap-3">
               <Shield className="w-5 h-5 text-[var(--foreground-muted)]" />
-              <h2 className="text-base font-bold text-[var(--foreground)]">Change Password</h2>
+              <h2 className="text-base font-bold text-[var(--foreground)]">{t("changePassword")}</h2>
             </div>
             <div className="p-8">
               <div className="space-y-6 max-w-4xl">
                 <div>
-                  <label className="block text-sm font-bold text-[var(--foreground)] mb-2">Current Password</label>
+                  <label className="block text-sm font-bold text-[var(--foreground)] mb-2">{t("currentPassword")}</label>
                   <input
                     type="password"
                     value={pwForm.current}
@@ -461,17 +483,17 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-bold text-[var(--foreground)] mb-2">New Password</label>
+                    <label className="block text-sm font-bold text-[var(--foreground)] mb-2">{t("newPassword")}</label>
                     <input
                       type="password"
                       value={pwForm.newPw}
                       onChange={e => setPwForm(p => ({ ...p, newPw: e.target.value }))}
                       className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3 text-sm text-[var(--foreground)] outline-none focus:border-info-border transition-colors"
                     />
-                    <p className="text-xs text-[var(--foreground-muted)] mt-1.5">At least 8 characters, with both letters and numbers.</p>
+                    <p className="text-xs text-[var(--foreground-muted)] mt-1.5">{t("newPasswordHelp")}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[var(--foreground)] mb-2">Confirm New Password</label>
+                    <label className="block text-sm font-bold text-[var(--foreground)] mb-2">{t("confirmNewPassword")}</label>
                     <input
                       type="password"
                       value={pwForm.confirm}
@@ -481,13 +503,13 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between pt-4">
-                  <p className="text-xs text-[var(--foreground-muted)]">Updating your password signs you out of every other device automatically.</p>
+                  <p className="text-xs text-[var(--foreground-muted)]">{t("passwordChangeNotice")}</p>
                   <button
                     onClick={changePassword}
                     disabled={pwSaving}
                     className="px-6 py-2.5 bg-[#8b949e] hover:bg-info-text text-foreground text-sm font-bold rounded-lg transition-all active:scale-95 shadow-sm"
                   >
-                    {pwSaving ? "Updating..." : "Update Password"}
+                    {pwSaving ? t("updating") : t("updatePassword")}
                   </button>
                 </div>
               </div>
@@ -499,7 +521,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3">
                 <Monitor className="w-5 h-5 text-[var(--foreground-muted)]" />
                 <h2 className="text-base font-bold text-[var(--foreground)]">
-                  Recent Sessions ({1 + accessLogs.filter(l => l.action === 'sign_in').length})
+                  {t("recentSessions", { count: 1 + accessLogs.filter(l => l.action === 'sign_in').length })}
                 </h2>
               </div>
               <div className="flex items-center gap-2">
@@ -507,13 +529,13 @@ export default function ProfilePage() {
                   onClick={signOutAll}
                   className="text-xs font-bold text-error-text hover:text-error-text hover:bg-error-text/10 px-3 py-2 rounded-lg border border-error-border/20 transition-all"
                 >
-                  Sign Out All
+                  {t("signOutAll")}
                 </button>
                 <button
                   onClick={loadAccessLogs}
                   className="text-sm font-bold text-[var(--foreground)] hover:text-info-text transition-colors border border-[var(--border)] px-4 py-2 rounded-lg bg-[var(--surface)]"
                 >
-                  Refresh list
+                  {t("refreshList")}
                 </button>
               </div>
             </div>
@@ -534,14 +556,14 @@ export default function ProfilePage() {
                           <div>
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-bold text-[var(--foreground)]">{label}</p>
-                              <span className="text-[10px] font-black bg-success-text/10 text-success-text px-2 py-0.5 rounded-full uppercase tracking-tight">Active Now</span>
+                              <span className="text-[10px] font-black bg-success-text/10 text-success-text px-2 py-0.5 rounded-full uppercase tracking-tight">{t("activeNow")}</span>
                             </div>
                             <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
                               {locLoading
-                                ? "Locating..."
+                                ? t("locating")
                                 : currentLocation
-                                  ? `${currentLocation} · Current Session`
-                                  : "Current Session"
+                                  ? t("currentSessionWithLocation", { location: locationLabel(currentLocation) })
+                                  : t("currentSession")
                               }
                             </p>
                           </div>
@@ -566,7 +588,7 @@ export default function ProfilePage() {
                               {session.location && <span className="opacity-30">·</span>}
                               <span>{formatDate(session.created_at)}</span>
                               <span className="opacity-30">·</span>
-                              <span>IP: {session.ip_address}</span>
+                              <span>{t("ipAddress", { ip: session.ip_address })}</span>
                             </p>
                           </div>
                         </div>
@@ -574,7 +596,7 @@ export default function ProfilePage() {
                           onClick={() => removeLog(session.id)}
                           className="text-xs font-semibold text-[var(--foreground-muted)] hover:text-error-text hover:bg-error-text/10 px-3 py-1.5 rounded-lg border border-transparent hover:border-error-border/20 transition-all opacity-0 group-hover:opacity-100"
                         >
-                          Remove
+                          {t("remove")}
                         </button>
                       </div>
                     );
@@ -591,20 +613,20 @@ export default function ProfilePage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden animate-content-fade">
           <div className="px-8 py-6 border-b border-[var(--border)] flex items-center gap-3">
             <History className="w-5 h-5 text-[var(--foreground-muted)]" />
-            <h2 className="text-base font-bold text-[var(--foreground)]">Access History</h2>
+            <h2 className="text-base font-bold text-[var(--foreground)]">{t("accessHistory")}</h2>
           </div>
           <div className="p-0 divide-y divide-[var(--border)]">
             {logsLoading ? (
               <div className="p-12 flex justify-center"><div className="w-6 h-6 border-2 border-info-border border-t-transparent rounded-full animate-spin" /></div>
             ) : accessLogs.length === 0 ? (
-              <div className="p-12 text-center text-[var(--foreground-muted)]">No activity recorded yet.</div>
+              <div className="p-12 text-center text-[var(--foreground-muted)]">{t("noActivity")}</div>
             ) : (
               accessLogs.map(log => (
                 <div key={log.id} className="px-8 py-6 flex items-start justify-between hover:bg-[var(--surface)]/30 transition-all group">
                   <div className="flex items-start gap-4">
                     <div className="w-2 h-2 rounded-full bg-info-text mt-2.5 shrink-0" />
                     <div>
-                      <p className="text-base font-bold text-[var(--foreground)] capitalize">{log.action.replace(/_/g, " ")}</p>
+                      <p className="text-base font-bold text-[var(--foreground)] capitalize">{actionLabel(log.action)}</p>
                       <p className="text-sm text-[var(--foreground-muted)] mt-1 font-medium flex items-center gap-1.5 flex-wrap">
                         {log.location && <span>{log.location}</span>}
                         {log.location && <span className="opacity-30">·</span>}
@@ -624,9 +646,9 @@ export default function ProfilePage() {
       <ConfirmActionModal
         open={showSignOutAll}
         variant="warning"
-        title="Sign Out All Devices"
-        message="Sign out from ALL devices? This will invalidate every active session."
-        confirmLabel="Sign Out All"
+        title={t("signOutAllTitle")}
+        message={t("signOutAllMessage")}
+        confirmLabel={t("signOutAll")}
         onConfirm={confirmSignOutAll}
         onCancel={() => setShowSignOutAll(false)}
       />

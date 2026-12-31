@@ -6,6 +6,7 @@ import {
   GitBranch, Zap, BookOpen, Bell, ArrowUpCircle, PackageCheck, Timer,
   CheckCircle2, Plus, Trash2, Save, Pencil, Eye, Loader2,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -100,94 +101,111 @@ const NODE_LABELS: Partial<Record<string, string>> = {
   condition: '?', action: 'Action',
 };
 
-const NODE_TYPE_FIELDS: Record<string, { label: string; key: keyof CanvasNode; fallback?: string }[]> = {
+// NODE_LABELS stay English: they seed the persisted `label` of new nodes.
+// NODE_LABEL_KEYS translate the type badge / diamond label at render time.
+const NODE_LABEL_KEYS: Partial<Record<string, string>> = {
+  trigger: 'nodeTrigger', agent: 'nodeAgent', prompt: 'nodePrompt', knowledge: 'nodeKnowledge',
+  policy: 'nodePolicyQ', human: 'nodeHumanReview', approval: 'nodeApprovalQ',
+  schedule: 'nodeSchedule', publish: 'nodePublish', notify: 'nodeNotify', escalate: 'nodeEscalate',
+  evidence: 'nodeEvidence', branch: 'nodeBranchQ', delay: 'nodeDelay', end: 'nodeEnd',
+  action: 'nodeAction',
+};
+
+type CanvasT = ReturnType<typeof useTranslations>;
+
+function nodeTypeLabel(t: CanvasT, type: string): string | undefined {
+  const k = NODE_LABEL_KEYS[type];
+  return k ? t(k) : NODE_LABELS[type];
+}
+
+const NODE_TYPE_FIELDS: Record<string, { labelKey: string; key: keyof CanvasNode; fallback?: string }[]> = {
   trigger: [
-    { label: 'Description', key: 'description' },
-    { label: 'Owner Role', key: 'owner_role' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
-    { label: 'Conditions', key: 'conditions' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
+    { labelKey: 'fieldConditions', key: 'conditions' },
   ],
   agent: [
-    { label: 'Agent ID', key: 'agent_id' },
-    { label: 'Description', key: 'description' },
-    { label: 'Owner Role', key: 'owner_role' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
-    { label: 'Fallback Owner', key: 'fallback_owner' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldAgentId', key: 'agent_id' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
+    { labelKey: 'fieldFallbackOwner', key: 'fallback_owner' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   prompt: [
-    { label: 'Prompt ID', key: 'prompt_id' },
-    { label: 'Description', key: 'description' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
+    { labelKey: 'fieldPromptId', key: 'prompt_id' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
   ],
   knowledge: [
-    { label: 'Source Scope', key: 'knowledge_scope' },
-    { label: 'Description', key: 'description' },
-    { label: 'Owner Role', key: 'owner_role' },
+    { labelKey: 'fieldSourceScope', key: 'knowledge_scope' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
   ],
   policy: [
-    { label: 'Policy Pack', key: 'policy_pack' },
-    { label: 'Description', key: 'description' },
-    { label: 'Conditions', key: 'conditions' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldPolicyPack', key: 'policy_pack' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldConditions', key: 'conditions' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   human: [
-    { label: 'Reviewer Role', key: 'reviewer_role' },
-    { label: 'Description', key: 'description' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
-    { label: 'Fallback Owner', key: 'fallback_owner' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldReviewerRole', key: 'reviewer_role' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
+    { labelKey: 'fieldFallbackOwner', key: 'fallback_owner' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   approval: [
-    { label: 'Approval Type', key: 'approval_type' },
-    { label: 'Reviewer Role', key: 'reviewer_role' },
-    { label: 'Quorum', key: 'quorum' },
-    { label: 'Description', key: 'description' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldApprovalType', key: 'approval_type' },
+    { labelKey: 'fieldReviewerRole', key: 'reviewer_role' },
+    { labelKey: 'fieldQuorum', key: 'quorum' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   schedule: [
-    { label: 'Description', key: 'description' },
-    { label: 'Duration', key: 'duration' },
-    { label: 'Owner Role', key: 'owner_role' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldDuration', key: 'duration' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
   ],
   publish: [
-    { label: 'Description', key: 'description' },
-    { label: 'Channel', key: 'channel' },
-    { label: 'Owner Role', key: 'owner_role' },
-    { label: 'Required Evidence', key: 'required_evidence' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldChannel', key: 'channel' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
+    { labelKey: 'fieldRequiredEvidence', key: 'required_evidence' },
   ],
   notify: [
-    { label: 'Channel', key: 'channel' },
-    { label: 'Description', key: 'description' },
-    { label: 'Owner Role', key: 'owner_role' },
+    { labelKey: 'fieldChannel', key: 'channel' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldOwnerRole', key: 'owner_role' },
   ],
   escalate: [
-    { label: 'Escalation Reason', key: 'escalation_reason' },
-    { label: 'Target Role', key: 'target_role' },
-    { label: 'Severity', key: 'severity' },
-    { label: 'SLA (min)', key: 'sla_minutes' },
-    { label: 'Description', key: 'description' },
+    { labelKey: 'fieldEscalationReason', key: 'escalation_reason' },
+    { labelKey: 'fieldTargetRole', key: 'target_role' },
+    { labelKey: 'fieldSeverity', key: 'severity' },
+    { labelKey: 'fieldSlaMin', key: 'sla_minutes' },
+    { labelKey: 'fieldDescription', key: 'description' },
   ],
   evidence: [
-    { label: 'Description', key: 'description' },
-    { label: 'Required Evidence', key: 'required_evidence' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldRequiredEvidence', key: 'required_evidence' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   branch: [
-    { label: 'Conditions', key: 'conditions' },
-    { label: 'Description', key: 'description' },
-    { label: 'Fallback Owner', key: 'fallback_owner' },
+    { labelKey: 'fieldConditions', key: 'conditions' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldFallbackOwner', key: 'fallback_owner' },
   ],
   delay: [
-    { label: 'Duration', key: 'duration' },
-    { label: 'Description', key: 'description' },
-    { label: 'Escalation Rule', key: 'escalation_rule' },
+    { labelKey: 'fieldDuration', key: 'duration' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldEscalationRule', key: 'escalation_rule' },
   ],
   end: [
-    { label: 'Completion Status', key: 'completion_status' },
-    { label: 'Description', key: 'description' },
-    { label: 'Required Evidence', key: 'required_evidence' },
+    { labelKey: 'fieldCompletionStatus', key: 'completion_status' },
+    { labelKey: 'fieldDescription', key: 'description' },
+    { labelKey: 'fieldRequiredEvidence', key: 'required_evidence' },
   ],
 };
 
@@ -202,22 +220,22 @@ const NODE_TYPE_ICON: Record<string, React.ElementType> = {
   condition: GitBranch, action: ArrowUpCircle,
 };
 
-const PALETTE_ITEMS: { type: NodeType; label: string }[] = [
-  { type: 'trigger', label: 'Trigger' },
-  { type: 'agent', label: 'Agent' },
-  { type: 'prompt', label: 'Prompt' },
-  { type: 'knowledge', label: 'Knowledge' },
-  { type: 'policy', label: 'Policy' },
-  { type: 'human', label: 'Human Review' },
-  { type: 'approval', label: 'Approval Gate' },
-  { type: 'schedule', label: 'Schedule' },
-  { type: 'publish', label: 'Publish' },
-  { type: 'notify', label: 'Notify' },
-  { type: 'escalate', label: 'Escalate' },
-  { type: 'evidence', label: 'Evidence' },
-  { type: 'branch', label: 'Branch' },
-  { type: 'delay', label: 'Delay' },
-  { type: 'end', label: 'End' },
+const PALETTE_ITEMS: { type: NodeType; labelKey: string }[] = [
+  { type: 'trigger', labelKey: 'nodeTrigger' },
+  { type: 'agent', labelKey: 'nodeAgent' },
+  { type: 'prompt', labelKey: 'nodePrompt' },
+  { type: 'knowledge', labelKey: 'nodeKnowledge' },
+  { type: 'policy', labelKey: 'palettePolicy' },
+  { type: 'human', labelKey: 'nodeHumanReview' },
+  { type: 'approval', labelKey: 'paletteApprovalGate' },
+  { type: 'schedule', labelKey: 'nodeSchedule' },
+  { type: 'publish', labelKey: 'nodePublish' },
+  { type: 'notify', labelKey: 'nodeNotify' },
+  { type: 'escalate', labelKey: 'nodeEscalate' },
+  { type: 'evidence', labelKey: 'nodeEvidence' },
+  { type: 'branch', labelKey: 'paletteBranch' },
+  { type: 'delay', labelKey: 'nodeDelay' },
+  { type: 'end', labelKey: 'nodeEnd' },
 ];
 
 let nodeIdCounter = 0;
@@ -242,6 +260,7 @@ function EditableStepConfigDrawer({
   onUpdate: (updates: Partial<CanvasNode>) => void;
   readOnly: boolean;
 }) {
+  const t = useTranslations('agentWorkflows');
   if (!node) return null;
 
   const fields = NODE_TYPE_FIELDS[node.type] ?? NODE_TYPE_FIELDS.trigger;
@@ -271,12 +290,12 @@ function EditableStepConfigDrawer({
           </div>
           <div className="min-w-0">
             <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-              {readOnly ? 'Step Configuration' : 'Edit Step'}
+              {readOnly ? t('stepConfiguration') : t('editStep')}
             </p>
             <p className="text-sm font-semibold text-[var(--text-primary)] truncate leading-tight">{node.label}</p>
           </div>
         </div>
-        <button onClick={onClose} className="p-1 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 mt-0.5" aria-label="Close step config">
+        <button onClick={onClose} className="p-1 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 mt-0.5" aria-label={t('closeStepConfig')}>
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -284,7 +303,7 @@ function EditableStepConfigDrawer({
       <div className="flex-1 px-4 py-4 space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-foreground ${accentBg}`}>
-            {NODE_LABELS[node.type] ?? node.type}
+            {nodeTypeLabel(t, node.type) ?? node.type}
           </span>
           <span className="text-[10px] text-[var(--text-muted)] font-mono">{node.id}</span>
         </div>
@@ -302,7 +321,7 @@ function EditableStepConfigDrawer({
 
         {/* Node name (always editable) */}
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Node Label</p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">{t('nodeLabel')}</p>
           {readOnly ? (
             <p className="text-xs font-medium text-[var(--text-primary)]">{node.label}</p>
           ) : (
@@ -316,13 +335,14 @@ function EditableStepConfigDrawer({
         </div>
 
         <div className="space-y-2.5">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Configuration Fields</p>
-          {fields.map(({ label, key }) => {
+          <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">{t('configurationFields')}</p>
+          {fields.map(({ labelKey, key }) => {
+            const label = t(labelKey);
             const raw = node[key];
             const isEmpty = raw === undefined || raw === null || raw === '';
             const value = Array.isArray(raw)
               ? raw.join(', ')
-              : typeof raw === 'boolean' ? (raw ? 'Yes' : 'No')
+              : typeof raw === 'boolean' ? (raw ? t('yes') : t('no'))
               : String(raw ?? '');
 
             if (readOnly) {
@@ -332,7 +352,7 @@ function EditableStepConfigDrawer({
                   {isEmpty ? (
                     <p className="text-xs text-[var(--text-muted)] italic mt-1 flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3 text-warning-text" />
-                      Not configured
+                      {t('notConfigured')}
                     </p>
                   ) : (
                     <p className="text-xs font-medium text-[var(--text-primary)] mt-1 break-words">{value}</p>
@@ -355,7 +375,7 @@ function EditableStepConfigDrawer({
                       onChange={(e) => onUpdate({ [key]: e.target.checked } as any)}
                       className="rounded border-[var(--border)]"
                     />
-                    <span className="text-xs text-[var(--text-primary)]">{raw ? 'Yes' : 'No'}</span>
+                    <span className="text-xs text-[var(--text-primary)]">{raw ? t('yes') : t('no')}</span>
                   </label>
                 </div>
               );
@@ -370,7 +390,7 @@ function EditableStepConfigDrawer({
                     onChange={(e) => onUpdate({ [key]: e.target.value || undefined } as any)}
                     rows={2}
                     className="w-full px-2 py-1 text-xs rounded-lg bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-info-border/40 resize-none"
-                    placeholder={`Enter ${label.toLowerCase()}...`}
+                    placeholder={t('enterFieldPlaceholder', { field: label.toLowerCase() })}
                   />
                 </div>
               );
@@ -385,7 +405,7 @@ function EditableStepConfigDrawer({
                     value={isEmpty ? '' : value}
                     onChange={(e) => onUpdate({ [key]: e.target.value ? Number(e.target.value) : undefined } as any)}
                     className="w-full px-2.5 py-1.5 text-xs rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-info-border/40"
-                    placeholder={`Enter ${label.toLowerCase()}...`}
+                    placeholder={t('enterFieldPlaceholder', { field: label.toLowerCase() })}
                   />
                 </div>
               );
@@ -399,7 +419,7 @@ function EditableStepConfigDrawer({
                   value={isEmpty ? '' : value}
                   onChange={(e) => onUpdate({ [key]: e.target.value || undefined } as any)}
                   className="w-full px-2.5 py-1.5 text-xs rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-info-border/40"
-                  placeholder={`Enter ${label.toLowerCase()}...`}
+                  placeholder={t('enterFieldPlaceholder', { field: label.toLowerCase() })}
                 />
               </div>
             );
@@ -408,7 +428,7 @@ function EditableStepConfigDrawer({
 
         {node.required_policy_checks && node.required_policy_checks.length > 0 && (
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">Required Policy Checks</p>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{t('requiredPolicyChecks')}</p>
             <div className="flex flex-wrap gap-1.5">
               {node.required_policy_checks.map((p) => (
                 <span key={p} className="px-2 py-0.5 rounded-full bg-warning-text/10 border border-warning-border/20 text-warning-text text-[10px] font-medium">{p}</span>
@@ -420,7 +440,7 @@ function EditableStepConfigDrawer({
         {!readOnly && (
           <div className="p-3 rounded-xl bg-info-text/5 border border-info-border/10">
             <p className="text-[10px] text-info-text leading-relaxed">
-              Changes apply immediately on the canvas. Remember to save the workflow to persist your edits.
+              {t('changesApplyImmediately')}
             </p>
           </div>
         )}
@@ -440,6 +460,7 @@ function ContextMenu({
   onDelete: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations('agentWorkflows');
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -460,7 +481,7 @@ function ContextMenu({
         className="flex items-center gap-2 w-full px-3 py-2 text-xs text-error-text hover:bg-error-text/10 transition-colors text-left"
       >
         <Trash2 className="w-3.5 h-3.5" />
-        Delete Node
+        {t('deleteNode')}
       </button>
     </div>
   );
@@ -469,11 +490,12 @@ function ContextMenu({
 // ── Node Palette ───────────────────────────────────────────────────────────
 
 function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
+  const t = useTranslations('agentWorkflows');
   const [search, setSearch] = useState('');
 
   const filtered = search
     ? PALETTE_ITEMS.filter((item) =>
-        item.label.toLowerCase().includes(search.toLowerCase()) ||
+        t(item.labelKey).toLowerCase().includes(search.toLowerCase()) ||
         item.type.toLowerCase().includes(search.toLowerCase())
       )
     : PALETTE_ITEMS;
@@ -485,11 +507,11 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search nodes..."
+          placeholder={t('searchNodes')}
           className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-info-border/40"
         />
         <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap">
-          {PALETTE_ITEMS.length} node types
+          {t('nodeTypesCount', { count: PALETTE_ITEMS.length })}
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5 px-4 pb-3 max-h-24 overflow-y-auto">
@@ -501,10 +523,10 @@ function NodePalette({ onAddNode }: { onAddNode: (type: NodeType) => void }) {
               key={item.type}
               onClick={() => onAddNode(item.type)}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-foreground ${style.cls} hover:scale-105 transition-transform cursor-pointer shrink-0`}
-              title={`Add ${item.label} node`}
+              title={t('addNodeTitle', { label: t(item.labelKey) })}
             >
               <IconComp className="w-3 h-3" />
-              {item.label}
+              {t(item.labelKey)}
             </button>
           );
         })}
@@ -521,6 +543,7 @@ export default function WorkflowCanvas({
   readOnly: externalReadOnly,
   onGraphChange,
 }: WorkflowCanvasProps) {
+  const t = useTranslations('agentWorkflows');
   const [editMode, setEditMode] = useState(false);
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const [edges, setEdges] = useState<GraphEdge[]>([]);
@@ -722,7 +745,7 @@ export default function WorkflowCanvas({
   // ── Save ──
   const handleSave = useCallback(async () => {
     if (!versionId) {
-      setError('No version selected. Create a version draft first.');
+      setError(t('errorNoVersionSelected'));
       return;
     }
     setSaving(true);
@@ -735,14 +758,14 @@ export default function WorkflowCanvas({
       if (res?.success) {
         notifyChange(nodes, edges);
       } else {
-        setError(res?.error || 'Failed to save workflow graph.');
+        setError(res?.error || t('errorSaveGraphFailed'));
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to save workflow graph.');
+      setError(err?.message || t('errorSaveGraphFailed'));
     } finally {
       setSaving(false);
     }
-  }, [versionId, nodes, edges, notifyChange]);
+  }, [versionId, nodes, edges, notifyChange, t]);
 
   // ── Helpers ──
   const getNodeStyle = (type: string) =>
@@ -765,7 +788,7 @@ export default function WorkflowCanvas({
     return (
       <div className="h-96 flex flex-col items-center justify-center bg-[var(--surface)] border border-[var(--border)] rounded-2xl animate-pulse">
         <Network className="w-8 h-8 text-[var(--text-muted)] mb-4" />
-        <p className="text-[var(--text-secondary)]">Loading logic pathways…</p>
+        <p className="text-[var(--text-secondary)]">{t('loadingLogicPathways')}</p>
       </div>
     );
   }
@@ -776,15 +799,15 @@ export default function WorkflowCanvas({
       <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            Workflow Canvas
+            {t('workflowCanvasTitle')}
             {editMode && (
-              <span className="ml-2 text-xs text-warning-text font-medium">(Builder Mode)</span>
+              <span className="ml-2 text-xs text-warning-text font-medium">{t('builderMode')}</span>
             )}
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
             {readOnly
-              ? 'Click any node to view step configuration'
-              : 'Drag nodes, connect handles, add from palette'}
+              ? t('canvasHintReadOnly')
+              : t('canvasHintEdit')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -795,7 +818,7 @@ export default function WorkflowCanvas({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success-text hover:bg-success-text disabled:bg-success-text/50 disabled:cursor-not-allowed text-xs font-semibold text-foreground transition-colors"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? t('saving') : t('save')}
             </button>
           )}
           {!externalReadOnly && (
@@ -808,23 +831,23 @@ export default function WorkflowCanvas({
               }`}
             >
               {editMode ? <Eye className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
-              {editMode ? 'View Mode' : 'Edit Mode'}
+              {editMode ? t('viewMode') : t('editMode')}
             </button>
           )}
           {/* Legend pills */}
           {readOnly && (
             <div className="hidden xl:flex items-center gap-2 flex-wrap justify-end">
               {[
-                { label: 'Trigger', cls: 'bg-info-text' },
-                { label: 'Agent', cls: 'bg-success-text' },
-                { label: 'Policy?', cls: 'bg-warning-text' },
-                { label: 'Human', cls: 'bg-error-text' },
-                { label: 'Approval?', cls: 'bg-pink-500' },
-                { label: 'Evidence', cls: 'bg-cyan-600' },
+                { labelKey: 'nodeTrigger', cls: 'bg-info-text' },
+                { labelKey: 'nodeAgent', cls: 'bg-success-text' },
+                { labelKey: 'nodePolicyQ', cls: 'bg-warning-text' },
+                { labelKey: 'legendHuman', cls: 'bg-error-text' },
+                { labelKey: 'nodeApprovalQ', cls: 'bg-pink-500' },
+                { labelKey: 'nodeEvidence', cls: 'bg-cyan-600' },
               ].map((l) => (
-                <span key={l.label} className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+                <span key={l.labelKey} className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
                   <span className={`w-2 h-2 rounded-sm ${l.cls}`} />
-                  {l.label}
+                  {t(l.labelKey)}
                 </span>
               ))}
             </div>
@@ -836,7 +859,7 @@ export default function WorkflowCanvas({
       {error && (
         <div className="px-4 py-2 bg-error-text/10 border-b border-error-border/20 flex items-center gap-2 text-xs text-error-text">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          {typeof error === 'object' ? 'Unknown error' : error}
+          {typeof error === 'object' ? t('unknownError') : error}
           <button onClick={() => setError(null)} className="ml-auto hover:text-error-text"><X className="w-3 h-3" /></button>
         </div>
       )}
@@ -946,7 +969,7 @@ export default function WorkflowCanvas({
           const isSelected = selectedNodeId === node.id;
           const isDragging = draggingNodeId === node.id;
           const hasEdges = edges.some((e) => e.source === node.id);
-          const displayLabel = diamond ? (NODE_LABELS[node.type] ?? node.label) : node.label;
+          const displayLabel = diamond ? (nodeTypeLabel(t, node.type) ?? node.label) : node.label;
 
           return (
             <div key={node.id}>
@@ -963,7 +986,7 @@ export default function WorkflowCanvas({
                     top: node.y - 6,
                     transform: 'translateX(-50%)',
                   }}
-                  title="Drag to connect"
+                  title={t('dragToConnect')}
                 />
               )}
 
@@ -979,7 +1002,7 @@ export default function WorkflowCanvas({
                     top: node.y - 6,
                     transform: 'translateX(-50%)',
                   }}
-                  title="Drop connection here"
+                  title={t('dropConnectionHere')}
                 />
               )}
 
@@ -1012,7 +1035,7 @@ export default function WorkflowCanvas({
                   padding: diamond ? undefined : '8px 12px',
                   borderRadius: diamond ? '8px' : '12px',
                 }}
-                title={`${node.label} — click to inspect${!readOnly ? ', drag to move' : ''}`}
+                title={!readOnly ? t('nodeTitleInspectDrag', { label: node.label }) : t('nodeTitleInspect', { label: node.label })}
               >
                 <span className={diamond ? '-rotate-45 text-[10px]' : ''}>
                   {displayLabel}
@@ -1048,12 +1071,12 @@ export default function WorkflowCanvas({
       {/* Bottom status bar */}
       {!readOnly && (
         <div className="px-4 py-1.5 border-t border-[var(--border)] flex items-center justify-between text-[10px] text-[var(--text-muted)]">
-          <span>{nodes.length} nodes · {edges.length} connections</span>
+          <span>{t('nodesConnectionsCount', { nodes: nodes.length, connections: edges.length })}</span>
           <span>
             {editMode ? (
-              <span className="text-warning-text">Drag to reposition · Connect handles · <kbd className="px-1 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--border)]">Del</kbd> to delete</span>
+              <span className="text-warning-text">{t.rich('editModeHint', { kbd: (chunks) => <kbd className="px-1 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--border)]">{chunks}</kbd> })}</span>
             ) : (
-              'View mode'
+              t('viewModeStatus')
             )}
           </span>
         </div>

@@ -1,0 +1,219 @@
+{
+ "ar-MA": {
+  "terms": 94,
+  "terms_with_machine_rendering": 0,
+  "median_term_consistency_pct": null,
+  "terms_below_50pct": 0,
+  "dnt_kept_verbatim_pct": 0.0
+ },
+ "ar-SA": {
+  "terms": 94,
+  "terms_with_machine_rendering": 72,
+  "median_term_consistency_pct": 54.5,
+  "terms_below_50pct": 33,
+  "dnt_kept_verbatim_pct": 66.3
+ },
+ "bn-BD": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 64.0,
+  "terms_below_50pct": 23,
+  "dnt_kept_verbatim_pct": 93.3
+ },
+ "de-DE": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 60.0,
+  "terms_below_50pct": 29,
+  "dnt_kept_verbatim_pct": 81.5
+ },
+ "es-ES": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 80.0,
+  "terms_below_50pct": 21,
+  "dnt_kept_verbatim_pct": 81.9
+ },
+ "es-MX": {
+  "terms": 94,
+  "terms_with_machine_rendering": 0,
+  "median_term_consistency_pct": null,
+  "terms_below_50pct": 0,
+  "dnt_kept_verbatim_pct": 100.0
+ },
+ "fil-PH": {
+  "terms": 94,
+  "terms_with_machine_rendering": 62,
+  "median_term_consistency_pct": 39.5,
+  "terms_below_50pct": 35,
+  "dnt_kept_verbatim_pct": 96.7
+ },
+ "fr-CA": {
+  "terms": 94,
+  "terms_with_machine_rendering": 0,
+  "median_term_consistency_pct": null,
+  "terms_below_50pct": 0,
+  "dnt_kept_verbatim_pct": 100.0
+ },
+ "fr-FR": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 95.0,
+  "terms_below_50pct": 17,
+  "dnt_kept_verbatim_pct": 81.8
+ },
+ "fr-SN": {
+  "terms": 94,
+  "terms_with_machine_rendering": 0,
+  "median_term_consistency_pct": null,
+  "terms_below_50pct": 0,
+  "dnt_kept_verbatim_pct": 0.0
+ },
+ "he-IL": {
+  "terms": 94,
+  "terms_with_machine_rendering": 69,
+  "median_term_consistency_pct": 80.2,
+  "terms_below_50pct": 22,
+  "dnt_kept_verbatim_pct": 64.9
+ },
+ "hi-IN": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 67.1,
+  "terms_below_50pct": 24,
+  "dnt_kept_verbatim_pct": 89.3
+ },
+ "id-ID": {
+  "terms": 94,
+  "terms_with_machine_rendering": 73,
+  "median_term_consistency_pct": 76.5,
+  "terms_below_50pct": 28,
+  "dnt_kept_verbatim_pct": 93.2
+ },
+ "it-IT": {
+  "terms": 94,
+  "terms_with_machine_rendering": 72,
+  "median_term_consistency_pct": 94.4,
+  "terms_below_50pct": 12,
+  "dnt_kept_verbatim_pct": 90.4
+ },
+ "ja-JP": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 55.6,
+  "terms_below_50pct": 28,
+  "dnt_kept_verbatim_pct": 89.0
+ },
+ "ko-KR": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 100.0,
+  "terms_below_50pct": 10,
+  "dnt_kept_verbatim_pct": 84.8
+ },
+ "ms-MY": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 100.0,
+  "terms_below_50pct": 5,
+  "dnt_kept_verbatim_pct": 86.5
+ },
+ "nl-NL": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 64.3,
+  "terms_below_50pct": 19,
+  "dnt_kept_verbatim_pct": 93.0
+ },
+ "pl-PL": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 18.8,
+  "terms_below_50pct": 47,
+  "dnt_kept_verbatim_pct": 91.6
+ },
+ "pt-BR": {
+  "terms": 94,
+  "terms_with_machine_rendering": 73,
+  "median_term_consistency_pct": 88.3,
+  "terms_below_50pct": 13,
+  "dnt_kept_verbatim_pct": 85.9
+ },
+ "pt-PT": {
+  "terms": 94,
+  "terms_with_machine_rendering": 73,
+  "median_term_consistency_pct": 84.6,
+  "terms_below_50pct": 17,
+  "dnt_kept_verbatim_pct": 94.1
+ },
+ "ru-RU": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 56.2,
+  "terms_below_50pct": 26,
+  "dnt_kept_verbatim_pct": 89.3
+ },
+ "sv-SE": {
+  "terms": 94,
+  "terms_with_machine_rendering": 71,
+  "median_term_consistency_pct": 63.6,
+  "terms_below_50pct": 30,
+  "dnt_kept_verbatim_pct": 82.6
+ },
+ "sw-KE": {
+  "terms": 94,
+  "terms_with_machine_rendering": 61,
+  "median_term_consistency_pct": 74.8,
+  "terms_below_50pct": 20,
+  "dnt_kept_verbatim_pct": 94.5
+ },
+ "th-TH": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 50.0,
+  "terms_below_50pct": 30,
+  "dnt_kept_verbatim_pct": 91.3
+ },
+ "tr-TR": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 52.4,
+  "terms_below_50pct": 30,
+  "dnt_kept_verbatim_pct": 76.1
+ },
+ "uk-UA": {
+  "terms": 94,
+  "terms_with_machine_rendering": 70,
+  "median_term_consistency_pct": 60.8,
+  "terms_below_50pct": 28,
+  "dnt_kept_verbatim_pct": 65.5
+ },
+ "ur-PK": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 64.7,
+  "terms_below_50pct": 28,
+  "dnt_kept_verbatim_pct": 86.3
+ },
+ "vi-VN": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 75.0,
+  "terms_below_50pct": 24,
+  "dnt_kept_verbatim_pct": 95.8
+ },
+ "zh-Hans-CN": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 38.1,
+  "terms_below_50pct": 34,
+  "dnt_kept_verbatim_pct": 85.3
+ },
+ "zh-Hant-TW": {
+  "terms": 94,
+  "terms_with_machine_rendering": 63,
+  "median_term_consistency_pct": 43.8,
+  "terms_below_50pct": 33,
+  "dnt_kept_verbatim_pct": 85.5
+ }
+}

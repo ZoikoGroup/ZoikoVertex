@@ -1,0 +1,2172 @@
+{
+ "version": "ui-bench-v1",
+ "seed": 20261228,
+ "size": 240,
+ "source_sha": "0d4b27022620d129",
+ "strata": {
+  "all_caps": 10,
+  "ambiguous_sense": 22,
+  "label": 136,
+  "long": 29,
+  "placeholder": 44,
+  "plural": 17,
+  "rich_text": 13,
+  "risk:destructive_ops": 24,
+  "risk:financial": 21,
+  "risk:legal_privacy": 19,
+  "risk:security_access": 19,
+  "sentence": 75,
+  "server_error": 40
+ },
+ "items": [
+  {
+   "id": "ui000",
+   "key": "accessOrg.noUnitsHint",
+   "source": "Create your first unit to organise teams, regions, or departments.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui001",
+   "key": "accessRoles.deleteUnit",
+   "source": "Delete unit",
+   "strata": [
+    "label",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui002",
+   "key": "accessRoles.noOwner",
+   "source": "— No owner —",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui003",
+   "key": "accessUnitDetail.colActor",
+   "source": "Actor",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui004",
+   "key": "accessUnitDetail.unitArchived",
+   "source": "Unit archived",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui005",
+   "key": "accessUnitWizard.colourLabel",
+   "source": "Colour",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui006",
+   "key": "accessUnits.title",
+   "source": "Units",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui007",
+   "key": "accountsPage.adAccount",
+   "source": "Ad account: {id}",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui008",
+   "key": "accountsPage.connectedCount",
+   "source": "{count} connected",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui009",
+   "key": "accountsPage.disconnectFailed",
+   "source": "Failed to disconnect account. Please try again.",
+   "strata": [
+    "sentence",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui010",
+   "key": "adminAdAccounts.notSet",
+   "source": "Not set",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui011",
+   "key": "adminBilling.badgeProcessing",
+   "source": "PROC.",
+   "strata": [
+    "label",
+    "all_caps",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui012",
+   "key": "adminBilling.enableOvercharge",
+   "source": "Enable Overcharge",
+   "strata": [
+    "label",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui013",
+   "key": "adminBilling.errMinDeposit",
+   "source": "Minimum deposit is {amount}",
+   "strata": [
+    "label",
+    "placeholder",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui014",
+   "key": "adminBilling.errStartPaymentSession",
+   "source": "Could not start payment session. Please try again.",
+   "strata": [
+    "sentence",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui015",
+   "key": "adminBilling.overchargeActive",
+   "source": "Overcharge active",
+   "strata": [
+    "label",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui016",
+   "key": "adminBilling.overchargeDisabledBody",
+   "source": "Enable overcharge in <link>Billing & Usage</link> to allow wallet charges for extra AI tokens and additional storage.",
+   "strata": [
+    "long",
+    "rich_text",
+    "risk:financial",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui017",
+   "key": "adminBilling.planStats.starter.agents",
+   "source": "Preview",
+   "strata": [
+    "label",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui018",
+   "key": "adminBilling.plans.corporate.features.4",
+   "source": "Evidence Vault + legal hold",
+   "strata": [
+    "sentence",
+    "risk:financial",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui019",
+   "key": "adminBilling.plans.growth.limits.2",
+   "source": "No legal hold",
+   "strata": [
+    "label",
+    "risk:financial",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui020",
+   "key": "adminNotifications.cat_SOCIAL",
+   "source": "Social",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui021",
+   "key": "adminNotifications.emptyCategory_SECURITY",
+   "source": "No security notifications",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui022",
+   "key": "adminPrivacy.exportSubtitle",
+   "source": "Download a full export of your workspace data — members, accounts, and audit trail.",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui023",
+   "key": "adminPrivacy.ret_evidence_vault_months_badge",
+   "source": "7 years",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui024",
+   "key": "adminPrivacy.ret_inbox_messages_months_desc",
+   "source": "Social inbox archive (24 months enterprise option)",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui025",
+   "key": "adminPrivacy.retentionTriggerFailed",
+   "source": "Failed to trigger retention run",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui026",
+   "key": "adminPrivacy.soc2Desc",
+   "source": "Security controls aligned with SOC 2 Type II",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui027",
+   "key": "adminSecurity.statRecentEvents",
+   "source": "Recent Events",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui028",
+   "key": "adminSettings.notif_publishingReminders_label",
+   "source": "Publishing Reminders",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui029",
+   "key": "adminStatus.environment",
+   "source": "Environment",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui030",
+   "key": "agentActionLabels.escalate",
+   "source": "Escalate",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui031",
+   "key": "agentAutonomy.lockShort.L1",
+   "source": "Agent",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui032",
+   "key": "agentAutonomy.suspendAgent",
+   "source": "Suspend Agent",
+   "strata": [
+    "label",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui033",
+   "key": "agentAutonomy.tabAgents",
+   "source": "Agents",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui034",
+   "key": "agentCertification.certificationFailed",
+   "source": "Certification to {level} failed.",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui035",
+   "key": "agentCertification.logTesting",
+   "source": "Testing {name} for {level} Autonomy.",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui036",
+   "key": "agentChannelLabels.blog_cms",
+   "source": "Blog / CMS",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui037",
+   "key": "agentDetails.prompts",
+   "source": "Prompts",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui038",
+   "key": "agentKillSwitch.authorizationLabel",
+   "source": "Authorization — Type <code>SUSPEND</code> to confirm",
+   "strata": [
+    "sentence",
+    "rich_text",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui039",
+   "key": "agentKillSwitch.fleetSuspendedBody",
+   "source": "All agents are now in <strong>SUSPENDED</strong> mode. This event has been recorded in the Evidence Vault. Agent Architects and Governance Admins have been notified.",
+   "strata": [
+    "long",
+    "rich_text",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui040",
+   "key": "agentKillSwitch.warningLogged",
+   "source": "This action is logged to the Evidence Vault and reported to all Agent Architects and Governance Admins. Agents must be manually restored per-agent via the Autonomy Control Center.",
+   "strata": [
+    "long",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui041",
+   "key": "agentKnowledge.blockSourceMessage",
+   "source": "Block \"{title}\"? Agents will be prevented from using or citing it until it is reviewed again.",
+   "strata": [
+    "long",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui042",
+   "key": "agentKnowledge.contentPlaceholder",
+   "source": "Write the source content here…",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui043",
+   "key": "agentKnowledge.sourceCount",
+   "source": "{count, plural, one {# source} other {# sources}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui044",
+   "key": "agentModeLabels.recommend_only.description",
+   "source": "May draft and recommend — execution blocked.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui045",
+   "key": "agentOps.hold",
+   "source": "Hold",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui046",
+   "key": "agentOps.runDetailAria",
+   "source": "Run detail: {name}",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui047",
+   "key": "agentPrompts.colActor",
+   "source": "Actor",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui048",
+   "key": "agentPrompts.matrixTier4Req",
+   "source": "Three-key: Owner + compliance + security or executive approver.",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui049",
+   "key": "agentPrompts.statActivePrompts",
+   "source": "Active Prompts",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui050",
+   "key": "agentQueue.feedbackForManager",
+   "source": "Feedback for Manager...",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui051",
+   "key": "agentStateLabels.RESTRICTED",
+   "source": "Restricted",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui052",
+   "key": "agentStudio.turningOff",
+   "source": "Turning off…",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui053",
+   "key": "agentTemplateLabels.content_research.description",
+   "source": "Reads approved knowledge, analyzes sources, produces briefs. No publishing.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui054",
+   "key": "agentTypeLabels.compliance.label",
+   "source": "Compliance Agent",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui055",
+   "key": "agentWizard.contract.channels",
+   "source": "Channels",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui056",
+   "key": "agentWizard.errors.backendErrorWithDetail",
+   "source": "Backend error — {detail}. Most likely cause: a column in the agents table is missing (linked_prompts, linked_workflows, linked_policies, or linked_knowledge_sources). Run the migration below.",
+   "strata": [
+    "long",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui057",
+   "key": "agentWizard.resources.policy.label",
+   "source": "Policies",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui058",
+   "key": "agentWizard.slaValues.high",
+   "source": "72 hours for elevated review",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui059",
+   "key": "agentWorkflowPanels.emptyAll",
+   "source": "No published content yet. Publish or schedule a post from the Publish Hub and it will appear here.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui060",
+   "key": "agentWorkflows.nodePolicyQ",
+   "source": "Policy?",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui061",
+   "key": "agentWorkflows.nodeTrigger",
+   "source": "Trigger",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui062",
+   "key": "agentWorkflows.palettePolicy",
+   "source": "Policy",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui063",
+   "key": "agentWorkflows.severityCritical",
+   "source": "Critical",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui064",
+   "key": "agentWorkflows.tabResources",
+   "source": "Resources",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui065",
+   "key": "agentWorkflows.timeAgo",
+   "source": "{time} ago",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui066",
+   "key": "aiImageModal.ratioLandscape169",
+   "source": "Landscape 16:9",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui067",
+   "key": "analytics.periodLast24h",
+   "source": "Last 24H",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui068",
+   "key": "analytics.slaCompliance",
+   "source": "SLA Compliance",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui069",
+   "key": "auditorLayout.badge",
+   "source": "Auditor View",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui070",
+   "key": "auditorView.colPrevHash",
+   "source": "Prev Hash",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui071",
+   "key": "authCallback.verifiedTitle",
+   "source": "Email verified!",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui072",
+   "key": "authLayout.trustAgents",
+   "source": "AI agents operating inside your policy boundaries",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui073",
+   "key": "authLogin.noAccount",
+   "source": "Don't have an account?",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui074",
+   "key": "authLogout.signingOut",
+   "source": "Signing out…",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui075",
+   "key": "authPlatform.monitored",
+   "source": "This portal is monitored. Unauthorised access attempts are logged and reported to system administrators.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui076",
+   "key": "authReset.emailSent",
+   "source": "Email sent",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui077",
+   "key": "authReset.sendLink",
+   "source": "Send reset link",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui078",
+   "key": "authReset.sentBody1",
+   "source": "If an account exists for <em>{email}</em>,",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "rich_text",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui079",
+   "key": "authSignup.continue",
+   "source": "Continue",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui080",
+   "key": "authSignup.step2Title",
+   "source": "Set your password",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui081",
+   "key": "authUpdatePassword.confirmPassword",
+   "source": "Confirm Password",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui082",
+   "key": "authUpdatePassword.mismatch",
+   "source": "Passwords do not match.",
+   "strata": [
+    "sentence",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui083",
+   "key": "calendarPage.days.wed",
+   "source": "WED",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui084",
+   "key": "calendarPage.statusApprovedReady",
+   "source": "PUBLISHING · READY",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui085",
+   "key": "campaignCreator.budgetHint",
+   "source": "Enter in {currency}. Meta minimum is {symbol}{min}/day for this ad account.",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui086",
+   "key": "campaignCreator.directLinkHint",
+   "source": "Must be a direct link (no redirects). Upload using the button above for best results.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui087",
+   "key": "campaignCreator.leadFormHelp",
+   "source": "Create your form in Meta Ads Manager <arrow></arrow> Lead Ads Forms, then paste the Form ID here.",
+   "strata": [
+    "long",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui088",
+   "key": "campaignCreator.notAvailableWithObjective",
+   "source": "Not available with the {objective} objective.",
+   "strata": [
+    "sentence",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui089",
+   "key": "campaignCreator.objEngagement",
+   "source": "Engagement",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui090",
+   "key": "campaignCreator.objTraffic",
+   "source": "Traffic",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui091",
+   "key": "campaignCreator.pixelHelp",
+   "source": "Select a pixel from your ad account, or paste a Pixel ID from <link>Meta Events Manager</link> → Data Sources → your Pixel.",
+   "strata": [
+    "long",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui092",
+   "key": "campaignCreator.placementsHint",
+   "source": "The automatic placements option is enabled by default, so that Facebook can show your ad where it performs best. The automatic placements option maximises your budget and ensures that more people see your ad.",
+   "strata": [
+    "long",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui093",
+   "key": "campaignCreator.saveAsDraft",
+   "source": "Save as draft",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui094",
+   "key": "campaignCreator.urlNotFull",
+   "source": "\"{url}\" isn't a full website address — use something like https://zoikovertex.com",
+   "strata": [
+    "sentence",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui095",
+   "key": "campaignCreator.urlNotValid",
+   "source": "\"{url}\" isn't a valid website address — use something like https://zoikovertex.com",
+   "strata": [
+    "sentence",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui096",
+   "key": "campaignDetail.durationDays",
+   "source": "{count, plural, =1 {{days} day} other {{days} days}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui097",
+   "key": "campaignDetail.mismatchCount",
+   "source": "{count, plural, =1 {{n} mismatch} other {{n} mismatches}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui098",
+   "key": "campaigns.assignToCampaigns",
+   "source": "{count, plural, one {Assign to # campaign} other {Assign to # campaigns}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui099",
+   "key": "campaigns.capiDedupHint",
+   "source": "Pass the same <code>event_id</code> to <em>both</em> the browser pixel and CAPI. Meta automatically deduplicates the pair so you don't count the same event twice.",
+   "strata": [
+    "long",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui100",
+   "key": "campaigns.colFreq",
+   "source": "FREQ",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui101",
+   "key": "campaigns.metricCpc",
+   "source": "CPC",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui102",
+   "key": "campaigns.navSectionAdCampaigns",
+   "source": "AD CAMPAIGNS",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui103",
+   "key": "campaigns.noPixelsFound",
+   "source": "No pixels found.",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui104",
+   "key": "campaigns.optPartnerBody",
+   "source": "Check if your website is eligible for integration with a supported partner such as Shopify, WordPress, and more.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui105",
+   "key": "campaigns.pctOfBudget",
+   "source": "{pct}% of budget",
+   "strata": [
+    "label",
+    "placeholder",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui106",
+   "key": "campaignsExtra.capiSetupLink",
+   "source": "Set up Conversions API directly in Meta Events Manager →",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui107",
+   "key": "common.loading",
+   "source": "Loading…",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui108",
+   "key": "controlLayerLabels.BUILD.name",
+   "source": "Build Control",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui109",
+   "key": "ctx.notifUntitled",
+   "source": "Untitled",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui110",
+   "key": "currency.method_OFFICIAL_INVERSE",
+   "source": "Inverse of a Finance-approved official rate",
+   "strata": [
+    "sentence",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui111",
+   "key": "dashboard.awaitingRevision",
+   "source": "Awaiting Revision",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui112",
+   "key": "dashboard.linkPrivacyDataDesc",
+   "source": "Retention policies, consent, and GDPR config",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui113",
+   "key": "dashboard.securityOverviewTitle",
+   "source": "Security Overview",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui114",
+   "key": "displayCurrency.suggestDismiss",
+   "source": "Not now",
+   "strata": [
+    "label",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui115",
+   "key": "docsChrome.yes",
+   "source": "Yes",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui116",
+   "key": "drafts.machineGenerated",
+   "source": "Machine-generated",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui117",
+   "key": "draftsPage.confirmSelected",
+   "source": "The selected drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone.",
+   "strata": [
+    "long",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui118",
+   "key": "draftsPage.deleteDraft",
+   "source": "Delete draft",
+   "strata": [
+    "label",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui119",
+   "key": "draftsPage.deletedPartial",
+   "source": "{n, plural, one {Deleted {n} draft} other {Deleted {n} drafts}}. {skipped} could not be deleted{extra}.",
+   "strata": [
+    "sentence",
+    "plural",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui120",
+   "key": "draftsPage.openInPublisher",
+   "source": "Open in Publisher",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui121",
+   "key": "draftsPage.selectAll",
+   "source": "Select all ({n})",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui122",
+   "key": "errors.idempotency_conflict",
+   "source": "This request is already being processed.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui123",
+   "key": "evidActor.unknown",
+   "source": "Unknown",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui124",
+   "key": "evidAudit.actor_system",
+   "source": "SY",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui125",
+   "key": "evidAuditEvent.daysAgo",
+   "source": "{days} days ago",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui126",
+   "key": "evidForensic.sevCritical",
+   "source": "Critical",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui127",
+   "key": "evidForensic.sevHigh",
+   "source": "High",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui128",
+   "key": "evidForensicCase.created",
+   "source": "Created: {date}",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui129",
+   "key": "evidIdentity.actor_service_account",
+   "source": "SER",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui130",
+   "key": "evidIdentity.colActor",
+   "source": "Actor",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui131",
+   "key": "evidIdentity.tabActors",
+   "source": "Actors",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui132",
+   "key": "evidVault.confirmDeleteHold",
+   "source": "Delete hold \"{matter}\"? This cannot be undone.",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui133",
+   "key": "evidVault.title",
+   "source": "Evidence Vault",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui134",
+   "key": "evidVaultItem.backToVault",
+   "source": "Back to Evidence Vault",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui135",
+   "key": "finance.perCurrencyNote",
+   "source": "Campaigns use more than one currency, so totals are shown per currency and not combined.",
+   "strata": [
+    "long",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui136",
+   "key": "govAdversarial.total",
+   "source": "{count} total",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui137",
+   "key": "govAudit.defectLog",
+   "source": "Defect Log",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui138",
+   "key": "govAudit.defectsCount",
+   "source": "{count} defects",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui139",
+   "key": "govAudit.escalate",
+   "source": "Escalate",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui140",
+   "key": "govCollusion.justNow",
+   "source": "Just Now",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui141",
+   "key": "govDrift.noIncidents",
+   "source": "No open drift incidents.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui142",
+   "key": "govEvaluation.title",
+   "source": "Evaluation Dashboard",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui143",
+   "key": "govEvidence.buildCompliancePack",
+   "source": "Build Compliance Evidence Pack",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui144",
+   "key": "govEvidence.hold",
+   "source": "HOLD",
+   "strata": [
+    "label",
+    "all_caps",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui145",
+   "key": "govForensic.heroTitleHighlight",
+   "source": "Governance.",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui146",
+   "key": "govLegal.indices.authority",
+   "source": "Authority Index",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui147",
+   "key": "govLegal.indices.warmth",
+   "source": "Warmth Index",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui148",
+   "key": "govLegal.prohibitedLexicon",
+   "source": "Prohibited Lexicon",
+   "strata": [
+    "label",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui149",
+   "key": "govOverview.sections.audit.desc",
+   "source": "Tamper-evident records of all actions and decisions.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui150",
+   "key": "govPolicy.tiers.tier-1.description",
+   "source": "Default guardrails for all agents. Enforces brand voice and basic data privacy.",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui151",
+   "key": "govPrompt.audit.chronological",
+   "source": "Chronological: draft → review → approve → deploy → commission → active → rollback/retire, with governance blocks, receipts, governed executions, and evidence exports.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui152",
+   "key": "govPrompt.receipt.sod",
+   "source": "Separation of Duties",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui153",
+   "key": "govPromptAuditor.tierOptions.tier3",
+   "source": "Tier 3 — High Risk",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui154",
+   "key": "govReviews.msgBlocked",
+   "source": "Governance blocked this post — not published.",
+   "strata": [
+    "sentence"
+   ]
+  },
+  {
+   "id": "ui155",
+   "key": "govRisk.emergencyPause",
+   "source": "EMERGENCY PAUSE",
+   "strata": [
+    "label",
+    "all_caps",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui156",
+   "key": "govRisk.gapMonitor",
+   "source": "Governance Gap Monitor",
+   "strata": [
+    "label"
+   ]
+  },
+  {
+   "id": "ui157",
+   "key": "govSafety.pauseDesc",
+   "source": "You are initiating a global pause. This will halt all scheduled content publishing and agent operations immediately.",
+   "strata": [
+    "long",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui158",
+   "key": "inbox.messageCount",
+   "source": "{count, plural, one {{count} message} other {{count} messages}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui159",
+   "key": "inbox.riskLow",
+   "source": "LOW",
+   "strata": [
+    "label",
+    "all_caps"
+   ]
+  },
+  {
+   "id": "ui160",
+   "key": "integApi.security",
+   "source": "Security",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui161",
+   "key": "integData.step2Subtitle",
+   "source": "Tell us which column or property name from your data source holds each piece of information.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui162",
+   "key": "integHealth.refreshedAgo",
+   "source": "Refreshed {ago}",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui163",
+   "key": "libraryPage.bulkConfirmTitle",
+   "source": "Delete {count, plural, one {# asset} other {# assets}}?",
+   "strata": [
+    "label",
+    "plural",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui164",
+   "key": "libraryPage.bulkDeletedSkipped",
+   "source": "Deleted {count, plural, one {# asset} other {# assets}} — {skipped} could not be deleted.",
+   "strata": [
+    "sentence",
+    "plural",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui165",
+   "key": "libraryPage.selectAll",
+   "source": "Select all ({count})",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui166",
+   "key": "libraryUpload.audioCount",
+   "source": "{count, plural, one {# audio file} other {# audio files}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui167",
+   "key": "libraryUpload.sentToReview",
+   "source": "{count, plural, one {# file} other {# files}} sent to the Review Queue — a reviewer will approve before it appears in the library.",
+   "strata": [
+    "long",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui168",
+   "key": "libraryUpload.uploadFiles",
+   "source": "Upload {count, plural, one {# File} other {# Files}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui169",
+   "key": "libraryUpload.uploadingProgress",
+   "source": "Uploading {done} / {total}…",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui170",
+   "key": "libraryUpload.videoCount",
+   "source": "{count, plural, one {# video} other {# videos}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui171",
+   "key": "libraryUpload.videosUpTo",
+   "source": "Videos up to {max} MB",
+   "strata": [
+    "sentence",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui172",
+   "key": "linkedinPage.deleteComment",
+   "source": "Delete comment",
+   "strata": [
+    "label",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui173",
+   "key": "linkedinPage.deleteConfirm",
+   "source": "Delete this comment? This cannot be undone.",
+   "strata": [
+    "sentence",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui174",
+   "key": "linkedinPage.replies",
+   "source": "{count, plural, one {# reply} other {# replies}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui175",
+   "key": "onboarding.welcomeFooter",
+   "source": "No credit card required · Change plan anytime in Settings",
+   "strata": [
+    "sentence",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui176",
+   "key": "publish.publishingPosts",
+   "source": "Publishing {countText} {many, select, true {posts} other {post}} to your selected accounts!",
+   "strata": [
+    "sentence",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui177",
+   "key": "publish.scheduledFailedSuffix",
+   "source": " ({failed} failed)",
+   "strata": [
+    "label",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "ui178",
+   "key": "publish.scheduledPostsSuccess",
+   "source": "Scheduled {count, plural, one {# post} other {# posts}} for {when}{failedSuffix}!",
+   "strata": [
+    "sentence",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui179",
+   "key": "publishParts.formatLabelPost",
+   "source": "Post",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui180",
+   "key": "publishParts.mediaPackInPostCount",
+   "source": "<b>{selected}</b> / {total} in post",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui181",
+   "key": "resources.deleteItems",
+   "source": "Delete {count, plural, one {# item} other {# items}}",
+   "strata": [
+    "label",
+    "plural",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui182",
+   "key": "resources.overageCharge",
+   "source": "Overage charge: <strong>{cost}</strong> at {rate}/1K tokens.",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "rich_text",
+    "risk:financial",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui183",
+   "key": "resources.quotaNearLimit",
+   "source": "{pct}% of monthly AI token quota used. Consider upgrading before the cycle ends.",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui184",
+   "key": "resources.recordCount",
+   "source": "{count, plural, one {# record} other {# records}}",
+   "strata": [
+    "label",
+    "plural"
+   ]
+  },
+  {
+   "id": "ui185",
+   "key": "resources.suspendedBodyWithDate",
+   "source": "Your wallet balance reached $0. AI features are unavailable until you top up or your billing cycle resets on {date}.",
+   "strata": [
+    "long",
+    "placeholder",
+    "risk:financial"
+   ]
+  },
+  {
+   "id": "ui186",
+   "key": "resources.yesDeleteItems",
+   "source": "Yes, delete {count, plural, one {# item} other {# items}}",
+   "strata": [
+    "sentence",
+    "plural",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui187",
+   "key": "roleLabels.PRIVACY_ADMIN.description",
+   "source": "Managing data retention, PII scrubbing, and consent records.",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui188",
+   "key": "roleLabels.SECURITY_ADMIN.name",
+   "source": "Security Officer",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui189",
+   "key": "serverErrors.access_denied",
+   "source": "Access denied",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui190",
+   "key": "serverErrors.account_disconnected_successfully",
+   "source": "Account disconnected successfully",
+   "strata": [
+    "label",
+    "risk:destructive_ops",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui191",
+   "key": "serverErrors.agent_certified_to_x_certification_record",
+   "source": "Agent certified to {level} (certification record skipped — table not available).",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui192",
+   "key": "serverErrors.boost_is_x_only_active_boosts_can_be_paused",
+   "source": "Boost is {status} — only ACTIVE boosts can be paused",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui193",
+   "key": "serverErrors.budget_type_daily_lifetime_and_amount_0_are",
+   "source": "budget_type (daily|lifetime) and amount (> 0) are required",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui194",
+   "key": "serverErrors.cannot_create_an_organization_with_email_domain",
+   "source": "Cannot create an organization with email domain @{domain}. This domain belongs to a permanently deleted organization.",
+   "strata": [
+    "long",
+    "placeholder",
+    "risk:destructive_ops",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui195",
+   "key": "serverErrors.cannot_reject_status_is_x",
+   "source": "Cannot reject — status is {status}",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui196",
+   "key": "serverErrors.case_not_found_after_legal_hold",
+   "source": "Case not found after legal hold",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui197",
+   "key": "serverErrors.could_not_create_a_pinterest_board_all_name",
+   "source": "Could not create a Pinterest board — all name candidates taken.",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui198",
+   "key": "serverErrors.draft_not_found",
+   "source": "Draft not found",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui199",
+   "key": "serverErrors.drafts_are_temporarily_unavailable",
+   "source": "Drafts are temporarily unavailable",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui200",
+   "key": "serverErrors.evidence_id_is_required",
+   "source": "evidence_id is required",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui201",
+   "key": "serverErrors.failed_to_create_google_ads_campaign",
+   "source": "Failed to create Google Ads campaign",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui202",
+   "key": "serverErrors.failed_to_fetch_brand_profiles",
+   "source": "Failed to fetch brand profiles",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui203",
+   "key": "serverErrors.failed_to_fetch_pixel_stats",
+   "source": "Failed to fetch pixel stats",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui204",
+   "key": "serverErrors.failed_to_update_billing_settings",
+   "source": "Failed to update billing settings",
+   "strata": [
+    "sentence",
+    "risk:financial",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui205",
+   "key": "serverErrors.frankfurter_response_is_not_an_array",
+   "source": "Frankfurter response is not an array",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui206",
+   "key": "serverErrors.google_ads_api_error_x",
+   "source": "Google Ads API error: {msg}",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui207",
+   "key": "serverErrors.image_generation_is_not_available_the_gemini_key",
+   "source": "Image generation is not available: the Gemini key was rejected. A billing-enabled key is required.",
+   "strata": [
+    "long",
+    "risk:financial",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui208",
+   "key": "serverErrors.invalid_comment_reference",
+   "source": "Invalid comment reference",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui209",
+   "key": "serverErrors.invalid_status_transition_x_x_2",
+   "source": "Invalid status transition: {status} → {status2}",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui210",
+   "key": "serverErrors.linkedin_did_not_allow_deleting_this_comment_a",
+   "source": "LinkedIn did not allow deleting this comment. A Page can delete its own comments and comments on its own posts only.",
+   "strata": [
+    "long",
+    "risk:destructive_ops",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui211",
+   "key": "serverErrors.member_not_found_in_workspace",
+   "source": "Member not found in workspace",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui212",
+   "key": "serverErrors.meta_error_creating_ad_set_x",
+   "source": "Meta error creating ad set: {message}",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui213",
+   "key": "serverErrors.meta_error_creating_ad_x",
+   "source": "Meta error creating ad: {message}",
+   "strata": [
+    "sentence",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui214",
+   "key": "serverErrors.meta_no_user_token_refresh_token_reconnect",
+   "source": "Meta: no user token (refresh_token) — reconnect Facebook",
+   "strata": [
+    "sentence",
+    "risk:security_access",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui215",
+   "key": "serverErrors.no_code_provided_from_threads",
+   "source": "No code provided from Threads",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui216",
+   "key": "serverErrors.no_credits_remaining_top_up_your_wallet_to",
+   "source": "No credits remaining. Top up your wallet to resume services, or wait until your billing cycle resets.",
+   "strata": [
+    "long",
+    "risk:financial",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui217",
+   "key": "serverErrors.no_meta_ad_account_linked",
+   "source": "No Meta ad account linked.",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui218",
+   "key": "serverErrors.no_workspace",
+   "source": "No workspace",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui219",
+   "key": "serverErrors.package_id_is_required",
+   "source": "package_id is required",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui220",
+   "key": "serverErrors.production_active_prompts_must_be_retired_or",
+   "source": "Production-active prompts must be retired or paused before archive.",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui221",
+   "key": "serverErrors.queue_item_assigned_successfully",
+   "source": "Queue item assigned successfully",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui222",
+   "key": "serverErrors.revision_instructions_notes_are_required",
+   "source": "Revision instructions/notes are required",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui223",
+   "key": "serverErrors.the_knowledge_base_this_connector_syncs_into_no",
+   "source": "The Knowledge Base this connector syncs into no longer exists (ID: {kbId}) — it was likely deleted. Recreate this connector pointing to a valid Knowledge Base (or restore the Knowledge Base), then sync again.",
+   "strata": [
+    "long",
+    "placeholder",
+    "risk:destructive_ops",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui224",
+   "key": "serverErrors.the_requested_user_is_no_longer_a_member_of_this",
+   "source": "The requested user is no longer a member of this organization.",
+   "strata": [
+    "sentence",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui225",
+   "key": "serverErrors.this_workspace_has_already_used_its_14_day_trial",
+   "source": "This workspace has already used its 14-day trial. Upgrade to a paid plan to continue using Growth features.",
+   "strata": [
+    "long",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui226",
+   "key": "serverErrors.topic_is_required",
+   "source": "topic is required",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui227",
+   "key": "serverErrors.unsupported_file_type_x",
+   "source": "Unsupported file type: {mimeType}",
+   "strata": [
+    "label",
+    "placeholder",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui228",
+   "key": "serverErrors.validation_failed",
+   "source": "Validation failed",
+   "strata": [
+    "label",
+    "server_error"
+   ]
+  },
+  {
+   "id": "ui229",
+   "key": "shell.accessRestrictedMessage",
+   "source": "Your current role does not have permission to view <section>{label}</section>. Contact your workspace administrator if you need access.",
+   "strata": [
+    "long",
+    "placeholder",
+    "rich_text",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui230",
+   "key": "shell.navCampaigns",
+   "source": "Campaigns",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui231",
+   "key": "shell.pendingApprovalMessage",
+   "source": "Your organization <org>{orgName}</org> has been successfully received and is currently under review by our <team>Workspace Owner Governance</team> team.",
+   "strata": [
+    "long",
+    "placeholder",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui232",
+   "key": "superAdminHome.controlsActiveBody",
+   "source": "Pause, resume, and delete operations for existing clusters are available now in the",
+   "strata": [
+    "sentence",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui233",
+   "key": "superAdminTickets.priority_critical",
+   "source": "critical",
+   "strata": [
+    "label",
+    "ambiguous_sense"
+   ]
+  },
+  {
+   "id": "ui234",
+   "key": "teamPage.ownerNote",
+   "source": "<b>Workspace Owner</b> grants full workspace-level authority. <b>Platform Owner</b> is a separate platform-level role managed outside this form.",
+   "strata": [
+    "long",
+    "rich_text"
+   ]
+  },
+  {
+   "id": "ui235",
+   "key": "teamPage.tempPassword",
+   "source": "Temporary Password",
+   "strata": [
+    "label",
+    "risk:security_access"
+   ]
+  },
+  {
+   "id": "ui236",
+   "key": "validation.blockedTitle",
+   "source": "Permanently Blocked from Vault",
+   "strata": [
+    "sentence",
+    "risk:destructive_ops"
+   ]
+  },
+  {
+   "id": "ui237",
+   "key": "warnings.CARRIED_FORWARD_FROM_EARLIER_DATE",
+   "source": "No rate was published on the requested date; the most recent earlier rate is used.",
+   "strata": [
+    "long"
+   ]
+  },
+  {
+   "id": "ui238",
+   "key": "widgets.solutionRegulatedIndustriesDesc",
+   "source": "Audit-ready\nfor finance & legal",
+   "strata": [
+    "sentence",
+    "risk:legal_privacy"
+   ]
+  },
+  {
+   "id": "ui239",
+   "key": "widgets.welcomeTitle",
+   "source": "Welcome to <accent>{brand}</accent>",
+   "strata": [
+    "label",
+    "placeholder",
+    "rich_text"
+   ]
+  }
+ ]
+}

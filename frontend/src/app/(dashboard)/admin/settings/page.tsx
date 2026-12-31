@@ -43,6 +43,7 @@ function savePrefs(prefs: NotificationPrefs) {
   if (typeof window === 'undefined') return;
   localStorage.setItem(NOTIF_PREF_KEY, JSON.stringify(prefs));
 }
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 import { useSidebarCollapse } from "@/lib/hooks/useSidebarCollapse";
 
@@ -66,6 +67,7 @@ const PLAN_COLORS: Record<string, string> = {
 };
 
 export default function WorkspaceSettingsPage() {
+  const t = useTranslations("adminSettings");
   const { enabled: collapseEnabled, setCollapse } = useSidebarCollapse();
   const [settings, setSettings] = useState<WorkspaceSettings | null>(null);
   const [loading, setLoading]     = useState(true);
@@ -100,7 +102,7 @@ export default function WorkspaceSettingsPage() {
         setName(res?.data?.name ?? "");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load workspace settings");
+      setError(err instanceof Error ? err.message : t("errLoad"));
     } finally {
       setLoading(false);
     }
@@ -114,13 +116,13 @@ export default function WorkspaceSettingsPage() {
     setSaveStatus("idle");
     try {
       const r = await api.patch("/api/v1/workspace/settings", { name: name.trim() });
-      if (!r.success) throw new Error(r.error || "Failed to update");
+      if (!r.success) throw new Error(r.error || t("errUpdate"));
       setSettings(prev => prev ? { ...prev, name: name.trim() } : prev);
       setSaveStatus("success");
       setTimeout(() => setSaveStatus("idle"), 3000);
     } catch (err: unknown) {
       setSaveStatus("error");
-      setError(err instanceof Error ? err.message : "Failed to update workspace name");
+      setError(err instanceof Error ? err.message : t("errUpdateName"));
     } finally {
       setSaving(false);
     }
@@ -143,16 +145,16 @@ export default function WorkspaceSettingsPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
             <Sliders className="w-6 h-6 sm:w-8 sm:h-8 text-info-text" />
-            Workspace Settings
+            {t("title")}
           </h1>
-          <p className="text-foreground-muted mt-1 text-sm">Manage your workspace configuration and identity.</p>
+          <p className="text-foreground-muted mt-1 text-sm">{t("subtitle")}</p>
         </div>
         <button
           onClick={load}
           className="self-start sm:self-auto flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground-muted rounded-xl text-sm font-medium transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -166,10 +168,10 @@ export default function WorkspaceSettingsPage() {
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Plan",     value: planKey,                                                            icon: Building2, color: planColor },
-          { label: "Members",  value: settings?.member_count ?? 0,                                        icon: Users,     color: "text-info-text bg-info-text/10 border-info-border/20" },
-          { label: "Accounts", value: settings?.account_count ?? 0,                                       icon: Link2,     color: "text-success-text bg-success-bg border-success-border" },
-          { label: "Created",  value: settings?.created_at ? new Date(settings.created_at).toLocaleDateString() : "—", icon: Calendar,  color: "text-foreground-muted bg-zinc-400/10 border-zinc-400/20" },
+          { label: t("statPlan"),     value: planKey,                                                            icon: Building2, color: planColor },
+          { label: t("statMembers"),  value: settings?.member_count ?? 0,                                        icon: Users,     color: "text-info-text bg-info-text/10 border-info-border/20" },
+          { label: t("statAccounts"), value: settings?.account_count ?? 0,                                       icon: Link2,     color: "text-success-text bg-success-bg border-success-border" },
+          { label: t("statCreated"),  value: settings?.created_at ? new Date(settings.created_at).toLocaleDateString() : "—", icon: Calendar,  color: "text-foreground-muted bg-zinc-400/10 border-zinc-400/20" },
         ].map(({ label, value, icon: Icon, color }) => (
           <div key={label} className="p-4 bg-card border border-border rounded-2xl">
             <div className={`inline-flex p-2 rounded-lg border ${color} mb-3`}>
@@ -184,28 +186,28 @@ export default function WorkspaceSettingsPage() {
       {/* Workspace Name */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="p-6 border-b border-border">
-          <h2 className="text-lg font-bold text-foreground">Workspace Identity</h2>
-          <p className="text-foreground-muted text-sm mt-0.5">Update your workspace display name.</p>
+          <h2 className="text-lg font-bold text-foreground">{t("identityTitle")}</h2>
+          <p className="text-foreground-muted text-sm mt-0.5">{t("identitySubtitle")}</p>
         </div>
         <div className="p-6 space-y-5">
           <div>
-            <label className="block text-xs font-bold text-foreground-muted uppercase tracking-widest mb-2">Workspace Name</label>
+            <label className="block text-xs font-bold text-foreground-muted uppercase tracking-widest mb-2">{t("workspaceName")}</label>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleSave()}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-info-border transition-colors"
-              placeholder="Your workspace name"
+              placeholder={t("workspaceNamePlaceholder")}
               minLength={2}
               maxLength={100}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-foreground-muted uppercase tracking-widest mb-2">Organization</label>
+            <label className="block text-xs font-bold text-foreground-muted uppercase tracking-widest mb-2">{t("organization")}</label>
             <input
               type="text"
-              value={settings?.org_name || "Not available"}
+              value={settings?.org_name || t("notAvailable")}
               disabled
               className="w-full bg-card/50 border border-border rounded-xl px-4 py-3 text-foreground-muted cursor-not-allowed"
             />
@@ -217,16 +219,16 @@ export default function WorkspaceSettingsPage() {
               className="flex items-center gap-2 px-6 py-3 bg-info-text hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-foreground font-bold rounded-xl transition-all"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              Save Changes
+              {t("saveChanges")}
             </button>
             {saveStatus === "success" && (
               <span className="flex items-center gap-1.5 text-success-text text-sm font-medium animate-in fade-in duration-300">
-                <CheckCircle2 className="w-4 h-4" /> Saved
+                <CheckCircle2 className="w-4 h-4" /> {t("saved")}
               </span>
             )}
             {saveStatus === "error" && (
               <span className="flex items-center gap-1.5 text-error-text text-sm font-medium">
-                <AlertCircle className="w-4 h-4" /> Failed to save
+                <AlertCircle className="w-4 h-4" /> {t("failedToSave")}
               </span>
             )}
           </div>
@@ -238,19 +240,19 @@ export default function WorkspaceSettingsPage() {
         <div className="p-6 border-b border-border">
           <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
             <Bell className="w-5 h-5 text-info-text" />
-            Notification Preferences
+            {t("notifTitle")}
           </h2>
-          <p className="text-foreground-muted text-sm mt-0.5">Control which alerts you receive in-app.</p>
+          <p className="text-foreground-muted text-sm mt-0.5">{t("notifSubtitle")}</p>
         </div>
         <div className="divide-y divide-border">
           {([
-            { key: 'approvalAlerts',       label: 'Approval Alerts',        desc: 'Notified when content requires your approval or is approved/rejected.' },
-            { key: 'riskAlerts',           label: 'Risk Alerts',            desc: 'Notified when workspace risk posture becomes Elevated or Critical.' },
-            { key: 'publishingReminders',  label: 'Publishing Reminders',   desc: 'Notified when your post status changes in the publishing workflow.' },
-            { key: 'systemNotifications',  label: 'System Notifications',   desc: 'Platform-level alerts such as maintenance, usage limits, and updates.' },
-            { key: 'escalationAlerts',     label: 'Escalation Alerts',      desc: 'Notified when a review item is escalated to admin for urgent action.' },
-            { key: 'integrationAlerts',    label: 'Integration Alerts',     desc: 'Notified when a data connector sync fails or an integration disconnects.' },
-            { key: 'emailDigest',          label: 'Email Digest',           desc: 'Receive a daily summary of unread notifications by email.' },
+            { key: 'approvalAlerts',       label: t("notif_approvalAlerts_label"),        desc: t("notif_approvalAlerts_desc") },
+            { key: 'riskAlerts',           label: t("notif_riskAlerts_label"),            desc: t("notif_riskAlerts_desc") },
+            { key: 'publishingReminders',  label: t("notif_publishingReminders_label"),   desc: t("notif_publishingReminders_desc") },
+            { key: 'systemNotifications',  label: t("notif_systemNotifications_label"),   desc: t("notif_systemNotifications_desc") },
+            { key: 'escalationAlerts',     label: t("notif_escalationAlerts_label"),      desc: t("notif_escalationAlerts_desc") },
+            { key: 'integrationAlerts',    label: t("notif_integrationAlerts_label"),     desc: t("notif_integrationAlerts_desc") },
+            { key: 'emailDigest',          label: t("notif_emailDigest_label"),           desc: t("notif_emailDigest_desc") },
           ] as { key: keyof NotificationPrefs; label: string; desc: string }[]).map(({ key, label, desc }) => (
             <div key={key} className="px-6 py-4 flex items-center justify-between gap-6">
               <div>
@@ -276,7 +278,7 @@ export default function WorkspaceSettingsPage() {
         </div>
         {notifSaved && (
           <div className="px-6 py-3 border-t border-border flex items-center gap-1.5 text-success-text text-sm font-medium animate-in fade-in duration-300">
-            <CheckCircle2 className="w-4 h-4" /> Preferences saved
+            <CheckCircle2 className="w-4 h-4" /> {t("prefsSaved")}
           </div>
         )}
       </div>
@@ -286,16 +288,16 @@ export default function WorkspaceSettingsPage() {
         <div className="p-6 border-b border-border">
           <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
             <PanelLeftClose className="w-5 h-5 text-info-text" />
-            Interface Preferences
+            {t("interfaceTitle")}
           </h2>
-          <p className="text-foreground-muted text-sm mt-0.5">Customise your workspace layout and display behaviour.</p>
+          <p className="text-foreground-muted text-sm mt-0.5">{t("interfaceSubtitle")}</p>
         </div>
         <div className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-foreground text-sm font-semibold">Auto-collapse sidebar</p>
+              <p className="text-foreground text-sm font-semibold">{t("autoCollapse")}</p>
               <p className="text-foreground-muted text-xs mt-0.5">
-                Collapses the sidebar to icons only. Hover over it to expand temporarily.
+                {t("autoCollapseDesc")}
               </p>
             </div>
             <button
@@ -319,14 +321,14 @@ export default function WorkspaceSettingsPage() {
       {/* Workspace Details */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="p-6 border-b border-border">
-          <h2 className="text-lg font-bold text-foreground">Workspace Details</h2>
+          <h2 className="text-lg font-bold text-foreground">{t("detailsTitle")}</h2>
         </div>
         <div className="divide-y divide-border">
           {[
-            { label: "Workspace ID",        value: settings?.id },
-            { label: "Organization ID",     value: settings?.org_id },
-            { label: "Organization Status", value: settings?.org_status },
-            { label: "Created At",          value: settings?.created_at ? new Date(settings.created_at).toLocaleString() : "—" },
+            { label: t("workspaceId"),        value: settings?.id },
+            { label: t("organizationId"),     value: settings?.org_id },
+            { label: t("organizationStatus"), value: settings?.org_status },
+            { label: t("createdAt"),          value: settings?.created_at ? new Date(settings.created_at).toLocaleString() : "—" },
           ].map(({ label, value }) => (
             <div key={label} className="px-6 py-4 flex items-center justify-between">
               <span className="text-foreground-muted text-sm">{label}</span>

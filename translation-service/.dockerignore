@@ -1,0 +1,12 @@
+# Only requirements.txt and app/ are copied into the image; keep the build
+# context small and free of model weights, local envs and results.
+models/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+benchmark/results/
+tests/
+scripts/
+models.lock.json
+*.log

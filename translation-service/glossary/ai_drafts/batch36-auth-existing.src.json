@@ -1,0 +1,346 @@
+{
+ "batch": "batch36-auth-existing",
+ "description": "Pre-existing keys displayed by the redesigned auth pages (login, signup, reset, update-password); re-drafted with context because several machine drafts were wrong (e.g. 'Sign in' rendered as 'signature').",
+ "items": [
+  {
+   "key": "authLogin.failedAuth",
+   "en": "Failed to authenticate",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.forgotPassword",
+   "en": "Forgot password?",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.invalidCredentials",
+   "en": "Invalid credentials",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.notConfigured",
+   "en": "Authentication is not configured. Check environment variables.",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.orgDeleted",
+   "en": "Your organization has been permanently deleted. Please contact support.",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.password",
+   "en": "Password",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.passwordPlaceholder",
+   "en": "Enter your password",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authLogin.unreachable",
+   "en": "Unable to reach authentication server. The Supabase project may be paused — check your Supabase dashboard or contact support.",
+   "context": "Existing string shown on the redesigned sign-in page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.agreeTos",
+   "en": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.alreadyHaveAccount",
+   "en": "Already have an account?",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.back",
+   "en": "Back",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.checkInbox",
+   "en": "Check your inbox",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.companyPlaceholder",
+   "en": "Acme Corp",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.confirmPlaceholder",
+   "en": "Repeat your password",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.continue",
+   "en": "Continue",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.createAccount",
+   "en": "Create Account",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.didntReceive",
+   "en": "Didn't receive it?",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.emailPlaceholder",
+   "en": "sarah@company.com",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.enterFullCode",
+   "en": "Enter the full 6-digit code",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.firstNamePlaceholder",
+   "en": "Sarah",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.lastNamePlaceholder",
+   "en": "Chen",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.mismatch",
+   "en": "Passwords do not match",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.mustAgree",
+   "en": "Please agree to the Terms of Service and Privacy Policy",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.networkError",
+   "en": "Network error. Please check your connection.",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.networkErrorRetry",
+   "en": "Network error. Please check your connection and try again.",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.password",
+   "en": "Password",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.passwordHint",
+   "en": "Min. 8 characters, one number, one special character",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.passwordPlaceholder",
+   "en": "Minimum 8 characters",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.resendCode",
+   "en": "Resend code",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.resendFailed",
+   "en": "Failed to resend code",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.resendIn",
+   "en": "Resend in {seconds}s",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.sendFailed",
+   "en": "Failed to send code ({status})",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.sentCodeTo",
+   "en": "We sent a 6-digit verification code to",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.signIn",
+   "en": "Sign in",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.step1Subtitle",
+   "en": "Starting with Vertex Starter — free, no credit card needed.",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.step1Title",
+   "en": "Start for free",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.step2Subtitle",
+   "en": "Choose a strong password for your governed workspace.",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.step2Title",
+   "en": "Set your password",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.tooShort",
+   "en": "Password must be at least 8 characters",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.tooWeak",
+   "en": "Password too weak - add numbers and special characters",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.verificationFailed",
+   "en": "Verification failed. Please try again.",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authSignup.verifyContinue",
+   "en": "Verify and continue",
+   "context": "Existing string shown on the redesigned sign-up (2 steps: details, then 6-digit email code) page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.backToSignIn",
+   "en": "Back to sign in",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.checkInbox",
+   "en": "Check your inbox",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.emailPlaceholder",
+   "en": "sarah@company.com",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.genericError",
+   "en": "An error occurred",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.sendLink",
+   "en": "Send reset link",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.sentBody1",
+   "en": "If an account exists for <em>{email}</em>,",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.sentBody2",
+   "en": "you'll receive a reset link within a few minutes.",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.subtitle",
+   "en": "Enter your work email and we'll send you a secure reset link.",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authReset.title",
+   "en": "Forgot your password?",
+   "context": "Existing string shown on the redesigned forgot-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.backToSignIn",
+   "en": "Back to sign in",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.confirmPassword",
+   "en": "Confirm Password",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.confirmPlaceholder",
+   "en": "Repeat your password",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.goToSignIn",
+   "en": "Go to sign in",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.hint",
+   "en": "Min. 8 characters, one number, one special character",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.mismatch",
+   "en": "Passwords do not match.",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.newPassword",
+   "en": "New Password",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.newPasswordPlaceholder",
+   "en": "Minimum 8 characters",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.submit",
+   "en": "Update Password",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.subtitle",
+   "en": "Choose a strong password for your account.",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.title",
+   "en": "Set your password",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.tooShort",
+   "en": "Password must be at least 8 characters.",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.updateFailed",
+   "en": "Failed to update password.",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.updatedBody1",
+   "en": "Your password has been changed successfully.",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.updatedBody2",
+   "en": "Redirecting you to sign in…",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.updatedTitle",
+   "en": "Password updated",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  },
+  {
+   "key": "authUpdatePassword.verifying",
+   "en": "Verifying your reset link…",
+   "context": "Existing string shown on the redesigned set-new-password page. Translate fresh; do not rely on the existing catalogue text, which may be wrong."
+  }
+ ]
+}

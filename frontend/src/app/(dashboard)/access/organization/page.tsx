@@ -9,6 +9,7 @@ import {
   Info, ChevronRight, Loader2,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 // ─── API response type ─────────────────────────────────────────────────────
@@ -53,33 +54,33 @@ interface UnitStats {
 }
 
 const UNIT_TYPES = [
-  { value: "department", label: "Department" },
-  { value: "region", label: "Region" },
-  { value: "team", label: "Team" },
-  { value: "division", label: "Division" },
-  { value: "project", label: "Project" },
+  { value: "department", label: "Department", labelKey: "typeDepartment" },
+  { value: "region", label: "Region", labelKey: "typeRegion" },
+  { value: "team", label: "Team", labelKey: "typeTeam" },
+  { value: "division", label: "Division", labelKey: "typeDivision" },
+  { value: "project", label: "Project", labelKey: "typeProject" },
 ];
 
 // ─── Status config ────────────────────────────────────────────────────────────
 
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  ACTIVE:   { label: "Active",   color: "bg-success-text/10 text-success-text" },
-  ARCHIVED: { label: "Archived", color: "bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" },
-  DRAFT:    { label: "Draft",    color: "bg-warning-text/10 text-warning-text" },
+const STATUS_CONFIG: Record<string, { label: string; labelKey: string; color: string }> = {
+  ACTIVE:   { label: "Active",   labelKey: "statusActive",   color: "bg-success-text/10 text-success-text" },
+  ARCHIVED: { label: "Archived", labelKey: "statusArchived", color: "bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" },
+  DRAFT:    { label: "Draft",    labelKey: "statusDraft",    color: "bg-warning-text/10 text-warning-text" },
 };
 
 // ─── Time helper ──────────────────────────────────────────────────────────────
 
-function timeAgo(d: string | null | undefined): string {
+function timeAgo(d: string | null | undefined, t: ReturnType<typeof useTranslations>): string {
   if (!d) return "—";
   const sec = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
-  if (sec < 60) return "just now";
+  if (sec < 60) return t("justNow");
   const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m ago`;
+  if (min < 60) return t("minutesAgo", { min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
+  if (hr < 24) return t("hoursAgo", { hr });
   const days = Math.floor(hr / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return t("daysAgo", { days });
   return new Date(d).toLocaleDateString();
 }
 
@@ -111,6 +112,7 @@ function StatCard({ icon: Icon, label, value, color }: {
 type OrgTab = "business-units" | "role-architecture";
 
 export default function OrganizationStructurePage() {
+  const t = useTranslations("accessOrg");
   const [tab, setTab] = useState<OrgTab>("business-units");
   const [units, setUnits] = useState<BusinessUnit[]>([]);
   const [stats, setStats] = useState<UnitStats | null>(null);
@@ -136,12 +138,12 @@ export default function OrganizationStructurePage() {
         api.get("/api/v1/units"),
         api.get("/api/v1/units/stats"),
       ]);
-      if (unitsRes.success === false) { setError(String(unitsRes.error || "Failed to load units")); setLoading(false); return; }
-      if (statsRes.success === false) { setError(String(statsRes.error || "Failed to load stats")); setLoading(false); return; }
+      if (unitsRes.success === false) { setError(String(unitsRes.error || t("loadUnitsFailed"))); setLoading(false); return; }
+      if (statsRes.success === false) { setError(String(statsRes.error || t("loadStatsFailed"))); setLoading(false); return; }
       setUnits(unitsRes.data || []);
       setStats(statsRes.data || null);
     } catch {
-      setError("Failed to load organization data.");
+      setError(t("loadOrgFailed"));
     } finally {
       setLoading(false);
     }
@@ -167,17 +169,17 @@ export default function OrganizationStructurePage() {
         ? await api.delete(`/api/v1/units/${id}`)
         : await api.post(`/api/v1/units/${id}/${action}`, {});
       if (res.success === false) {
-        setToast({ message: String(res.error || `Failed to ${action} "${name}"`), type: "error" });
+        setToast({ message: String(res.error || t("actionFailed", { action, name })), type: "error" });
         return;
       }
-      const msg = action === "archive" ? `"${name}" archived`
-        : action === "restore" ? `"${name}" restored`
-        : res.archived ? `"${name}" archived (has dependent data)`
-        : res.message || `"${name}" deleted permanently`;
+      const msg = action === "archive" ? t("unitArchived", { name })
+        : action === "restore" ? t("unitRestored", { name })
+        : res.archived ? t("unitArchivedDependent", { name })
+        : res.message || t("unitDeleted", { name });
       setToast({ message: msg, type: "success" });
       fetchData();
     } catch {
-      setToast({ message: `Failed to ${action} "${name}"`, type: "error" });
+      setToast({ message: t("actionFailed", { action, name }), type: "error" });
     }
   };
 
@@ -219,11 +221,10 @@ export default function OrganizationStructurePage() {
           <div className="w-10 h-10 rounded-xl bg-info-text/10 flex items-center justify-center">
             <GitBranch className="w-5 h-5 text-info-text" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">Organization Structure</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">{t("title")}</h1>
         </div>
         <p className="text-[var(--foreground-muted)] max-w-3xl leading-relaxed text-sm">
-          Govern how your workspace is organised — who owns work, who can act on it,
-          who approves it, and who can see evidence.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -231,11 +232,11 @@ export default function OrganizationStructurePage() {
       <div className="flex gap-1 p-1 bg-[var(--surface-hover)] rounded-xl w-full sm:w-fit mb-8">
         <button onClick={() => setTab("business-units")}
           className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab === "business-units" ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}>
-          Business Units
+          {t("tabBusinessUnits")}
         </button>
         <button onClick={() => setTab("role-architecture")}
           className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab === "role-architecture" ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}>
-          Role Architecture
+          {t("tabRoleArchitecture")}
         </button>
       </div>
 
@@ -243,13 +244,13 @@ export default function OrganizationStructurePage() {
       {tab === "role-architecture" && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Shield className="w-14 h-14 text-[var(--foreground-muted)] mb-4" />
-          <p className="text-[var(--foreground)] font-semibold mb-1">Role Architecture</p>
+          <p className="text-[var(--foreground)] font-semibold mb-1">{t("tabRoleArchitecture")}</p>
           <p className="text-[var(--foreground-muted)] text-sm max-w-xs mb-6">
-            Manage workspace roles, permissions, and control layers.
+            {t("roleArchitectureDesc")}
           </p>
           <a href="/access/roles"
             className="px-5 py-2 bg-info-text hover:bg-info-text text-foreground text-sm font-semibold rounded-xl transition-colors inline-flex items-center gap-2">
-            Open Role Architecture <ChevronRight className="w-4 h-4" />
+            {t("openRoleArchitecture")} <ChevronRight className="w-4 h-4" />
           </a>
         </div>
       )}
@@ -260,11 +261,11 @@ export default function OrganizationStructurePage() {
           {/* Summary cards */}
           {stats && !loading && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-              <StatCard icon={Building2} label="Total Units" value={stats.total} color="bg-info-text/10 text-info-text" />
-              <StatCard icon={CheckCircle2} label="Active" value={stats.active} color="bg-success-text/10 text-success-text" />
-              <StatCard icon={Archive} label="Archived" value={stats.archived} color="bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" />
-              <StatCard icon={Users} label="Total Members" value={stats.totalMembers} color="bg-warning-text/10 text-warning-text" />
-              <StatCard icon={AlertTriangle} label="No Owner" value={stats.noOwner} color="bg-red-500/10 text-red-400" />
+              <StatCard icon={Building2} label={t("statTotalUnits")} value={stats.total} color="bg-info-text/10 text-info-text" />
+              <StatCard icon={CheckCircle2} label={t("statusActive")} value={stats.active} color="bg-success-text/10 text-success-text" />
+              <StatCard icon={Archive} label={t("statusArchived")} value={stats.archived} color="bg-[var(--foreground-muted)]/10 text-[var(--foreground-muted)]" />
+              <StatCard icon={Users} label={t("statTotalMembers")} value={stats.totalMembers} color="bg-warning-text/10 text-warning-text" />
+              <StatCard icon={AlertTriangle} label={t("noOwner")} value={stats.noOwner} color="bg-red-500/10 text-red-400" />
             </div>
           )}
 
@@ -275,36 +276,36 @@ export default function OrganizationStructurePage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--foreground-muted)]" />
                 <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search units…"
+                  placeholder={t("searchPlaceholder")}
                   className="w-full sm:w-56 bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl pl-9 pr-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {/* Status filter */}
                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
                   className="flex-1 sm:flex-none bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  <option value="all">All Status</option>
-                  <option value="ACTIVE">Active</option>
-                  <option value="ARCHIVED">Archived</option>
-                  <option value="DRAFT">Draft</option>
+                  <option value="all">{t("allStatus")}</option>
+                  <option value="ACTIVE">{t("statusActive")}</option>
+                  <option value="ARCHIVED">{t("statusArchived")}</option>
+                  <option value="DRAFT">{t("statusDraft")}</option>
                 </select>
                 {/* Type filter */}
                 <select value={filterType} onChange={(e) => setFilterType(e.target.value)}
                   className="flex-1 sm:flex-none bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  <option value="all">All Types</option>
-                  {UNIT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  <option value="all">{t("allTypes")}</option>
+                  {UNIT_TYPES.map((ut) => <option key={ut.value} value={ut.value}>{t(ut.labelKey)}</option>)}
                 </select>
                 {/* Owner filter */}
                 <select value={filterOwner} onChange={(e) => setFilterOwner(e.target.value)}
                   className="flex-1 sm:flex-none bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  <option value="all">All Owners</option>
-                  <option value="none">No Owner</option>
+                  <option value="all">{t("allOwners")}</option>
+                  <option value="none">{t("noOwner")}</option>
                   {ownerOptions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                 </select>
               </div>
             </div>
             <button onClick={() => setShowWizard(true)}
               className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 bg-info-text hover:bg-info-text text-foreground text-sm font-semibold rounded-xl transition-colors w-full sm:w-auto shrink-0">
-              <Plus className="w-4 h-4" /> New Unit
+              <Plus className="w-4 h-4" /> {t("newUnit")}
             </button>
           </div>
 
@@ -332,12 +333,12 @@ export default function OrganizationStructurePage() {
                 <Building2 className="w-7 h-7 text-[var(--foreground-muted)]" />
               </div>
               <p className="text-[var(--foreground)] font-semibold mb-1">
-                {search || filterStatus !== "all" || filterType !== "all" ? "No matching units" : "No business units yet"}
+                {search || filterStatus !== "all" || filterType !== "all" ? t("noMatchingUnits") : t("noUnitsYet")}
               </p>
               <p className="text-[var(--foreground-muted)] text-sm max-w-xs">
                 {search || filterStatus !== "all" || filterType !== "all"
-                  ? "Try adjusting your search or filter criteria."
-                  : "Create your first unit to organise teams, regions, or departments."}
+                  ? t("noMatchingHint")
+                  : t("noUnitsHint")}
               </p>
             </div>
           )}
@@ -349,14 +350,14 @@ export default function OrganizationStructurePage() {
               <table className="w-full min-w-[680px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--surface-hover)]/50">
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Name</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Owner</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Type</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Status</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Members</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Brands</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Created</th>
-                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Actions</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colName")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colOwner")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colType")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colStatus")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colMembers")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colBrands")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colCreated")}</th>
+                    <th className="py-3 px-4 text-[9px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("colActions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -379,14 +380,14 @@ export default function OrganizationStructurePage() {
                           </Link>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-xs text-[var(--foreground-muted)]">{unit.owner_name || (unit.owner_id ? "Assigned" : "—")}</span>
+                          <span className="text-xs text-[var(--foreground-muted)]">{unit.owner_name || (unit.owner_id ? t("assigned") : "—")}</span>
                         </td>
                         <td className="py-3 px-4">
                           <span className="text-xs text-[var(--foreground-muted)] capitalize">{unit.unit_type}</span>
                         </td>
                         <td className="py-3 px-4">
                           <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${statusCfg.color}`}>
-                            {statusCfg.label}
+                            {t(statusCfg.labelKey)}
                           </span>
                         </td>
                         <td className="py-3 px-4">
@@ -396,28 +397,28 @@ export default function OrganizationStructurePage() {
                           <span className="text-xs text-[var(--foreground)] font-medium">{unit.brand_count}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(unit.created_at)}</span>
+                          <span className="text-xs text-[var(--foreground-muted)]">{timeAgo(unit.created_at, t)}</span>
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1">
                             <Link href={`/access/organization/units/${unit.id}`}
-                              className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-info-text hover:bg-info-text/10 transition-all" title="View details">
+                              className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-info-text hover:bg-info-text/10 transition-all" title={t("viewDetails")}>
                               <Info className="w-3.5 h-3.5" />
                             </Link>
                             {unit.status === "ACTIVE" && (
                               <button onClick={() => handleArchive(unit.id, unit.name)}
-                                className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-warning-text hover:bg-warning-text/10 transition-all" title="Archive">
+                                className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-warning-text hover:bg-warning-text/10 transition-all" title={t("archive")}>
                                 <Archive className="w-3.5 h-3.5" />
                               </button>
                             )}
                             {unit.status === "ARCHIVED" && (
                               <button onClick={() => handleRestore(unit.id, unit.name)}
-                                className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-success-text hover:bg-success-text/10 transition-all" title="Restore">
+                                className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-success-text hover:bg-success-text/10 transition-all" title={t("restore")}>
                                 <RotateCcw className="w-3.5 h-3.5" />
                               </button>
                             )}
                             <button onClick={() => setDeleteTarget({ id: unit.id, name: unit.name })}
-                              className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title="Delete">
+                              className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all" title={t("delete")}>
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -447,24 +448,24 @@ export default function OrganizationStructurePage() {
                 <AlertTriangle className="w-5 h-5 text-red-400" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[var(--foreground)]">Delete Unit</h3>
-                <p className="text-xs text-[var(--foreground-muted)]">This action cannot be undone.</p>
+                <h3 className="text-base font-bold text-[var(--foreground)]">{t("deleteUnitTitle")}</h3>
+                <p className="text-xs text-[var(--foreground-muted)]">{t("cannotBeUndone")}</p>
               </div>
             </div>
             <p className="text-sm text-[var(--foreground)] mb-2">
-              Are you sure you want to delete <strong>{deleteTarget.name}</strong>?
+              {t.rich("deleteConfirm", { name: deleteTarget.name, strong: (chunks) => <strong>{chunks}</strong> })}
             </p>
             <p className="text-xs text-[var(--foreground-muted)] mb-6">
-              If the unit has campaigns, evidence, or activity history, it will be archived instead of permanently deleted.
+              {t("deleteHint")}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button onClick={() => setDeleteTarget(null)}
                 className="px-4 py-2 text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors">
-                Cancel
+                {t("cancel")}
               </button>
-              <button onClick={() => { if (!deleteTarget) return; const t = deleteTarget; handleDelete(t.id, t.name); setDeleteTarget(null); }}
+              <button onClick={() => { if (!deleteTarget) return; const dt = deleteTarget; handleDelete(dt.id, dt.name); setDeleteTarget(null); }}
                 className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-xl transition-colors">
-                Delete
+                {t("delete")}
               </button>
             </div>
           </div>

@@ -1,0 +1,564 @@
+{
+  "started": "2026-12-26T05:19:04.686Z",
+  "languages": {
+    "he-IL": {
+      "/dashboard": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "ביצוע חברתי",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Campaigns use more than one currency, so totals are shown per currency and not combined."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 9,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Facebook ad campaigns",
+          "Meta Pixels",
+          "Connect your Meta account",
+          "Connect your Facebook Business account to run ads directly from your own ad account."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "תובנות & ROI",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 16,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "SLA Compliance",
+          "Last 24H",
+          "Last 7D",
+          "Last 30D"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "תיבת דואר נכנסת",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "מוציא לאור חברתי",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 8,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Publishing Hub",
+          "Workspace Owner",
+          "Entertainment",
+          "Instagram",
+          "Tmrw"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 7,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Email Address",
+          "Email is your login identity and can't be changed here.",
+          "PNG, JPG, or WebP — automatically resized to 256×256."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "טיוטות תרגום",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "& גישה לארגון",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Corporate Email"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "תפקידים & יחידות",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 9,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "AI Engineering",
+          "AI Engineering",
+          "AI Engineering",
+          "Scheduling"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "סוכן סטודיו",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "סוכן מבצעים",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 6,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Auto-refresh 30s",
+          "Ops Health"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "מרכז המנהלה",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Platform trust layer — policies, risk, audit, and compliance."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "ביקורת איכותית",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 6,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Assign Auditor",
+          "Audit Queue"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "נתיב ביקורת",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 873,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "הגדרות מרחב עבודה",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 8,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Control which alerts you receive in-app.",
+          "Email Digest",
+          "Receive a daily summary of unread notifications by email.",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "הודעות",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "ספריית מדיה נפוצה",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "שולחן אימות",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "שאלות חזרה",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 4,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "ווים & API",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Generate API keys for programmatic access and configure webhooks to receive real-time event notifications."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "he-IL",
+        "dir": "rtl",
+        "title": "טיוטות",
+        "sidebarSample": [
+          "לוח מחוונים",
+          "לוח מחוונים",
+          "ניטור משאבים",
+          "ניטור משאבים"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 5,
+        "englishSample": [
+          "Publishing Hub",
+          "Forensic Hub",
+          "Identity Ledger",
+          "Workspace Owner",
+          "Save your work-in-progress posts from the Publishing Hub and come back to them later."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T05:21:17.540Z"
+}

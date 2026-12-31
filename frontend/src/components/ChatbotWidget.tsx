@@ -1,16 +1,20 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import ChatBotRoot from "../custos-FE/ChatBotRoot";
+import { useTranslations } from "next-intl";
 
-const RobotIcon = ({ size = 30 }) => (
+const RobotIcon = ({ size = 30 }) => {
+  const t = useTranslations("widgets");
+  return (
   <Image
 src="/images/chatbot/zoikovertex-favicon.png"
-    alt="Assistant"
+    alt={t("chatbotAssistantAlt")}
     width={size}
     height={size}
     style={{ borderRadius: "50%", objectFit: "cover" }}
   />
-);
+  );
+};
 
 const CloseIcon = () => (
   <svg
@@ -30,6 +34,7 @@ const CloseIcon = () => (
 );
 
 export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
+  const t = useTranslations("widgets");
   const [isOpen, setIsOpen] = useState(false);
 
   // Close on Escape key
@@ -135,9 +140,9 @@ export default function FloatingAssistantBot({ right = 24, bottom = 24 } = {}) {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={
-          isOpen ? "Close ZoikoTime Assistant" : "Open ZoikoTime Assistant"
+          isOpen ? t("chatbotClose") : t("chatbotOpen")
         }
-        title="ZoikoTime Assistant"
+        title={t("chatbotTitle")}
         className={`zt-fab${isOpen ? " zt-fab-open" : ""}`}
         style={{
           position: "fixed",

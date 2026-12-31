@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Search, Hash, Lock, CheckCircle2, AlertTriangle, FileJson } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface AuditEntry {
   ledger_entry_id: string;
@@ -14,6 +15,7 @@ interface AuditEntry {
 }
 
 export default function AuditorViewPage() {
+  const t = useTranslations("auditorView");
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -58,9 +60,9 @@ export default function AuditorViewPage() {
     <div className="p-8 max-w-6xl mx-auto space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">External Audit Ledger</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground mb-1">{t("title")}</h1>
           <p className="text-[var(--foreground-muted,#a0a0a0)] text-sm">
-            Read-only, PII-redacted cryptographic view of the Identity Ledger.
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -73,7 +75,7 @@ export default function AuditorViewPage() {
           ) : (
             <CheckCircle2 className="w-4 h-4" />
           )}
-          {isVerifying ? "Verifying..." : "Verify Cryptographic Chain"}
+          {isVerifying ? t("verifying") : t("verifyChain")}
         </button>
       </div>
 
@@ -81,23 +83,23 @@ export default function AuditorViewPage() {
         <div className="p-4 rounded-xl bg-success-text/10 border border-success-border/20 flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 text-success-text mt-0.5" />
           <div>
-            <h3 className="text-success-text font-medium">Chain Intact</h3>
-            <p className="text-success-text/80 text-sm mt-1">All {entries.length} cryptographic hashes have been verified against the ledger. No tampering detected.</p>
+            <h3 className="text-success-text font-medium">{t("chainIntact")}</h3>
+            <p className="text-success-text/80 text-sm mt-1">{t("chainIntactBody", { count: String(entries.length) })}</p>
           </div>
         </div>
       )}
 
       <div className="relative border border-[var(--border,#2a2a2a)] rounded-2xl bg-[var(--surface,#1a1a1a)] overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-[var(--foreground-muted)]">Loading ledger entries...</div>
+          <div className="p-12 text-center text-[var(--foreground-muted)]">{t("loading")}</div>
         ) : (
           <div className="divide-y divide-[var(--border,#2a2a2a)]">
             <div className="grid grid-cols-12 gap-4 p-4 bg-[#222] text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wider">
-              <div className="col-span-3">Event</div>
-              <div className="col-span-2">Time (UTC)</div>
-              <div className="col-span-3">Redacted Actor ID</div>
-              <div className="col-span-2">Hash</div>
-              <div className="col-span-2">Prev Hash</div>
+              <div className="col-span-3">{t("colEvent")}</div>
+              <div className="col-span-2">{t("colTime")}</div>
+              <div className="col-span-3">{t("colActor")}</div>
+              <div className="col-span-2">{t("colHash")}</div>
+              <div className="col-span-2">{t("colPrevHash")}</div>
             </div>
             {entries.map((entry) => (
               <div key={entry.ledger_entry_id} className="grid grid-cols-12 gap-4 p-4 items-center text-sm hover:bg-[#222] transition-colors">
@@ -118,7 +120,7 @@ export default function AuditorViewPage() {
                 </div>
                 <div className="col-span-2 flex items-center gap-1">
                   <Hash className="w-3 h-3 text-[var(--foreground-muted)]" />
-                  <span className="font-mono text-xs text-[var(--foreground-muted)]">{entry.prev_hash || 'ROOT'}</span>
+                  <span className="font-mono text-xs text-[var(--foreground-muted)]">{entry.prev_hash || t("root")}</span>
                 </div>
               </div>
             ))}

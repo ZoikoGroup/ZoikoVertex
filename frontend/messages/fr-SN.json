@@ -1,0 +1,10 @@
+{
+  "_meta": {
+    "locale": "fr-SN",
+    "overlay_of": "fr-FR",
+    "status": "MACHINE_DRAFT_UNREVIEWED",
+    "created_at": "2026-12-26",
+    "parent_excluded": [],
+    "note": "Senegal uses standard (France) French in administration and business; no exclusions from fr-FR. Dates, numbers and currency (XOF) format with the fr-SN CLDR locale. A reviewer from the region must confirm before release."
+  }
+}

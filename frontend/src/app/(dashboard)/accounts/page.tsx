@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Plus, Trash2, AlertCircle, X, Shield,
   RefreshCw, Link2, CheckCircle2, Zap,
@@ -12,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
 import Toast from "@/components/Toast";
+import Money from "@/components/i18n/Money";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface ConnectedAccount {
@@ -39,6 +41,7 @@ const PLATFORMS = [
     id: "facebook",
     name: "Facebook",
     description: "Pages, Groups & Ad Accounts",
+    descriptionKey: "descFacebook",
     color: "#1877F2",
     lightBg: "bg-blue-500/10",
     border: "border-blue-500/20",
@@ -55,6 +58,7 @@ const PLATFORMS = [
     id: "instagram",
     name: "Instagram",
     description: "Business & Creator Profiles (via Facebook OAuth)",
+    descriptionKey: "descInstagram",
     color: "#E4405F",
     lightBg: "bg-pink-500/10",
     border: "border-pink-500/20",
@@ -71,6 +75,7 @@ const PLATFORMS = [
     id: "linkedin",
     name: "LinkedIn",
     description: "Company Pages & Personal Profiles",
+    descriptionKey: "descLinkedin",
     color: "#0A66C2",
     lightBg: "bg-sky-500/10",
     border: "border-sky-500/20",
@@ -87,6 +92,7 @@ const PLATFORMS = [
     id: "twitter",
     name: "X / Twitter",
     description: "Public Posts & Thread Campaigns",
+    descriptionKey: "descTwitter",
     color: "#18181b",
     lightBg: "bg-zinc-500/10",
     border: "border-zinc-500/20",
@@ -103,6 +109,7 @@ const PLATFORMS = [
     id: "pinterest",
     name: "Pinterest",
     description: "Boards, Pins & Visual Campaigns",
+    descriptionKey: "descPinterest",
     color: "#BD081C",
     lightBg: "bg-red-500/10",
     border: "border-red-500/20",
@@ -119,6 +126,7 @@ const PLATFORMS = [
     id: "threads",
     name: "Threads",
     description: "Text & Conversational Content",
+    descriptionKey: "descThreads",
     color: "#18181b",
     lightBg: "bg-zinc-500/10",
     border: "border-zinc-500/20",
@@ -135,6 +143,7 @@ const PLATFORMS = [
     id: "youtube",
     name: "YouTube",
     description: "Video Content & Shorts",
+    descriptionKey: "descYoutube",
     color: "#FF0000",
     lightBg: "bg-red-500/10",
     border: "border-red-500/20",
@@ -186,6 +195,7 @@ async function currentUserId(): Promise<string> {
 
 /* ─── Component ─────────────────────────────────────────────────────────── */
 export default function AccountsPage() {
+  const t = useTranslations("accountsPage");
   const [accounts, setAccounts]                         = useState<ConnectedAccount[]>([]);
   const [loading, setLoading]                           = useState(true);
   const [error, setError]                               = useState<string | null>(null);
@@ -213,8 +223,8 @@ export default function AccountsPage() {
     try {
       const r = await api.post(`/api/v1/campaigns/meta/accounts/${accountId}/fetch-ad-accounts`, {});
       if (r.success) setAdFetchList(prev => ({ ...prev, [accountId]: r.data?.ad_accounts || [] }));
-      else setAdFetchErr(r.error || "Failed to fetch ad accounts from Meta");
-    } catch { setAdFetchErr("Could not reach Meta — check token"); }
+      else setAdFetchErr(r.error || t("fetchAdAccountsFailed"));
+    } catch { setAdFetchErr(t("metaUnreachable")); }
     finally { setAdFetchLoading(null); }
   };
 
@@ -228,14 +238,14 @@ export default function AccountsPage() {
         ad_account_name: adName,
       });
       if (!r.success) {
-        setAdFetchErr(r.error || "Failed to link ad account");
+        setAdFetchErr(r.error || t("linkAdAccountFailed"));
         return;
       }
       // Close the picker and refresh accounts list
       setAdFetchList(prev => { const n = { ...prev }; delete n[connectedId]; return n; });
       await fetchAccounts();
     } catch {
-      setAdFetchErr("Failed to link ad account — please try again");
+      setAdFetchErr(t("linkAdAccountFailedRetry"));
     } finally {
       setAdLinkSaving(null);
     }
@@ -271,11 +281,11 @@ export default function AccountsPage() {
         hasCachedData.current = true;
       }
     } catch {
-      setError("Failed to load accounts. Please try again.");
+      setError(t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -290,7 +300,7 @@ export default function AccountsPage() {
     if (!status) return;
 
     if (status === "success" && platform) {
-      setSuccess(`${platform.charAt(0).toUpperCase() + platform.slice(1)} account connected successfully!`);
+      setSuccess(t("accountConnected", { platform: platform.charAt(0).toUpperCase() + platform.slice(1) }));
       fetchAccounts();
     } else if (status === "linkedin_pages") {
       const session = searchParams.get("session");
@@ -302,16 +312,16 @@ export default function AccountsPage() {
             setSelectedPageIds(new Set(res.data.map((p: { id: string }) => p.id)));
             setLiPageSession(session);
           } else {
-            setError("No LinkedIn pages found where you are an admin.");
+            setError(t("noLinkedinPages"));
           }
         });
         return;
       }
     } else if (status === "error") {
-      setError(reason ? decodeURIComponent(reason) : "Failed to connect account. Please try again.");
+      setError(reason ? decodeURIComponent(reason) : t("connectFailed"));
     }
     router.replace("/accounts");
-  }, [searchParams, router, fetchAccounts]);
+  }, [searchParams, router, fetchAccounts, t]);
 
   const saveSelectedPages = async () => {
     if (!liPageSession || selectedPageIds.size === 0) return;
@@ -322,16 +332,16 @@ export default function AccountsPage() {
         selectedPageIds: Array.from(selectedPageIds),
       });
       if (res.success) {
-        setSuccess(`${res.data?.count || selectedPageIds.size} LinkedIn page(s) connected successfully!`);
+        setSuccess(t("linkedinPagesConnected", { count: String(res.data?.count || selectedPageIds.size) }));
         setLiPageSession(null);
         setLiPages([]);
         setSelectedPageIds(new Set());
         fetchAccounts();
       } else {
-        setError(res.error?.message || "Failed to save pages.");
+        setError(res.error?.message || t("savePagesFailed"));
       }
     } catch {
-      setError("Failed to save pages. Please try again.");
+      setError(t("savePagesFailedRetry"));
     } finally {
       setSavingPages(false);
     }
@@ -349,7 +359,7 @@ export default function AccountsPage() {
         return next;
       });
     } catch {
-      setError("Failed to disconnect account. Please try again.");
+      setError(t("disconnectFailed"));
     } finally {
       setDisconnecting(null);
     }
@@ -378,7 +388,7 @@ export default function AccountsPage() {
       if (platformId !== "twitter") {
         const nj = await api.post('/api/auth/oauth/nonce', {});
         if (!nj.success || !nj.data?.nonce || !nj.data?.workspaceId) {
-          setError(nj.error || "Could not start the connection. Please reload the page and try again.");
+          setError(nj.error || t("startConnectionFailed"));
           setIsSubmitting(null);
           return;
         }
@@ -389,7 +399,7 @@ export default function AccountsPage() {
       if (platformId === "facebook" || platformId === "instagram") {
         const appId = process.env.NEXT_PUBLIC_META_APP_ID || "";
         if (!appId) {
-          setError("Meta integration is not configured. Add NEXT_PUBLIC_META_APP_ID to your .env.");
+          setError(t("metaNotConfigured"));
           setIsSubmitting(null);
           return;
         }
@@ -428,7 +438,7 @@ export default function AccountsPage() {
       } else if (platformId === "pinterest") {
         const clientId = process.env.NEXT_PUBLIC_PINTEREST_APP_ID || "";
         if (!clientId) {
-          setError("Pinterest integration is not yet configured. Please contact support.");
+          setError(t("pinterestNotConfigured"));
           setIsSubmitting(null);
           return;
         }
@@ -438,7 +448,7 @@ export default function AccountsPage() {
       } else if (platformId === "threads") {
         const appId = process.env.NEXT_PUBLIC_THREADS_APP_ID || "";
         if (!appId) {
-          setError("Threads integration is not yet configured. Please contact support.");
+          setError(t("threadsNotConfigured"));
           setIsSubmitting(null);
           return;
         }
@@ -448,14 +458,14 @@ export default function AccountsPage() {
       } else if (platformId === "twitter") {
         const clientId = process.env.NEXT_PUBLIC_TWITTER_CLIENT_ID || "";
         if (!clientId) {
-          setError("Twitter/X integration is not configured. Add NEXT_PUBLIC_TWITTER_CLIENT_ID to your .env.");
+          setError(t("twitterNotConfigured"));
           setIsSubmitting(null);
           return;
         }
         const redirectUri = encodeURIComponent(`${backendUrl}/api/auth/twitter/callback`);
         const scope = encodeURIComponent("tweet.read tweet.write dm.read dm.write users.read media.write offline.access");
         const initRes = await api.post('/api/auth/twitter/init', {});
-        if (initRes.success === false || !initRes.data?.nonce) { setError(initRes.error || 'Failed to start Twitter OAuth'); setIsSubmitting(null); return; }
+        if (initRes.success === false || !initRes.data?.nonce) { setError(initRes.error || t("twitterOauthFailed")); setIsSubmitting(null); return; }
         const { nonce: twNonce, codeVerifier } = initRes.data;
         // state is just the nonce: X can re-encode a JSON state on the way back, which
         // broke the callback ("Invalid session"). The backend keeps the workspace and
@@ -465,7 +475,7 @@ export default function AccountsPage() {
       } else if (platformId === "youtube") {
         const clientId = process.env.NEXT_PUBLIC_YOUTUBE_CLIENT_ID || "";
         if (!clientId) {
-          setError("YouTube integration is not yet configured. Please contact support.");
+          setError(t("youtubeNotConfigured"));
           setIsSubmitting(null);
           return;
         }
@@ -474,11 +484,11 @@ export default function AccountsPage() {
         const scope = encodeURIComponent("https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly");
         window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent&state=${state}`);
       } else {
-        setError(`${platformId.charAt(0).toUpperCase() + platformId.slice(1)} integration is coming soon.`);
+        setError(t("integrationComingSoon", { platform: platformId.charAt(0).toUpperCase() + platformId.slice(1) }));
         setIsSubmitting(null);
       }
     } catch {
-      setError("Failed to connect account. Please try again.");
+      setError(t("connectFailed"));
       setIsSubmitting(null);
     }
   };
@@ -509,18 +519,18 @@ export default function AccountsPage() {
 
       {/* ── Header ── */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">Platform Accounts</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">{t("title")}</h1>
         <p className="text-[var(--foreground-muted)] text-sm mt-1">
-          Connect and manage your social media accounts.
+          {t("subtitle")}
         </p>
       </div>
 
       {/* ── Stats ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
         {[
-          { label: "Platforms Connected",   value: connectedPlatforms,                      icon: Link2,        color: "text-info-text",  bg: "bg-info-text/10"  },
-          { label: "Total Accounts",         value: totalAccounts,                            icon: CheckCircle2, color: "text-success-text", bg: "bg-success-text/10" },
-          { label: "Available",              value: oauthPlatforms.length - connectedPlatforms, icon: Zap,       color: "text-warning-text",   bg: "bg-warning-text/10"   },
+          { label: "Platforms Connected",   labelKey: "statPlatformsConnected", value: connectedPlatforms,                      icon: Link2,        color: "text-info-text",  bg: "bg-info-text/10"  },
+          { label: "Total Accounts",         labelKey: "statTotalAccounts",      value: totalAccounts,                            icon: CheckCircle2, color: "text-success-text", bg: "bg-success-text/10" },
+          { label: "Available",              labelKey: "statAvailable",          value: oauthPlatforms.length - connectedPlatforms, icon: Zap,       color: "text-warning-text",   bg: "bg-warning-text/10"   },
         ].map((s) => {
           const Icon = s.icon;
           return (
@@ -530,7 +540,7 @@ export default function AccountsPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-base sm:text-lg font-black text-[var(--foreground)] tabular-nums leading-none">{s.value}</p>
-                <p className="text-[10px] sm:text-[11px] text-[var(--foreground-muted)] mt-0.5 leading-tight">{s.label}</p>
+                <p className="text-[10px] sm:text-[11px] text-[var(--foreground-muted)] mt-0.5 leading-tight">{t(s.labelKey)}</p>
               </div>
             </div>
           );
@@ -595,7 +605,7 @@ export default function AccountsPage() {
                     </p>
                     {platform.comingSoon && platformAccounts.length === 0 && (
                       <span className="px-2 py-0.5 bg-warning-text/10 border border-warning-border/20 text-warning-text text-[10px] font-bold rounded-full">
-                        Coming Soon
+                        {t("comingSoon")}
                       </span>
                     )}
                     {platformAccounts.length > 0 ? (
@@ -605,7 +615,7 @@ export default function AccountsPage() {
                         className="flex items-center gap-1 px-2 py-0.5 bg-success-text/10 border border-success-border/20 text-success-text text-[10px] font-bold rounded-full hover:bg-success-text/20 transition-colors"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-success-text" />
-                        {platformAccounts.length} connected
+                        {t("connectedCount", { count: String(platformAccounts.length) })}
                       </button>
                     ) : (
                       <button
@@ -614,11 +624,11 @@ export default function AccountsPage() {
                         className="flex items-center gap-1 px-2 py-0.5 bg-zinc-500/10 border border-zinc-500/20 text-[var(--foreground-muted)] text-[10px] font-bold rounded-full hover:bg-zinc-500/20 transition-colors"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-                        No accounts
+                        {t("noAccounts")}
                       </button>
                     )}
                   </div>
-                  <p className="text-xs text-[var(--foreground-muted)] mt-0.5 leading-snug">{platform.description}</p>
+                  <p className="text-xs text-[var(--foreground-muted)] mt-0.5 leading-snug">{t(platform.descriptionKey)}</p>
                 </div>
 
                 {/* Action buttons — always on the right */}
@@ -635,7 +645,7 @@ export default function AccountsPage() {
                           ? <RefreshCw className="w-3 h-3 animate-spin" />
                           : <Link2 className="w-3 h-3" />
                         }
-                        <span className="hidden sm:inline">Page</span>
+                        <span className="hidden sm:inline">{t("page")}</span>
                       </button>
                     )}
                     <button
@@ -652,7 +662,7 @@ export default function AccountsPage() {
                         ? <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin" />
                         : <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       }
-                      <span>Connect</span>
+                      <span>{t("connect")}</span>
                     </button>
                   </div>
                 )}
@@ -694,7 +704,7 @@ export default function AccountsPage() {
                           <p className="text-xs text-[var(--foreground-muted)] truncate">
                             {account.account_handle
                               ? `@${account.account_handle.replace(/^@/, "")}`
-                              : `ID: ${account.id.substring(0, 12)}…`}
+                              : t("idShort", { id: account.id.substring(0, 12) })}
                           </p>
 
                           {/* Meta ad account linking — Facebook only */}
@@ -703,13 +713,13 @@ export default function AccountsPage() {
                               {account.ad_account_id ? (
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="flex items-center gap-1 text-[10px] font-semibold text-success-text">
-                                    <CheckCircle2 className="w-3 h-3" /> Ad account: {account.ad_account_id}
+                                    <CheckCircle2 className="w-3 h-3" /> {t("adAccount", { id: account.ad_account_id })}
                                   </span>
                                   {canManageAccounts && (
                                     <button onClick={() => fetchMetaAdAccounts(account.id)}
                                       disabled={adFetchLoading === account.id}
                                       className="text-[10px] text-foreground-muted hover:text-foreground-muted underline transition-colors">
-                                      {adFetchLoading === account.id ? "Loading…" : "Change"}
+                                      {adFetchLoading === account.id ? t("loading") : t("change")}
                                     </button>
                                   )}
                                 </div>
@@ -720,7 +730,7 @@ export default function AccountsPage() {
                                   {adFetchLoading === account.id
                                     ? <RefreshCw className="w-3 h-3 animate-spin" />
                                     : <Link2 className="w-3 h-3" />}
-                                  Link ad account
+                                  {t("linkAdAccount")}
                                 </button>
                               ) : null}
 
@@ -728,7 +738,7 @@ export default function AccountsPage() {
                               {adFetchList[account.id]?.length > 0 && (
                                 <div className="mt-2 border border-border rounded-xl overflow-hidden divide-y divide-border/60 max-w-xs">
                                   <p className="px-3 py-1.5 text-[9px] font-bold text-foreground-muted uppercase tracking-widest bg-card">
-                                    Select an ad account
+                                    {t("selectAdAccount")}
                                   </p>
                                   {adFetchList[account.id].map(ad => (
                                     <button key={ad.id} type="button"
@@ -740,7 +750,7 @@ export default function AccountsPage() {
                                         <p className="text-[11px] text-foreground-muted mt-0.5">{ad.id} · {ad.currency}</p>
                                       </div>
                                       <div className="shrink-0 ml-3 flex items-center gap-2">
-                                        <span className="text-[10px] text-foreground-muted">${ad.amount_spent} spent</span>
+                                        <span className="text-[10px] text-foreground-muted">{t.rich("amountSpent", { money: () => <Money value={ad.amount_spent} currency={ad.currency} fallback={`$${ad.amount_spent}`} compact /> })}</span>
                                         {adLinkSaving === ad.id && (
                                           <RefreshCw className="w-3 h-3 text-foreground-muted animate-spin" />
                                         )}
@@ -750,7 +760,7 @@ export default function AccountsPage() {
                                   <button type="button"
                                     onClick={() => { setAdFetchList(prev => { const n = {...prev}; delete n[account.id]; return n; }); setAdFetchErr(null); }}
                                     className="w-full px-3 py-2 text-[11px] text-foreground-muted hover:text-foreground-muted transition-colors text-left">
-                                    Cancel
+                                    {t("cancel")}
                                   </button>
                                 </div>
                               )}
@@ -765,24 +775,24 @@ export default function AccountsPage() {
                         <div className="flex items-center gap-3 shrink-0">
                           <span className="hidden sm:flex items-center gap-1 text-[10px] font-semibold text-success-text">
                             <CheckCircle2 className="w-3 h-3" />
-                            Active
+                            {t("active")}
                           </span>
                           {canManageAccounts && (
                             confirmingDisconnect === account.id ? (
                               <div className="flex items-center gap-2">
-                                <span className="text-[11px] text-[var(--foreground-muted)]">Remove?</span>
+                                <span className="text-[11px] text-[var(--foreground-muted)]">{t("removeConfirm")}</span>
                                 <button
                                   onClick={() => disconnectAccount(account.id)}
                                   disabled={disconnecting === account.id}
                                   className="px-2.5 py-1.5 bg-error-text/20 hover:bg-error-text/30 border border-error-border/30 text-error-text text-[11px] font-semibold rounded-lg transition-all duration-150 disabled:opacity-50"
                                 >
-                                  Yes
+                                  {t("yes")}
                                 </button>
                                 <button
                                   onClick={() => setConfirmingDisconnect(null)}
                                   className="px-2.5 py-1.5 bg-[var(--surface)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--foreground-muted)] text-[11px] font-semibold rounded-lg transition-all duration-150"
                                 >
-                                  Cancel
+                                  {t("cancel")}
                                 </button>
                               </div>
                             ) : (
@@ -795,7 +805,7 @@ export default function AccountsPage() {
                                   ? <RefreshCw className="w-3 h-3 animate-spin" />
                                   : <Trash2 className="w-3 h-3" />
                                 }
-                                Remove
+                                {t("remove")}
                               </button>
                             )
                           )}
@@ -805,7 +815,7 @@ export default function AccountsPage() {
                   ) : (
                     <div className="flex items-center gap-2 px-4 sm:px-5 py-4 pl-12 sm:pl-20 text-xs text-[var(--foreground-muted)] italic">
                       <AlertCircle className="w-3.5 h-3.5 text-[var(--foreground-muted)] shrink-0 opacity-60" />
-                      <span>No accounts connected.</span>
+                      <span>{t("noAccountsConnected")}</span>
                     </div>
                   )}
                 </div>
@@ -822,8 +832,8 @@ export default function AccountsPage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-[var(--border)]">
               <div>
-                <h2 className="text-sm font-bold text-[var(--foreground)]">Select LinkedIn Pages</h2>
-                <p className="text-xs text-[var(--foreground-muted)] mt-0.5">Choose which pages to connect. You can select multiple.</p>
+                <h2 className="text-sm font-bold text-[var(--foreground)]">{t("selectLinkedinPages")}</h2>
+                <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{t("selectLinkedinPagesDesc")}</p>
               </div>
               <button onClick={() => { setLiPageSession(null); setLiPages([]); setSelectedPageIds(new Set()); }} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors">
                 <X className="w-4 h-4" />
@@ -860,14 +870,14 @@ export default function AccountsPage() {
             </div>
 
             <div className="flex items-center justify-between px-5 py-4 border-t border-[var(--border)]">
-              <span className="text-xs text-[var(--foreground-muted)]">{selectedPageIds.size} of {liPages.length} selected</span>
+              <span className="text-xs text-[var(--foreground-muted)]">{t("selectedCount", { selected: String(selectedPageIds.size), total: String(liPages.length) })}</span>
               <button
                 onClick={saveSelectedPages}
                 disabled={savingPages || selectedPageIds.size === 0}
                 className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-foreground bg-[#0A66C2] hover:bg-[#0A66C2]/90 rounded-lg transition-all disabled:opacity-50"
               >
                 {savingPages ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-                Connect {selectedPageIds.size > 0 ? `${selectedPageIds.size} Page${selectedPageIds.size > 1 ? "s" : ""}` : "Pages"}
+                {t("connectPages", { count: selectedPageIds.size })}
               </button>
             </div>
           </div>
@@ -878,8 +888,7 @@ export default function AccountsPage() {
       <div className="flex items-start gap-3 p-4 bg-[var(--surface)] border border-[var(--border)] rounded-xl">
         <Shield className="w-4 h-4 text-[var(--foreground-muted)] mt-0.5 shrink-0" />
         <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
-          ZoikoVertex uses enterprise-grade OAuth 2.0. Tokens are encrypted at rest and never stored in plaintext.
-          You can revoke access at any time from your provider&apos;s security settings.
+          {t("securityNote")}
         </p>
       </div>
 

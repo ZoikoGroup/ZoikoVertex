@@ -31,6 +31,7 @@ import {
   Lock
 } from "lucide-react";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import { useTranslations } from "next-intl";
 
 interface SafetySignal {
   id: string;
@@ -76,6 +77,7 @@ interface SafetyAction {
 }
 
 export default function SignalsPage() {
+  const t = useTranslations("govSignals");
   const { hasRole, isLoading: rolesLoading } = useRoles();
 
   // Primary Workspace States
@@ -153,7 +155,7 @@ export default function SignalsPage() {
       setErrorMsg(null);
     } catch (err) {
       console.error(err);
-      setErrorMsg("Failed to synchronize with Risk Intake telemetry.");
+      setErrorMsg(t("syncFailed"));
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -248,7 +250,7 @@ export default function SignalsPage() {
     if (!selectedSignal) return;
 
     if (!justificationReason || justificationReason.trim().length < 10) {
-      showNotification("Override justification must be at least 10 characters long.", "error");
+      showNotification(t("overrideTooShort"), "error");
       return;
     }
 
@@ -278,10 +280,10 @@ export default function SignalsPage() {
         setSelectedSignal(null);
         fetchTriageData();
       } else {
-        showNotification(res.error || "Triage classification rejected.", "error");
+        showNotification(res.error || t("classificationRejected"), "error");
       }
     } catch (err: any) {
-      showNotification(err.message || "Triage classification failed.", "error");
+      showNotification(err.message || t("classificationFailed"), "error");
     }
   };
 
@@ -290,15 +292,15 @@ export default function SignalsPage() {
     if (!selectedSignal) return;
     setActionModal({
       mode: 'confirm',
-      title: "Route Signal",
-      message: "Enter justification for routing this signal (minimum 10 characters).",
-      confirmLabel: "Route",
+      title: t("routeTitle"),
+      message: t("routeMessage"),
+      confirmLabel: t("routeConfirm"),
       requireReason: true,
-      reasonPlaceholder: "Enter justification...",
+      reasonPlaceholder: t("routePlaceholder"),
       onConfirm: async (reason) => {
         setActionModal(null);
         if (!reason || reason.trim().length < 10) {
-          showNotification("Valid routing justification is mandatory.", "error");
+          showNotification(t("routeReasonRequired"), "error");
           return;
         }
         try {
@@ -310,10 +312,10 @@ export default function SignalsPage() {
             setSelectedSignal(null);
             fetchTriageData();
           } else {
-            showNotification(res.error || "Routing rejected.", "error");
+            showNotification(res.error || t("routingRejected"), "error");
           }
         } catch (err: any) {
-          showNotification(err.message || "Routing command failed.", "error");
+          showNotification(err.message || t("routingFailed"), "error");
         }
       }
     });
@@ -324,15 +326,15 @@ export default function SignalsPage() {
     if (!selectedSignal) return;
     setActionModal({
       mode: 'confirm',
-      title: "Close Signal",
-      message: "Enter mandatory resolution justification to CLOSE this signal (minimum 10 characters).",
-      confirmLabel: "Close",
+      title: t("closeTitle"),
+      message: t("closeMessage"),
+      confirmLabel: t("closeConfirm"),
       requireReason: true,
-      reasonPlaceholder: "Enter resolution justification...",
+      reasonPlaceholder: t("closePlaceholder"),
       onConfirm: async (reason) => {
         setActionModal(null);
         if (!reason || reason.trim().length < 10) {
-          showNotification("Closing justification is mandatory.", "error");
+          showNotification(t("closeReasonRequired"), "error");
           return;
         }
         try {
@@ -341,10 +343,10 @@ export default function SignalsPage() {
             setSelectedSignal(null);
             fetchTriageData();
           } else {
-            showNotification(res.error || "Close request rejected.", "error");
+            showNotification(res.error || t("closeRejected"), "error");
           }
         } catch (err: any) {
-          showNotification(err.message || "Close action failed.", "error");
+          showNotification(err.message || t("closeFailed"), "error");
         }
       }
     });
@@ -355,7 +357,7 @@ export default function SignalsPage() {
     e.preventDefault();
     setCreateError(null);
     if (!manualTitle || !manualDesc) {
-      setCreateError("Title and description details are mandatory.");
+      setCreateError(t("manualRequired"));
       return;
     }
 
@@ -375,10 +377,10 @@ export default function SignalsPage() {
         setManualSeverity("Low");
         fetchTriageData();
       } else {
-        setCreateError(res.error || "Manual intake submission failed.");
+        setCreateError(res.error || t("manualIntakeFailed"));
       }
     } catch (err: any) {
-      setCreateError(err.message || "Manual signal submission failed.");
+      setCreateError(err.message || t("manualSignalFailed"));
     } finally {
       setCreatingManual(false);
     }
@@ -388,12 +390,12 @@ export default function SignalsPage() {
   const handleBulkClassify = () => {
     setActionModal({
       mode: 'confirm',
-      title: "Bulk Auto-Classification",
-      message: "Execute auto-classification for all Low/Medium signals with AI confidence >= 0.85?",
-      confirmLabel: "Execute",
+      title: t("bulkTitle"),
+      message: t("bulkMessage"),
+      confirmLabel: t("bulkConfirm"),
       onConfirm: () => {
         setActionModal(null);
-        showNotification("Bulk auto-routing successfully processed. 2 Low-severity signals routed.", "success");
+        showNotification(t("bulkDone"), "success");
         fetchTriageData();
       }
     });
@@ -403,7 +405,7 @@ export default function SignalsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-[#0a0a0a] text-foreground p-8">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-warning-border mb-4"></div>
-        <p className="text-[#888] font-medium tracking-wide">Syncing risk triage registry...</p>
+        <p className="text-[#888] font-medium tracking-wide">{t("loading")}</p>
       </div>
     );
   }
@@ -480,7 +482,7 @@ export default function SignalsPage() {
                 <ShieldAlert className="w-5 h-5 text-error-text animate-pulse" />
               </span>
               <div>
-                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Critical Open</p>
+                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">{t("criticalOpen")}</p>
                 <h3 className="text-xl font-black text-foreground">{criticalCount}</h3>
               </div>
             </div>
@@ -490,7 +492,7 @@ export default function SignalsPage() {
                 <AlertTriangle className="w-5 h-5 text-warning-text" />
               </span>
               <div>
-                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">High Open</p>
+                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">{t("highOpen")}</p>
                 <h3 className="text-xl font-black text-foreground">{highCount}</h3>
               </div>
             </div>
@@ -500,7 +502,7 @@ export default function SignalsPage() {
                 <Clock className="w-5 h-5 text-warning-text" />
               </span>
               <div>
-                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">SLA Breaches</p>
+                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">{t("slaBreaches")}</p>
                 <h3 className="text-xl font-black text-error-text">{breachedCount}</h3>
               </div>
             </div>
@@ -512,8 +514,8 @@ export default function SignalsPage() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-success-text"></span>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Ingestion Feed</p>
-                <p className="text-xs font-extrabold text-success-text">99.8% Healthy</p>
+                <p className="text-[10px] font-bold text-[#666] uppercase tracking-wider">{t("ingestionFeed")}</p>
+                <p className="text-xs font-extrabold text-success-text">{t("feedHealthy")}</p>
               </div>
             </div>
           </div>
@@ -529,7 +531,7 @@ export default function SignalsPage() {
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
-              Filter Rail
+              {t("filterRail")}
             </button>
 
             <button
@@ -537,7 +539,7 @@ export default function SignalsPage() {
               className="px-4 py-2 bg-[#141414] border border-[#222] hover:border-[#333] text-foreground text-xs font-bold rounded-xl transition-all flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5 text-warning-text" />
-              Manual Signal
+              {t("manualSignal")}
             </button>
 
             <button
@@ -545,13 +547,13 @@ export default function SignalsPage() {
               className="px-4 py-2 bg-warning-bg hover:bg-warning-bg border border-warning-border text-warning-text text-xs font-bold rounded-xl transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Bulk Classify
+              {t("bulkClassify")}
             </button>
 
             <button
-              onClick={() => showNotification("Exporting 5-Zone signal list queue details as CSV...", "success")}
+              onClick={() => showNotification(t("exporting"), "success")}
               className="p-2 bg-[#141414] hover:bg-[#1f1f1f] border border-[#222] hover:border-[#333] rounded-xl text-[#888] hover:text-white transition-all flex items-center justify-center"
-              title="Export Queue View"
+              title={t("exportQueue")}
             >
               <Download className="w-4 h-4" />
             </button>
@@ -567,7 +569,7 @@ export default function SignalsPage() {
               <div className="flex justify-between items-center pb-3 border-b border-[#222]">
                 <h4 className="text-xs font-black uppercase text-foreground tracking-widest flex items-center gap-1.5">
                   <Filter className="w-3.5 h-3.5 text-warning-text" />
-                  Triage Filter Rail
+                  {t("triageFilterRail")}
                 </h4>
                 <button 
                   onClick={() => {
@@ -578,78 +580,78 @@ export default function SignalsPage() {
                   }} 
                   className="text-[10px] text-[#666] hover:text-white transition-colors"
                 >
-                  Clear All
+                  {t("clearAll")}
                 </button>
               </div>
 
               {/* In-Queue Search */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">Search Narrative</label>
+                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">{t("searchNarrative")}</label>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Case ID, title or description..."
+                  placeholder={t("searchPlaceholder")}
                   className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none"
                 />
               </div>
 
               {/* Risk Tier Selection */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">Risk Severity</label>
+                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">{t("riskSeverity")}</label>
                 <select
                   value={filterSeverity}
                   onChange={(e) => setFilterSeverity(e.target.value)}
                   className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none cursor-pointer"
                 >
-                  <option value="">All Severities</option>
-                  <option value="Critical">Critical</option>
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
+                  <option value="">{t("allSeverities")}</option>
+                  <option value="Critical">{t("severity.Critical")}</option>
+                  <option value="High">{t("severity.High")}</option>
+                  <option value="Medium">{t("severity.Medium")}</option>
+                  <option value="Low">{t("severity.Low")}</option>
                 </select>
               </div>
 
               {/* Domain Category Selection */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">Primary Domain</label>
+                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">{t("primaryDomain")}</label>
                 <select
                   value={filterDomain}
                   onChange={(e) => setFilterDomain(e.target.value)}
                   className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none cursor-pointer"
                 >
-                  <option value="">All Domains</option>
-                  <option value="Brand">Brand Standards</option>
-                  <option value="Compliance">Compliance Check</option>
-                  <option value="Legal">Legal holds</option>
-                  <option value="Security">Security anomaly</option>
-                  <option value="Approval">Approval override</option>
-                  <option value="AI Agent">AI Autonomy drift</option>
+                  <option value="">{t("allDomains")}</option>
+                  <option value="Brand">{t("domains.brand")}</option>
+                  <option value="Compliance">{t("domains.compliance")}</option>
+                  <option value="Legal">{t("domains.legal")}</option>
+                  <option value="Security">{t("domains.security")}</option>
+                  <option value="Approval">{t("domains.approval")}</option>
+                  <option value="AI Agent">{t("domains.aiAgent")}</option>
                 </select>
               </div>
 
               {/* Source Feed Selection */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">Ingestion Source</label>
+                <label className="text-[10px] font-bold text-[#888] uppercase tracking-wider block">{t("ingestionSource")}</label>
                 <select
                   value={filterSource}
                   onChange={(e) => setFilterSource(e.target.value)}
                   className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none cursor-pointer"
                 >
-                  <option value="">All Ingestion Feeds</option>
-                  <option value="AI Agent Runtime">AI Agent Runtime</option>
-                  <option value="Policy Engine">Policy Engine</option>
-                  <option value="Pattern Detector">Pattern Detector</option>
-                  <option value="Approval Workflow">Approval Workflow</option>
-                  <option value="Manual Report">Manual Report</option>
+                  <option value="">{t("allFeeds")}</option>
+                  <option value="AI Agent Runtime">{t("sources.aiAgentRuntime")}</option>
+                  <option value="Policy Engine">{t("sources.policyEngine")}</option>
+                  <option value="Pattern Detector">{t("sources.patternDetector")}</option>
+                  <option value="Approval Workflow">{t("sources.approvalWorkflow")}</option>
+                  <option value="Manual Report">{t("sources.manualReport")}</option>
                 </select>
               </div>
 
               {/* Static Metadata Details for Compliance Reviewers */}
               <div className="p-3.5 bg-black/50 border border-[#2d2d2d] rounded-xl space-y-2 text-[10px] text-[#666]">
-                <p className="text-foreground font-bold mb-1 block">Triage Operational Guide</p>
-                <p>1. Low/Medium triage utilizes automated auto-routing (confidence {`>`} 0.85).</p>
-                <p>2. High/Critical cases are restricted; downgrading or silent closure is forbidden.</p>
+                <p className="text-foreground font-bold mb-1 block">{t("guideTitle")}</p>
+                <p>{t("guide1")}</p>
+                <p>{t("guide2")}</p>
               </div>
             </div>
           )}
@@ -659,8 +661,8 @@ export default function SignalsPage() {
             
             <div className="p-5 border-b border-[#222] flex justify-between items-center">
               <div>
-                <h2 className="text-sm font-bold text-foreground uppercase tracking-wider">Risk Intake Stream Queue</h2>
-                <p className="text-[10px] text-[#666] mt-0.5">Real-time incoming security and content violations</p>
+                <h2 className="text-sm font-bold text-foreground uppercase tracking-wider">{t("queueTitle")}</h2>
+                <p className="text-[10px] text-[#666] mt-0.5">{t("queueDesc")}</p>
               </div>
               <button
                 onClick={() => fetchTriageData()}
@@ -674,14 +676,14 @@ export default function SignalsPage() {
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#222] bg-black/45 text-[#666] uppercase tracking-wider font-bold text-[9px]">
-                    <th className="py-3.5 px-5">Severity</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Case Signal Title</th>
-                    <th className="py-3.5 px-4">Feed Source</th>
-                    <th className="py-3.5 px-4">Confidence</th>
-                    <th className="py-3.5 px-4">Reason Code</th>
-                    <th className="py-3.5 px-4">SLA Deadline</th>
-                    <th className="py-3.5 px-5 text-right">Triage</th>
+                    <th className="py-3.5 px-5">{t("cols.severity")}</th>
+                    <th className="py-3.5 px-4">{t("cols.status")}</th>
+                    <th className="py-3.5 px-4">{t("cols.title")}</th>
+                    <th className="py-3.5 px-4">{t("cols.source")}</th>
+                    <th className="py-3.5 px-4">{t("cols.confidence")}</th>
+                    <th className="py-3.5 px-4">{t("cols.reasonCode")}</th>
+                    <th className="py-3.5 px-4">{t("cols.sla")}</th>
+                    <th className="py-3.5 px-5 text-right">{t("cols.triage")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1e1e1e]">
@@ -741,7 +743,7 @@ export default function SignalsPage() {
                               isBreached && sig.status !== "Closed" ? "text-error-text font-extrabold" : "text-[#888]"
                             }`}>
                               {new Date(sig.sla_due_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              {isBreached && sig.status !== "Closed" && " (Breached)"}
+                              {isBreached && sig.status !== "Closed" && t("breachedSuffix")}
                             </span>
                           </td>
 
@@ -751,7 +753,7 @@ export default function SignalsPage() {
                               onClick={() => handleOpenSignal(sig)}
                               className="px-2.5 py-1 bg-[#1a1a1a] hover:bg-[#2c2c2c] border border-[#2d2d2d] hover:border-[#444] rounded text-foreground text-[10px] font-bold transition-all"
                             >
-                              Inspect
+                              {t("inspect")}
                             </button>
                           </td>
                         </tr>
@@ -760,7 +762,7 @@ export default function SignalsPage() {
                   ) : (
                     <tr>
                       <td colSpan={8} className="py-20 text-center text-xs text-[#666] font-mono">
-                        No active safety signals matching filters. Intake pipe stable.
+                        {t("noSignals")}
                       </td>
                     </tr>
                   )}
@@ -782,7 +784,7 @@ export default function SignalsPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-[10px] font-mono text-warning-text uppercase tracking-widest">{selectedSignal.signal_id} · Triage T-0</span>
+                  <span className="text-[10px] font-mono text-warning-text uppercase tracking-widest">{selectedSignal.signal_id}{t("triageSuffix")}</span>
                   <h3 className="text-xl font-extrabold text-foreground mt-1 leading-tight">{selectedSignal.title}</h3>
                 </div>
                 <button
@@ -794,18 +796,18 @@ export default function SignalsPage() {
               </div>
 
               <div className="p-4 bg-black/40 border border-[#222] rounded-xl space-y-2">
-                <span className="text-[9px] text-[#666] font-bold uppercase tracking-wider">Inbound Signal narrative</span>
+                <span className="text-[9px] text-[#666] font-bold uppercase tracking-wider">{t("inboundNarrative")}</span>
                 <p className="text-xs text-[#bbb] leading-relaxed">{selectedSignal.description}</p>
               </div>
 
               {/* Ingestion Source specs */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-[#141414] border border-[#222] p-3 rounded-xl">
-                  <span className="text-[9px] text-[#666] uppercase block font-bold">Ingested At</span>
+                  <span className="text-[9px] text-[#666] uppercase block font-bold">{t("ingestedAt")}</span>
                   <span className="text-xs font-bold text-foreground block mt-0.5">{new Date(selectedSignal.ingested_at).toLocaleTimeString()}</span>
                 </div>
                 <div className="bg-[#141414] border border-[#222] p-3 rounded-xl">
-                  <span className="text-[9px] text-[#666] uppercase block font-bold">Original Severity</span>
+                  <span className="text-[9px] text-[#666] uppercase block font-bold">{t("originalSeverity")}</span>
                   <span className={`text-[10px] font-black uppercase mt-1 inline-block px-2 py-0.5 rounded border ${severityColor(selectedSignal.severity)}`}>
                     {selectedSignal.severity}
                   </span>
@@ -817,21 +819,21 @@ export default function SignalsPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-[10px] font-extrabold text-warning-text flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5" />
-                    AI Triage Recommendation
+                    {t("aiRecommendation")}
                   </span>
                   <span className="text-[9px] text-[#666]">VT-TrustSafety-v4.1</span>
                 </div>
                 <div className="flex items-center gap-4 text-xs">
                   <div>
-                    <span className="text-[9px] text-[#666] block">Confidence</span>
+                    <span className="text-[9px] text-[#666] block">{t("confidence")}</span>
                     <strong className="text-foreground">{(selectedSignal.confidence * 100).toFixed(0)}%</strong>
                   </div>
                   <div>
-                    <span className="text-[9px] text-[#666] block">Suggested Domain</span>
+                    <span className="text-[9px] text-[#666] block">{t("suggestedDomain")}</span>
                     <strong className="text-foreground">{selectedSignal.primary_domain}</strong>
                   </div>
                   <div>
-                    <span className="text-[9px] text-[#666] block">Signal Trace</span>
+                    <span className="text-[9px] text-[#666] block">{t("signalTrace")}</span>
                     <span className="text-foreground font-mono text-[9px]">TR-SIG-{selectedSignal.id.substring(0, 6).toUpperCase()}</span>
                   </div>
                 </div>
@@ -840,12 +842,12 @@ export default function SignalsPage() {
               {/* Deterministic Scoring Toggle */}
               <div className="border-t border-[#222] pt-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-foreground">Manual Triage Controls</span>
+                  <span className="text-xs font-bold text-foreground">{t("manualControls")}</span>
                   <button
                     onClick={() => setShowScoreCalc(!showScoreCalc)}
                     className="text-[10px] font-bold text-warning-text hover:text-warning-text transition-colors"
                   >
-                    {showScoreCalc ? "Standard Overrides" : "Use Deterministic Calculator"}
+                    {showScoreCalc ? t("standardOverrides") : t("useCalculator")}
                   </button>
                 </div>
 
@@ -853,10 +855,10 @@ export default function SignalsPage() {
                 {showScoreCalc ? (
                   <div className="mt-4 p-4 bg-[#141414] border border-[#2d2d2d] rounded-xl space-y-3.5">
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-bold text-foreground uppercase">Severity Calculator</span>
+                      <span className="text-[10px] font-bold text-foreground uppercase">{t("severityCalculator")}</span>
                       <div className="text-right">
                         <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${severityColor(getCalculatedScore().sev)}`}>
-                          {getCalculatedScore().sev}
+                          {t(`severity.${getCalculatedScore().sev}`)}
                         </span>
                         <span className="text-xs font-extrabold text-foreground ml-2">{getCalculatedScore().score}%</span>
                       </div>
@@ -865,7 +867,7 @@ export default function SignalsPage() {
                     {/* Factor sliders */}
                     <div className="space-y-2">
                       <div className="flex justify-between text-[10px] text-[#888]">
-                        <span>Impact (30%)</span>
+                        <span>{t("factors.impact")}</span>
                         <span className="text-foreground font-mono">{impactScore}%</span>
                       </div>
                       <input
@@ -875,7 +877,7 @@ export default function SignalsPage() {
                       />
 
                       <div className="flex justify-between text-[10px] text-[#888] pt-1">
-                        <span>Likelihood (20%)</span>
+                        <span>{t("factors.likelihood")}</span>
                         <span className="text-foreground font-mono">{likelihoodScore}%</span>
                       </div>
                       <input
@@ -885,7 +887,7 @@ export default function SignalsPage() {
                       />
 
                       <div className="flex justify-between text-[10px] text-[#888] pt-1">
-                        <span>Exposure (20%)</span>
+                        <span>{t("factors.exposure")}</span>
                         <span className="text-foreground font-mono">{exposureScore}%</span>
                       </div>
                       <input
@@ -895,7 +897,7 @@ export default function SignalsPage() {
                       />
 
                       <div className="flex justify-between text-[10px] text-[#888] pt-1">
-                        <span>Control Failure (15%)</span>
+                        <span>{t("factors.controlFailure")}</span>
                         <span className="text-foreground font-mono">{controlFailureScore}%</span>
                       </div>
                       <input
@@ -905,7 +907,7 @@ export default function SignalsPage() {
                       />
 
                       <div className="flex justify-between text-[10px] text-[#888] pt-1">
-                        <span>Regulatory Sensitivity (15%)</span>
+                        <span>{t("factors.regSensitivity")}</span>
                         <span className="text-foreground font-mono">{regSensitivityScore}%</span>
                       </div>
                       <input
@@ -918,32 +920,32 @@ export default function SignalsPage() {
                 ) : (
                   <div className="mt-4 grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-[#888] uppercase">Triage Severity</label>
+                      <label className="text-[10px] font-bold text-[#888] uppercase">{t("triageSeverity")}</label>
                       <select
                         value={overrideSeverity}
                         onChange={(e) => setOverrideSeverity(e.target.value)}
                         className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2.5 text-xs text-foreground focus:outline-none"
                       >
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
-                        <option value="Critical">Critical</option>
+                        <option value="Low">{t("severity.Low")}</option>
+                        <option value="Medium">{t("severity.Medium")}</option>
+                        <option value="High">{t("severity.High")}</option>
+                        <option value="Critical">{t("severity.Critical")}</option>
                       </select>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-[#888] uppercase">Primary Domain</label>
+                      <label className="text-[10px] font-bold text-[#888] uppercase">{t("primaryDomain")}</label>
                       <select
                         value={overrideDomain}
                         onChange={(e) => setOverrideDomain(e.target.value)}
                         className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2.5 text-xs text-foreground focus:outline-none"
                       >
-                        <option value="Brand">Brand Standards</option>
-                        <option value="Compliance">Compliance Check</option>
-                        <option value="Legal">Legal holds</option>
-                        <option value="Security">Security anomaly</option>
-                        <option value="Approval">Approval override</option>
-                        <option value="AI Agent">AI Autonomy drift</option>
+                        <option value="Brand">{t("domains.brand")}</option>
+                        <option value="Compliance">{t("domains.compliance")}</option>
+                        <option value="Legal">{t("domains.legal")}</option>
+                        <option value="Security">{t("domains.security")}</option>
+                        <option value="Approval">{t("domains.approval")}</option>
+                        <option value="AI Agent">{t("domains.aiAgent")}</option>
                       </select>
                     </div>
                   </div>
@@ -952,11 +954,11 @@ export default function SignalsPage() {
 
               {/* Justification input */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-[#888] uppercase block">Triage Justification *</label>
+                <label className="text-[10px] font-bold text-[#888] uppercase block">{t("triageJustification")}</label>
                 <textarea
                   value={justificationReason}
                   onChange={(e) => setJustificationReason(e.target.value)}
-                  placeholder="State the justification narrative for override classification (minimum 10 chars)..."
+                  placeholder={t("justificationPlaceholder")}
                   className="w-full h-20 bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl p-3 text-xs text-foreground focus:outline-none resize-none placeholder-[#555]"
                   required
                 />
@@ -968,31 +970,31 @@ export default function SignalsPage() {
               
               {/* Hard Routing CTAs */}
               <div className="space-y-2">
-                <span className="text-[9px] font-bold text-[#666] uppercase block tracking-wider">Execute Downstream Policy Routes</span>
+                <span className="text-[9px] font-bold text-[#666] uppercase block tracking-wider">{t("executeRoutes")}</span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleRouteSignal("Emergency Pause & Forensic Hub")}
                     className="py-2 bg-error-text/20 hover:bg-error-text/40 border border-error-border/30 hover:border-error-border/60 text-error-text font-extrabold text-[10px] rounded-lg transition-all"
                   >
-                    Pause & Forensic
+                    {t("routes.pauseForensic")}
                   </button>
                   <button
                     onClick={() => handleRouteSignal("Forensic Hub & Evidence Vault")}
                     className="py-2 bg-warning-text/20 hover:bg-warning-text/40 border border-warning-border/30 hover:border-warning-border/60 text-warning-text font-extrabold text-[10px] rounded-lg transition-all"
                   >
-                    Forensic & Evidence
+                    {t("routes.forensicEvidence")}
                   </button>
                   <button
                     onClick={() => handleRouteSignal("Identity & Security Queue")}
                     className="py-2 bg-blue-950/20 hover:bg-blue-950/40 border border-blue-900/30 hover:border-blue-900/60 text-info-text font-extrabold text-[10px] rounded-lg transition-all"
                   >
-                    Identity & Security
+                    {t("routes.identitySecurity")}
                   </button>
                   <button
                     onClick={() => handleRouteSignal("Approval Workflow Remediation")}
                     className="py-2 bg-purple-950/20 hover:bg-purple-950/40 border border-purple-900/30 hover:border-purple-900/60 text-info-text font-extrabold text-[10px] rounded-lg transition-all"
                   >
-                    Approval Remediation
+                    {t("routes.approvalRemediation")}
                   </button>
                 </div>
               </div>
@@ -1002,13 +1004,13 @@ export default function SignalsPage() {
                   onClick={handleCloseSignal}
                   className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 border border-[#2d2d2d] text-error-text rounded-xl text-xs font-bold transition-all"
                 >
-                  Close Case
+                  {t("closeCase")}
                 </button>
                 <button
                   onClick={handleSubmitClassification}
                   className="px-4 py-2 bg-warning-text hover:bg-warning-text text-black rounded-xl text-xs font-extrabold transition-all"
                 >
-                  Save Override
+                  {t("saveOverride")}
                 </button>
               </div>
             </div>
@@ -1024,8 +1026,8 @@ export default function SignalsPage() {
             <span className="p-1.5 bg-[#222] rounded-lg">
               <FileText className="w-3.5 h-3.5 text-warning-text" />
             </span>
-            <span className="text-xs font-black uppercase text-foreground tracking-widest">Zone E: Audit Trail Chronology</span>
-            <span className="text-[10px] text-[#666]">(Last 20 operations logs)</span>
+            <span className="text-xs font-black uppercase text-foreground tracking-widest">{t("zoneE")}</span>
+            <span className="text-[10px] text-[#666]">{t("last20")}</span>
           </div>
 
           <div className="flex-1 overflow-x-auto whitespace-nowrap flex gap-4 px-4 no-scrollbar">
@@ -1039,18 +1041,18 @@ export default function SignalsPage() {
                     act.action_type === 'classify' ? 'bg-warning-text' : act.action_type === 'close' ? 'bg-error-text' : 'bg-info-text'
                   }`} />
                   <span className="font-bold text-foreground uppercase">{act.action_type}</span>
-                  <span className="text-[#888] font-medium">{act.agent_safety_signals?.signal_id || "Case"}</span>
+                  <span className="text-[#888] font-medium">{act.agent_safety_signals?.signal_id || t("case")}</span>
                    <span className="text-[#666] truncate max-w-[150px]" title={act.reason}>{"\u201C"}{act.reason}{"\u201D"}</span>
                   <span className="text-[9px] font-mono text-[#555] ml-1">{act.audit_event_id}</span>
                 </div>
               ))
             ) : (
-              <span className="text-[10px] text-[#555] font-mono">No actions audited in the current workspace session.</span>
+              <span className="text-[10px] text-[#555] font-mono">{t("noActions")}</span>
             )}
           </div>
 
           <span className="text-[10px] font-mono text-[#666] hidden md:inline">
-            Active Layer Doctrine: 100% Immutable Write
+            {t("doctrine")}
           </span>
         </div>
       </div>
@@ -1061,32 +1063,32 @@ export default function SignalsPage() {
           <div className="bg-[#111] border border-[#222] w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
             <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
               <Plus className="w-5 h-5 text-warning-text" />
-              Manual Signal Intake
+              {t("manualIntakeTitle")}
             </h3>
             
             <p className="text-[#888] text-xs mt-2 leading-relaxed">
-              Create a safety signal immediately to ingest manual incident reports or compliance alerts.
+              {t("manualIntakeDesc")}
             </p>
 
             <form onSubmit={handleCreateManualSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs text-[#888] font-bold mb-1.5">Signal Narrative Title *</label>
+                <label className="block text-xs text-[#888] font-bold mb-1.5">{t("narrativeTitle")}</label>
                 <input
                   type="text"
                   value={manualTitle}
                   onChange={(e) => setManualTitle(e.target.value)}
-                  placeholder="e.g. Inbound comments show high profanity drift"
+                  placeholder={t("narrativeTitlePlaceholder")}
                   className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-4 py-2.5 text-xs text-foreground focus:outline-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[#888] font-bold mb-1.5"> narrative Description *</label>
+                <label className="block text-xs text-[#888] font-bold mb-1.5">{t("narrativeDesc")}</label>
                 <textarea
                   value={manualDesc}
                   onChange={(e) => setManualDesc(e.target.value)}
-                  placeholder="Provide all context details, affected agents or channels, and compliance standard violation info..."
+                  placeholder={t("narrativeDescPlaceholder")}
                   className="w-full h-24 bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl p-3 text-xs text-foreground focus:outline-none resize-none"
                   required
                 />
@@ -1094,30 +1096,30 @@ export default function SignalsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#888] uppercase">Severity</label>
+                  <label className="text-[10px] font-bold text-[#888] uppercase">{t("severityLabel")}</label>
                   <select
                     value={manualSeverity}
                     onChange={(e) => setManualSeverity(e.target.value as any)}
                     className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none"
                   >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                    <option value="Critical">Critical</option>
+                    <option value="Low">{t("severity.Low")}</option>
+                    <option value="Medium">{t("severity.Medium")}</option>
+                    <option value="High">{t("severity.High")}</option>
+                    <option value="Critical">{t("severity.Critical")}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#888] uppercase">Domain</label>
+                  <label className="text-[10px] font-bold text-[#888] uppercase">{t("domainLabel")}</label>
                   <select
                     value={manualDomain}
                     onChange={(e) => setManualDomain(e.target.value)}
                     className="w-full bg-black border border-[#2d2d2d] focus:border-[#444] rounded-xl px-3 py-2 text-xs text-foreground focus:outline-none"
                   >
-                    <option value="Brand">Brand Standards</option>
-                    <option value="Compliance">Compliance Check</option>
-                    <option value="Legal">Legal holds</option>
-                    <option value="Security">Security anomaly</option>
+                    <option value="Brand">{t("domains.brand")}</option>
+                    <option value="Compliance">{t("domains.compliance")}</option>
+                    <option value="Legal">{t("domains.legal")}</option>
+                    <option value="Security">{t("domains.security")}</option>
                   </select>
                 </div>
               </div>
@@ -1135,14 +1137,14 @@ export default function SignalsPage() {
                   onClick={() => setIsCreateModalOpen(false)}
                   className="px-4 py-2 bg-neutral-900 border border-[#2d2d2d] hover:bg-neutral-800 text-foreground rounded-xl text-xs font-bold transition-all"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={creatingManual}
                   className="px-4 py-2 bg-warning-text hover:bg-warning-text text-black font-extrabold rounded-xl text-xs transition-all"
                 >
-                  {creatingManual ? "Submitting..." : "Submit Intake"}
+                  {creatingManual ? t("submitting") : t("submitIntake")}
                 </button>
               </div>
             </form>

@@ -6,6 +6,7 @@ import { logCampaignEvent } from './campaignsController';
 import { AutoCampaignBoostService } from './autoCampaignBoostService';
 import { toggleMetaCampaignStatus } from './metaCampaignPublisher';
 import { logger } from '../../shared/logger';
+import { nativeTotals } from '../fx/nativeTotals';
 
 // ── Budget threshold constants ───────────────────────────────
 
@@ -146,7 +147,7 @@ export const getCampaignStats = async (req: AuthRequest, res: Response, next: Ne
 
     const { data, error } = await supabaseAdmin
       .from('campaigns')
-      .select('status, risk_tier, budget_total, spend_recorded, end_at')
+      .select('status, risk_tier, budget_total, budget_currency, spend_recorded, end_at')
       .eq('workspace_id', workspaceId);
 
     if (error) throw error;
@@ -186,7 +187,16 @@ export const getCampaignStats = async (req: AuthRequest, res: Response, next: Ne
       needs_action:      rows.filter(r => inReviewStatuses.includes(r.status)).length,
     };
 
-    res.json({ success: true, data: stats });
+    // Money is reported per currency. budget_allocated / spend_recorded above are kept
+    // for backward compatibility but are NOT meaningful when mixed_currency is true
+    // (they add amounts of different currencies). Clients should use money.by_currency.
+    // A missing budget_currency defaults to USD, matching the rest of this module.
+    const money = nativeTotals(rows, r => (r as any).budget_currency, {
+      budget_allocated: r => (r as any).budget_total,
+      spend_recorded:   r => (r as any).spend_recorded,
+    }, { defaultCurrency: 'USD' });
+
+    res.json({ success: true, data: { ...stats, money } });
   } catch (err) { next(err); }
 };
 

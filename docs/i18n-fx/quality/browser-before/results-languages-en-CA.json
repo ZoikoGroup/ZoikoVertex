@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T04:01:12.304Z",
+  "languages": {
+    "en-CA": {
+      "/dashboard": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Social Performance",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 76,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 65,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Insights & ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 91,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Inbox",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 66,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Social Publisher",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 105,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 72,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Translation drafts",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 56,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Access & Organization",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 71,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Roles & Units",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 231,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Agent Studio",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 106,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Agent Operations",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 69,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Governance Center",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 66,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Quality Audit",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 85,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Audit Trail",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 593,
+        "englishFallback": 60,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Workspace Settings",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 90,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Notifications",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 62,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 58,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Common Media Library",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 60,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Validation Desk",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 88,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Review Queue",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 65,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 63,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "en-CA",
+        "dir": "ltr",
+        "title": "Drafts",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resource Monitoring",
+          "Resource Monitoring"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 57,
+        "englishSample": [
+          "Where Execution Becomes Accountable.",
+          "Command",
+          "Dashboard",
+          "Resource Monitoring",
+          "Media Engine",
+          "Media Vault",
+          "Campaigns",
+          "Calendar"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:03:18.281Z"
+}

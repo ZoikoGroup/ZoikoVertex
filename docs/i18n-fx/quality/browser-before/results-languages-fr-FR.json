@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T04:24:13.248Z",
+  "languages": {
+    "fr-FR": {
+      "/dashboard": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Performance sociale",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 20,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Perspectives & ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 20,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Boîte",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 21,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Social Publisher",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 28,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Projets de traduction",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Accès & Organisation",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Rôles et unités",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 23,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Agent Studio",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 23,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Agent Opérations",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 22,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Centre de gouvernance",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Audit qualité",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Audit Trail",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 689,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Paramètres de l’espace de travail",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 21,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Notifications",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 22,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Médiathèque commune",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 21,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Bureau de validation",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 23,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Révision File d’attente",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 22,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "fr-FR",
+        "dir": "ltr",
+        "title": "Projets",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Surveillance des ressources",
+          "Surveillance des ressources"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Drafts",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Layer"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:26:30.231Z"
+}

@@ -5,6 +5,7 @@ import { isOAuthProviderEnabled } from "@/lib/oauthProviders";
 import { ChevronRight, Users, BarChart3, CalendarDays, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 function GoogleIcon() {
   return (
@@ -18,25 +19,28 @@ function GoogleIcon() {
 }
 
 const FEATURES = [
-  { icon: Users,        title: "Unified\nSocial Management", text: "All your channels\nin one place." },
-  { icon: BarChart3,    title: "AI-Powered\nInsights",       text: "Turn data into\ngrowth." },
-  { icon: CalendarDays, title: "Plan & Publish\nwith Confidence", text: "Save time,\nmaximize impact." },
-  { icon: ShieldCheck,  title: "Governed\nand Secure",       text: "Enterprise-grade\ncontrol." },
+  // title/text are message keys in the "authShell" namespace (messages/en-US.json)
+  { icon: Users,        title: "featUnifiedTitle",  text: "featUnifiedText" },
+  { icon: BarChart3,    title: "featInsightsTitle", text: "featInsightsText" },
+  { icon: CalendarDays, title: "featPlanTitle",     text: "featPlanText" },
+  { icon: ShieldCheck,  title: "featGovernedTitle", text: "featGovernedText" },
 ];
 
 const TABS = [
-  { label: "Login", href: "/login" },
-  { label: "Register", href: "/signup" },
-  { label: "Reset Password", href: "/reset-password" },
+  // label = message key in the "authShell" namespace
+  { label: "tabLogin", href: "/login" },
+  { label: "tabRegister", href: "/signup" },
+  { label: "tabReset", href: "/reset-password" },
 ];
 
 // Pages that don't exist yet have no href and show the "coming soon" notice.
 const FOOTER_LINKS: { label: string; href?: string }[] = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-  { label: "Security", href: "https://zoikovertex.com/platform#security" },
-  { label: "Accessibility" },
-  { label: "Help" },
+  // label = message key in the "authShell" namespace
+  { label: "footerPrivacy", href: "/privacy" },
+  { label: "footerTerms", href: "/terms" },
+  { label: "footerSecurity", href: "https://zoikovertex.com/platform#security" },
+  { label: "footerAccessibility" },
+  { label: "footerHelp" },
 ];
 
 // globals.css sets border and placeholder colours from these variables (dark by
@@ -79,13 +83,14 @@ function useDesignFit() {
 }
 
 function useNotice() {
+  const t = useTranslations("authShell");
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 3000);
     return () => clearTimeout(timer);
   }, [notice]);
-  return [notice, (feature: string) => setNotice(`${feature} is coming soon.`)] as const;
+  return [notice, (feature: string) => setNotice(t("comingSoon", { feature }))] as const;
 }
 
 function Notice({ text }: { text: string }) {
@@ -125,17 +130,18 @@ export function Divider({ label }: { label: string }) {
 }
 
 export function SocialProviders({ onOAuth, disabled }: { onOAuth: (provider: "google") => void; disabled: boolean }) {
+  const t = useTranslations("authShell");
   const [notice, comingSoon] = useNotice();
   return (
     <>
               {/* Providers */}
               <div className="mt-[18px] space-y-2 min-[68.75rem]:space-y-[5px]">
                 {[
-                  { label: "Google", icon: <GoogleIcon />, onClick: async () => { if (await isOAuthProviderEnabled("google")) onOAuth("google"); else comingSoon("Sign in with Google"); } },
+                  { label: "Google", icon: <GoogleIcon />, onClick: async () => { if (await isOAuthProviderEnabled("google")) onOAuth("google"); else comingSoon(t("signInWithGoogle")); } },
                 ].map(({ label, icon, onClick }) => (
                   <button key={label} type="button" onClick={onClick} disabled={disabled} className={providerCls}>
                     {icon}
-                    <span className="flex-1 text-left">Continue with {label}</span>
+                    <span className="flex-1 text-start">{t("continueWith", { provider: label })}</span>
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 ))}
@@ -148,6 +154,7 @@ export function SocialProviders({ onOAuth, disabled }: { onOAuth: (provider: "go
 
 /** Page shell shared by the login, register and reset-password pages. */
 export default function SplitAuthLayout({ active, children }: { active: string; children: React.ReactNode }) {
+  const t = useTranslations("authShell");
   const fit = useDesignFit();
   const [notice, comingSoon] = useNotice();
 
@@ -163,11 +170,11 @@ export default function SplitAuthLayout({ active, children }: { active: string; 
             unoptimized
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-white/30 min-[68.75rem]:bg-transparent min-[68.75rem]:bg-gradient-to-r min-[68.75rem]:from-white/40 min-[68.75rem]:via-white/15 min-[68.75rem]:to-transparent" />
+          <div className="absolute inset-0 bg-white/30 min-[68.75rem]:bg-transparent min-[68.75rem]:bg-gradient-to-r min-[68.75rem]:rtl:bg-gradient-to-l min-[68.75rem]:from-white/40 min-[68.75rem]:via-white/15 min-[68.75rem]:to-transparent" />
         </div>
 
         {/* Left brand panel */}
-        <section className="contents min-[68.75rem]:relative min-[68.75rem]:flex min-[68.75rem]:min-w-0 min-[68.75rem]:flex-1 min-[68.75rem]:flex-col min-[68.75rem]:pb-4 min-[68.75rem]:pl-[6%] min-[68.75rem]:pt-[76px]">
+        <section className="contents min-[68.75rem]:relative min-[68.75rem]:flex min-[68.75rem]:min-w-0 min-[68.75rem]:flex-1 min-[68.75rem]:flex-col min-[68.75rem]:pb-4 min-[68.75rem]:ps-[6%] min-[68.75rem]:pt-[76px]">
           <Image
             src="/images/logos/zoikovertexlogo.png"
             alt="ZoikoVertex"
@@ -178,12 +185,11 @@ export default function SplitAuthLayout({ active, children }: { active: string; 
           />
 
           <div className="contents min-[68.75rem]:mt-[36px] min-[68.75rem]:block min-[68.75rem]:w-full min-[68.75rem]:max-w-[800px]">
-            <h1 className="relative order-2 min-[68.75rem]:order-none mt-5 text-center text-[clamp(26px,8.2vw,44px)] font-extrabold leading-[1.15] tracking-tight text-[#0b1540] min-[68.75rem]:mt-0 min-[68.75rem]:text-left min-[68.75rem]:text-[54px] min-[68.75rem]:leading-[58px]" style={{ fontFamily: "var(--font-jakarta), sans-serif" }}>
-              Turn Conversations<br />
-              Into <span className="text-[#1d5fe0]">Opportunity.</span>
+            <h1 className="relative order-2 min-[68.75rem]:order-none mt-5 text-center text-[clamp(26px,8.2vw,44px)] font-extrabold leading-[1.15] tracking-tight text-[#0b1540] min-[68.75rem]:mt-0 min-[68.75rem]:text-start min-[68.75rem]:text-[54px] min-[68.75rem]:leading-[58px]" style={{ fontFamily: "var(--font-jakarta), sans-serif" }}>
+              {t.rich("headline", { br: () => <br />, accent: (chunks) => <span className="text-[#1d5fe0]">{chunks}</span> })}
             </h1>
-            <p className="relative order-3 min-[68.75rem]:order-none mt-3 max-w-[680px] text-center text-sm leading-relaxed text-slate-700 sm:text-base min-[68.75rem]:mt-4 min-[68.75rem]:w-full min-[68.75rem]:max-w-[650px] min-[68.75rem]:text-left min-[68.75rem]:text-[20px] min-[68.75rem]:leading-[25px]">
-              AI-powered social media management, engagement and analytics for brands, creators and enterprises.
+            <p className="relative order-3 min-[68.75rem]:order-none mt-3 max-w-[680px] text-center text-sm leading-relaxed text-slate-700 sm:text-base min-[68.75rem]:mt-4 min-[68.75rem]:w-full min-[68.75rem]:max-w-[650px] min-[68.75rem]:text-start min-[68.75rem]:text-[20px] min-[68.75rem]:leading-[25px]">
+              {t("intro")}
             </p>
 
             <div className="relative order-5 min-[68.75rem]:order-none mt-6 grid w-full max-w-[680px] grid-cols-2 gap-3 sm:grid-cols-4 min-[68.75rem]:mt-[22px] min-[68.75rem]:max-w-none min-[68.75rem]:gap-0">
@@ -192,25 +198,25 @@ export default function SplitAuthLayout({ active, children }: { active: string; 
                   <div className="flex h-[50px] w-[50px] items-center justify-center rounded-xl bg-gradient-to-br from-[#4f7df3] to-[#1d3fc4] shadow-lg">
                     <Icon className="h-6 w-6 text-white" />
                   </div>
-                  <h2 className="mt-3 whitespace-pre-line text-[13px] font-bold leading-tight text-[#0b1540]" style={{ fontFamily: "var(--font-jakarta), sans-serif" }}>{title}</h2>
-                  <p className="mt-1.5 whitespace-pre-line text-xs font-medium leading-snug text-slate-800">{text}</p>
+                  <h2 className="mt-3 whitespace-pre-line text-[13px] font-bold leading-tight text-[#0b1540]" style={{ fontFamily: "var(--font-jakarta), sans-serif" }}>{t(title)}</h2>
+                  <p className="mt-1.5 whitespace-pre-line text-xs font-medium leading-snug text-slate-800">{t(text)}</p>
                 </div>
               ))}
             </div>
 
-            <div className="relative order-6 min-[68.75rem]:order-none mt-6 w-full max-w-[377px] sm:max-w-[520px] min-[68.75rem]:ml-[min(252px,36%)] min-[68.75rem]:mt-1 min-[68.75rem]:w-[377px] min-[68.75rem]:max-w-[calc(100%-min(252px,36%))]">
-              <Image src="/images/sign-in/Container.png" alt="ZoikoVertex dashboard preview" width={355} height={248} className="h-auto w-[88%]" />
-              <Image src="/images/sign-in/Container (1).png" alt="" width={71} height={165} className="absolute bottom-0 right-0 h-auto w-[20%]" />
+            <div className="relative order-6 min-[68.75rem]:order-none mt-6 w-full max-w-[377px] sm:max-w-[520px] min-[68.75rem]:ms-[min(252px,36%)] min-[68.75rem]:mt-1 min-[68.75rem]:w-[377px] min-[68.75rem]:max-w-[calc(100%-min(252px,36%))]">
+              <Image src="/images/sign-in/Container.png" alt={t("dashboardPreviewAlt")} width={355} height={248} className="h-auto w-[88%]" />
+              <Image src="/images/sign-in/Container (1).png" alt="" width={71} height={165} className="absolute bottom-0 end-0 h-auto w-[20%]" />
             </div>
           </div>
 
-          <p className="relative order-7 min-[68.75rem]:order-none mt-6 rounded-lg bg-[#0b1540]/80 px-4 py-2 text-center text-[11px] font-semibold uppercase leading-relaxed tracking-[0.2em] text-white min-[68.75rem]:ml-[19px] min-[68.75rem]:mt-auto min-[68.75rem]:self-start min-[68.75rem]:rounded-none min-[68.75rem]:border-l-2 min-[68.75rem]:border-[#f59e0b] min-[68.75rem]:bg-transparent min-[68.75rem]:py-0 min-[68.75rem]:pl-3 min-[68.75rem]:pr-0 min-[68.75rem]:text-left min-[68.75rem]:text-xs min-[68.75rem]:tracking-[0.3em] min-[68.75rem]:drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-            Create. Engage. Analyse.<br />Grow. Globally.
+          <p className="relative order-7 min-[68.75rem]:order-none mt-6 rounded-lg bg-[#0b1540]/80 px-4 py-2 text-center text-[11px] font-semibold uppercase leading-relaxed tracking-[0.2em] text-white min-[68.75rem]:ms-[19px] min-[68.75rem]:mt-auto min-[68.75rem]:self-start min-[68.75rem]:rounded-none min-[68.75rem]:border-s-2 min-[68.75rem]:border-[#f59e0b] min-[68.75rem]:bg-transparent min-[68.75rem]:py-0 min-[68.75rem]:ps-3 min-[68.75rem]:pe-0 min-[68.75rem]:text-start min-[68.75rem]:text-xs min-[68.75rem]:tracking-[0.3em] min-[68.75rem]:drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            {t.rich("tagline", { br: () => <br /> })}
           </p>
         </section>
 
         {/* Sign-in card */}
-        <div className="relative order-4 min-[68.75rem]:order-none mt-5 flex w-full items-start justify-center min-[68.75rem]:mt-0 min-[68.75rem]:w-[43.3%] min-[68.75rem]:min-w-[516px] min-[68.75rem]:shrink-0 min-[68.75rem]:py-[24px] min-[68.75rem]:pl-6 min-[68.75rem]:pr-[72px]">
+        <div className="relative order-4 min-[68.75rem]:order-none mt-5 flex w-full items-start justify-center min-[68.75rem]:mt-0 min-[68.75rem]:w-[43.3%] min-[68.75rem]:min-w-[516px] min-[68.75rem]:shrink-0 min-[68.75rem]:py-[24px] min-[68.75rem]:ps-6 min-[68.75rem]:pe-[72px]">
           <div className="flex w-full max-w-[680px] flex-col rounded-2xl min-[68.75rem]:max-w-[640px] bg-white/95 shadow-2xl backdrop-blur min-[68.75rem]:min-h-[731px]">
             <nav className="grid grid-cols-3 border-b text-center text-[13px] font-semibold">
               {TABS.map(({ label, href }) => (
@@ -220,7 +226,7 @@ export default function SplitAuthLayout({ active, children }: { active: string; 
                   aria-current={href === active ? "page" : undefined}
                   className={`relative whitespace-nowrap py-4 text-xs transition sm:text-[13px] ${href === active ? "text-[#0b1540]" : "text-slate-500 hover:text-[#0b1540]"}`}
                 >
-                  {label}
+                  {t(label)}
                   {href === active && <span className="absolute inset-x-3 bottom-0 sm:inset-x-6 h-0.5 bg-[#1d5fe0]" />}
                 </Link>
               ))}
@@ -237,13 +243,13 @@ export default function SplitAuthLayout({ active, children }: { active: string; 
               <div className="flex flex-wrap items-center justify-center min-[68.75rem]:justify-start min-[68.75rem]:divide-x min-[68.75rem]:gap-y-1">
                 {FOOTER_LINKS.map(({ label, href }) =>
                   href ? (
-                    <Link key={label} href={href} className="px-2.5 py-2 hover:text-slate-800 sm:px-3 min-[68.75rem]:py-0 min-[68.75rem]:first:pl-0">{label}</Link>
+                    <Link key={label} href={href} className="px-2.5 py-2 hover:text-slate-800 sm:px-3 min-[68.75rem]:py-0 min-[68.75rem]:first:ps-0">{t(label)}</Link>
                   ) : (
-                    <button key={label} type="button" onClick={() => comingSoon(label)} className="px-2.5 py-2 hover:text-slate-800 sm:px-3 min-[68.75rem]:py-0">{label}</button>
+                    <button key={label} type="button" onClick={() => comingSoon(t(label))} className="px-2.5 py-2 hover:text-slate-800 sm:px-3 min-[68.75rem]:py-0">{t(label)}</button>
                   ),
                 )}
               </div>
-              <p className="mt-2 text-center min-[68.75rem]:text-right">© {new Date().getFullYear()} Zoiko Tech Inc. All rights reserved.</p>
+              <p className="mt-2 text-center min-[68.75rem]:text-end">{t("copyright", { year: new Date().getFullYear() })}</p>
             </footer>
           </div>
         </div>

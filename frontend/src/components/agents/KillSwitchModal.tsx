@@ -141,6 +141,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 
 interface KillSwitchModalProps {
   isOpen: boolean;
@@ -157,11 +158,22 @@ const SUSPENSION_TASKS = [
   "Notifying Agent Architects and Governance Admins...",
 ];
 
+// Parallel translation keys for SUSPENSION_TASKS (same order/length).
+const SUSPENSION_TASK_KEYS = [
+  "haltingContentAgents",
+  "freezingResearchPipelines",
+  "suspendingOptimizationAgents",
+  "lockingGovernanceAgents",
+  "broadcastingSuspendedStatus",
+  "notifyingArchitects",
+];
+
 export default function KillSwitchModal({
   isOpen,
   onClose,
   onActivated,
 }: KillSwitchModalProps) {
+  const t = useTranslations("agentKillSwitch");
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
@@ -198,7 +210,7 @@ export default function KillSwitchModal({
         throw new Error(
           typeof res?.error === "string"
             ? res.error
-            : "Emergency suspension failed.",
+            : t("suspensionFailed"),
         );
       }
       setResult({
@@ -208,7 +220,7 @@ export default function KillSwitchModal({
       setStep(3);
       onActivated();
     } catch (err: any) {
-      setError(err?.message || "Emergency suspension failed.");
+      setError(err?.message || t("suspensionFailed"));
     } finally {
       setLoading(false);
     }
@@ -233,9 +245,9 @@ export default function KillSwitchModal({
           <div className="w-16 h-16 bg-white/15 border border-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 animate-pulse">
             <ZapOff className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tighter">Global Kill Switch</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tighter">{t("title")}</h2>
           <p className="text-error-text text-[10px] font-bold uppercase tracking-[0.28em]">
-            Protocol 99 — Workspace-Wide Agent Suspension
+            {t("subtitle")}
           </p>
         </div>
 
@@ -248,23 +260,23 @@ export default function KillSwitchModal({
                 <AlertTriangle className="w-5 h-5 text-error-text shrink-0 mt-0.5" />
                 <div className="text-xs text-error-text font-medium leading-relaxed space-y-1">
                   <p>
-                    Activating the Kill Switch will <strong>immediately suspend ALL active agents</strong> across
-                    this workspace. All in-progress workflows will halt.
+                    {t.rich("warningActivate", {
+                      strong: (chunks) => <strong>{chunks}</strong>,
+                    })}
                   </p>
                   <p>
-                    This action is logged to the Evidence Vault and reported to all Agent Architects and
-                    Governance Admins. Agents must be manually restored per-agent via the Autonomy Control Center.
+                    {t("warningLogged")}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-[0.28em] text-error-text">
-                  Reason for Emergency Suspension <span className="text-error-text">(required)</span>
+                  {t("reasonLabel")}{" "}<span className="text-error-text">{t("required")}</span>
                 </label>
                 <textarea
                   className="w-full bg-error-bg border-2 border-error-border rounded-2xl py-3 px-4 text-sm font-medium text-error-text placeholder:text-error-text outline-none focus:border-error-border transition-all resize-none"
-                  placeholder="Describe the reason for suspending all agents (e.g. brand safety incident, security alert, legal hold)..."
+                  placeholder={t("reasonPlaceholder")}
                   rows={3}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -273,13 +285,15 @@ export default function KillSwitchModal({
 
               <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-[0.28em] text-error-text">
-                  Authorization — Type <span className="font-black">SUSPEND</span> to confirm
+                  {t.rich("authorizationLabel", {
+                    code: (chunks) => <span className="font-black">{chunks}</span>,
+                  })}
                 </label>
                 <SuspendInput onValid={handleInitialize} disabled={reason.trim().length < 10} />
               </div>
 
               <p className="text-[10px] text-error-text text-center font-medium">
-                Minimum 10 characters required for the suspension reason before authorization is accepted.
+                {t("minReasonHint")}
               </p>
             </div>
           )}
@@ -290,9 +304,9 @@ export default function KillSwitchModal({
               <div className="text-center space-y-3">
                 <div className="w-20 h-20 border-4 border-error-border border-t-error-text rounded-full animate-spin mx-auto" />
                 <div>
-                  <h3 className="font-bold text-lg text-[var(--foreground)]">Broadcasting Suspension...</h3>
+                  <h3 className="font-bold text-lg text-[var(--foreground)]">{t("broadcasting")}</h3>
                   <p className="text-xs text-[var(--foreground-muted)] mt-1">
-                    Disconnecting agent execution kernels and freezing all state machines.
+                    {t("broadcastingHint")}
                   </p>
                 </div>
               </div>
@@ -316,7 +330,7 @@ export default function KillSwitchModal({
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border border-current shrink-0" />
                     )}
-                    {task}
+                    {SUSPENSION_TASK_KEYS[i] ? t(`tasks.${SUSPENSION_TASK_KEYS[i]}`) : task}
                   </div>
                 ))}
               </div>
@@ -333,7 +347,7 @@ export default function KillSwitchModal({
                     disabled={loading}
                     className="w-full py-4 bg-error-text hover:brightness-110 disabled:opacity-60 text-foreground rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-error-bg/20 animate-pulse"
                   >
-                    {loading ? "APPLYING EMERGENCY PAUSE..." : "CONFIRM FINAL HALT"}
+                    {loading ? t("applyingPause") : t("confirmFinalHalt")}
                   </button>
                 </div>
               )}
@@ -347,13 +361,16 @@ export default function KillSwitchModal({
                 <CheckCircle className="w-10 h-10" />
               </div>
               <div>
-                <h3 className="font-bold text-xl text-success-text">Fleet Suspended</h3>
+                <h3 className="font-bold text-xl text-success-text">{t("fleetSuspended")}</h3>
                 <p className="text-xs text-[var(--foreground-muted)] mt-2 leading-relaxed">
-                  All agents are now in <strong className="text-[var(--foreground)]">SUSPENDED</strong> mode.
-                  This event has been recorded in the Evidence Vault. Agent Architects and Governance Admins have been notified.
+                  {t.rich("fleetSuspendedBody", {
+                    strong: (chunks) => (
+                      <strong className="text-[var(--foreground)]">{chunks}</strong>
+                    ),
+                  })}
                 </p>
                 <p className="text-xs text-warning-text mt-2 font-medium">
-                  Manual restoration required per-agent via the Autonomy Control Center.
+                  {t("manualRestoration")}
                 </p>
               </div>
 
@@ -361,17 +378,17 @@ export default function KillSwitchModal({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 bg-rose-500/5 rounded-2xl border border-rose-500/15 text-center">
                     <div className="text-2xl font-black text-rose-600">{result.suspendedAgents}</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--foreground-muted)] mt-1">Agents Suspended</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--foreground-muted)] mt-1">{t("agentsSuspended")}</div>
                   </div>
                   <div className="p-3 bg-rose-500/5 rounded-2xl border border-rose-500/15 text-center">
                     <div className="text-2xl font-black text-rose-600">{result.pausedInstances}</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--foreground-muted)] mt-1">Workflows Halted</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--foreground-muted)] mt-1">{t("workflowsHalted")}</div>
                   </div>
                 </div>
               )}
 
               <div className="p-3 bg-[var(--background)] rounded-2xl border border-[var(--border)] text-left">
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--foreground-muted)] mb-1.5">Recorded Reason</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--foreground-muted)] mb-1.5">{t("recordedReason")}</div>
                 <p className="text-xs text-[var(--foreground)] font-medium">{reason}</p>
               </div>
 
@@ -379,7 +396,7 @@ export default function KillSwitchModal({
                 onClick={handleClose}
                 className="w-full py-4 bg-[var(--surface)] border border-[var(--border)] hover:border-error-border rounded-2xl font-black uppercase tracking-widest text-[var(--foreground)] transition-all"
               >
-                RETURN TO DASHBOARD
+                {t("returnToDashboard")}
               </button>
             </div>
           )}
@@ -389,7 +406,7 @@ export default function KillSwitchModal({
         <div className="p-5 bg-[var(--surface)] border-t border-[var(--card-border)] flex items-center justify-center gap-2">
           <Lock className="w-3 h-3 text-[var(--foreground-muted)]" />
           <span className="text-[9px] font-bold text-[var(--foreground-muted)] uppercase tracking-[0.28em]">
-            Enterprise Security Protocol — Evidence Vault Active
+            {t("footer")}
           </span>
         </div>
       </div>
@@ -405,6 +422,7 @@ function SuspendInput({
   onValid: () => void;
   disabled: boolean;
 }) {
+  const t = useTranslations("agentKillSwitch");
   const [value, setValue] = useState("");
   const isMatch = value === "SUSPEND";
 
@@ -422,7 +440,7 @@ function SuspendInput({
         disabled={!isMatch || disabled}
         className="w-full py-4 bg-error-text hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed text-foreground rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg shadow-error-bg/20"
       >
-        {disabled ? "Enter suspension reason first" : !isMatch ? "Type SUSPEND to unlock" : "INITIALIZE SUSPENSION"}
+        {disabled ? t("enterReasonFirst") : !isMatch ? t("typeToUnlock") : t("initializeSuspension")}
       </button>
     </div>
   );

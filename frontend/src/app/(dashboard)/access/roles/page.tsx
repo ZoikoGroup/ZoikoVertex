@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { ROLE_ARCHITECTURE, CONTROL_LAYERS } from "@/lib/roles";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
+import { useRoleLabels, useControlLayerLabels } from "@/lib/i18nfx/labels";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -34,13 +36,19 @@ const COLOR_PRESETS = [
 // ─── Roles Tab ────────────────────────────────────────────────────────────────
 
 function RolesTab() {
+  const t = useTranslations("accessRoles");
+  const roleLabel = useRoleLabels();
+  const layerLabel = useControlLayerLabels();
   const [search, setSearch] = useState("");
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
 
   const filteredRoles = ROLE_ARCHITECTURE.filter((role) => {
     const matchesSearch =
       role.name.toLowerCase().includes(search.toLowerCase()) ||
-      role.description.toLowerCase().includes(search.toLowerCase());
+      role.description.toLowerCase().includes(search.toLowerCase()) ||
+      // Also match the text shown in the current language (English matching is unchanged).
+      roleLabel.name(role).toLocaleLowerCase().includes(search.toLocaleLowerCase()) ||
+      roleLabel.description(role).toLocaleLowerCase().includes(search.toLocaleLowerCase());
     const matchesLayer = activeLayer ? role.layer === activeLayer : true;
     return matchesSearch && matchesLayer;
   });
@@ -77,10 +85,10 @@ function RolesTab() {
               )}
             </div>
             <h3 className="text-[var(--foreground)] font-bold text-sm mb-1">
-              {layer.name}
+              {layerLabel.name(key, layer)}
             </h3>
             <p className="text-[var(--foreground-muted)] text-xs leading-relaxed">
-              {layer.description}
+              {layerLabel.description(key, layer)}
             </p>
             {activeLayer === key && (
               <div className="absolute top-4 right-4">
@@ -97,7 +105,7 @@ function RolesTab() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--foreground-muted)]" />
           <input
             type="text"
-            placeholder="Search roles or capabilities..."
+            placeholder={t("searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all"
@@ -105,7 +113,7 @@ function RolesTab() {
         </div>
         <div className="flex items-center gap-2 text-[var(--foreground-muted)] text-xs font-medium">
           <Info className="w-3.5 h-3.5" />
-          Showing {filteredRoles.length} of {ROLE_ARCHITECTURE.length} roles
+          {t("showingRoles", { shown: filteredRoles.length, total: ROLE_ARCHITECTURE.length })}
         </div>
       </div>
 
@@ -120,14 +128,14 @@ function RolesTab() {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="text-[var(--foreground)] font-bold text-sm">
-                    {role.name}
+                    {roleLabel.name(role)}
                   </h3>
                   {role.id === "WORKSPACE_OWNER" && (
                     <Lock className="w-3 h-3 text-warning-text" />
                   )}
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)] px-2 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--border)]">
-                  {role.category}
+                  {roleLabel.category(role)}
                 </span>
               </div>
               <div
@@ -139,26 +147,26 @@ function RolesTab() {
                     : "bg-info-text/10 text-info-text"
                 }`}
               >
-                {role.layer}
+                {roleLabel.layer(role)}
               </div>
             </div>
 
             <p className="text-[var(--foreground-muted)] text-xs leading-relaxed mb-5 flex-1">
-              {role.description}
+              {roleLabel.description(role)}
             </p>
 
             <div className="space-y-1.5 mt-auto">
               <span className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-widest">
-                Key Responsibilities
+                {t("keyResponsibilities")}
               </span>
               <div className="grid grid-cols-1 gap-1">
-                {role.responsibilities.map((resp, idx) => (
+                {role.responsibilities.map((_resp, idx) => (
                   <div
                     key={idx}
                     className="flex items-center gap-2 text-[var(--foreground-muted)] text-[11px]"
                   >
                     <CheckCircle2 className="w-3 h-3 text-[var(--foreground-muted)] group-hover:text-info-text transition-colors shrink-0" />
-                    {resp}
+                    {roleLabel.responsibility(role, idx)}
                   </div>
                 ))}
               </div>
@@ -174,19 +182,16 @@ function RolesTab() {
         </div>
         <div className="flex-1">
           <h3 className="text-[var(--foreground)] font-bold mb-1">
-            Separation of Duties Policy
+            {t("sodTitle")}
           </h3>
           <p className="text-[var(--foreground-muted)] text-sm leading-relaxed">
-            Certain roles cannot overlap. A{" "}
-            <span className="text-[var(--foreground)] font-medium">
-              Contributor
-            </span>{" "}
-            who drafts an asset cannot act as its{" "}
-            <span className="text-[var(--foreground)] font-medium">
-              Approver
-            </span>
-            . These guardrails are automatically enforced during the publishing
-            lifecycle to prevent privilege escalation.
+            {t.rich("sodBody", {
+              hl: (chunks) => (
+                <span className="text-[var(--foreground)] font-medium">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
         </div>
       </div>
@@ -197,11 +202,11 @@ function RolesTab() {
 // ─── Units Tab ────────────────────────────────────────────────────────────────
 
 const UNIT_TYPES = [
-  { value: "department", label: "Department" },
-  { value: "region", label: "Region" },
-  { value: "team", label: "Team" },
-  { value: "division", label: "Division" },
-  { value: "project", label: "Project" },
+  { value: "department", label: "Department", labelKey: "typeDepartment" },
+  { value: "region", label: "Region", labelKey: "typeRegion" },
+  { value: "team", label: "Team", labelKey: "typeTeam" },
+  { value: "division", label: "Division", labelKey: "typeDivision" },
+  { value: "project", label: "Project", labelKey: "typeProject" },
 ];
 
 interface WorkspaceMember {
@@ -210,6 +215,7 @@ interface WorkspaceMember {
 }
 
 function UnitsTab() {
+  const t = useTranslations("accessRoles");
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -229,9 +235,9 @@ function UnitsTab() {
     try {
       const res = await api.get("/api/v1/units");
       if (res.success !== false) setUnits(Array.isArray(res?.data) ? res.data : []);
-      else setError(res.error || "Failed to load business units.");
+      else setError(res.error || t("loadUnitsFailed"));
     } catch {
-      setError("Failed to load business units.");
+      setError(t("loadUnitsFailed"));
     } finally {
       setLoading(false);
     }
@@ -268,10 +274,10 @@ function UnitsTab() {
         setOwnerId("");
         setShowForm(false);
       } else {
-        setError(res.error || "Failed to create business unit.");
+        setError(res.error || t("createFailed"));
       }
     } catch {
-      setError("Failed to create business unit.");
+      setError(t("createFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -289,10 +295,10 @@ function UnitsTab() {
       if (res.success !== false) {
         fetchUnits();
       } else {
-        setError(res.error || `Failed to ${action} business unit.`);
+        setError(res.error || t("actionFailed", { action }));
       }
     } catch {
-      setError(`Failed to ${action} business unit.`);
+      setError(t("actionFailed", { action }));
     } finally {
       setDeletingId(null);
     }
@@ -303,9 +309,9 @@ function UnitsTab() {
       {/* Header row */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-[var(--foreground)] font-bold">Business Units</h2>
+          <h2 className="text-[var(--foreground)] font-bold">{t("businessUnits")}</h2>
           <p className="text-[var(--foreground-muted)] text-sm mt-0.5">
-            Organisational groupings to scope access, assets, and workflows.
+            {t("unitsSubtitle")}
           </p>
         </div>
         {!showForm && (
@@ -314,7 +320,7 @@ function UnitsTab() {
             className="flex items-center gap-2 px-4 py-2 bg-info-text hover:bg-info-text text-foreground text-sm font-semibold rounded-xl transition-colors"
           >
             <Plus className="w-4 h-4" />
-            New Unit
+            {t("newUnit")}
           </button>
         )}
       </div>
@@ -334,7 +340,7 @@ function UnitsTab() {
         <div className="mb-6 p-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl space-y-4">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[var(--foreground)] font-semibold text-sm">
-              Create Business Unit
+              {t("createTitle")}
             </span>
             <button
               onClick={() => setShowForm(false)}
@@ -346,29 +352,29 @@ function UnitsTab() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Name *</label>
+              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("nameLabel")}</label>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Marketing, APAC Region"
+                placeholder={t("namePlaceholder")}
                 className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Description</label>
+              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("descriptionLabel")}</label>
               <input type="text" value={description} onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional short description"
+                placeholder={t("descriptionPlaceholder")}
                 className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Unit Type</label>
+              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("unitTypeLabel")}</label>
               <select value={unitType} onChange={(e) => setUnitType(e.target.value)}
                 className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                {UNIT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {UNIT_TYPES.map((ut) => <option key={ut.value} value={ut.value}>{t(ut.labelKey)}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Owner (optional)</label>
+              <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("ownerLabel")}</label>
               <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)}
                 className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                <option value="">— No owner —</option>
+                <option value="">{t("noOwner")}</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.workspace_member_id || m.id}>{m.full_name} ({m.email})</option>
                 ))}
@@ -377,7 +383,7 @@ function UnitsTab() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">Colour</label>
+            <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">{t("colourLabel")}</label>
             <div className="flex items-center gap-2 flex-wrap">
               {COLOR_PRESETS.map((c) => (
                 <button key={c} onClick={() => setColor(c)} title={c}
@@ -390,10 +396,10 @@ function UnitsTab() {
           <div className="flex items-center gap-3 pt-1">
             <button onClick={handleCreate} disabled={submitting || !name.trim()}
               className="px-5 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-sm font-semibold rounded-xl transition-colors">
-              {submitting ? "Creating…" : "Create Unit"}
+              {submitting ? t("creating") : t("createUnit")}
             </button>
             <button onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-[var(--foreground-muted)] hover:text-[var(--foreground)] text-sm transition-colors">Cancel</button>
+              className="px-4 py-2 text-[var(--foreground-muted)] hover:text-[var(--foreground)] text-sm transition-colors">{t("cancel")}</button>
           </div>
         </div>
       )}
@@ -410,8 +416,8 @@ function UnitsTab() {
           <div className="w-14 h-14 rounded-2xl bg-[var(--surface-hover)] flex items-center justify-center mb-4">
             <Building2 className="w-7 h-7 text-[var(--foreground-muted)]" />
           </div>
-          <p className="text-[var(--foreground)] font-semibold mb-1">No business units yet</p>
-          <p className="text-[var(--foreground-muted)] text-sm max-w-xs">Create your first unit to organise teams, regions, or departments.</p>
+          <p className="text-[var(--foreground)] font-semibold mb-1">{t("noUnitsYet")}</p>
+          <p className="text-[var(--foreground-muted)] text-sm max-w-xs">{t("noUnitsHint")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -431,24 +437,24 @@ function UnitsTab() {
                   <div className="flex items-center gap-3 mt-1.5 text-[10px] text-[var(--foreground-muted)]">
                     <span className="capitalize">{unit.unit_type || 'department'}</span>
                     {unit.owner_name && <span>{unit.owner_name}</span>}
-                    <span>{unit.member_count || 0} members</span>
+                    <span>{t("membersCount", { count: unit.member_count || 0 })}</span>
                   </div>
                 </div>
               </div>
               <div className="mt-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
                 {unit.status === "ACTIVE" ? (
                   <button onClick={() => handleAction("archive", unit.id)} disabled={deletingId === unit.id}
-                    className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-warning-text hover:bg-warning-text/10 transition-all disabled:opacity-50" title="Archive unit">
+                    className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-warning-text hover:bg-warning-text/10 transition-all disabled:opacity-50" title={t("archiveUnit")}>
                     <Archive className="w-3.5 h-3.5" />
                   </button>
                 ) : (
                   <button onClick={() => handleAction("restore", unit.id)} disabled={deletingId === unit.id}
-                    className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-success-text hover:bg-success-text/10 transition-all disabled:opacity-50" title="Restore unit">
+                    className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-success-text hover:bg-success-text/10 transition-all disabled:opacity-50" title={t("restoreUnit")}>
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <button onClick={() => handleAction("delete", unit.id)} disabled={deletingId === unit.id}
-                  className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50" title="Delete unit">
+                  className="p-1.5 rounded-lg text-[var(--foreground-muted)] hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50" title={t("deleteUnit")}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -465,6 +471,7 @@ function UnitsTab() {
 type Tab = "roles" | "units";
 
 export default function RolesAndUnitsPage() {
+  const t = useTranslations("accessRoles");
   const [tab, setTab] = useState<Tab>("roles");
 
   return (
@@ -476,33 +483,33 @@ export default function RolesAndUnitsPage() {
             <Shield className="w-5 h-5 text-info-text" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
-            Roles & Units
+            {t("title")}
           </h1>
         </div>
         <p className="text-[var(--foreground-muted)] max-w-3xl leading-relaxed text-sm">
-          ZoikoVertex enforces an accountable execution model through granular
-          role separation across three{" "}
-          <span className="text-[var(--foreground)] font-medium">
-            Control Layers
-          </span>
-          . Business Units let you organise your workspace into departments,
-          regions, or functional teams.
+          {t.rich("subtitle", {
+            hl: (chunks) => (
+              <span className="text-[var(--foreground)] font-medium">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
       </div>
 
       {/* Tab bar */}
       <div className="flex gap-1 p-1 bg-[var(--surface-hover)] rounded-xl w-full sm:w-fit mb-8">
-        {(["roles", "units"] as Tab[]).map((t) => (
+        {(["roles", "units"] as Tab[]).map((tb) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
+            key={tb}
+            onClick={() => setTab(tb)}
             className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${
-              tab === t
+              tab === tb
                 ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm"
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
           >
-            {t === "roles" ? "Role Architecture" : "Business Units"}
+            {tb === "roles" ? t("roleArchitecture") : t("businessUnits")}
           </button>
         ))}
       </div>

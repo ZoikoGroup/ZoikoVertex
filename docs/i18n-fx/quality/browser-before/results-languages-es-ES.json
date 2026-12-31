@@ -1,0 +1,607 @@
+{
+  "started": "2026-12-26T04:19:52.912Z",
+  "languages": {
+    "es-ES": {
+      "/dashboard": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Rendimiento social",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Insights y ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Bandeja",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Editor social",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 12,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Entertainment"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "PNG, JPG, or WebP — automatically resized to 256×256."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Borradores de traducción",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Acceso & Organización",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Roles y unidades",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Auditor"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Estudio de agente",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Operaciones de agente",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Normal"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Centro de Gobernanza",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Auditoría de calidad",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Rastro de auditoría",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 657,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Configuración del espacio de trabajo",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 10,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Plan"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Notificación",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "Social"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Biblioteca de Medios Común",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Media Vault",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Escritorio de validación",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner",
+          "auto"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Cola de revisión",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 11,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "es-ES",
+        "dir": "ltr",
+        "title": "Borradores",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Supervisión de recursos",
+          "Supervisión de recursos"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Media Vault",
+          "Prompt Governance",
+          "API & Webhooks",
+          "Integration Health",
+          "Organization",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:21:56.253Z"
+}

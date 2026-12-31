@@ -1,0 +1,1522 @@
+{
+ "ko-KR": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "govForensic.realtimeFeed": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 식사 = meal"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 퀴즈 = quiz"
+  },
+  "draftsPage.noContentYet": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'health integration', wrong sense and word order"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 조회수 = view count"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'the box is empty' (literary), inbox lost"
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 프로젝트 = project"
+  },
+  "validation.stageAiScanDesc": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: reload rendered as upload (업로드)"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 창조주 = divine Creator"
+  },
+  "agentCertification.statusDone": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: transliteration nonsense 도네"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'review documents', not audit entries"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 비판적 = critical as in criticising, plus added 'severity'"
+  },
+  "inbox.autoReplied": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'automatically repeated'"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 블록 = building block noun, not block/blocked action (차단)"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'opened revision action', wrong meaning"
+  },
+  "govSignals.filterRail": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 철도 = railway"
+  },
+  "evidForensicCase.outcome": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "accessUnitDetail.status": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  }
+ },
+ "ms-MY": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Pengesahan = verification, not evidence"
+  },
+  "govForensic.realtimeFeed": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: Makanan = food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: Penghormatan = respect/tribute"
+  },
+  "draftsPage.noContentYet": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: Kesihatan = medical health, wrong order (integration of health)"
+  },
+  "adminSettings.organizationStatus": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Rancangan reads as plan/programme; content draft = Draf"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": "error",
+   "Y": null,
+   "why": "X: untranslated; Sederhana"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Rancangan = plan; content draft = Draf"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Pengenalan reads as 'introduction', not detection (pengesanan)"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "reviewQueue.sendToCreator": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentCertification.statusDone": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: DONA nonsense"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflows.riskCritical": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'critical difficulty', added/wrong meaning"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Autodeterminasi = self-determination"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "error",
+   "Y": null,
+   "why": "X: blok = physical block noun, not block action (sekat)"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Keretapi = train/railway"
+  },
+  "evidForensicCase.outcome": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  }
+ },
+ "fil-PH": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'having an ID'"
+  },
+  "govForensic.realtimeFeed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: Pagkain = food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'difference'; Y: 'asked'"
+  },
+  "draftsPage.noContentYet": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'not yet satisfied'; Y: 'content is gone'"
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: truncated 'the test is not'"
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'integration in Health'; Y: 'health in migration'"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'I have no checked'"
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'the limitation' (noun); Y: Mahigpit = strict"
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'AI by means of', nonsense"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: plural marker + untranslated; Katamtaman"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'the box is empty', inbox lost; Y: 'inbox is almost'"
+  },
+  "agentPrompts.possibility": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Pagkakaiba = difference"
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'plans'"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: mostly untranslated mixed; Y: untranslated English, 'Imaging' changes meaning"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'don't start the link' + untranslated English"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'insert into'; Y: Maylalang = divine Creator"
+  },
+  "agentCertification.statusDone": {
+   "X": "error",
+   "Y": null,
+   "why": "X: untranslated with article"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentWorkflows.riskCritical": {
+   "X": "error",
+   "Y": null,
+   "why": "X: added 'gravity', mixed English"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'the auto-replies' noun, not status"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: plural noun 'blocks'"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'give open action'; Y: 'righteous action'"
+  },
+  "govSignals.filterRail": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'water filter rail'"
+  },
+  "evidForensicCase.outcome": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: untranslated 'result' with article"
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: taon = years"
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: first sentence left in English"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'the business'"
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: Tingnan = look at"
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  }
+ },
+ "sw-KE": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'exhibitions of ID'"
+  },
+  "govForensic.realtimeFeed": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: chakula = food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'end of'; Y: untranslated"
+  },
+  "draftsPage.noContentYet": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'no current content', yet lost (bado)"
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'research of failure'"
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'health cooperation', medical sense"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: ungrammatical word order"
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'no checking for now'"
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'plans of'"
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'AI plan'; draft = rasimu"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: untranslated with dangling 'ya'"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'entry tax is sufficient'"
+  },
+  "agentPrompts.possibility": {
+   "X": "error",
+   "Y": null,
+   "why": "X: uwezo = ability; possibility = uwezekano"
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'plan of'; Y: untranslated (Rasimu)"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'research of words' instead of keyword detection"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "error",
+   "Y": null,
+   "why": "X: kurusha = throw, not reload"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: Muumba = divine Creator"
+  },
+  "agentCertification.statusDone": {
+   "X": "error",
+   "Y": "error",
+   "why": "untranslated / 'ya DONE'"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'registration list'"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: untranslated; Y: 'step of step'"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'fixed by auto'; Y: 'volunteer work'"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: untranslated; Y: 'blog of'"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'process of restoring open'"
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: untranslated; Y: mixed English"
+  },
+  "evidForensicCase.outcome": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'day of {h}'"
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: Utawala = governance; 'by using' changes meaning"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'end of rejecting'"
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "accessUnitDetail.status": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: untranslated (Hali); Y: dangling 'ya' = 'status of'"
+  }
+ },
+ "ru-RU": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govForensic.realtimeFeed": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: mixed English, ungrammatical; Y: Подача = serving/submission, not feed (лента)"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: transliteration nonsense"
+  },
+  "draftsPage.noContentYet": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "error",
+   "why": "both: 'integration into/of health', wrong sense"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: Протокол = protocol/minutes"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: literal 'entrance box'"
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": "error",
+   "why": "Проект = project; content draft = Черновик"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: Открытие = discovery/opening"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'You cannot start the link'"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: Творцу = divine Creator"
+  },
+  "agentCertification.statusDone": {
+   "X": "error",
+   "Y": null,
+   "why": "X: nonsense transliteration"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflows.riskCritical": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: added 'severity'"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'automobile-ly repeats'"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: Блок = noun block/unit, not block action"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Открыть' = imperative 'Open', not status"
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: рейка = physical slat; Y: railway"
+  },
+  "evidForensicCase.outcome": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: год = year"
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: счетах = bills/invoices, not user accounts"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  }
+ },
+ "th-TH": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'สัญญาณ' means signal, not evidence"
+  },
+  "govForensic.realtimeFeed": {
+   "X": "error",
+   "Y": "error",
+   "why": "Both: 'อาหาร' means food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'คู่มือ' means manual/handbook"
+  },
+  "draftsPage.noContentYet": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: means erroneous/mistaken test, not failed test"
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "error",
+   "why": "Both: 'การรวมสุขภาพ' means combining health"
+  },
+  "adminSettings.organizationStatus": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: noun 'the act of limiting' with a stray space, not the status 'restricted'"
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'โครงการ' means project"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'วัสดุ' means material"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'empty box', inbox meaning lost; Y: 'login box is empty'"
+  },
+  "agentPrompts.possibility": {
+   "X": "error",
+   "Y": "error",
+   "why": "Both: 'ความสามารถ' means capability/ability"
+  },
+  "agentPrompts.statusDraft": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'โครงการ' means project"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'ดาวน์โหลด' means download, not reload"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentCertification.statusDone": {
+   "X": "error",
+   "Y": null,
+   "why": "X: phonetic 'โดน' means 'hit/struck'"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'รายชื่อ' means a list of names, not entries; drops 'yet'"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'important severity', adds meaning and is not 'Critical'"
+  },
+  "inbox.autoReplied": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: drops ⚡ and reads as an ungrammatical 'automatic respond', not 'auto-replied'"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "error",
+   "Y": null,
+   "why": "X: means 'correction of open step'"
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: filter train; Y: filter ferry"
+  },
+  "evidForensicCase.outcome": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: untranslated 'Community Management' duplicated after 'การจัดการ', and 'Community API' is garbled"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "error",
+   "Y": null,
+   "why": "X: only 'failure', reject is dropped"
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'set danger type', wrong sense of tier"
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  }
+ },
+ "ur-PK": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "error",
+   "Y": null,
+   "why": "X: nonsense ('ID decade')"
+  },
+  "govForensic.realtimeFeed": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'کھانا' means food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'Quetta' (a city)"
+  },
+  "draftsPage.noContentYet": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: nonsense ('AI decade')"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'وسطی' means central/middle region, not medium level"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'داخلہ' means admission/entry"
+  },
+  "agentPrompts.possibility": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: adverb 'possibly'"
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": null,
+   "why": "X: means planning"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'Keyword Detection' left in English"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'لنک' means link, not connection"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentCertification.statusDone": {
+   "X": "error",
+   "Y": null,
+   "why": "X: meaningless transliteration of DONE"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: says 'no account', not audit entries"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'critique severity', wrong sense and added meaning"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'خود کشی' means suicide"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: imperative 'open corrective action', not the status"
+  },
+  "govSignals.filterRail": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: railway filter"
+  },
+  "evidForensicCase.outcome": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: reversed to 'access to LinkedIn from Community Management API'"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: means 'refusing to fail'"
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'risk animal'"
+  },
+  "accessUnitDetail.status": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'حالات' means circumstances/conditions"
+  }
+ },
+ "bn-BD": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'নীতি' means policy"
+  },
+  "govForensic.realtimeFeed": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'খাদ্য' means food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'Quran'"
+  },
+  "draftsPage.noContentYet": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'উপভোগ' means enjoyment"
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'wrong test'"
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'health organization'"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'IT project'"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'media'"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: means plan/planning"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Keyword Detection' left in English"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'you will not be able to start', and 'repeat the page' instead of reload"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "error",
+   "Y": "error",
+   "why": "Both: 'সৃষ্টিকর্তা' means the Creator (God), not content creator"
+  },
+  "agentCertification.statusDone": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: meaningless transliteration of DONE"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'account account', audit entries lost"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": null,
+   "Y": null,
+   "why": ""
+  },
+  "inbox.autoReplied": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'naturally again', no reply meaning"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'open attack'"
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'রেল' reads as railway filter"
+  },
+  "evidForensicCase.outcome": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: reversed to 'LinkedIn access from Community Management API'"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: only 'deny', failure is dropped"
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'risky animal'"
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  }
+ },
+ "pl-PL": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'Wydawnictwo' means publisher"
+  },
+  "govForensic.realtimeFeed": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'Karma' means animal food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'Kwota' means amount/quota"
+  },
+  "draftsPage.noContentYet": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'integration of health'; Y: ungrammatical 'Integration Health(nom.)', literal health sense"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'AI of projects'; Y: 'Draft' left in English"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'medium-sized', wrong sense for a risk level"
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Pudełko' means a physical box"
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: left in English; Y: 'Projekt' reads as project (expected 'Wersja robocza')"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'ponownie pobrać' means download again"
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: capitalized 'Stwórca' means God the Creator"
+  },
+  "agentCertification.statusDone": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: left in English"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflows.riskCritical": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'critical heaviness', adds meaning"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'auto-repeated', and ⚡ is dropped"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: left in English"
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govSignals.filterRail": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'railway filters'"
+  },
+  "evidForensicCase.outcome": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Company Page in Accounts' became 'LinkedIn page in company accounts'"
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Take a risk'"
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  }
+ },
+ "vi-VN": {
+  "accessUnitDetail.colEvidenceId": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Kết quả' means result"
+  },
+  "govForensic.realtimeFeed": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Thức ăn' means food"
+  },
+  "agentOps.status.QUEUED": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'Quay' means turn/film"
+  },
+  "draftsPage.noContentYet": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'content' left in English"
+  },
+  "agentPrompts.rejFailedTest": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "shell.crumbIntegrationHealth": {
+   "X": "error",
+   "Y": "error",
+   "why": "X: 'Integration' left in English; Y: 'integrate health', literal health sense"
+  },
+  "adminSettings.organizationStatus": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.notYetChecked": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.status.RESTRICTED": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "inbox.aiDraftTitle": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: 'Chương' means chapter"
+  },
+  "agentWorkflows.riskMedium": {
+   "X": null,
+   "Y": "ok",
+   "why": ""
+  },
+  "superAdminTickets.emptyInboxTitle": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'Inbox' left in English and the grammar is unnatural (expected 'Hộp thư trống')"
+  },
+  "agentPrompts.possibility": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentPrompts.statusDraft": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'Dự án' means project"
+  },
+  "validation.stageAiScanDesc": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'Chẩn đoán' means diagnosis, not detection"
+  },
+  "accountsPage.startConnectionFailed": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "reviewQueue.sendToCreator": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentCertification.statusDone": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: left in English"
+  },
+  "agentPrompts.noAuditEntries": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'tài liệu' means documents, not entries"
+  },
+  "agentWorkflows.riskCritical": {
+   "X": null,
+   "Y": "error",
+   "why": "Y: 'important severity', wrong sense and added meaning"
+  },
+  "inbox.autoReplied": {
+   "X": "error",
+   "Y": null,
+   "why": "X: 'self-repeat', and ⚡ is dropped"
+  },
+  "uiKit.statusLabels.BLOCK": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+   "X": "ok",
+   "Y": "error",
+   "why": "Y: imperative 'Open corrective action', not the status"
+  },
+  "govSignals.filterRail": {
+   "X": "error",
+   "Y": "ok",
+   "why": "X: 'đường sắt' means railway"
+  },
+  "evidForensicCase.outcome": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "agentWorkflowPanels.timeHoursAgo": {
+   "X": "ok",
+   "Y": null,
+   "why": ""
+  },
+  "linkedinPage.noPagesBody": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentOps.errorRejectFailed": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "agentPrompts.checkRiskMissing": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  },
+  "accessUnitDetail.status": {
+   "X": "ok",
+   "Y": "ok",
+   "why": ""
+  }
+ }
+}

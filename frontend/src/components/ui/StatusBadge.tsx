@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, Archive, ShieldAlert, CheckCircle } from 'lucide-react';
+import { useTranslations } from "next-intl";
 
 interface StatusBadgeProps {
   status: string;
@@ -43,10 +44,11 @@ const AGENT_STATUS_MAP: Record<string, { color: string; label: string }> = {
 };
 
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'sm' }) => {
+  const t = useTranslations("uiKit");
   const upper = status.toUpperCase().replace(/\s+/g, '_');
   const mapped = AGENT_STATUS_MAP[upper];
   const colorClass = mapped?.color || 'bg-[var(--surface)] border-[var(--border)] text-[var(--foreground-muted)]';
-  const label = mapped?.label || status.replace(/_/g, ' ');
+  const label = mapped ? t(`statusLabels.${upper}`) : status.replace(/_/g, ' ');
 
   const sizeClass = size === 'lg'
     ? 'px-3 py-1.5 text-xs font-black uppercase tracking-widest'

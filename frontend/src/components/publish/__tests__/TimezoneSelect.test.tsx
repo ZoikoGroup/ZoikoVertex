@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { renderWithIntl as render } from '../../../test-utils/intl';
 import TimezoneSelect from '../TimezoneSelect';
 
 function setup(value = 'Asia/Kolkata') {

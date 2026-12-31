@@ -1,0 +1,268 @@
+{
+ "inbox.autoReplied": {
+  "source": "⚡ Auto-replied",
+  "output": "স্বাভাবিকভাবে পুনরায়",
+  "reason": null,
+  "previous": null
+ },
+ "inbox.aiDraftTitle": {
+  "source": "AI draft",
+  "output": "আইটি প্রকল্প",
+  "reason": null,
+  "previous": null
+ },
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "ফ্রিজ করুন",
+  "reason": null,
+  "previous": null
+ },
+ "shell.crumbIntegrationHealth": {
+  "source": "Integration Health",
+  "output": "স্বাস্থ্য সংগঠন",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusActive": {
+  "source": "Active",
+  "output": "সক্রিয়",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusArchived": {
+  "source": "Archived",
+  "output": "আর্কাইভ",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusDraft": {
+  "source": "Draft",
+  "output": "পরিকল্পনা",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.status": {
+  "source": "Status",
+  "output": "অবস্থা",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.colEvidenceId": {
+  "source": "Evidence ID",
+  "output": "নীতি ID",
+  "reason": null,
+  "previous": null
+ },
+ "accountsPage.startConnectionFailed": {
+  "source": "Could not start the connection. Please reload the page and try again.",
+  "output": "আপনি সংযোগ শুরু করতে পারবেন না. পৃষ্ঠাটি পুনরাবৃত্তি করুন এবং আবার চেষ্টা করুন.",
+  "reason": null,
+  "previous": null
+ },
+ "linkedinPage.noPagesBody": {
+  "source": "Connect a LinkedIn Company Page in Accounts to use Community Management. You need the Community Management API access from LinkedIn.",
+  "output": "সম্প্রদায় ম্যানেজমেন্ট ব্যবহার করতে অ্যাকাউন্টে একটি LinkedIn কোম্পানির পৃষ্ঠা সংযোগ করুন. আপনি LinkedIn থেকে সম্প্রদায় ম্যানেজমেন্ট API অ্যাক্সেস প্রয়োজন।",
+  "reason": null,
+  "previous": null
+ },
+ "evidForensicCase.outcome": {
+  "source": "Outcome…",
+  "output": "ফলাফল...",
+  "reason": null,
+  "previous": null
+ },
+ "superAdminTickets.emptyInboxTitle": {
+  "source": "Inbox is empty",
+  "output": "ইনবোকেজটি खाली",
+  "reason": "letter from an unexpected script: 'ख' (devanagari) (whole-unit attempt: letter from an unexpected script: 'ख' (devanagari))",
+  "previous": null
+ },
+ "adminSettings.organizationStatus": {
+  "source": "Organization Status",
+  "output": "সংগঠন অবস্থা",
+  "reason": null,
+  "previous": null
+ },
+ "validation.stageAiScanDesc": {
+  "source": "Keyword detection + image analysis",
+  "output": "Keyword Detection + ইমেজ বিশ্লেষণ",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "এই সিস্টেম",
+  "reason": null,
+  "previous": null
+ },
+ "reviewQueue.sendToCreator": {
+  "source": "Send to Creator",
+  "output": "সৃষ্টিকর্তাকে পাঠান",
+  "reason": null,
+  "previous": null
+ },
+ "draftsPage.noContentYet": {
+  "source": "No content yet",
+  "output": "এখনো কোন উপভোগ নেই",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCKED": {
+  "source": "Blocked",
+  "output": "ব্লক",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCK": {
+  "source": "Block",
+  "output": "ব্লক",
+  "reason": null,
+  "previous": null
+ },
+ "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+  "source": "Corrective Action Open",
+  "output": "খোলা আক্রমণ",
+  "reason": null,
+  "previous": null
+ },
+ "govForensic.realtimeFeed": {
+  "source": "Real-time Feed",
+  "output": "বাস্তব সময়ের খাদ্য",
+  "reason": null,
+  "previous": null
+ },
+ "govSignals.filterRail": {
+  "source": "Filter Rail",
+  "output": "রেল ফিল্টার",
+  "reason": null,
+  "previous": null
+ },
+ "agentCertification.statusDone": {
+  "source": "DONE",
+  "output": "ডোন",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.QUEUED": {
+  "source": "Queued",
+  "output": "কুরআন",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.RESTRICTED": {
+  "source": "Restricted",
+  "output": "সীমিত",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.errorRejectFailed": {
+  "source": "Reject failed",
+  "output": "অস্বীকার",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.statusDraft": {
+  "source": "Draft",
+  "output": "পরিকল্পনা",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.noAuditEntries": {
+  "source": "No audit entries available yet.",
+  "output": "এখনো কোন অ্যাকাউন্ট অ্যাকাউন্ট পাওয়া যায় না।",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.checkRiskMissing": {
+  "source": "Set a risk tier.",
+  "output": "একটি ঝুঁকি স্তর নির্ধারণ করুন।",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.rejFailedTest": {
+  "source": "Failed Test",
+  "output": "ভুল পরীক্ষা",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.notYetChecked": {
+  "source": "Not yet checked",
+  "output": "এখনো চেক করা হয়নি",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.possibility": {
+  "source": "Possibility {id} — {label}",
+  "output": "সম্ভাবনা {id} — {label}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflowPanels.timeHoursAgo": {
+  "source": "{h}h ago",
+  "output": "{h} ঘণ্টা আগে",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMedium": {
+  "source": "Medium",
+  "output": "মিডিয়া",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMediumDesc": {
+  "source": "Tier 2 — owner + brand reviewer",
+  "output": "টাইর 2 — মালিক + ব্র্যান্ড রিভাইজার",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskCritical": {
+  "source": "Critical",
+  "output": "গুরুত্বপূর্ণ গুরুত্বপূর্ণ",
+  "reason": "one word repeated 2 times (whole-unit attempt: one word repeated 2 times)",
+  "previous": null,
+  "mt_source": "Critical severity",
+  "context_rule": "sev-critical"
+ },
+ "agentWorkflows.riskCriticalDesc": {
+  "source": "Tier 4 — three-key approval, executive sign-off",
+  "output": "টাইর 4 — তিনটি চিঠি অনুমোদন, কার্যকরী সাইন-অফ",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# ম্যাচ} other {# খেলা}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "পাতা পাওয়া যায়নি।",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "আপনি যে পৃষ্ঠাটি খুঁজছেন সেটি নেই, অথবা আপনি যে পৃষ্ঠাটি খুঁজছেন সেটি নেই।",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "ডাউনলোড করুন Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "হালকা মডিটের জন্য সুইচ",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "অন্ধকার মডিওতে সুইচ",
+  "reason": null,
+  "previous": null
+ }
+}

@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T04:58:06.608Z",
+  "languages": {
+    "zh-Hans-CN": {
+      "/dashboard": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "社会表现",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 14,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "直观和ROI",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "收件箱",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 13,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "社会出版社",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 13,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "翻译草稿",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "访问和组织",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "Roles & Units",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "工作室探员",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "代理业务",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "治理中心",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "质量审计",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "审计轨迹",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 833,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "工作空间设置",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "通知",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "共同媒体图书馆",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "验证台",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "审查队列",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "API 网络挂图( Webhooks)",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "zh-Hans-CN",
+        "dir": "ltr",
+        "title": "草案",
+        "sidebarSample": [
+          "仪表板",
+          "仪表板",
+          "资源监测",
+          "资源监测"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 11,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Users & Access"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T05:00:41.568Z"
+}

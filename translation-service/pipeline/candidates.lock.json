@@ -1,0 +1,168 @@
+{
+ "_about": "Revision-pinned models for the company-machine benchmark and drafting (report §32). Revisions and sizes from Hugging Face metadata queried 2026-12-28 (benchmark/results/candidates-hf-metadata-20261228.json). Serve only with the pinned revision; never with --trust-remote-code unless scripts/review_remote_code.py has passed for that revision.",
+ "drafting_candidates": [
+  {
+   "repo": "Qwen/Qwen3.6-27B",
+   "revision": "1cda14dd71a3f47115850eb790f416f165da1cb5",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 55.56,
+   "role": "drafter",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "card: vllm>=0.19.0 or sglang>=0.5.10"
+  },
+  {
+   "repo": "Qwen/Qwen3.8-27B",
+   "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 55.56,
+   "role": "drafter",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1
+  },
+  {
+   "repo": "google/gemma-4-31B-it",
+   "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 62.55,
+   "role": "drafter",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "card: pre-trained on 140+ languages, 35+ supported out of the box"
+  },
+  {
+   "repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 48.02,
+   "role": "drafter",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "card: vLLM >= 0.9.1; card language list lacks nl, sw, th, ur, fil"
+  },
+  {
+   "repo": "openai/gpt-oss-120b",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 65.25,
+   "role": "drafter",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "weights are MXFP4 (65 GB); needs a vLLM build with gpt-oss support"
+  },
+  {
+   "repo": "Qwen/Qwen4-35B-A3B",
+   "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 113.65,
+   "role": "drafter",
+   "tier": 2,
+   "min_gpus_80gb_bf16": 2,
+   "note": "tokenizer requires trust_remote_code: blocked until review_remote_code.py passes"
+  },
+  {
+   "repo": "mistralai/Mistral-Small-4-119B-2603",
+   "revision": "7ecb947bde3885a67436a956c76681660eb32456",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 120.92,
+   "role": "drafter",
+   "tier": 2,
+   "min_gpus_80gb_bf16": 2
+  },
+  {
+   "repo": "swiss-ai/Apertus-v1.5-70B",
+   "revision": "32b21f4d60a10cd1728cf35f6f61d61230fb8180",
+   "license": "apache-2.0",
+   "gated": "auto",
+   "weights_gb_one_copy": 144.6,
+   "role": "drafter",
+   "tier": 2,
+   "min_gpus_80gb_bf16": 4,
+   "note": "gated (accept terms on the company HF account); 144.6 GB leaves ~15 GB KV headroom on 2x80 GB, so 4x80 GB (or 2x141 GB H200) is required for batch work"
+  },
+  {
+   "repo": "google/madlad400-10b-mt",
+   "revision": "9f2797629c31e69617186dbe5f0ca43bf662f36d",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 42.85,
+   "role": "mt_baseline",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "sentence MT without context prompts: baseline only; served by the existing translation service, not vLLM"
+  },
+  {
+   "repo": "ai4bharat/indictrans2-en-indic-1B",
+   "revision": "89cd0007fd7b9e0693a2fd4404d187e07dac79fd",
+   "license": "mit",
+   "gated": "auto",
+   "weights_gb_one_copy": 4.46,
+   "role": "mt_specialist_hi_bn_ur",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "remote code already reviewed in report §30 preflight; gated"
+  }
+ ],
+ "qe_models": [
+  {
+   "repo": "google/metricx-24-hybrid-xl-v2p6-bfloat16",
+   "revision": "1aa765b1705d36c85c9fab40e2f7ce1e0ff69705",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 7.49,
+   "role": "reference_free_qe",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "pickle weights: convert with scripts/convert_to_safetensors.py (static scan) before loading"
+  },
+  {
+   "repo": "google/metricx-24-hybrid-xxl-v2p6-bfloat16",
+   "revision": "3d9c6f7fd11b58d3eceeb68ee39fe7d2c761ee20",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 25.84,
+   "role": "reference_free_qe",
+   "tier": 2,
+   "min_gpus_80gb_bf16": 1,
+   "note": "pickle weights: convert first"
+  },
+  {
+   "repo": "Unbabel/wmt22-comet-da",
+   "revision": "2760a223ac957f30acfb18c8aa649b01cf1d75f2",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_gb_one_copy": 2.32,
+   "role": "reference_based_qe",
+   "tier": 1,
+   "min_gpus_80gb_bf16": 1,
+   "note": "needs human references: usable only on human-reviewed TM entries"
+  }
+ ],
+ "excluded": {
+  "CohereLabs/North-Small-Translate-1.0": "cc-by-nc-4.0 (non-commercial)",
+  "CohereLabs/aya-expanse-32b": "cc-by-nc-4.0 (non-commercial)",
+  "Unbabel/Tower-Plus-9B": "cc-by-nc-sa-4.0 (non-commercial)",
+  "Unbabel/Tower-Plus-72B": "cc-by-nc-sa-4.0 (non-commercial)",
+  "Unbabel/wmt22-cometkiwi-da": "cc-by-nc-sa-4.0 (non-commercial)",
+  "Unbabel/XCOMET-XL": "cc-by-nc-sa-4.0 (non-commercial)",
+  "facebook/nllb-200-*": "cc-by-nc-4.0 (non-commercial), report §30",
+  "tencent/Hunyuan-MT-7B": "Tencent Hunyuan Community License: not licensed in the EU, UK or South Korea, and output may not be used outside its Territory",
+  "tencent/Hunyuan-MT-Chimera-7B": "same licence as Hunyuan-MT-7B",
+  "facebook/m2m100_418M": "MIT, but rejected on quality in report §31 (blind UI benchmark)"
+ },
+ "deferred_pending_legal": {
+  "meta-llama/Llama-3.3-70B-Instruct": "Llama 3.3 Community License (custom terms, acceptable-use policy); manual gate",
+  "meta-llama/Llama-4-Scout-17B-16E-Instruct": "Llama 4 Community License; manual gate; 217 GB",
+  "mistralai/Mistral-Medium-3.5-128B": "licence 'other' in card metadata: read terms before use",
+  "ByteDance-Seed/Seed-X-PPO-7B": "OpenMDW-1.0 (permissive) — small MT specialist; card language list lacks hi, sw, bn, ur, fil",
+  "utter-project/EuroLLM-22B-Instruct-2512": "Apache-2.0, gated (auto); card lacks sw, id, bn, vi, th, ms, ur, fil: European subset only",
+  "ai4bharat/IndicTrans3-beta": "CC-BY-4.0 (attribution); pickle weights and remote code need review"
+ }
+}

@@ -1,0 +1,784 @@
+{
+ "ar-SA": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'قد تتحرك' means 'may move' (future); should be 'may have been moved'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in Latin script; Arabic UI uses 'لوحة التحكم'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'وضع الضوء' means illumination mode; should be 'الوضع الفاتح'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'التجديد' means renewal; should be 'تحديث'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'مباراة' means a sports match; should be a search result/hit"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; 'هذا النظام' means 'this system'"
+  }
+ },
+ "bn-BD": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "Repeats the first clause and drops 'may have moved'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "Means 'Download'; 'Dashboard' left in English"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "Garbled word ('মডিটের') and unnatural phrasing"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "Garbled word ('মডিও') and unnatural phrasing"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "Means 'freeze'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "Sports sense ('ম্যাচ' / 'খেলা' = game); the two forms don't match"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "de-DE": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'hat sich bewegen können' is ungrammatical; should be 'wurde möglicherweise verschoben'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'Lichtmodus' is the wrong sense (should be 'hellen Modus')"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Erfrischung' means refreshment (food/drink); should be 'Aktualisieren'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'Spiele' means games; the 'one' form uses the plural; should be 'Treffer'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; adds the article 'Das'"
+  }
+ },
+ "es-ES": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'puede haber movido' is ungrammatical; should be 'puede haberse movido'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Vuelve a' means 'go back to'; 'Dashboard' left in English (should be 'panel')"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Interrupción' means interruption"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Descargar' means download"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Refresco' means a soft drink; should be 'Actualizar'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "Sports sense ('juegos'/'partidos'); the 'one' form is plural; should be 'coincidencia(s)'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; adds the article 'El'"
+  }
+ },
+ "fil-PH": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "Unnatural ('nalaman' means 'learned'); should be 'Hindi nahanap ang page'"
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'nagsimula' means 'started'; the 'moved' part is wrong"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Lahat sa' means 'all in'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "Bare English verb 'Switch'; should be 'Lumipat sa light mode'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "Stray article 'ang'; should be 'I-refresh'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'mga laro' means games; word order is broken and the two forms don't match"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; adds the article 'ang'"
+  }
+ },
+ "fr-FR": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "Missing article and unnatural; should be 'Page introuvable'"
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'ou peut-être a été déplacée' is ungrammatical"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English; should be 'tableau de bord'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'la mode' means fashion; should be 'Passer en mode clair'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'la mode' means fashion"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Réfrigérer' means refrigerate; should be 'Actualiser'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'matchs' means sports matches; the 'one' form is plural; should be 'résultat(s)'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "withheld",
+   "why": ""
+  }
+ },
+ "hi-IN": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "Plural agreement ('पृष्ठ ... हैं') for a single page"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in Latin script; should be 'डैशबोर्ड'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'प्रकाश मोड' means illumination mode; should be 'लाइट मोड'; no verb"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'अंधेरे मोड' is a literal, unnatural rendering; should be 'डार्क मोड पर स्विच करें'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'ताज़ा' alone is the adjective 'fresh'; should be 'रीफ़्रेश करें' or 'ताज़ा करें'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'मैच' reads as a sports match; should be 'परिणाम' or 'मिलान'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost"
+  }
+ },
+ "id-ID": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'telah bergerak' means physically moved; should be 'telah dipindahkan'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English (Indonesian UI uses 'Dasbor'); 'Pergi ke' is too literal"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'mode cahaya' means illumination mode; should be 'mode terang'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Membersihkan' means cleaning; should be 'Muat ulang'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'Pertandingan' means a sports match; should be 'hasil' or 'kecocokan'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "it-IT": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "Missing article; should be 'Vai alla dashboard'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Convertire' is the wrong verb; 'Light Mode' left in English and redundant with 'modalità'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Conversione' is the wrong word; should be 'Passa alla modalità scura'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Riflessione' means reflection; should be 'Aggiorna'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'partite' means sports matches; the 'one' form is plural; should be 'risultato/i'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; adds the article 'Il'"
+  }
+ },
+ "ja-JP": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "Noun 'switch toward'; unnatural; should be 'ライトモードに切り替え'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "Noun 'switch toward'; unnatural; should be 'ダークモードに切り替え'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "Japanese UI uses '更新'; 'リフレッシュ' is unnatural here"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'試合' means a sports match; should be '件'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost"
+  }
+ },
+ "ko-KR": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in Latin script; should be '대시보드로 이동'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'빛 모드' means illumination mode; should be '라이트 모드로 전환'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'어두운 모드로 스위치' is unnatural; should be '다크 모드로 전환'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'신선한' means fresh (adjective); should be '새로고침'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'경기' means a sports match; should be '개 일치' or '건'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "ms-MY": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'telah bergerak' means physically moved; should be 'telah dipindahkan'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English; should be 'Papan Pemuka'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'mod cahaya' means illumination mode; should be 'mod terang'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Menyejukkan' means cooling; should be 'Muat semula'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'perlawanan' means a sports match; should be 'padanan'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "nl-NL": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'lichtmodus' is the wrong sense (should be 'lichte modus')"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'donker mode' is ungrammatical; should be 'donkere modus'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Verfrissing' means refreshment; should be 'Vernieuwen'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'wedstrijden' means sports matches; the 'one' form is plural; should be 'resultaat/resultaten'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "pl-PL": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "Ungrammatical; should be 'Nie znaleziono strony'"
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "Wrong case: 'którą szukasz' should be 'której szukasz'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English and not inflected; should be 'Przejdź do pulpitu'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'trybu światła' means illumination mode; should be 'Przełącz na tryb jasny'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'mody' means fashion"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "Gerund noun ('refreshing'); a button needs the imperative 'Odśwież'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'meczów' means sports matches; genitive plural used for 'one'; no few/many forms"
+  },
+  "validation.systemAuthor": {
+   "verdict": "withheld",
+   "why": ""
+  }
+ },
+ "pt-BR": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'pode ter mudado' reads as 'may have changed'; should be 'pode ter sido movida'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'modo de luz' is the wrong sense (should be 'modo claro')"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Switch' left in English; should be 'Mudar para o modo escuro'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Refrigerar' means refrigerate; should be 'Atualizar'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'jogos' means games; the 'one' form is plural; should be 'resultado(s)'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; 'Esse' means 'that'"
+  }
+ },
+ "pt-PT": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "Brazilian phrasing ('você está procurando'); also 'mudado' reads as 'changed'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Switch' left in English; 'modo de luz' is the wrong sense (should be 'modo claro')"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Switch' left in English"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Refrigerar' means refrigerate; should be 'Atualizar'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'jogos' means games; the 'one' form is plural"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; 'Esse' means 'that'"
+  }
+ },
+ "ru-RU": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'может быть перемещена' means 'may be moved'; should be 'возможно, была перемещена'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in Latin script; should be 'панель управления'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Переключатель' is the noun 'switch'; 'световой режим' means illumination mode; should be 'светлую тему'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'освещение' means lighting; should be 'Обновить'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'матч' means a sports match; no plural forms (few/many)"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ replaced with ↓"
+  }
+ },
+ "sw-KE": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "'Tovuti' means website; 'haijulikani' means unknown; should be 'Ukurasa haupatikani'"
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'haijawahi kutokea' means never happened; 'imeshuka' means dropped"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "Infinitive 'to enter'; 'Dashboard' left in English"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Mchakato' means process; meaning garbled"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'dhahabu' means gold"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Kuanzisha' means to start"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "Sports sense ('game' / 'competitions')"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "th-TH": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "'หน้าที่' reads as 'duty'; should be 'ไม่พบหน้า'"
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'ไม่ได้อยู่' is unnatural (should be 'ไม่มีอยู่'); 'การเคลื่อนย้าย' is awkward"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in Latin script; should be 'แดชบอร์ด'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'โหมดแสง' means illumination mode; should be 'เปลี่ยนเป็นโหมดสว่าง'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "Unnatural; should be 'เปลี่ยนเป็นโหมดมืด'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'การฟื้นฟู' means restoration; should be 'รีเฟรช'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'การแข่งขัน' means a competition"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost"
+  }
+ },
+ "tr-TR": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "error",
+   "why": "'hareket etmiş' means physically moved; should be 'taşınmış'"
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English; should be 'Panoya git'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Işık' means illumination; 'Dönüştürme' means conversion; should be 'Açık moda geç'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Soğutma' means cooling; should be 'Yenile'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'maç' means a sports match; should be 'eşleşme' or 'sonuç'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ },
+ "ur-PK": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "Means 'download, download'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'روشنی موڈ' means illumination mode; no verb"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'سیاہ' means black; unnatural; no verb"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'تجدید' means renewal"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "Means 'decade' (e.g. '#s'); nonsense"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost"
+  }
+ },
+ "vi-VN": {
+  "notFound.title": {
+   "verdict": "error",
+   "why": "Unnatural word order; should be 'Không tìm thấy trang'"
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'Dashboard' left in English; should be 'Bảng điều khiển'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'Light Mode' left in English; should be 'chế độ sáng'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'Dark Mode' left in English; should be 'chế độ tối'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'Đóng lại' means close; should be 'Làm mới'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'trận đấu' means a sports match; should be 'kết quả'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost"
+  }
+ },
+ "zh-Hans-CN": {
+  "notFound.title": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.body": {
+   "verdict": "ok",
+   "why": ""
+  },
+  "notFound.goDashboard": {
+   "verdict": "error",
+   "why": "'走到' means walk to; 'Dashboard' left in English; should be '前往仪表板'"
+  },
+  "themeToggle.toLight": {
+   "verdict": "error",
+   "why": "'光模式' means illumination mode; should be '切换到浅色模式'"
+  },
+  "themeToggle.toDark": {
+   "verdict": "error",
+   "why": "'黑暗模式' is unnatural; should be '切换到深色模式'"
+  },
+  "publish.refresh": {
+   "verdict": "error",
+   "why": "'清新' means fresh/refreshing (adjective); should be '刷新'"
+  },
+  "timezoneSelect.matchCount": {
+   "verdict": "error",
+   "why": "'第#集' means episode #; should be '#个匹配项'"
+  },
+  "validation.systemAuthor": {
+   "verdict": "error",
+   "why": "⚡ emoji lost; means 'this system'"
+  }
+ }
+}

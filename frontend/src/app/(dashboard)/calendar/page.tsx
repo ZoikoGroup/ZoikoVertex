@@ -12,6 +12,9 @@ import { MediaPreview } from "@/components/MediaPreview";
 import { supabase } from "@/lib/supabase";
 import { formatDateTime } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
+
+type CalendarT = ReturnType<typeof useTranslations>;
 
 // ── Unified calendar post ─────────────────────────────────────────────────────
 
@@ -52,34 +55,36 @@ function intentLink(post: CalendarPost): string {
   return "/publish";
 }
 
-function intentLinkLabel(post: CalendarPost): string {
-  if (post.status === "RETURNED") return "Edit Revision in Publish Hub";
-  if (typeof post.status === "string" && post.status.startsWith("PENDING_")) return "View in Review Queue";
-  if (post.status === "APPROVED" || post.status === "GOVERNANCE_BLOCKED" || post.status === "REJECTED") return "View in Governance Review";
-  return "View in Publishing Hub";
+function intentLinkLabel(post: CalendarPost, t: CalendarT): string {
+  if (post.status === "RETURNED") return t("editRevision");
+  if (typeof post.status === "string" && post.status.startsWith("PENDING_")) return t("viewReviewQueue");
+  if (post.status === "APPROVED" || post.status === "GOVERNANCE_BLOCKED" || post.status === "REJECTED") return t("viewGovernanceReview");
+  return t("viewPublishingHub");
 }
 
-function getStatusLabel(post: CalendarPost): string {
+function getStatusLabel(post: CalendarPost, tr: CalendarT, locale: string = "en-US"): string {
   if (post.source === "scheduled" && post.status === "SCHEDULED" && post.scheduled_time) {
     const t = new Date(post.scheduled_time);
-    return `SCHEDULED · ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`;
+    return tr("statusScheduledAt", { time: `${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}` });
   }
   if (post.status === "PUBLISHED" && post.scheduled_time) {
     const t = new Date(post.scheduled_time);
-    return `PUBLISHED · ${t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+    return tr("statusPublishedAt", { time: t.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) });
   }
-  if (post.status === "PUBLISHED")             return "PUBLISHED";
-  if (post.status === "APPROVED")              return "PUBLISHING · READY";
-  if (post.status.startsWith("PENDING_"))      return `PENDING · ${post.status.replace("PENDING_", "")}`;
-  if (post.status === "RETURNED")              return "RETURNED";
-  if (post.status === "GOVERNANCE_BLOCKED")    return "BLOCKED";
-  if (post.status === "REJECTED")              return "REJECTED";
+  if (post.status === "PUBLISHED")             return tr("statusPublished");
+  if (post.status === "APPROVED")              return tr("statusApprovedReady");
+  if (post.status.startsWith("PENDING_"))      return tr("statusPending", { stage: post.status.replace("PENDING_", "") });
+  if (post.status === "RETURNED")              return tr("statusReturned");
+  if (post.status === "GOVERNANCE_BLOCKED")    return tr("statusBlocked");
+  if (post.status === "REJECTED")              return tr("statusRejected");
   return post.status;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function CalendarPage() {
+  const t = useTranslations("calendarPage");
+  const locale = useLocale();
   const router = useRouter();
   const [currentDate, setCurrentDate]         = useState(new Date());
   const [posts, setPosts]                     = useState<CalendarPost[]>([]);
@@ -137,12 +142,12 @@ export default function CalendarPage() {
       if (result.success) {
         fetchAllPosts();
         setShowEditModal(false);
-        setMessage({ type: "success", text: "Post updated successfully" });
+        setMessage({ type: "success", text: t("postUpdated") });
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to update post" });
+        setMessage({ type: "error", text: result.error || t("updateFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to update post" });
+      setMessage({ type: "error", text: t("updateFailed") });
     }
   };
 
@@ -151,16 +156,16 @@ export default function CalendarPage() {
       const result = await api.delete(`/api/v1/scheduler/posts/${postId}`);
       if (result.success) {
         setPosts((prev) => prev.filter((p) => p.id !== postId));
-        setMessage({ type: "success", text: "Post cancelled successfully" });
+        setMessage({ type: "success", text: t("postCancelled") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to cancel post" });
+      setMessage({ type: "error", text: t("cancelFailed") });
     }
   };
 
   // ── Calendar helpers ────────────────────────────────────────────────────────
 
-  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthKeys = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 
   const navigateWeek = (dir: number) => {
     const next = new Date(currentDate);
@@ -191,7 +196,7 @@ export default function CalendarPage() {
     d.setDate(weekStart.getDate() + i);
     return d;
   });
-  const DAY_LABELS = ["MON","TUE","WED","THU","FRI","SAT","SUN"];
+  const DAY_KEYS = ["mon","tue","wed","thu","fri","sat","sun"];
 
   const selDateStr   = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,"0")}-${String(selectedDate.getDate()).padStart(2,"0")}`;
   const postsForDay  = posts.filter(p => p.calendarDate?.startsWith(selDateStr));
@@ -227,14 +232,14 @@ export default function CalendarPage() {
             className="flex items-center gap-2 group"
           >
             <h2 className="text-xl font-bold text-[var(--foreground)] group-hover:text-info-text transition-colors">
-              {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+              {t(`months.${monthKeys[currentDate.getMonth()]}`)} {currentDate.getFullYear()}
             </h2>
             <CalendarDays className="w-4 h-4 text-[var(--foreground-muted)] group-hover:text-info-text transition-colors" />
           </button>
-          {loading && <span className="text-xs text-info-text animate-pulse">Loading…</span>}
+          {loading && <span className="text-xs text-info-text animate-pulse">{t("loading")}</span>}
           {showDatePicker && (
             <div className="absolute left-1/2 -translate-x-1/2 mt-2 z-30 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl p-4 flex flex-col gap-3 min-w-[220px]">
-              <span className="text-xs font-bold text-[var(--foreground-muted)] tracking-widest uppercase">Jump to date</span>
+              <span className="text-xs font-bold text-[var(--foreground-muted)] tracking-widest uppercase">{t("jumpToDate")}</span>
               <input
                 key={selDateStr}
                 type="date"
@@ -246,7 +251,7 @@ export default function CalendarPage() {
                 onClick={() => { jumpToDate(`${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,"0")}-${String(new Date().getDate()).padStart(2,"0")}`); }}
                 className="text-xs text-info-text font-semibold hover:opacity-80 transition-opacity"
               >
-                Go to today
+                {t("goToToday")}
               </button>
             </div>
           )}
@@ -275,7 +280,7 @@ export default function CalendarPage() {
                     : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground-muted)] hover:border-[var(--card-border)]"
               }`}
             >
-              <span className="text-[9px] font-bold tracking-widest uppercase mb-1">{DAY_LABELS[i]}</span>
+              <span className="text-[9px] font-bold tracking-widest uppercase mb-1">{t(`days.${DAY_KEYS[i]}`)}</span>
               <span className={`text-lg font-bold leading-none ${isSelected ? "text-[var(--background)]" : ""}`}>{d.getDate()}</span>
               <span className={`mt-1.5 w-1.5 h-1.5 rounded-full ${hasPost ? (isSelected ? "bg-[var(--background)]" : "bg-info-text") : "bg-transparent"}`} />
             </button>
@@ -286,7 +291,7 @@ export default function CalendarPage() {
       {/* ── Filter tabs ── */}
       <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {(["all","scheduled","publishing"] as const).map((f) => {
-          const labels = { all: "ALL POSTS", scheduled: "SCHEDULED", publishing: "PUBLISHING" } as const;
+          const labels = { all: t("filterAll"), scheduled: t("filterScheduled"), publishing: t("filterPublishing") } as const;
           const active = statusFilter === f;
           return (
             <button
@@ -311,8 +316,8 @@ export default function CalendarPage() {
       {upcoming.length > 0 && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--foreground-muted)]">Upcoming Content</span>
-            <span className="text-xs text-info-text font-semibold">{upcoming.length} Scheduled</span>
+            <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--foreground-muted)]">{t("upcomingContent")}</span>
+            <span className="text-xs text-info-text font-semibold">{t("upcomingCount", { count: upcoming.length })}</span>
           </div>
           <div className="space-y-3">
             {upcoming.map((post) => (
@@ -337,7 +342,7 @@ export default function CalendarPage() {
                 {/* Body */}
                 <div className="flex-1 min-w-0">
                   <span className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md mb-1 ${statusBadgeClass(post.status)}`}>
-                    {getStatusLabel(post)}
+                    {getStatusLabel(post, t, locale)}
                   </span>
                   <p className="text-sm font-semibold text-[var(--foreground)] truncate">
                     {post.content.length > 48 ? post.content.slice(0, 48) + "…" : post.content}
@@ -363,13 +368,13 @@ export default function CalendarPage() {
                             onClick={() => { setEditingPost(post); setShowEditModal(true); setOpenMenuId(null); }}
                             className="w-full text-left flex items-center gap-2 px-3 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors"
                           >
-                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                            <Edit3 className="w-3.5 h-3.5" /> {t("edit")}
                           </button>
                           <button
                             onClick={() => { handleCancelPost(post.id); setOpenMenuId(null); }}
                             className="w-full text-left flex items-center gap-2 px-3 py-2.5 text-sm text-error-text hover:bg-error-text/10 transition-colors"
                           >
-                            <Trash2 className="w-3.5 h-3.5" /> Cancel Post
+                            <Trash2 className="w-3.5 h-3.5" /> {t("cancelPost")}
                           </button>
                         </>
                       )}
@@ -379,7 +384,7 @@ export default function CalendarPage() {
                           onClick={() => setOpenMenuId(null)}
                           className="flex items-center gap-2 px-3 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" /> {intentLinkLabel(post)}
+                          <ExternalLink className="w-3.5 h-3.5" /> {intentLinkLabel(post, t)}
                         </Link>
                       )}
                     </div>
@@ -395,9 +400,9 @@ export default function CalendarPage() {
       {completed.length > 0 && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--foreground-muted)]">Completed</span>
+            <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[var(--foreground-muted)]">{t("completed")}</span>
             <Link href="/agents/workflows" className="flex items-center gap-1 text-xs text-info-text font-semibold hover:opacity-80 transition-opacity">
-              Full History <ExternalLink className="w-3 h-3" />
+              {t("fullHistory")} <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
           <div className="space-y-3">
@@ -421,7 +426,7 @@ export default function CalendarPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md mb-1 ${statusBadgeClass(post.status)}`}>
-                    {getStatusLabel(post)}
+                    {getStatusLabel(post, t, locale)}
                   </span>
                   <p className="text-sm font-semibold text-[var(--foreground)] truncate">
                     {post.content.length > 48 ? post.content.slice(0, 48) + "…" : post.content}
@@ -444,7 +449,7 @@ export default function CalendarPage() {
                         onClick={() => { setSelectedPost(post); setOpenMenuId(null); }}
                         className="w-full text-left flex items-center gap-2 px-3 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" /> View Post
+                        <ExternalLink className="w-3.5 h-3.5" /> {t("viewPost")}
                       </button>
                     </div>
                   )}
@@ -459,8 +464,8 @@ export default function CalendarPage() {
       {filteredDay.length === 0 && !loading && (
         <div className="text-center py-16 text-[var(--foreground-muted)]">
           <Calendar className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm font-medium">No posts on this day</p>
-          <p className="text-xs mt-1 opacity-60">Select another date or create a new post</p>
+          <p className="text-sm font-medium">{t("noPostsDay")}</p>
+          <p className="text-xs mt-1 opacity-60">{t("noPostsHint")}</p>
         </div>
       )}
 
@@ -485,13 +490,13 @@ export default function CalendarPage() {
                     : "bg-warning-text/20 text-warning-text"
                 }`}>
                   {selectedPost.source === "scheduled" ? <Calendar className="w-3 h-3" /> : <Send className="w-3 h-3" />}
-                  {selectedPost.source === "scheduled" ? "Scheduled" : "Publishing Hub"}
+                  {selectedPost.source === "scheduled" ? t("sourceScheduled") : t("sourcePublishingHub")}
                 </span>
                 <span className="px-2.5 py-1 bg-info-text/20 text-info-text rounded-full text-[10px] font-bold">
                   {selectedPost.platform}
                 </span>
                 <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadgeClass(selectedPost.status)}`}>
-                  {getStatusLabel(selectedPost)}
+                  {getStatusLabel(selectedPost, t, locale)}
                 </span>
               </div>
               <button
@@ -513,7 +518,7 @@ export default function CalendarPage() {
               {selectedPost.media_url && (
                 <MediaPreview
                   src={selectedPost.media_url}
-                  alt="Post media"
+                  alt={t("postMediaAlt")}
                   className="w-full rounded-xl aspect-video"
                   fit="contain"
                   type={selectedPost.media_url.match(/\.(mp4|mov|webm)/i) ? "video" : "image"}
@@ -528,8 +533,8 @@ export default function CalendarPage() {
                   {selectedPost.source === "scheduled" && selectedPost.scheduled_time
                     ? formatDateTime(selectedPost.scheduled_time)
                     : selectedPost.scheduled_for
-                      ? `Target: ${formatDateTime(selectedPost.scheduled_for)}`
-                      : `Submitted ${formatDateTime(selectedPost.created_at)}`
+                      ? t("target", { date: formatDateTime(selectedPost.scheduled_for) })
+                      : t("submitted", { date: formatDateTime(selectedPost.created_at) })
                   }
                 </span>
               </div>
@@ -542,7 +547,7 @@ export default function CalendarPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 bg-warning-text/20 hover:bg-warning-text/30 text-warning-text text-sm font-bold rounded-xl transition-colors"
                 >
                   <ExternalLink className="w-4 h-4" />
-                  {intentLinkLabel(selectedPost)}
+                  {intentLinkLabel(selectedPost, t)}
                 </Link>
               )}
 
@@ -553,13 +558,13 @@ export default function CalendarPage() {
                     onClick={() => { setEditingPost(selectedPost); setShowEditModal(true); setSelectedPost(null); }}
                     className="flex items-center gap-2 px-4 py-2 bg-info-text hover:opacity-90 text-[var(--background)] text-sm font-bold rounded-xl transition-opacity"
                   >
-                    <Edit3 className="w-4 h-4" /> Edit
+                    <Edit3 className="w-4 h-4" /> {t("edit")}
                   </button>
                   <button
                     onClick={() => { handleCancelPost(selectedPost.id); setSelectedPost(null); }}
                     className="flex items-center gap-2 px-4 py-2 bg-error-text/20 hover:bg-error-text/30 text-error-text text-sm font-bold rounded-xl transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" /> Cancel
+                    <Trash2 className="w-4 h-4" /> {t("cancel")}
                   </button>
                 </div>
               )}
@@ -573,14 +578,14 @@ export default function CalendarPage() {
         <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl p-6 w-full sm:max-w-lg">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-[var(--foreground)]">Edit Scheduled Post</h3>
+              <h3 className="text-xl font-bold text-[var(--foreground)]">{t("editScheduledPost")}</h3>
               <button onClick={() => setShowEditModal(false)} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)]">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">Content</label>
+                <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">{t("content")}</label>
                 <textarea
                   value={editingPost.content}
                   onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
@@ -588,7 +593,7 @@ export default function CalendarPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">Scheduled Time</label>
+                <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">{t("scheduledTime")}</label>
                 <input
                   type="datetime-local"
                   value={(editingPost.scheduled_time ?? "").slice(0, 16)}
@@ -601,13 +606,13 @@ export default function CalendarPage() {
                   onClick={handleUpdatePost}
                   className="flex-1 bg-info-text hover:bg-info-text text-foreground font-bold py-3 px-4 rounded-xl transition-colors"
                 >
-                  Save Changes
+                  {t("saveChanges")}
                 </button>
                 <button
                   onClick={() => setShowEditModal(false)}
                   className="px-6 py-3 bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] font-bold rounded-xl transition-colors"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </div>

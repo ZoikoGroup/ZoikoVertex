@@ -241,7 +241,10 @@ import {
   KnowledgeController,
 } from './modules/knowledge/knowledgeController';
 import { PromptController } from './modules/prompts/promptController';
-import { getResourceUsage, getTokenQuota, getStorageQuota, purchaseStorageAddon } from './domains/monitoring/usageController';
+// Imported up here (not with the workers at the bottom): it is used at module level below,
+// and CommonJS output runs requires in source order.
+import { registerI18nFxRoutes } from './domains/localization/routes';
+import { getResourceUsage, getTokenQuota, getStorageQuota, purchaseStorageAddon, checkAiTokenQuota } from './domains/monitoring/usageController';
 import {
   getWalletData, updateAutoTopup, calculateFees, createDepositSession, stripeWebhook, simulateDeposit, syncDepositSession,
   startTrial, getBillingStatus,
@@ -439,7 +442,11 @@ app.use(cors({
     }
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-workspace-id'],
+  // If-Match / Idempotency-Key: the i18n/FX preference and conversion endpoints use optimistic
+  // concurrency and idempotent retries; without these the browser's preflight rejects every save.
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-workspace-id', 'If-Match', 'Idempotency-Key'],
+  // Let the browser read the version and replay markers those endpoints return.
+  exposedHeaders: ['ETag', 'Idempotent-Replayed'],
   credentials: true,
   optionsSuccessStatus: 204,
 }));
@@ -546,7 +553,7 @@ const systemStatusGuard      = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN
 const privacyDataGuard       = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','PRIVACY_ADMIN');
 const newInboxGuard          = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','PUBLISHER');
 
-app.post('/api/v1/ai/generate', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), generateContent);
+app.post('/api/v1/ai/generate', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), checkAiTokenQuota, generateContent);
 // AI model health: which configured models are live / retired (admins). ?refresh=1 re-checks now.
 app.get('/api/v1/ai/models/health', authenticate, requireRole('ADMIN', 'WORKSPACE_OWNER', 'SUPERADMIN'), async (req, res, next) => {
   try {
@@ -554,8 +561,8 @@ app.get('/api/v1/ai/models/health', authenticate, requireRole('ADMIN', 'WORKSPAC
     res.json({ success: true, data: health });
   } catch (err) { next(err); }
 });
-app.post('/api/v1/ai/generate-ad-copy', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), generateAdCopy);
-app.post('/api/v1/ai/analyze-image', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), analyzeImage);
+app.post('/api/v1/ai/generate-ad-copy', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), checkAiTokenQuota, generateAdCopy);
+app.post('/api/v1/ai/analyze-image', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), checkAiTokenQuota, analyzeImage);
 app.post('/api/v1/qa/check', authenticate, planRateLimit('ai'), scopeGuard('write:content', '*'), performQualityCheck);
 // ─── Exception Routes (v2 — Full wireframe) ────────────────────────────
 app.get('/api/v1/exceptions/cases', authenticate, acctView, scopeGuard('read:governance', '*'), listExceptions);
@@ -837,8 +844,8 @@ app.get('/api/v1/governance/forensic/agents/:agentId', authenticate, govGuard, s
 app.get('/api/v1/governance/collusion/metrics', authenticate, govGuard, scopeGuard('read:governance', '*'), getCollusionMetrics);
 
 // Global Operations Telemetry
-app.get('/api/v1/operations/telemetry', authenticate, scopeGuard('read:analytics', '*'), getSystemTelemetry);
-app.get('/api/v1/operations/logs', authenticate, scopeGuard('read:analytics', '*'), getMissionLogs);
+app.get('/api/v1/operations/telemetry', authenticate, agentOpsGuard, requireOperationsAccess, scopeGuard('read:analytics', '*'), getSystemTelemetry);
+app.get('/api/v1/operations/logs', authenticate, agentOpsGuard, requireOperationsAccess, scopeGuard('read:analytics', '*'), getMissionLogs);
 
 // Global Discovery
 app.get('/api/v1/search', authenticate, scopeGuard('read:content', '*'), performGlobalSearch);
@@ -1772,7 +1779,7 @@ app.post('/api/v1/inbox/escalations/:escalationId/resolve', authenticate, newInb
 app.post('/api/v1/inbox/sync',                         authenticate, newInboxGuard, scopeGuard('write:content', '*'), syncPlatformMessages);
 app.get('/api/v1/inbox/messages/:id',                  authenticate, newInboxGuard, scopeGuard('read:content', '*'),  getInboxMessage);
 app.post('/api/v1/inbox/messages/:id/reply',           authenticate, newInboxGuard, scopeGuard('write:content', '*'), createReply);
-app.post('/api/v1/inbox/messages/:id/reply/generate',  authenticate, newInboxGuard, scopeGuard('write:content', '*'), generateAiDraft);
+app.post('/api/v1/inbox/messages/:id/reply/generate',  authenticate, newInboxGuard, scopeGuard('write:content', '*'), checkAiTokenQuota, generateAiDraft);
 app.post('/api/v1/inbox/messages/:replyId/reply/send', authenticate, newInboxGuard, scopeGuard('write:content', '*'), sendReply);
 app.post('/api/v1/inbox/messages/:id/assign',          authenticate, newInboxGuard, scopeGuard('write:content', '*'), assignMessage);
 app.patch('/api/v1/inbox/messages/:id/status',         authenticate, newInboxGuard, scopeGuard('write:content', '*'), updateMessageStatus);
@@ -1788,6 +1795,9 @@ app.post('/api/v1/inbox/webhook/meta', express.raw({ type: 'application/json' })
 
 
 // Global Error Handler
+// ZV-ENG-I18N-FX-001 — localization, translation and FX APIs (feature-flagged, default OFF).
+registerI18nFxRoutes(app, authenticate, checkAiTokenQuota);
+
 app.use(errorHandler);
 
 import { initWorker } from './workers/schedulerWorker';
@@ -1804,6 +1814,7 @@ import { supabaseAdmin } from './shared/supabase';
 import { AGENT_CATALOG } from './modules/prompts/validation/registry';
 import { initRetentionWorker } from './workers/retentionWorker';
 import { startTokenRefreshWorker } from './workers/tokenRefreshWorker';
+import { startFxIngestionWorker } from './workers/fxIngestionWorker';
 // ─── Start Server ─────────────────────────────────────────────────────────────
 try {
   registerExecutionListeners();
@@ -1847,6 +1858,7 @@ try {
       initEvidenceIntelligenceWorker();
       initRetentionWorker();
       startTokenRefreshWorker();
+      startFxIngestionWorker();   // no-op unless FEATURE_FX_ENABLED + FEATURE_FX_INGESTION_ENABLED
     }
 
     // Ensure the media storage bucket exists with the media file-size limit (250 MB, matching

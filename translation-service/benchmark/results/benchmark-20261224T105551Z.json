@@ -1,0 +1,55 @@
+{
+  "generated_at": "20261224T105551Z",
+  "host": "local dev (macOS arm64, CPU)",
+  "beam": "4",
+  "note": "Automatic metrics only. Not a release gate on their own; human review and COMET pending.",
+  "dataset_license": "FLORES-200 (NLLB Team, Meta AI), CC-BY-SA-4.0; the few sample sentences below are under that license.",
+  "results": [
+    {
+      "pair": "en->zh",
+      "model_id": "opus-mt-en-zh",
+      "license": "Apache-2.0",
+      "revision": "408d9bc410a388e1d9aef112a2daba955b945255",
+      "dataset": "FLORES-200 devtest (first 200)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "RUN",
+      "n": 200,
+      "device": "cpu",
+      "bleu": 32.56,
+      "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:zh|smooth:exp|version:2.5.1",
+      "chrf_pp": 23.3,
+      "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.5.1",
+      "latency_ms_per_sentence_mean": 425.6,
+      "latency_ms_per_sentence_p95": 559.4,
+      "wall_seconds": 85.2,
+      "samples": [
+        {
+          "src": "\"We now have 4-month-old mice that are non-diabetic that used to be diabetic,\" he added.",
+          "ref": "他补充道：“我们现在有 4 个月大没有糖尿病的老鼠，但它们曾经得过该病。”",
+          "hyp": "他补充说,“现在有四个月大的老鼠是非糖尿病的,以前是糖尿病的。”"
+        },
+        {
+          "src": "Dr. Ehud Ur, professor of medicine at Dalhousie University in Halifax, Nova Scotia and chair of the clinical and scientific division of the Canadian Diabetes Association cautioned that the research is still in its early days.",
+          "ref": "埃胡德·乌尔博士（新斯科舍省哈利法克斯市达尔豪西大学医学教授，加拿大糖尿病协会临床与科学部门教授）提醒，这项研究仍处在早期阶段。",
+          "hyp": "新斯科舍省哈利法克斯Dalhousie大学医学教授、加拿大糖尿病协会临床和科学系主席Ehud Ur博士告诫说,研究仍处于初期。"
+        },
+        {
+          "src": "Like some other experts, he is skeptical about whether diabetes can be cured, noting that these findings have no relevance to people who already have Type 1 diabetes.",
+          "ref": "和其他一些专家一样，他对糖尿病能否治愈持怀疑态度。他指出，这些发现与已患有 1 型糖尿病的人无关。",
+          "hyp": "与其他专家一样,他对糖尿病是否可以治愈持怀疑态度,指出这些发现与已经患有1型糖尿病的人无关。"
+        },
+        {
+          "src": "On Monday, Sara Danius, permanent secretary of the Nobel Committee for Literature at the Swedish Academy, publicly announced during a radio program on Sveriges Radio in Sweden the committee, unable to reach Bob Dylan directly about winning the 2016 Nobel Prize in Literature, had abandoned its efforts to reach him.",
+          "ref": "周一，瑞典学院诺贝尔文学委员会常务秘书萨拉·丹尼尔斯在瑞典广播电台的一档节目中向公众宣布，委员会因无法直接联系到鲍勃·迪伦，通知他获得了 2016 年诺贝尔文学奖，已经放弃了与他联系的尝试。",
+          "hyp": "瑞典科学院诺贝尔文学委员会常务秘书Sara Danius在瑞典斯韦里盖斯电台的一个广播节目中公开宣布,由于无法直接联系到鲍勃·迪伦,无法获得2016年诺贝尔文学奖,委员会放弃了与他联系的努力。"
+        },
+        {
+          "src": "Danius said, \"Right now we are doing nothing. I have called and sent emails to his closest collaborator and received very friendly replies. For now, that is certainly enough.\"",
+          "ref": "达尼厄斯说道：“目前我们保持按兵不动。我给他关系最好的合作者打过电话并发送了电子邮件，而且收到了对方非常友好的回复。就目前而言，这足够了。”",
+          "hyp": "达尼乌斯说:现在我们什么都不做,我已打电话和发电子邮件给他最亲密的合作者,并收到了非常友好的答复。现在,这已足够了。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,521 @@
+{
+  "started": "2026-12-26T04:39:00.057Z",
+  "languages": {
+    "ru-RU": {
+      "/dashboard": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Социальные показатели",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 5,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Meta Pixels",
+          "Connect your Meta account"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Знания и РОИ",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Внутри",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 4,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Общественный издатель",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 7,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Entertainment",
+          "AI Studio",
+          "Instagram",
+          "AI Scheduler"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Проекты переводов",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Доступ и организация",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Функции и единицы",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 4,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "PII management"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Агент Студия",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Агентские операции",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Центр по вопросам управления",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Аудит качества",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Аудиторская проверка",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 769,
+        "englishFallback": 4,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Immutable hash-chained record of every event across ZoikoVertex"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Параметры рабочего пространства",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 4,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Уведомления",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Общая библиотека средств массовой информации",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Бюро проверки",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Повторить",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 5,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "API & Webhooks",
+          "Workspace Owner",
+          "API & Webhooks"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "ru-RU",
+        "dir": "ltr",
+        "title": "Проекты",
+        "sidebarSample": [
+          "Дэшборд",
+          "Дэшборд",
+          "Контроль за ресурсами",
+          "Контроль за ресурсами"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 3,
+        "englishSample": [
+          "Platform Accounts",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:41:21.412Z"
+}

@@ -19,6 +19,9 @@ import {
   FileText,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
+
+type ReviewT = (key: string, values?: Record<string, string | number>) => string;
 
 // ── Agent-routed posts (publish_intents) awaiting a governance decision. ──────
 // Sourced from /governance/queue — these were flagged by the agent safety check
@@ -55,7 +58,7 @@ interface ReviewItem {
 }
 
 // Adapt an agent post into the card/detail shape the console renders.
-function agentPostToReviewItem(p: AgentPost): ReviewItem {
+function agentPostToReviewItem(p: AgentPost, t: ReviewT): ReviewItem {
   const risk = p.risk_score ?? 0;
   const urls = (
     p.media_urls && p.media_urls.length
@@ -66,20 +69,20 @@ function agentPostToReviewItem(p: AgentPost): ReviewItem {
   ).filter(Boolean) as string[];
   return {
     id: p.id,
-    item_type: "Social Post",
-    source_module: "Agent Publish",
-    title: (p.content || "Untitled post").slice(0, 80),
+    item_type: t("socialPost"),
+    source_module: t("agentPublish"),
+    title: (p.content || t("untitledPost")).slice(0, 80),
     content_snapshot: {
       copy: p.content || "",
       urls,
       file_type: urls.length ? "image" : undefined,
       violation_reason:
         risk >= 31
-          ? p.feedback || `Flagged by agent safety check (${risk}% risk)`
+          ? p.feedback || t("flaggedBySafety", { risk: String(risk) })
           : undefined,
     },
     platform: p.platform,
-    submitter_name: p.platform ? p.platform.toUpperCase() : "Agent",
+    submitter_name: p.platform ? p.platform.toUpperCase() : t("agent"),
     status: p.status,
     risk_level: p.risk_level || "LOW",
     submitted_at: p.created_at || "",
@@ -107,20 +110,20 @@ const RISK_CONFIG: Record<string, string> = {
   CRITICAL: "bg-red-500/10 text-red-400 border-red-500/20",
 };
 
-function formatRelative(d?: string) {
+function formatRelative(d: string | undefined, t: ReviewT) {
   if (!d) return "—";
   const diff = Date.now() - new Date(d).getTime();
   const h = Math.floor(diff / 3600000);
   const m = Math.floor(diff / 60000);
-  if (h > 24) return `${Math.floor(h / 24)}d ago`;
-  if (h > 0) return `${h}h ago`;
-  if (m > 0) return `${m}m ago`;
-  return "Just now";
+  if (h > 24) return t("daysAgo", { n: String(Math.floor(h / 24)) });
+  if (h > 0) return t("hoursAgo", { n: String(h) });
+  if (m > 0) return t("minutesAgo", { n: String(m) });
+  return t("justNow");
 }
 
-function formatDateTime(d?: string) {
+function formatDateTime(d?: string, locale: string = "en-US") {
   if (!d) return "—";
-  return new Date(d).toLocaleString("en-US", {
+  return new Date(d).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -138,6 +141,7 @@ const TABS = [
 // Mirrors the KB page's review queue: sources awaiting review, with Approve /
 // Block actions, surfaced at the top of the Approval Console.
 function KnowledgeReviewQueue() {
+  const t = useTranslations("govReviews");
   const [sources, setSources] = useState<any[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
@@ -178,12 +182,12 @@ function KnowledgeReviewQueue() {
     <div className="mb-6 rounded-2xl border border-amber-500/20 bg-amber-500/5 overflow-hidden">
       <button onClick={() => setOpen((v) => !v)} className="w-full flex items-center justify-between px-5 py-3">
         <span className="flex items-center gap-2 text-sm font-semibold text-amber-300">
-          <Inbox className="w-4 h-4" /> Knowledge Base Review Queue
+          <Inbox className="w-4 h-4" /> {t("kbQueue")}
           <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
-            {queue.length} pending
+            {t("kbPending", { count: String(queue.length) })}
           </span>
         </span>
-        <span className="text-[11px] text-foreground-muted">Approve or block sources awaiting review</span>
+        <span className="text-[11px] text-foreground-muted">{t("kbHint")}</span>
       </button>
       {open && (
         <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
@@ -194,21 +198,21 @@ function KnowledgeReviewQueue() {
                 <FileText className="w-4 h-4 text-amber-400 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground truncate">{s.title}</p>
-                  <p className="text-[11px] text-foreground-muted">{s.source_type || "source"} · by {author}</p>
+                  <p className="text-[11px] text-foreground-muted">{t("kbSourceBy", { type: String(s.source_type || t("kbSource")), author: String(author) })}</p>
                 </div>
                 <button
                   onClick={() => act(s, "approve")}
                   disabled={busy !== null}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 transition-all disabled:opacity-50"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" /> Approve
+                  <ShieldCheck className="w-3.5 h-3.5" /> {t("approve")}
                 </button>
                 <button
                   onClick={() => act(s, "block")}
                   disabled={busy !== null}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition-all disabled:opacity-50"
                 >
-                  <Ban className="w-3.5 h-3.5" /> Block
+                  <Ban className="w-3.5 h-3.5" /> {t("block")}
                 </button>
               </div>
             );
@@ -220,6 +224,8 @@ function KnowledgeReviewQueue() {
 }
 
 export default function ApprovalConsolePage() {
+  const t = useTranslations("govReviews");
+  const locale = useLocale();
   const [posts, setPosts] = useState<AgentPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState<ReviewItem | null>(null);
@@ -251,7 +257,7 @@ export default function ApprovalConsolePage() {
         if (all.length > 0 && !initialSelectDone.current && !new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("item")) {
           initialSelectDone.current = true;
           const pending = all.find((p) => String(p.status || "").startsWith("PENDING"));
-          if (pending) setSelectedItem(agentPostToReviewItem(pending));
+          if (pending) setSelectedItem(agentPostToReviewItem(pending, t));
         }
       }
     } catch (e) {
@@ -281,7 +287,7 @@ export default function ApprovalConsolePage() {
           ? "rejected"
           : "pending";
     setActiveTab(tab);
-    setSelectedItem(agentPostToReviewItem(target));
+    setSelectedItem(agentPostToReviewItem(target, t));
   }, [posts, focusId]);
 
   const handleSelect = (item: ReviewItem) => {
@@ -314,28 +320,28 @@ export default function ApprovalConsolePage() {
       if (r.success) {
         const labels: Record<string, string> = {
           approve: r.blocked
-            ? "Governance blocked this post — not published."
-            : "Approved. Publishing…",
-          reject: "Rejected. Creator notified.",
-          request_revision: "Returned to creator.",
+            ? t("msgBlocked")
+            : t("msgApproved"),
+          reject: t("msgRejected"),
+          request_revision: t("msgReturned"),
         };
-        setMessage({ type: r.blocked ? "error" : "success", text: labels[action] || "Done." });
+        setMessage({ type: r.blocked ? "error" : "success", text: labels[action] || t("msgDone") });
         setShowActionDrawer(null);
         setDrawerText("");
         setSelectedItem(null);
         initialSelectDone.current = false;
         fetchData();
       } else {
-        setMessage({ type: "error", text: r.error || "Action failed." });
+        setMessage({ type: "error", text: r.error || t("msgActionFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed." });
+      setMessage({ type: "error", text: t("msgFailed") });
     } finally {
       setActionLoading(null);
     }
   };
 
-  const items = posts.map(agentPostToReviewItem);
+  const items = posts.map((p) => agentPostToReviewItem(p, t));
 
   const isPending = (s: string) => s.startsWith("PENDING") || s === "IN_REVIEW";
   const isApproved = (s: string) => s === "APPROVED" || s === "RELEASED";
@@ -382,11 +388,10 @@ export default function ApprovalConsolePage() {
             <div className="w-8 h-8 bg-[var(--card)] border border-[var(--border)] rounded-lg flex items-center justify-center">
               <ShieldCheck className="w-4 h-4 text-foreground-muted" />
             </div>
-            <h1 className="text-xl font-bold text-foreground">Approval Console</h1>
+            <h1 className="text-xl font-bold text-foreground">{t("title")}</h1>
           </div>
           <p className="text-sm text-foreground-muted ml-11">
-            Agent-routed posts awaiting a governance decision. Approve to publish,
-            reject, or return to the creator.
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -395,7 +400,7 @@ export default function ApprovalConsolePage() {
           className="flex items-center gap-2 px-3 py-2 bg-[var(--card)] hover:bg-[var(--card-hover)] border border-[var(--border)] rounded-lg text-foreground-muted text-xs font-medium transition-colors disabled:opacity-50"
         >
           <RefreshCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -426,9 +431,9 @@ export default function ApprovalConsolePage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[
-          { label: "Pending", value: counts.pending, color: "text-blue-400" },
-          { label: "Approved", value: counts.approved, color: "text-emerald-400" },
-          { label: "Rejected / Returned", value: counts.rejected, color: "text-rose-400" },
+          { label: t("tabs.pending"), value: counts.pending, color: "text-blue-400" },
+          { label: t("tabs.approved"), value: counts.approved, color: "text-emerald-400" },
+          { label: t("tabs.rejected"), value: counts.rejected, color: "text-rose-400" },
         ].map((s) => (
           <div key={s.label} className="p-4 bg-[var(--card)] border border-[var(--border)] rounded-lg">
             <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
@@ -445,7 +450,7 @@ export default function ApprovalConsolePage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs text-foreground placeholder-[#888] focus:outline-none focus:border-info-border transition-colors"
@@ -461,7 +466,7 @@ export default function ApprovalConsolePage() {
                   activeTab === tab.key ? "bg-info-bg text-info-text border border-info-border" : "text-foreground-muted hover:text-foreground"
                 }`}
               >
-                {tab.label}
+                {t(`tabs.${tab.key}`)}
                 {counts[tab.key as keyof typeof counts] > 0 && (
                   <span
                     className={`ml-1 px-1 rounded text-[8px] font-bold ${
@@ -479,12 +484,12 @@ export default function ApprovalConsolePage() {
             {loading ? (
               <div className="flex flex-col items-center py-12 text-foreground-muted gap-3">
                 <div className="w-5 h-5 border-2 border-[var(--border)] border-t-foreground-muted rounded-full animate-spin" />
-                <p className="text-[10px]">Loading...</p>
+                <p className="text-[10px]">{t("loading")}</p>
               </div>
             ) : filtered.length === 0 ? (
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-8 text-center">
                 <CheckCircle2 className="w-6 h-6 text-foreground-muted mx-auto mb-2" />
-                <p className="text-xs text-foreground-muted">No items</p>
+                <p className="text-xs text-foreground-muted">{t("noItems")}</p>
               </div>
             ) : (
               filtered.map((item) => {
@@ -504,7 +509,7 @@ export default function ApprovalConsolePage() {
                     <p className="text-[11px] font-semibold text-foreground line-clamp-2 mb-1.5">{item.title}</p>
                     <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
                       <span className={`px-1.5 py-[1px] rounded border text-[8px] font-bold ${status.color}`}>
-                        {status.label}
+                        {STATUS_CONFIG[item.status] ? t(`status.${item.status}`) : status.label}
                       </span>
                       <span className={`px-1.5 py-[1px] rounded border text-[8px] font-bold ${RISK_CONFIG[item.risk_level] || ""}`}>
                         {item.risk_level}
@@ -512,7 +517,7 @@ export default function ApprovalConsolePage() {
                     </div>
                     <div className="flex items-center justify-between text-[9px] text-foreground-muted">
                       <span>{item.submitter_name}</span>
-                      <span>{formatRelative(item.submitted_at)}</span>
+                      <span>{formatRelative(item.submitted_at, t)}</span>
                     </div>
                   </button>
                 );
@@ -526,8 +531,8 @@ export default function ApprovalConsolePage() {
           {!selectedItem ? (
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-16 text-center">
               <Eye className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-              <p className="text-sm font-semibold text-foreground-muted">Select a post to review</p>
-              <p className="text-xs text-foreground-muted/60 mt-1">Choose from the queue on the left</p>
+              <p className="text-sm font-semibold text-foreground-muted">{t("selectPost")}</p>
+              <p className="text-xs text-foreground-muted/60 mt-1">{t("chooseFromQueue")}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -539,7 +544,7 @@ export default function ApprovalConsolePage() {
                       <h3 className="text-sm font-bold text-foreground leading-snug mb-2">{selectedItem.title}</h3>
                       <div className="flex items-center gap-1.5 flex-wrap mb-2">
                         <span className={`px-2 py-0.5 rounded border text-[8px] font-bold ${STATUS_CONFIG[selectedItem.status]?.color || "bg-[var(--surface)] text-foreground-muted border-[var(--border)]"}`}>
-                          {STATUS_CONFIG[selectedItem.status]?.label || selectedItem.status}
+                          {STATUS_CONFIG[selectedItem.status] ? t(`status.${selectedItem.status}`) : selectedItem.status}
                         </span>
                         <span className={`px-2 py-0.5 rounded border text-[8px] font-bold ${RISK_CONFIG[selectedItem.risk_level] || ""}`}>
                           {selectedItem.risk_level}
@@ -551,7 +556,7 @@ export default function ApprovalConsolePage() {
                       </div>
                       <div className="flex items-center gap-1.5 text-[9px] text-foreground-muted mt-0.5">
                         <Calendar className="w-3 h-3 shrink-0" />
-                        <span>{formatDateTime(selectedItem.submitted_at)}</span>
+                        <span>{formatDateTime(selectedItem.submitted_at, locale)}</span>
                       </div>
                       <p className="text-[9px] text-foreground-muted mt-1">
                         {selectedItem.item_type} · {selectedItem.source_module}
@@ -568,7 +573,7 @@ export default function ApprovalConsolePage() {
                       <div className="flex items-start gap-2.5 p-2.5 bg-red-500/[0.05] border border-red-500/20 rounded-lg">
                         <Shield className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-[9px] font-bold text-red-300 mb-0.5 uppercase tracking-wide">Block Reason</p>
+                          <p className="text-[9px] font-bold text-red-300 mb-0.5 uppercase tracking-wide">{t("blockReason")}</p>
                           <p className="text-[10px] text-red-300/80 leading-relaxed">{violation}</p>
                         </div>
                       </div>
@@ -588,21 +593,21 @@ export default function ApprovalConsolePage() {
                             ) : (
                               <CheckCircle2 className="w-3.5 h-3.5" />
                             )}
-                            Approve &amp; Publish
+                            {t("approvePublish")}
                           </button>
                           <button
                             onClick={() => { setShowActionDrawer("reject"); setDrawerText(""); }}
                             disabled={actionLoading !== null}
                             className="w-full px-3 py-2 bg-error-bg hover:bg-error-text text-error-text hover:text-white border border-error-border text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
-                            <XCircle className="w-3.5 h-3.5" /> Reject
+                            <XCircle className="w-3.5 h-3.5" /> {t("reject")}
                           </button>
                           <button
                             onClick={() => { setShowActionDrawer("return"); setDrawerText(""); }}
                             disabled={actionLoading !== null}
                             className="w-full px-3 py-2 bg-warning-bg hover:bg-warning-text text-warning-text hover:text-white border border-warning-border text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" /> Return to Creator
+                            <RotateCcw className="w-3.5 h-3.5" /> {t("returnToCreator")}
                           </button>
                         </>
                       ) : (
@@ -615,7 +620,7 @@ export default function ApprovalConsolePage() {
                                 : "bg-orange-500/10 text-orange-400 border-orange-500/20"
                           }`}
                         >
-                          {STATUS_CONFIG[selectedItem.status]?.label || selectedItem.status}
+                          {STATUS_CONFIG[selectedItem.status] ? t(`status.${selectedItem.status}`) : selectedItem.status}
                         </div>
                       )}
                     </div>
@@ -637,7 +642,7 @@ export default function ApprovalConsolePage() {
                             <div className="absolute inset-0 bg-red-950/40 flex items-center justify-center backdrop-blur-[1px] pointer-events-none">
                               <div className="flex items-center gap-2 bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-lg">
                                 <Ban className="w-4 h-4 text-red-400" />
-                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">Blocked</span>
+                                <span className="text-red-300 text-xs font-bold uppercase tracking-wide">{t("blocked")}</span>
                               </div>
                             </div>
                           )}
@@ -693,14 +698,14 @@ export default function ApprovalConsolePage() {
                 >
                   <div className="flex items-center justify-between">
                     <p className={`text-xs font-bold ${showActionDrawer === "reject" ? "text-red-300" : "text-orange-300"}`}>
-                      {showActionDrawer === "reject" ? "Rejection Reason" : "Return Instructions"}
+                      {showActionDrawer === "reject" ? t("rejectionReason") : t("returnInstructions")}
                     </p>
                     <button onClick={() => setShowActionDrawer(null)} className="text-foreground-muted hover:text-foreground">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <textarea
-                    placeholder={showActionDrawer === "reject" ? "Reason for rejection..." : "Instructions for the creator..."}
+                    placeholder={showActionDrawer === "reject" ? t("rejectionPlaceholder") : t("returnPlaceholder")}
                     value={drawerText}
                     onChange={(e) => setDrawerText(e.target.value)}
                     rows={3}
@@ -713,7 +718,7 @@ export default function ApprovalConsolePage() {
                       onClick={() => setShowActionDrawer(null)}
                       className="px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--card-hover)] text-xs font-semibold rounded-lg text-foreground-muted"
                     >
-                      Cancel
+                      {t("cancel")}
                     </button>
                     <button
                       onClick={() =>
@@ -724,7 +729,7 @@ export default function ApprovalConsolePage() {
                       disabled={!drawerText.trim() || actionLoading !== null}
                       className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors disabled:opacity-40"
                     >
-                      {showActionDrawer === "reject" ? "Confirm Reject" : "Send to Creator"}
+                      {showActionDrawer === "reject" ? t("confirmReject") : t("sendToCreator")}
                     </button>
                   </div>
                 </div>

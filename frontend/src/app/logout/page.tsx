@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useTranslations } from "next-intl";
 
 export default function LogoutPage() {
+  const t = useTranslations("authLogout");
   const router = useRouter();
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export default function LogoutPage() {
   return (
     <div className="min-h-screen bg-[#09090b] flex flex-col items-center justify-center gap-4">
       <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-cyan-400 animate-spin" />
-      <p className="text-white/40 text-sm">Signing out&hellip;</p>
+      <p className="text-white/40 text-sm">{t("signingOut")}</p>
     </div>
   );
 }

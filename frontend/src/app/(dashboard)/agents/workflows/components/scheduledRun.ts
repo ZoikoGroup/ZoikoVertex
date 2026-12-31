@@ -22,7 +22,8 @@ export function scheduledRunView(
   instance: ScheduledRunFields,
   fallbackZone: string = browserZone(),
   now: Date = new Date(),
-): { status: "Scheduled"; nextStep?: string } | null {
+  locale: string = "en",
+): { status: "Scheduled"; nextStep?: string; parts?: { when: string; city: string; offset: string } } | null {
   const scheduled = instance.scheduled ?? instance.trigger_type === "schedule";
   if (!scheduled || instance.status !== "pending") return null;
 
@@ -30,6 +31,8 @@ export function scheduledRunView(
   if (!due || Number.isNaN(due.getTime())) return { status: "Scheduled" };
 
   const zone = resolveZone(instance.timezone, fallbackZone);
-  const when = formatScheduleTime(due.toISOString(), zone, now);
-  return { status: "Scheduled", nextStep: `Publishes ${when} · ${zoneCity(zone)} (${formatOffset(zone, due)})` };
+  const when = formatScheduleTime(due.toISOString(), zone, now, locale);
+  const parts = { when, city: zoneCity(zone), offset: formatOffset(zone, due) };
+  // `parts` lets a translated UI build its own sentence; `nextStep` stays the English one.
+  return { status: "Scheduled", nextStep: `Publishes ${parts.when} · ${parts.city} (${parts.offset})`, parts };
 }

@@ -1,0 +1,567 @@
+{
+  "started": "2026-12-26T04:30:49.759Z",
+  "languages": {
+    "it-IT": {
+      "/dashboard": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Prestazioni sociali",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Dashboard",
+          "Workspace Owner",
+          "Budget Tracker"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Meta Pixel"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Approfondimenti & ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "30D Throughput",
+          "Throughput & Performance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Posta in arrivo",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Social Publisher",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 17,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Social Publisher",
+          "Media",
+          "Draft Composer",
+          "Entertainment"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "PNG, JPG, or WebP — automatically resized to 256×256."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "bozze di traduzione",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "No translation drafts yet. Use the Translator and choose “Save as draft”."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Accesso e organizzazione",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Ruoli & Unità",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 20,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Governance",
+          "Governance",
+          "Governance Lead",
+          "Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Agente Studio",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Operazioni dell’agente",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Auto-refresh 30s"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Centro di governance",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Governance",
+          "Workspace Owner",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Audit di qualità",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Audit Trail",
+          "Workspace Owner",
+          "In Audit",
+          "In Audit"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Audit Trail",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 737,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Audit Trail"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Impostazioni dell’area di lavoro",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Email Digest",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Notifiche",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Common Media Library",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Common Media Library",
+          "Video"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Scrivania di convalida",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 9,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner",
+          "AI Governance Pipeline",
+          "Live",
+          "Vault",
+          "auto"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Recensione Queue",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "API & Webhooks",
+          "Workspace Owner",
+          "API & Webhooks",
+          "Webhooks",
+          "Webhooks"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "it-IT",
+        "dir": "ltr",
+        "title": "Bozze",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Monitoraggio delle risorse",
+          "Monitoraggio delle risorse"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Audit Trail",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:32:57.166Z"
+}

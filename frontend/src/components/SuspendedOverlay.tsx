@@ -3,6 +3,8 @@
 import { CreditCard, LogOut, PauseCircle, Trash2, ArrowUpRight, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useState } from "react";
@@ -17,6 +19,8 @@ interface Props {
 
 export default function SuspendedOverlay({ orgName, type, planType, cycleResetDate }: Props) {
   const router = useRouter();
+  const t = useTranslations("shell");
+  const lf = useLocaleFormat();
   const [downgrading, setDowngrading] = useState(false);
   const [downgradeError, setDowngradeError] = useState(false);
 
@@ -50,17 +54,20 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-semibold text-white tracking-tight">
-                No Credits
+                {t("noCreditsTitle")}
               </h2>
               <p className="text-sm text-zinc-400 leading-relaxed">
-                AI services for
-                {orgName && <span className="text-white font-medium"> {orgName}</span>} are suspended — your wallet balance reached $0.
+                {t.rich("noCreditsMessage", {
+                  orgName: orgName ?? "",
+                  org: (chunks) => (orgName ? <span className="text-white font-medium">{chunks}</span> : null),
+                })}
               </p>
               {cycleResetDate && (
                 <p className="text-xs text-zinc-500 mt-1">
-                  Services resume automatically on{" "}
-                  <span className="text-zinc-300">{new Date(cycleResetDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-                  {" "}or top up now to restore access immediately.
+                  {t.rich("servicesResumeOn", {
+                    date: lf.date(cycleResetDate, { month: "short", day: "numeric", year: "numeric" }, "en-US"),
+                    when: (chunks) => <span className="text-zinc-300">{chunks}</span>,
+                  })}
                 </p>
               )}
             </div>
@@ -73,7 +80,7 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
               href="/admin/billing"
               className="w-full h-11 flex items-center justify-center gap-2 bg-white text-black hover:bg-zinc-200 rounded-lg transition-colors text-sm font-medium"
             >
-              Top Up Credits
+              {t("topUpCredits")}
               <ArrowUpRight className="w-4 h-4" />
             </Link>
             <button
@@ -81,7 +88,7 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
               className="w-full h-11 flex items-center justify-center gap-2 border border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700 rounded-lg transition-colors text-sm font-medium"
             >
               <LogOut className="w-4 h-4" />
-              Sign Out
+              {t("signOut")}
             </button>
           </div>
         </div>
@@ -101,13 +108,15 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-semibold text-foreground tracking-tight">
-                Plan Expired
+                {t("planExpiredTitle")}
               </h2>
               <p className="text-sm text-foreground-muted leading-relaxed">
-                Your organization
-                {orgName && <span className="text-foreground font-medium"> {orgName}</span>}&apos;s{" "}
-                <span className="text-foreground font-medium">{planType ?? "paid"}</span> plan has expired.
-                Renew to restore full access or continue on the free tier.
+                {t.rich("planExpiredMessage", {
+                  orgName: orgName ?? "",
+                  planType: planType ?? t("planTypeFallbackPaid"),
+                  org: (chunks) => (orgName ? <span className="text-foreground font-medium">{chunks}</span> : null),
+                  plan: (chunks) => <span className="text-foreground font-medium">{chunks}</span>,
+                })}
               </p>
             </div>
           </div>
@@ -121,7 +130,7 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
               href="/admin/billing"
               className="w-full h-11 flex items-center justify-center gap-2 bg-white text-black hover:bg-zinc-200 rounded-lg transition-colors text-sm font-medium"
             >
-              Renew Plan
+              {t("renewPlan")}
               <ArrowUpRight className="w-4 h-4" />
             </Link>
 
@@ -131,10 +140,10 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
               className="w-full h-11 flex items-center justify-center gap-2 bg-card border border-border text-foreground-muted hover:text-white hover:border-border rounded-lg transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {downgrading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {downgrading ? "Switching…" : "Continue with Free Plan"}
+              {downgrading ? t("switchingPlan") : t("continueWithFreePlan")}
             </button>
             {downgradeError && (
-              <p className="text-xs text-[var(--error-text)] mt-2">Failed to downgrade. Please contact support.</p>
+              <p className="text-xs text-[var(--error-text)] mt-2">{t("downgradeFailed")}</p>
             )}
 
             <button
@@ -142,7 +151,7 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
               className="w-full h-11 flex items-center justify-center gap-2 border border-border text-foreground-muted hover:text-foreground-muted hover:border-border rounded-lg transition-colors text-sm font-medium"
             >
               <LogOut className="w-4 h-4" />
-              Sign Out
+              {t("signOut")}
             </button>
           </div>
 
@@ -168,30 +177,34 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold text-foreground tracking-tight">
-              Organization {isDeleted ? "Permanently Banned" : "Banned"}
+              {isDeleted ? t("orgPermanentlyBannedTitle") : t("orgBannedTitle")}
             </h2>
             <p className="text-sm text-foreground-muted leading-relaxed">
-              Your organization
-              {orgName && <span className="text-foreground font-medium"> {orgName}</span>} has been{" "}
-              {isDeleted ? "permanently banned" : "banned"}.
+              {t.rich(isDeleted ? "orgPermanentlyBannedMessage" : "orgBannedMessage", {
+                orgName: orgName ?? "",
+                org: (chunks) => (orgName ? <span className="text-foreground font-medium">{chunks}</span> : null),
+              })}
             </p>
             {isBanned && (
               <p className="text-sm text-foreground-muted leading-relaxed pt-1">
-                Please{" "}
-                <Link
-                  href="/support"
-                  className="text-foreground-muted hover:text-white underline underline-offset-2 transition-colors"
-                >
-                  contact support
-                </Link>{" "}
-                or visit our{" "}
-                <Link
-                  href="/docs"
-                  className="text-foreground-muted hover:text-white underline underline-offset-2 transition-colors"
-                >
-                  documentation
-                </Link>{" "}
-                for assistance.
+                {t.rich("bannedContactSupport", {
+                  support: (chunks) => (
+                    <Link
+                      href="/support"
+                      className="text-foreground-muted hover:text-white underline underline-offset-2 transition-colors"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                  docs: (chunks) => (
+                    <Link
+                      href="/docs"
+                      className="text-foreground-muted hover:text-white underline underline-offset-2 transition-colors"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             )}
           </div>
@@ -205,12 +218,12 @@ export default function SuspendedOverlay({ orgName, type, planType, cycleResetDa
             className="w-full h-11 flex items-center justify-center gap-2 bg-white text-black hover:bg-zinc-200 rounded-lg transition-colors text-sm font-medium"
           >
             <LogOut className="w-4 h-4" />
-            Sign Out
+            {t("signOut")}
           </button>
         </div>
 
         <p className="text-center text-[10px] font-semibold text-foreground-muted uppercase tracking-[0.18em]">
-          ZoikoVertex · Platform Protocol
+          {t("platformProtocolFooter")}
         </p>
       </div>
     </div>

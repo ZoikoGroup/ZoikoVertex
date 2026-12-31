@@ -1,0 +1,1790 @@
+{
+ "_about": "Local (non-native) meaning review of random catalogue samples, 2026-12-26/27, report §30. Reviewer: Claude (AI assistant) - NOT a qualified human linguist; these figures estimate residual machine-translation error and are no substitute for the native review the release gates require. 'pre' samples were taken before the rule/glossary withholds, 'residual' samples after; every error found was withheld (English fallback), never corrected by hand. Sampling: random.seed(seed) over entries whose text differs from en-US.",
+ "locales": {
+  "pt-PT": {
+   "samples": [
+    {
+     "kind": "pre",
+     "seed": 30,
+     "n": 45,
+     "meaning_errors": [
+      "publish.publishingPosts",
+      "linkedinPage.analyticsUnavailable",
+      "adminBilling.plans.scale.features.9"
+     ],
+     "regional": [
+      "Brazilian forms (você, salvar, arquivo, usuário, monitoramento, faturamento, sentence-initial gerunds) -> audit rules added"
+     ]
+    },
+    {
+     "kind": "pre",
+     "seed": 31,
+     "n": 35,
+     "meaning_errors": [
+      "agentKnowledge.suggestedMatchAction",
+      "govSafety.agentHealth",
+      "linkedinPage.accessDeniedTitle",
+      "agentPrompts.approve",
+      "campaignDetail.advantageAudience",
+      "agentOps.degradedMode (letter dropped)"
+     ],
+     "regional": [
+      "Mídia, controle, Liberado, Regulatória"
+     ]
+    },
+    {
+     "kind": "residual",
+     "seed": 40,
+     "n": 30,
+     "meaning_errors": [
+      "publish.previewFacebookCounts? (shares->ações)",
+      "endpoint->ponto final",
+      "agentOps.status.WAITING_HUMAN_REVIEW"
+     ],
+     "regional": [
+      "se inscrever",
+      "seu limite",
+      "Artefato"
+     ],
+     "residual_error_rate": 0.1
+    }
+   ]
+  },
+  "zh-Hant-TW": {
+   "samples": [
+    {
+     "kind": "pre",
+     "seed": 32,
+     "n": 40,
+     "meaning_errors": [
+      "agentAutonomy.routeToRolePlaceholder",
+      "adminBilling.free",
+      "shell.noNotificationsInCategory",
+      "campaignCreator.useCustomAudienceDesc",
+      "agentWorkflows.decisionSourceAwaitingTrigger",
+      "adminBilling.chargedLabel",
+      "adminBilling.titleKeepOneCard",
+      "adminBilling.errStartTrial",
+      "govPrompt.receipt.pdiEvaluation"
+     ],
+     "regional": [
+      "刷新",
+      "觀眾 for ad audience"
+     ]
+    },
+    {
+     "kind": "residual",
+     "seed": 40,
+     "n": 30,
+     "meaning_errors": [
+      "PUBLISHED 已出版",
+      "Social 社會",
+      "Live Chat 直播",
+      "results 成果",
+      "Read All 全部讀取",
+      "password notice garbled",
+      "Meta 出版"
+     ],
+     "regional": [
+      "面包屑"
+     ],
+     "residual_error_rate": 0.23
+    },
+    {
+     "kind": "residual",
+     "seed": 41,
+     "n": 30,
+     "note": "after the publish/social/live/results glossary entries",
+     "meaning_errors": [
+      "govAudit.defectLog",
+      "agentPrompts.noteAdded 注后加",
+      "campaignCreator.totalLifetime",
+      "ad copy 副本",
+      "agentPrompts.waiveMessage",
+      "Backup DRI 備份"
+     ],
+     "regional": [
+      "關于/大于 (於)",
+      "保存 (儲存)"
+     ],
+     "residual_error_rate": 0.2
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "42",
+     "n": 30,
+     "coverage": "zh-Hant-TW: 5480/7262 entries (75.5%), sample n=30 seed=42",
+     "meaning_errors": [
+      {
+       "key": "authPlatform.signIn",
+       "why": "簽署於 = 'signed at' (signing a document), not log in (登入)"
+      },
+      {
+       "key": "agentWorkflows.rsBlockedRunRate",
+       "why": "阻擋跑速率 is a garbled word-by-word rendering ('block run speed rate')"
+      },
+      {
+       "key": "agentKnowledge.sourceName",
+       "why": "源碼 = source code; wrong sense of knowledge 'source' (來源)"
+      },
+      {
+       "key": "govEvidence.purposes.REGULATOR_REQUEST",
+       "why": "規制器 is a mechanical regulator device / Japanese-style term, not a regulatory authority (監管機關)"
+      },
+      {
+       "key": "adminAdAccounts.infoBody1",
+       "why": "boost as 提振 (economic stimulus), campaign as 競選 (election campaign), and a duplicated 選選"
+      },
+      {
+       "key": "aiImageModal.savedPendingReview",
+       "why": "garbled: 'AI 張影像' has a stray measure word and '— ,' leaves a broken fragment"
+      },
+      {
+       "key": "accountsPage.integrationComingSoon",
+       "why": "第{platform}章 = 'Chapter {platform}'; the word 'integration' is lost"
+      },
+      {
+       "key": "publishParts.limitReelsMax90s",
+       "why": "Reels transliterated as the name 里爾斯, and the seconds unit is dropped ('max value is 90')"
+      },
+      {
+       "key": "validationAgentsStatus.allOffTitle",
+       "why": "驗證員都下班了 = 'all validation staff went home from work'; wrong sense of 'off' (disabled)"
+      },
+      {
+       "key": "roleLabels.CAMPAIGN_MANAGER.layer",
+       "why": "編譯 = compile (code); wrong sense of 'Build' as a role layer"
+      },
+      {
+       "key": "accessRoles.nameLabel",
+       "why": "姓名 = a person's full name; this is a role name field (名稱)"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "adminAdAccounts.infoBody1",
+       "why": "提振 is a mainland economic term, unnatural in Taiwan UI"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "agentKillSwitch.fleetSuspended",
+       "why": "艦隊 = naval fleet; the literal metaphor is awkward for a group of agents"
+      },
+      {
+       "key": "roleLabels.CREATOR.description",
+       "why": "'prompts' is left untranslated mid-sentence and the list punctuation is odd"
+      },
+      {
+       "key": "shell.crumbRiskCompliance",
+       "why": "遵章 is an uncommon term; Taiwan usually says 法遵 or 合規"
+      },
+      {
+       "key": "publish.captionPlaceholderUniversal",
+       "why": "字幕 means video subtitles rather than a post caption"
+      }
+     ],
+     "residual_meaning_error_rate": 0.367,
+     "grade": "D",
+     "reviewer_confidence": "medium-high: 11 of 30 entries are clear meaning errors; coverage is also notably lower (75.5%) than the other two locales; no Simplified characters were seen in the sample."
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "44",
+     "n": 30,
+     "method": "zh-Hant-TW derived from zh-Hans-CN by OpenCC s2twp",
+     "meaning_errors_total": 13,
+     "of_which_from_zh_Hans_source": 12,
+     "residual_meaning_error_rate": 0.433,
+     "grade": "D",
+     "note": "Rejected: NOT_STARTED, blocker B-ZHT. 12 of the 13 errors are already in the zh-Hans-CN wording (withheld there); 1 (像素->畫素) comes from conversion."
+    }
+   ]
+  },
+  "bn-BD": {
+   "samples": [
+    {
+     "kind": "residual",
+     "seed": 40,
+     "n": 30,
+     "meaning_errors": [
+      "govSignals.triageJustification",
+      "shell.allCaughtUp",
+      "campaigns.errReachMeta",
+      "adminBilling.upgradePlan",
+      "agentStudio.msgRetire"
+     ],
+     "regional": [],
+     "residual_error_rate": 0.17
+    }
+   ]
+  },
+  "ja-JP": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "42",
+     "n": 30,
+     "coverage": "ja-JP: 7083/7262 entries (97.5%), sample n=30 seed=42",
+     "meaning_errors": [
+      {
+       "key": "integApi.hoursAgo",
+       "why": "'{n}昔' means '{n} long ago / olden times'; the 'hours' unit is lost and 昔 is the wrong sense of 'ago'"
+      },
+      {
+       "key": "agentKillSwitch.reasonPlaceholder",
+       "why": "agents rendered as 捜査官 (investigators), suspension as disciplinary 停職処分, brand safety as 株式安全 (stock safety); 'describe the reason' request lost"
+      },
+      {
+       "key": "resources.overageCost",
+       "why": "'オーバージ' is a garbled non-word transliteration of 'overage'"
+      },
+      {
+       "key": "resources.noMediaAssets",
+       "why": "assets rendered as 資金 (funds/capital)"
+      },
+      {
+       "key": "accountsPage.comingSoon",
+       "why": "'早く来る' = 'come early', a literal mistranslation of 'Coming Soon'"
+      },
+      {
+       "key": "govAdversarial.title",
+       "why": "'反対' = opposition/objection; doesn't convey adversarial (attack) testing"
+      },
+      {
+       "key": "govForensic.stats.nominal",
+       "why": "'名詞' = grammatical noun; wrong sense of 'nominal' (normal status)"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "agentTypeLabels.insight.description",
+       "why": "uses half-width ',' and '.' instead of Japanese 、。 punctuation"
+      },
+      {
+       "key": "agentWizard.sandboxChecks.harmful.description",
+       "why": "half-width ', ' used as the Japanese list separator"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "agentOps.errorRequestChangesFailed",
+       "why": "'要求の変更' reads as 'changing the request' rather than the review action 'request changes'"
+      },
+      {
+       "key": "govLegal.allowedLexicon",
+       "why": "辞書 (dictionary) for lexicon is acceptable but awkward; 用語 would read better"
+      },
+      {
+       "key": "govSafety.submitFailed",
+       "why": "'緊急事態制御を提出' is stiff and unidiomatic"
+      },
+      {
+       "key": "govPrompt.receipt.threeKeySod",
+       "why": "'三キー' is an unnatural mix of a kanji numeral and katakana"
+      },
+      {
+       "key": "agentQueue.immediate",
+       "why": "'クイック' (quick) is not the same as 'immediate' (即時)"
+      }
+     ],
+     "residual_meaning_error_rate": 0.233,
+     "grade": "C",
+     "reviewer_confidence": "medium: the clear errors (昔, 捜査官, 名詞, 早く来る, 資金) are unambiguous, but the borderline calls are non-native judgments."
+    }
+   ]
+  },
+  "zh-Hans-CN": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "42",
+     "n": 30,
+     "coverage": "zh-Hans-CN: 7100/7262 entries (97.8%), sample n=30 seed=42",
+     "meaning_errors": [
+      {
+       "key": "agentKillSwitch.reasonPlaceholder",
+       "why": "代理商 = sales agent/distributor, not AI agent; 'legal hold' rendered as 合法持有 (lawfully held)"
+      },
+      {
+       "key": "agentWorkflowPanels.noLiveLinkTitle",
+       "why": "现场链接 = 'on-site/scene link'; wrong sense of 'live' (published)"
+      },
+      {
+       "key": "agentWizard.contract.channels",
+       "why": "声道 = audio channels, not publishing/social channels (渠道)"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "agentWorkflows.pageSubtitle",
+       "why": "决定大门 (literal 'decision big doors') and 线路 (circuits) are overly literal"
+      },
+      {
+       "key": "resources.enableOverchargeFirst",
+       "why": "先 is misplaced, so it reads 'enable billing in order to first purchase'; meaning roughly survives"
+      },
+      {
+       "key": "agentActionLabels.draft",
+       "why": "草案 suggests a legislative/policy draft; 草稿 is the expected word for a post draft"
+      },
+      {
+       "key": "accountsPage.comingSoon",
+       "why": "马上就来了 is colloquial ('coming right away'); 即将推出 is the UI norm"
+      },
+      {
+       "key": "govSafety.postureLabel",
+       "why": "姿态 (body posture) where 态势 is expected; also a stray space before the colon"
+      },
+      {
+       "key": "govPrompt.ready",
+       "why": "准备 = 'prepare' (a verb), not 'ready' (就绪)"
+      },
+      {
+       "key": "agentQueue.adminNote",
+       "why": "行政说明 = 'administrative-affairs note' rather than 'admin note' (管理员备注)"
+      }
+     ],
+     "residual_meaning_error_rate": 0.1,
+     "grade": "B",
+     "reviewer_confidence": "medium: no Traditional characters seen and placeholders are intact; the few errors are word-sense mistakes; the borderline items are judgment calls."
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "44 (via zh-Hant-TW derived sample)",
+     "n": 30,
+     "meaning_errors": [
+      {
+       "key": "govCollusion.noIncidentsDesc",
+       "why": "物剂 = chemical agent, not AI agent"
+      },
+      {
+       "key": "govLegal.registerClaim",
+       "why": "'register' read as a noun (登记册)"
+      },
+      {
+       "key": "publish.metaHintVertical",
+       "why": "landscape orientation rendered as 景观 (scenery)"
+      },
+      {
+       "key": "analytics.colWindow",
+       "why": "time window rendered as 窗口 (UI window)"
+      },
+      {
+       "key": "govPromptAuditor.summary.deployBlocked",
+       "why": "'deploy' and 'any' dropped; warning garbled"
+      },
+      {
+       "key": "accessRoles.noOwner",
+       "why": "owner rendered as 主人 (master/host)"
+      },
+      {
+       "key": "agentOps.status.COMPLETED",
+       "why": "status rendered as 已完成数 (number completed)"
+      },
+      {
+       "key": "shell.crumbMediaVault",
+       "why": "'Vault' dropped"
+      },
+      {
+       "key": "govAudit.selectForControls",
+       "why": "'audit' dropped; item rendered as project"
+      },
+      {
+       "key": "roleLabels.REVIEWER.description",
+       "why": "human-in-the-loop rendered as staff turnover"
+      },
+      {
+       "key": "profile.signOutAll",
+       "why": "sign out rendered as signing (签名)"
+      },
+      {
+       "key": "adminPrivacy.ret_evidence_vault_months_desc",
+       "why": "'sealed or evidence-linked proof' garbled"
+      }
+     ],
+     "residual_meaning_error_rate": 0.4,
+     "pooled_with_seed_42": {
+      "n": 60,
+      "errors": 15,
+      "rate": 0.25,
+      "grade": "C (at the C/D boundary)"
+     }
+    }
+   ]
+  },
+  "sw-KE": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "sw-KE: 1518/7262 entries (20.9%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "translator.historyClear",
+       "why": "Reads as 'short session of history'. The verb 'clear' is lost."
+      },
+      {
+       "key": "adminBilling.plans.growth.features.5",
+       "why": "'Approvals' became 'Respons', which is not a word. The rest is left in English."
+      },
+      {
+       "key": "campaignCreator.noUnit",
+       "why": "'kipimo' means a unit of measurement, not a business unit."
+      },
+      {
+       "key": "agentWizard.riskUpper.medium",
+       "why": "Truncated to 'MEDI'."
+      },
+      {
+       "key": "govPrompt.receipt.exportState",
+       "why": "Garbled ('Gazeti', 'julted prections'). The meaning is lost."
+      },
+      {
+       "key": "campaigns.testCodePlaceholder",
+       "why": "The example code TEST12345 became TES12345, and 'Events Manager' became 'Matukio Mander'."
+      },
+      {
+       "key": "profile.accessHistory",
+       "why": "'Historia Fupi' means 'short history'. 'Access' is lost."
+      },
+      {
+       "key": "adminBilling.depositAcknowledgement",
+       "why": "'non-refundable' became 'unobtainable', and 'campaign ad spend' is scrambled across the tags."
+      },
+      {
+       "key": "agentAutonomy.hitlRuleCreated",
+       "why": "'Utawala' means rule as in reign or governance, not a policy rule."
+      },
+      {
+       "key": "evidVault.holdIdLabel",
+       "why": "'Nal ID' is garbled."
+      },
+      {
+       "key": "agentPrompts.waive",
+       "why": "Rendered as the English word 'Wave'."
+      },
+      {
+       "key": "govAudit.tabs.in_audit",
+       "why": "'Huko Audit' means 'there audit'. The status meaning is lost."
+      },
+      {
+       "key": "agentWorkflows.errorSaveGraphFailed",
+       "why": "'glomu' is a nonsense word, and the phrasing makes it sound like the speaker failed ('I failed to save...')."
+      },
+      {
+       "key": "agentPrompts.autonomyLevel",
+       "why": "'Lefu ya Autonommy' is garbled pseudo-English."
+      },
+      {
+       "key": "adminSettings.workspaceName",
+       "why": "'Jina la Ulimwengu la Kazi' means 'name of the world of work'."
+      },
+      {
+       "key": "evidVault.phWhyPreserve",
+       "why": "'Regalagation' is garbled."
+      },
+      {
+       "key": "govEvidence.scopePlaceholder",
+       "why": "Reads as 'review of spending finances'. 'Content' is lost."
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "campaigns.testCodePlaceholder",
+       "why": "The literal example token TEST12345 is damaged."
+      },
+      {
+       "key": "adminBilling.depositAcknowledgement",
+       "why": "The &lt;strong&gt; span is moved to a different phrase. The truncated sample output means I could not confirm the closing tag."
+      },
+      {
+       "key": "campaignDetail.verifyMetaIds",
+       "why": "'Ad Sete' is a half-localized English term."
+      }
+     ],
+     "borderline": [
+      {
+       "key": "campaignsExtra.howStep1",
+       "why": "Wordy ('alama zako Meta Pixel', 'base code of events'). Understandable."
+      },
+      {
+       "key": "agentCertification.logComplete",
+       "why": "'suite' is dropped. 'Sandbox finished' is still understandable."
+      },
+      {
+       "key": "publishParts.formatHintInstagramStory",
+       "why": "Stray 'na' before the dash."
+      },
+      {
+       "key": "teamPage.subtitle",
+       "why": "Awkward: 'organization RBAC roles for your work'. 'Workspace' is weakened."
+      },
+      {
+       "key": "campaignDetail.verifyMetaIds",
+       "why": "Mixed English/Swahili 'Ad Sete'."
+      }
+     ],
+     "residual_meaning_error_rate": 0.567,
+     "grade": "D",
+     "reviewer_confidence": "medium. Reading knowledge of Swahili is enough to catch the gross errors (garbled words, truncation, wrong word sense), which are very frequent here, but I can't judge idiom finely."
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "48",
+     "n": 30,
+     "model": "opus-mt-tc-bible-big-deu_eng_fra_por_spa-bnt >>swa<< (re-draft)",
+     "coverage": "2600/7262 (35.8%)",
+     "meaning_errors": 14,
+     "residual_meaning_error_rate": 0.467,
+     "grade": "D",
+     "decision": "rejected: NOT_STARTED, blocker B-SW"
+    }
+   ]
+  },
+  "ur-PK": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "ur-PK: 3813/7262 entries (52.5%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "agentWorkflows.actionRouteToReviewer",
+       "why": "Reads as 'the way to grant review permission or update content'. The instruction to route to an authorized reviewer is lost."
+      },
+      {
+       "key": "agentPrompts.noRuntimeEvidence",
+       "why": "'runtime' became 'فوری', which means immediate or instant."
+      },
+      {
+       "key": "evidForensic.criticalAlert",
+       "why": "'تنقیدی' means critical as in criticism, not urgent or severe."
+      },
+      {
+       "key": "translator.quota",
+       "why": "The used/limit relation is garbled. It reads as '{used} characters, of which {limit} characters [were] used this month'."
+      },
+      {
+       "key": "integHealth.noFailures",
+       "why": "'ملازمتیں' means employment jobs, not background jobs."
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "agentPrompts.noRuntimeEvidence",
+       "why": "Ends with a Latin full stop '.' instead of the Urdu '۔'."
+      },
+      {
+       "key": "publish.draftDiscarded",
+       "why": "Uses the Latin full stop '.' twice instead of '۔'."
+      },
+      {
+       "key": "authSignup.step2Subtitle",
+       "why": "Ends with a Latin full stop '.'."
+      },
+      {
+       "key": "agentKnowledge.actionFailed.activate",
+       "why": "Ends with a Latin full stop '.'."
+      },
+      {
+       "key": "integHealth.noFailures",
+       "why": "Ends with a Latin full stop '.'."
+      }
+     ],
+     "borderline": [
+      {
+       "key": "campaigns.emqScoreHint",
+       "why": "'how well … match' is weakened to 'how [Meta] can meet'. The gist survives."
+      },
+      {
+       "key": "govEvidence.artifactCols.created",
+       "why": "'پیدا کیا' means born or produced. 'بنایا گیا' would be natural."
+      },
+      {
+       "key": "agentWorkflowPanels.sectionMissingDependencies",
+       "why": "'لاپتہ' is used for missing persons. Odd here."
+      },
+      {
+       "key": "govSafety.justificationLabel",
+       "why": "'استدلال کی وجہ' means 'reason of reasoning'. Redundant."
+      },
+      {
+       "key": "agentPrompts.loadingGovernanceHistory",
+       "why": "'حکمرانی' (rule/reign) and 'تاریخ' (could read as date) are awkward in this context."
+      },
+      {
+       "key": "campaigns.errRequestBackend",
+       "why": "'چیک بیک اینڈ کنکشن' is a noun string, not an imperative."
+      }
+     ],
+     "residual_meaning_error_rate": 0.167,
+     "grade": "C",
+     "reviewer_confidence": "medium. Script and RTL problems are reliable to judge: no string starts with a Latin run, and the only systemic issue is the Latin full stop. Word-sense judgments come from non-native reading knowledge."
+    }
+   ]
+  },
+  "th-TH": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "th-TH: 4804/7262 entries (66.2%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "adminBilling.enableOverchargeHint",
+       "why": "'ยูเก็น' is garbled ('tokens'), 'เก็บเก็บ' is a duplicated word, and 'ค่าแผน' means 'plan cost' rather than quota."
+      },
+      {
+       "key": "agentPrompts.noPendingReviews",
+       "why": "'ไม่คาดการรีวิว…' means 'not predict reviews'. Garbled."
+      },
+      {
+       "key": "campaigns.colCampaignName",
+       "why": "'แคมป์' means camp. The word 'campaign' is truncated."
+      },
+      {
+       "key": "integDeveloper.systemDiagnosticsDesc",
+       "why": "'โดดพาร์ตฟอร์ม' and 'คอลเตอร์ฐาน' are garbled. Nodes and database clusters are lost."
+      },
+      {
+       "key": "shell.closeNotification",
+       "why": "'การรับรอง' means certification or endorsement, not notification."
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "campaigns.emailInstructions",
+       "why": "SARA AM is decomposed as 'ํา' (U+0E4D+U+0E32) instead of 'ำ' (U+0E33). Breaks search and matching."
+      },
+      {
+       "key": "shell.crumbWorkspaceSettings",
+       "why": "Decomposed SARA AM in 'ทํางาน'."
+      },
+      {
+       "key": "adminSettings.title",
+       "why": "Decomposed SARA AM in 'ทํางาน'."
+      },
+      {
+       "key": "agentPrompts.awaitingAction",
+       "why": "Decomposed SARA AM in 'กระทํา'."
+      },
+      {
+       "key": "agentOps.errorLoadRunDetails",
+       "why": "Decomposed SARA AM in 'ทํางาน'."
+      }
+     ],
+     "borderline": [
+      {
+       "key": "linkedinPage.noComments",
+       "why": "'yet' is dropped."
+      },
+      {
+       "key": "campaignCreator.plFacebookStories",
+       "why": "'Facebook เรื่อง' is a literal 'story/topic'. The Thai UI keeps 'Stories'."
+      },
+      {
+       "key": "authLogin.createFree",
+       "why": "'สร้างหนึ่งฟรี' is a literal word-for-word rendering."
+      },
+      {
+       "key": "analytics.riskFlags",
+       "why": "English 'Flags' is mixed in."
+      },
+      {
+       "key": "adminPrivacy.ret_evidence_vault_months_desc",
+       "why": "Repeats 'หลักฐาน'. Clumsy."
+      },
+      {
+       "key": "drafts.status_HUMAN_EDITED",
+       "why": "'แก้ไข' is the verb 'edit', not the status 'edited'."
+      },
+      {
+       "key": "campaignCreator.selectDestination",
+       "why": "'สถานที่' means a physical place. Probably wrong for an ad destination."
+      },
+      {
+       "key": "agentStudio.toastAllOffBody",
+       "why": "'ปลดการตรวจ' is awkward. The ICU plural is intact."
+      },
+      {
+       "key": "roleLabels.ADMIN.responsibilities.1",
+       "why": "'สุขภาพระบบ' is a literal 'health'. Understandable."
+      },
+      {
+       "key": "govSignals.factors.exposure",
+       "why": "'การแสดงผล' means display or impressions. 'Risk exposure' is a weak fit."
+      }
+     ],
+     "residual_meaning_error_rate": 0.167,
+     "grade": "C",
+     "reviewer_confidence": "medium-low. The garbled-word and Unicode-normalization findings are reliable, but my Thai idiom and word-sense judgments are non-native and less certain."
+    }
+   ]
+  },
+  "vi-VN": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "vi-VN: 5436/7262 entries (74.9%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "govReviews.msgReturned",
+       "why": "'Đấng Sáng Tạo' means 'The Creator' as in God. The sentence reads 'Return to the Creator', not 'returned to the content creator'."
+      },
+      {
+       "key": "campaignCreator.resultPublishedPaused",
+       "why": "'Đăng bởi Meta' means 'posted by Meta'. That reverses the sense of 'published to Meta'."
+      },
+      {
+       "key": "campaigns.emqFair",
+       "why": "'Công bằng' means fair as in just or equitable. The UI means a 'fair' quality rating."
+      },
+      {
+       "key": "agentOps.flagStale",
+       "why": "'Cờ cũ' means 'old flag' (a noun phrase), not the action of marking an item as stale."
+      },
+      {
+       "key": "agentWorkflows.escalationPathsSubtitle",
+       "why": "'chi nhánh' is a company or office branch, not a logic branch. 'leo thang chính quyền' reads as escalating the government. The sentence is garbled."
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "roleLabels.AGENT_OPERATOR.description",
+       "why": "'đại lý' is a sales/dealer agent and 'sản xuất' is manufacturing production. The word order 'AI đại lý' is also wrong. Readable, but poor."
+      },
+      {
+       "key": "onboarding.plans.growth.feature3",
+       "why": "'Đánh giá hàng đợi' reads as the verb phrase 'evaluate the queue', not the name 'Review Queue'."
+      },
+      {
+       "key": "agentPrompts.colEvidenceId",
+       "why": "English word order 'Bằng chứng ID'. Vietnamese would put 'ID' first."
+      },
+      {
+       "key": "agentPrompts.colPromptName",
+       "why": "'Prompt Tên' uses English word order. It should be 'Tên prompt'."
+      },
+      {
+       "key": "shell.planExpiredMessage",
+       "why": "Uses 'của' twice and the order is awkward. The tags are intact."
+      },
+      {
+       "key": "onboarding.plans.corporate.feature3",
+       "why": "'Bằng chứng Vault' half-translates the name in English order. 'giữ pháp lý' is a literal rendering of 'legal hold'."
+      },
+      {
+       "key": "validation.feedbackSent",
+       "why": "Leaves 'Feedback' and 'Creator' in English inside a Vietnamese sentence."
+      },
+      {
+       "key": "govSignals.cols.title",
+       "why": "'tín hiệu trường hợp' is a literal, stiff rendering of 'case signal'."
+      }
+     ],
+     "residual_meaning_error_rate": 0.167,
+     "grade": "C",
+     "reviewer_confidence": "medium. I can read Vietnamese well enough to spot word-sense errors, but I'm not a native speaker."
+    }
+   ]
+  },
+  "fil-PH": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "fil-PH: 5887/7262 entries (81.1%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "resources.quotaNearLimit",
+       "why": "'torta' (omelette/cake) is used for 'token'. The word 'quota' is also lost."
+      },
+      {
+       "key": "campaignCreator.paymentHint",
+       "why": "'magtatala' means record, not bill. The second sentence, 'Payat ng pagbabayad' ('thin of payment'), is garbled and has a missing space."
+      },
+      {
+       "key": "adminPrivacy.ret_analytics_identifiable_months_desc",
+       "why": "Truncated: 'identifiable' is dropped. 'Kampanya sa pagganap ng datos' is garbled."
+      },
+      {
+       "key": "agentWorkflows.actionTurnKbAgentOn",
+       "why": "'Baligtarin' means flip or reverse, not 'turn back on'. 'upang repasuhin ang queue' means 'to review the queue' instead of 'send to the review queue'."
+      },
+      {
+       "key": "govRisk.feedback",
+       "why": "'Pagpapakain' means feeding (giving food)."
+      },
+      {
+       "key": "adminBilling.view",
+       "why": "'Pangmalas' means viewpoint or perspective, not the 'View' action."
+      },
+      {
+       "key": "shell.continueWithFreePlan",
+       "why": "'Malayang' means free as in liberty, not free of charge (should be 'libre')."
+      },
+      {
+       "key": "campaigns.editCampaignLive",
+       "why": "'inililigtas' means rescued or saved from danger, not saved data."
+      },
+      {
+       "key": "agentPrompts.matrixTier1Req",
+       "why": "'Prompt ang may-akda lamang' means 'prompt the author only'. The approval meaning is lost."
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "adminAdAccounts.infoTitle",
+       "why": "English-order 'Ahensya Modelo'. 'Nakita' is past tense ('never saw'), and the phrasing is stiff."
+      },
+      {
+       "key": "widgets.vaultEmptyImagesOrPacks",
+       "why": "'kaha' (box/case) for 'packs' is a questionable word choice."
+      },
+      {
+       "key": "libraryUpload.updateAndResubmit",
+       "why": "Uses the English past participle 'Updated' instead of the verb 'Update'."
+      },
+      {
+       "key": "govPrompt.receipt.constraintShadowHash",
+       "why": "An unnecessary article 'Ang' appears at the start of a label."
+      },
+      {
+       "key": "campaignDetail.tabAdSet",
+       "why": "Unnecessary article 'Ang' on a tab label."
+      },
+      {
+       "key": "shell.viewFullHistory",
+       "why": "'Malasin' is archaic or literary for 'view'."
+      },
+      {
+       "key": "agentPrompts.actionReview",
+       "why": "'Repaso' means revise or study, which is borderline for review/approve."
+      }
+     ],
+     "residual_meaning_error_rate": 0.3,
+     "grade": "D",
+     "reviewer_confidence": "medium-low. My Filipino is not native-level, but the errors I flagged are clear dictionary-sense mistakes."
+    }
+   ]
+  },
+  "ms-MY": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "ms-MY: 6111/7262 entries (84.2%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "govLegal.indices.warmth",
+       "why": "Output is 'Index :'. 'Warmth' is lost and the text is not Malay."
+      },
+      {
+       "key": "integHealth.statConnected",
+       "why": "Output is just ')', which is garbage."
+      },
+      {
+       "key": "campaignCreator.optDescPostEngagement",
+       "why": "Output is a string of check-mark emoji. The text is hallucinated garbage."
+      },
+      {
+       "key": "govPolicy.comingPhase6",
+       "why": "'← Fase 6' drops 'Coming in', adds an arrow and is not Malay."
+      },
+      {
+       "key": "adminBilling.planStats.corporate.brands",
+       "why": "Output is '✔', which is garbage."
+      },
+      {
+       "key": "agentPrompts.decisionRejected",
+       "why": "Output is ') )', which is garbage."
+      },
+      {
+       "key": "agentStudio.pipeline.evidenceKb.desc",
+       "why": "English with 'springs' for 'sources' (water springs). Wrong sense and not Malay."
+      },
+      {
+       "key": "agentStudio.deployedToEnv",
+       "why": "'implanted' instead of 'deployed'. Wrong sense and not Malay."
+      },
+      {
+       "key": "govSafety.reviewCriticalQueue",
+       "why": "'Recension Critical Quee' is a French/English mix with a misspelling. Not Malay."
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "evidAudit.ctxLinks",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "accessUnitWizard.typeProject",
+       "why": "'proyekto' is Tagalog/Spanish, not Malay ('Projek')."
+      },
+      {
+       "key": "agentWorkflowPanels.nextMedia",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "agentWorkflows.typeApprovalFlow",
+       "why": "Untranslated English with the words reordered."
+      },
+      {
+       "key": "preferences.timezone",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "preferences.targetLocale",
+       "why": "English/French mix ('Traduction'). Not Malay."
+      },
+      {
+       "key": "agentKnowledge.requestTransfer",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "superAdminAnalytics.dialogRestrictTitle",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "agentWorkflows.rsEscalationRateDesc",
+       "why": "Untranslated English, and 'routed' is dropped."
+      },
+      {
+       "key": "shell.confirmReasonPlaceholder",
+       "why": "English/French mix ('raison')."
+      },
+      {
+       "key": "dashboard.linkSecuritySettingsDesc",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "widgets.vaultSearchPlaceholder",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "roleLabels.PRIVACY_ADMIN.responsibilities.2",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "agentKnowledge.selectionKept",
+       "why": "Paraphrased English, not Malay."
+      },
+      {
+       "key": "adminBilling.plans.starter.features.4",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "accessUnitWizard.createFailed",
+       "why": "Paraphrased English, not Malay."
+      },
+      {
+       "key": "libraryPage.loadFailed",
+       "why": "Paraphrased English, not Malay."
+      },
+      {
+       "key": "integApi.expiryInvalid",
+       "why": "Paraphrased English, not Malay."
+      },
+      {
+       "key": "evidAudit.riskMedium",
+       "why": "Untranslated English."
+      },
+      {
+       "key": "translator.retrying",
+       "why": "English/French mix ('Connexion')."
+      }
+     ],
+     "borderline": [],
+     "residual_meaning_error_rate": 0.3,
+     "grade": "D",
+     "reviewer_confidence": "high. The locale is effectively broken: 29 of 30 entries are not Malay (English, French, Tagalog or garbage symbols), and only 'PDF' is acceptable. The MT output for ms-MY looks like a failed or misrouted model, so the whole locale needs regeneration rather than spot fixes."
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "47",
+     "n": 30,
+     "model": "opus-mt-en-map >>zsm_Latn<< (re-draft)",
+     "coverage": "3712/7262 (51.1%)",
+     "meaning_errors": 26,
+     "note": "language mixing (Tagalog, Javanese, Sundanese, English), stray ◆ markers, Indonesian forms",
+     "residual_meaning_error_rate": 0.867,
+     "grade": "D",
+     "decision": "rejected: NOT_STARTED, blocker B-MS"
+    }
+   ]
+  },
+  "pl-PL": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "40",
+     "n": 30,
+     "coverage": "pl-PL: 6439/7262 entries (88.7%), sample n=30 seed=40",
+     "meaning_errors": [
+      {
+       "key": "aiImageModal.ratioLandscape43",
+       "why": "'Krajobraz' means scenery or landscape, not landscape orientation (should be 'Poziomy')."
+      },
+      {
+       "key": "agentOps.policy.PASS",
+       "why": "'Przepustka' means a pass as in a permit or ticket, not a check that passed."
+      },
+      {
+       "key": "accountsPage.metaUnreachable",
+       "why": "'tokena sprawdzającego' means 'of the checking token'. The instruction 'check token' is garbled."
+      },
+      {
+       "key": "analytics.metricEngagements",
+       "why": "'Zobowiązania' means obligations or commitments, not social engagements."
+      },
+      {
+       "key": "publish.statusInReview",
+       "why": "'W RECENZJI' means under critical review, as of a book or film, not approval review."
+      },
+      {
+       "key": "govEvidence.artifactCols.defensibility",
+       "why": "'obrony' is a lowercase genitive meaning 'of defense', not the noun 'defensibility'."
+      },
+      {
+       "key": "campaignDetail.budgetUpdatedOnMeta",
+       "why": "'z Meta' means 'from Meta'. That reverses the direction of 'updated on Meta'."
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "campaignCreator.carouselCards",
+       "why": "'cards' is dropped, so the label reads just 'Karuzela'. Still understandable."
+      },
+      {
+       "key": "govSignals.narrativeDescPlaceholder",
+       "why": "'standardowe informacje o naruszeniu' misparses the phrase as 'standard info about violation'."
+      },
+      {
+       "key": "govSignals.sources.approvalWorkflow",
+       "why": "'Zatwierdzenie przepływu pracy' means approval of the workflow, not the approval workflow."
+      },
+      {
+       "key": "agentWorkflowPanels.createdInVertex",
+       "why": "'wybudowany' means built, as in construction."
+      },
+      {
+       "key": "agentWorkflowPanels.matchedNote",
+       "why": "Ungrammatical ending ('przed post IDs zostały zapisane'). Still understandable."
+      },
+      {
+       "key": "resources.fileTypeVideo",
+       "why": "Lowercase 'wideo' in a label."
+      },
+      {
+       "key": "publish.aiGenerationTimeout",
+       "why": "English word order in 'AI generacja'."
+      }
+     ],
+     "residual_meaning_error_rate": 0.233,
+     "grade": "C",
+     "reviewer_confidence": "medium-high. I read Polish reliably and the flagged errors are clear word-sense errors."
+    }
+   ]
+  },
+  "es-ES": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "es-ES: 7148/7262 entries (98.4%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "libraryUpload.videoTooLarge",
+       "why": "Garbled: 'supera {max} Límite de MB' breaks the sentence and puts a capital letter mid-sentence"
+      },
+      {
+       "key": "govSignals.queueTitle",
+       "why": "'Stream' is translated as a water current ('corriente') and 'intake' as 'admisión'; the title makes no sense"
+      },
+      {
+       "key": "accessUnitDetail.minutesAgo",
+       "why": "'{min}hace m' is broken; the unit is split from the placeholder and the word order is wrong"
+      },
+      {
+       "key": "roleLabels.APPROVER.layer",
+       "why": "'Output' (control layer) is translated as 'Productos' (products), the wrong sense"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "publish.aiServerUnreachable",
+       "why": "Uses 'AI' instead of the Spanish 'IA'; 'llegar al servidor' is awkward"
+      },
+      {
+       "key": "govSafety.tenant",
+       "why": "'Inquilino' (literally a renter) is used for the SaaS tenant; understandable but odd for this audience"
+      },
+      {
+       "key": "evidVault.title",
+       "why": "'Vault de evidencia' mixes English and Spanish"
+      },
+      {
+       "key": "agentPrompts.govReviewBlock",
+       "why": "Mixes a noun and a verb: 'Revisión / Bloquear'"
+      },
+      {
+       "key": "agentKnowledge.noEvidenceEvents",
+       "why": "'Events' is dropped, so it reads 'no evidence yet'"
+      }
+     ],
+     "residual_meaning_error_rate": 0.133,
+     "grade": "C",
+     "reviewer_confidence": "high — the errors are clear-cut, and only the tone of the style items is subjective."
+    }
+   ]
+  },
+  "fr-FR": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "fr-FR: 7162/7262 entries (98.6%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "adminAdAccounts.subtitle",
+       "why": "'comme agence par défaut' means 'as the default agency', not 'as the agency's default account'"
+      },
+      {
+       "key": "agentCertification.evidenceVault",
+       "why": "'chambre forte' drops 'Evidence' and loses the capital letter, so the title is incomplete"
+      },
+      {
+       "key": "integApi.hoursAgo",
+       "why": "'{n}h il y a' has the wrong word order and is ungrammatical (should read 'il y a {n}h')"
+      },
+      {
+       "key": "campaignDetail.noDeliveryDataYet",
+       "why": "'livraison' means shipping or parcel delivery, not ad delivery (diffusion)"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "agentKnowledge.sourceNowActive",
+       "why": "No space after the closing quote: '\"{title}\"est'"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "agentOps.platformLabel",
+       "why": "No space before the colon, which French typography requires"
+      },
+      {
+       "key": "publishParts.schedulingPostImmediately",
+       "why": "'Postez' is anglicized and imperative; 'Publier' would be idiomatic"
+      },
+      {
+       "key": "dashboard.socialPerformanceTitle",
+       "why": "'Performance sociale' reads as societal performance rather than social media performance"
+      },
+      {
+       "key": "govPromptAuditor.summary.deployBlocked",
+       "why": "Gender agreement error ('reconstruit' should be 'reconstruite' for 'invite'), and the NOT emphasis is lost"
+      },
+      {
+       "key": "evidForensicCase.status_remediation",
+       "why": "'Remise en état' (restoration) is acceptable but unusual for security remediation"
+      }
+     ],
+     "residual_meaning_error_rate": 0.133,
+     "grade": "C",
+     "reviewer_confidence": "high — most items are plainly fine; the 'livraison' call depends on Meta's French terminology."
+    }
+   ]
+  },
+  "de-DE": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "de-DE: 7169/7262 entries (98.7%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "agentOps.loadingRuns",
+       "why": "Reads 'Agent is loading'; the 'runs' meaning is lost"
+      },
+      {
+       "key": "campaignDetail.advantageAudience",
+       "why": "Meta's Advantage Audience product is translated literally as 'Vorteil Publikum', which is meaningless"
+      },
+      {
+       "key": "publish.mediaOrientationLandscape",
+       "why": "'Landschaft' is scenery; the image orientation is 'Querformat'"
+      },
+      {
+       "key": "aiImageModal.ratioPortrait45",
+       "why": "'Porträt' is a person's portrait; the orientation is 'Hochformat'"
+      },
+      {
+       "key": "govSignals.sources.policyEngine",
+       "why": "'Politischer Motor' means a political engine or motor, the wrong sense"
+      },
+      {
+       "key": "adminBilling.statBrandsWorkspaces",
+       "why": "'Arbeitsplätze' means jobs or desks, not software workspaces"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "evidAudit.clear",
+       "why": "'Löschen' (delete) for clearing a filter; 'Zurücksetzen' would be expected"
+      },
+      {
+       "key": "roleLabels.PUBLISHER.name",
+       "why": "'Herausgeber' is a print publisher or editor; acceptable but odd for a role that posts content"
+      },
+      {
+       "key": "ctx.notifPostRejectedNoReason",
+       "why": "'Gutachter' (expert assessor) for reviewer is awkward"
+      },
+      {
+       "key": "campaignDetail.budget",
+       "why": "'Haushaltsplan' is a government budget plan; 'Budget' would be idiomatic"
+      },
+      {
+       "key": "currency.freshness_HISTORICAL",
+       "why": "'Geschichtliche Rate' is unidiomatic; 'historischer Kurs' would be expected"
+      },
+      {
+       "key": "accessUnitDetail.noBrands",
+       "why": "A relative-clause fragment that reads awkwardly"
+      }
+     ],
+     "residual_meaning_error_rate": 0.2,
+     "grade": "C",
+     "reviewer_confidence": "high — the wrong word senses here are unambiguous for UI German."
+    }
+   ]
+  },
+  "pt-BR": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "pt-BR: 7119/7262 entries (98.0%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "evidForensic.assignOwner",
+       "why": "Parenthetical is scrambled: 'padrão — opcional a você' no longer says 'optional, defaults to you'"
+      },
+      {
+       "key": "integApi.securityInfo",
+       "why": "'Hashed' is dropped: 'Chaves em repouso' loses the security claim"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "campaigns.capiKeySecretHint",
+       "why": "The literal header token inside &lt;code&gt; is translated ('Autorização: Portador'), which breaks the technical value"
+      },
+      {
+       "key": "govSignals.triageSuffix",
+       "why": "The leading ' · ' separator is dropped"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "teamPage.lockedRolesNudge",
+       "why": "Leaves 'Upgrade' as an English imperative"
+      },
+      {
+       "key": "govDrift.low",
+       "why": "A stray period is added to the one-word label 'Baixo.'"
+      },
+      {
+       "key": "dashboard.eventsTodayCount",
+       "why": "Capital letter mid-phrase in '{count} Hoje'"
+      },
+      {
+       "key": "adminBilling.statSocialProfiles",
+       "why": "Plural is rendered as singular ('Perfil social')"
+      }
+     ],
+     "residual_meaning_error_rate": 0.067,
+     "grade": "B",
+     "reviewer_confidence": "high — the two meaning errors are clear, and the rest are minor polish issues."
+    }
+   ]
+  },
+  "ar-SA": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "ar-SA: 7006/7262 entries (96.5%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "publish.age18to24",
+       "why": "'Gen Z' is rendered as 'الجنرال Z' (military general)"
+      },
+      {
+       "key": "evidVault.title",
+       "why": "'الأدلة القبو' is a broken construct; the reversed word order makes it ungrammatical"
+      },
+      {
+       "key": "inbox.originalVideo",
+       "why": "'الأصل {platform} فيديو' has garbled word order ('the original {platform} video' is lost)"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "displayCurrency.tooltip",
+       "why": "A Latin comma is used in '{source}, {date}' instead of the Arabic '،'"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "adminAdAccounts.emptyTitle",
+       "why": "A Latin run is placed awkwardly mid-phrase in 'لا يوجد Meta حسابات'"
+      },
+      {
+       "key": "errors.stale",
+       "why": "An unneeded conjunction 'و' at the start"
+      },
+      {
+       "key": "shell.roleSuperAdmin",
+       "why": "Transliterated as 'سوبر أدمن' rather than translated"
+      },
+      {
+       "key": "ctx.notifWorkflowUpdateMessage",
+       "why": "Gender mismatch: 'تم نقله' (masculine) with 'مشاركتك' (feminine)"
+      },
+      {
+       "key": "widgets.solutionMarketingOpsTeamsLabel",
+       "why": "'التسويق فرق العمليات' is choppy and the relationship between the words is unclear"
+      },
+      {
+       "key": "adminBilling.plans.starter.limits.2",
+       "why": "'لا مكتبة العلامة التجارية' has awkward negation"
+      }
+     ],
+     "residual_meaning_error_rate": 0.1,
+     "grade": "B",
+     "reviewer_confidence": "medium — this is a non-native reading of MSA, so the grammar and agreement items are less certain than the clear sense errors."
+    }
+   ]
+  },
+  "it-IT": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "it-IT: 7174/7262 entries (98.8%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "campaignDetail.convLeadShort",
+       "why": "'lead' translated as the metal (piombo), not a sales lead"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "campaigns.capiKeySecretHint",
+       "why": "The literal token inside &lt;code&gt; was translated ('Authorization: Bearer' became 'Autorizzazione: Portatore'), so the header value is now wrong. 'Mantieni questo segreto' is also ambiguous ('keep this secret' vs 'keep this, secret')."
+      }
+     ],
+     "borderline": [
+      {
+       "key": "publish.recentPosts",
+       "why": "'Articoli' (articles) is used for social posts. 'Post' is the usual word."
+      },
+      {
+       "key": "onboarding.perkInvite",
+       "why": "'installazione' for setup/onboarding is awkward"
+      },
+      {
+       "key": "publish.roleLoadFailed",
+       "why": "'Non possiamo caricare' means 'we cannot load', not 'we could not load'. 'se continua' is clumsy."
+      },
+      {
+       "key": "govAudit.contentUnderReview",
+       "why": "'sotto revisione' is unidiomatic. 'in revisione' is the usual phrase."
+      },
+      {
+       "key": "validation.statAutoPassed",
+       "why": "'Auto-Passato' is a calque"
+      },
+      {
+       "key": "agentOps.justNow",
+       "why": "Stray trailing period"
+      }
+     ],
+     "residual_meaning_error_rate": 0.033,
+     "grade": "A",
+     "reviewer_confidence": "medium: the meaning-level problems are clear-cut, but nuance is judged by a non-native reviewer"
+    }
+   ]
+  },
+  "nl-NL": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "nl-NL: 7153/7262 entries (98.5%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "accessUnitDetail.noScopes",
+       "why": "Says 'There is no evidence.' The meaning 'no evidence scopes configured' is lost."
+      },
+      {
+       "key": "govPromptAuditor.models.m5.fail",
+       "why": "'called' rendered as 'genoemd' (named), not invoked. 'gereedschap' (hand tools) is also used for tools."
+      },
+      {
+       "key": "agentPrompts.noActivityBody",
+       "why": "'resume' rendered as CVs. 'evenementen' means social events, not system events."
+      },
+      {
+       "key": "widgets.welcomeBody",
+       "why": "'executie' reads as an execution in the killing sense. 'bestuurswerkplek' is odd."
+      },
+      {
+       "key": "campaignDetail.editCampaign",
+       "why": "'Actie' reads as 'action', not 'campaign' (campagne)"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "agentOps.pageOf",
+       "why": "The word 'Page' was dropped ('{page} van {total}')"
+      },
+      {
+       "key": "shell.switchingPlan",
+       "why": "'Schakelen' is the electrical sense of switching. Something like 'Overstappen' fits plan switching better."
+      },
+      {
+       "key": "publishParts.formatHintPinterestIdea",
+       "why": "Mostly left in English"
+      },
+      {
+       "key": "govSafety.pauseDesc",
+       "why": "English words mixed in ('content publishing', 'agent operaties')"
+      }
+     ],
+     "residual_meaning_error_rate": 0.167,
+     "grade": "C",
+     "reviewer_confidence": "medium: several clear sense errors. Dutch idiom is judged by a non-native reviewer."
+    }
+   ]
+  },
+  "ru-RU": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "ru-RU: 7076/7262 entries (97.4%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "adminAdAccounts.facebookPageIdHint",
+       "why": "'for creative creativity', a nonsensical rendering of 'ad creatives'"
+      },
+      {
+       "key": "agentWorkflows.typeCustom",
+       "why": "'Обычный' means ordinary or regular, roughly the opposite of custom"
+      },
+      {
+       "key": "draftsPage.newPost",
+       "why": "'Новая должность' means a new job position, not a social post"
+      },
+      {
+       "key": "agentAutonomy.statAvgTrust",
+       "why": "'Avg' was read as a name ('Доверие Авга' = 'Avg's trust')"
+      },
+      {
+       "key": "govSafety.holds",
+       "why": "'Холдинги' means holding companies, not holds"
+      },
+      {
+       "key": "evidVault.pkgCustomerAssurance",
+       "why": "'Страхование' means insurance, not assurance"
+      },
+      {
+       "key": "govAudit.exportFindings",
+       "why": "Rendered as 'export (trade) conclusions', an adjective phrase rather than the action 'export findings'"
+      },
+      {
+       "key": "campaignsExtra.howStep4",
+       "why": "The product name 'Conversions API' was translated, 'Meta Events Manager' was cut to 'Meta Manager', and the sentence is ungrammatical"
+      },
+      {
+       "key": "govPromptAuditor.tiers.tier1",
+       "why": "'Low' was dropped"
+      },
+      {
+       "key": "campaignCreator.welcomePlaceholder",
+       "why": "The question 'How can we help you today?' was dropped"
+      },
+      {
+       "key": "inbox.escalationResolved",
+       "why": "'escalation' was rendered as 'evacuation problem settlement'"
+      },
+      {
+       "key": "widgets.setupTip3",
+       "why": "A progress status became an instruction to the user ('Prepare your channels'), and 'brand' was dropped"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "campaignCreator.trackingHint",
+       "why": "'действия, которые люди принимают' is wrong collocation. 'события преобразования' is a literal rendering of 'conversion events'."
+      },
+      {
+       "key": "shell.perkGrowthAgentStudio",
+       "why": "'Агентская студия' sounds like a talent agency"
+      },
+      {
+       "key": "accessUnitDetail.memberCount",
+       "why": "Stray capital letter in 'Член(ы)'"
+      },
+      {
+       "key": "widgets.setupOpensOnceReady",
+       "why": "'Приборная панель' is a car dashboard"
+      }
+     ],
+     "residual_meaning_error_rate": 0.4,
+     "grade": "D",
+     "reviewer_confidence": "high: most errors are unambiguous wrong-sense or dropped-clause cases"
+    },
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "46",
+     "n": 30,
+     "model": "opus-mt-tc-big-en-zle (re-draft)",
+     "coverage": "6208/7262 (85.5%)",
+     "meaning_errors": 9,
+     "keys": [
+      "adminStatus.statusOperational",
+      "dashboard.statusApprovalPending",
+      "libraryUpload.backToReturned",
+      "govRules.aiFailed",
+      "agentPrompts.exportEvidence",
+      "libraryPage.filter.all",
+      "govSignals.routes.approvalRemediation",
+      "publish.youtubeAutoShort",
+      "supportPage.urgStandard"
+     ],
+     "structural": "ICU plural uses en-US one/other only; Russian needs one/few/many/other",
+     "residual_meaning_error_rate": 0.3,
+     "grade": "D",
+     "decision": "rejected: NOT_STARTED, blocker B-RU"
+    }
+   ]
+  },
+  "tr-TR": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "tr-TR: 7166/7262 entries (98.7%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "aiImageModal.ratioSquareHint",
+       "why": "'Besleme' is feeding or nourishment, not a social feed ('akış')"
+      },
+      {
+       "key": "govRisk.confirmMessage",
+       "why": "'acil durum cezası' means emergency penalty, not pause"
+      },
+      {
+       "key": "campaignDetail.campaignCreatedIn",
+       "why": "Rendered as 'Created Campaign'. The 'In' (where it was created) is lost."
+      },
+      {
+       "key": "campaignDetail.viewInEventsManager",
+       "why": "'View' rendered as a noun ('Görünüm') instead of the action"
+      }
+     ],
+     "script_or_format": [],
+     "borderline": [
+      {
+       "key": "govAudit.tabs.audit_queue",
+       "why": "Missing compound suffix ('Denetim Kuyruğu')"
+      },
+      {
+       "key": "govAdversarial.summaryTitle",
+       "why": "'Adversarial' left in English"
+      },
+      {
+       "key": "govSignals.domainLabel",
+       "why": "'Alan Adı' means internet domain name, which may be the wrong sense here"
+      },
+      {
+       "key": "inbox.tabArchived",
+       "why": "Past-tense verb used as a tab label"
+      },
+      {
+       "key": "agentPrompts.govReviewBlock",
+       "why": "'Blok' as a noun rather than the action 'block'"
+      },
+      {
+       "key": "currency.asOf",
+       "why": "'oranı' is generic. 'kur' is the usual word for an exchange rate."
+      }
+     ],
+     "residual_meaning_error_rate": 0.133,
+     "grade": "C",
+     "reviewer_confidence": "medium: the clear errors are solid, and some borderline calls depend on context"
+    }
+   ]
+  },
+  "id-ID": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "id-ID: 7185/7262 entries (98.9%), sample n=30 seed=43",
+     "meaning_errors": [
+      {
+       "key": "widgets.navPricing",
+       "why": "'Menilai' means to assess or evaluate, not pricing"
+      },
+      {
+       "key": "agentOps.noActiveRunsDetail",
+       "why": "Garbled: 'Agen operasi aman. tidak ada berjalan…' reads as 'operation agents are safe'. The grammar is broken and the capitalization is wrong."
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "agentAutonomy.trustRestrictHighRisk",
+       "why": "'Tsuk' is corrupted text where 'Risiko' should be"
+      }
+     ],
+     "borderline": [
+      {
+       "key": "adminAdAccounts.infoBody2",
+       "why": "'running' was dropped and the informal 'agensimu' is used"
+      },
+      {
+       "key": "analytics.pageTitle",
+       "why": "'Pemahaman' (understanding) is a weak rendering of 'Insights'"
+      },
+      {
+       "key": "govRules.regenerate",
+       "why": "'Bangun ulang' means rebuild"
+      },
+      {
+       "key": "agentPrompts.kpiTotalDecisions",
+       "why": "Word order reads as 'total (complete) decision'"
+      }
+     ],
+     "residual_meaning_error_rate": 0.067,
+     "grade": "B",
+     "reviewer_confidence": "medium: clear errors were found. Some idiom calls are uncertain."
+    }
+   ]
+  },
+  "en-GB": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "43",
+     "n": 30,
+     "coverage": "en-GB: 129/7262 entries (1.8%), sample n=30 seed=43",
+     "meaning_errors": [],
+     "script_or_format": [],
+     "borderline": [],
+     "residual_meaning_error_rate": 0.0,
+     "grade": "A",
+     "reviewer_confidence": "high: all 30 entries are correct British spellings (organisation, centre, behaviour, analyse, catalogue, defence, etc.), with no other changes and tags intact"
+    }
+   ]
+  },
+  "hi-IN": {
+   "samples": [
+    {
+     "kind": "residual",
+     "date": "2026-12-27",
+     "seed": "45",
+     "n": 30,
+     "coverage": "hi-IN: 7072/7262 entries (97.4%)",
+     "meaning_errors": [
+      {
+       "key": "agentKnowledge.actionFailed.retire",
+       "why": "'retire' rendered as मिटा (erase/delete)"
+      },
+      {
+       "key": "widgets.vaultUploadHint",
+       "why": "media 'assets' rendered as संपत्ति (property/wealth)"
+      },
+      {
+       "key": "integData.noKnowledgeBases",
+       "why": "negation missing; बचाने (rescue) for store"
+      },
+      {
+       "key": "authSignup.sentCodeTo",
+       "why": "'to' dropped; recipient link lost"
+      }
+     ],
+     "script_or_format": [
+      {
+       "key": "resources.confirmDelete",
+       "why": "question mark dropped; sentences run together"
+      },
+      {
+       "key": "inbox.messageCountDemo",
+       "why": "'·' separator dropped"
+      }
+     ],
+     "residual_meaning_error_rate": 0.133,
+     "grade": "C",
+     "note": "after phase 3 (inc model, 108 entries replaced on QE gain)"
+    }
+   ]
+  }
+ }
+}

@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Bot,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 import { formatWithZone } from "@/lib/timezone";
 import { type PublishedContentItem, VERDICT_STYLES, KbProofNote, platformKey, platformLabel } from "./PublishedContentPanel";
@@ -52,28 +53,32 @@ interface PostMetaResponse {
 
 const VIDEO_EXT = /\.(mp4|mov|webm|avi|mkv|m4v|ogv)(\?.*)?$/i;
 
+type T = ReturnType<typeof useTranslations>;
+
+// Values are message keys in the "agentWorkflowPanels" namespace
 const POST_TYPE_LABELS: Record<string, string> = {
-  IMAGE: "Image",
-  VIDEO: "Video",
-  REELS: "Reel",
-  CAROUSEL_ALBUM: "Carousel",
-  CAROUSEL: "Carousel",
-  TEXT_POST: "Text",
-  TEXT: "Text",
-  AUDIO: "Audio",
-  REPOST_FACADE: "Repost",
+  IMAGE: "postTypeImage",
+  VIDEO: "postTypeVideo",
+  REELS: "postTypeReel",
+  CAROUSEL_ALBUM: "postTypeCarousel",
+  CAROUSEL: "postTypeCarousel",
+  TEXT_POST: "postTypeText",
+  TEXT: "postTypeText",
+  AUDIO: "postTypeAudio",
+  REPOST_FACADE: "postTypeRepost",
 };
 
+// Values are message keys in the "agentWorkflowPanels" namespace
 const STATUS_MESSAGES: Record<Exclude<PostMetaResponse["status"], "ok">, string> = {
-  not_published: "This post hasn't been published yet, so there is no live post to show.",
-  scheduled: "Live details appear once a scheduled post goes out.",
-  unsupported_platform: "Live details are available for Threads, Instagram and Facebook posts only.",
-  no_account: "The account this post was published to is no longer connected. Reconnect it to load live details.",
+  not_published: "statusNotPublished",
+  scheduled: "statusScheduled",
+  unsupported_platform: "statusUnsupportedPlatform",
+  no_account: "statusNoAccount",
 };
 
-function entryErrorMessage(error: string, platform: string): string {
-  if (error === "token_expired") return `The ${platform} connection has expired. Reconnect the account to load live details.`;
-  if (error === "not_found") return `Couldn't find this post on ${platform}. It may not be live yet, or its caption was edited or the post deleted.`;
+function entryErrorMessage(t: T, error: string, platform: string): string {
+  if (error === "token_expired") return t("errTokenExpired", { platform });
+  if (error === "not_found") return t("errNotFound", { platform });
   return error;
 }
 
@@ -87,14 +92,15 @@ function isVideoMedia(type: string | null | undefined, url: string | null | unde
  * No zone stored -> the viewer's zone, still named. Meta returns "+0000"
  * offsets, which not every browser's Date parser accepts.
  */
-function formatTimestamp(iso: string | null | undefined, tz?: string | null): string | null {
+function formatTimestamp(iso: string | null | undefined, tz?: string | null, locale?: string): string | null {
   if (!iso) return null;
-  return formatWithZone(iso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"), tz, { dateStyle: "medium", timeStyle: "short" });
+  return formatWithZone(iso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"), tz, { dateStyle: "medium", timeStyle: "short" }, undefined, locale);
 }
 
 // ── Small pieces ─────────────────────────────────────────────────────────────
 
 function CopyButton({ value, label }: { value: string; label: string }) {
+  const t = useTranslations("agentWorkflowPanels");
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -108,7 +114,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           // clipboard blocked (non-secure context) — nothing to do
         }
       }}
-      title={copied ? "Copied" : label}
+      title={copied ? t("copied") : label}
       aria-label={label}
       className="shrink-0 p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
     >
@@ -139,6 +145,7 @@ function Empty() {
  * order (Meta CDN first, then our stored copy) before giving up.
  */
 function MediaFrame({ sources, type, poster }: { sources: string[]; type: string | null; poster: string | null }) {
+  const t = useTranslations("agentWorkflowPanels");
   const [index, setIndex] = useState(0);
   const src = sources[index];
 
@@ -146,7 +153,7 @@ function MediaFrame({ sources, type, poster }: { sources: string[]; type: string
     return (
       <div className="flex flex-col items-center gap-2 text-white/60">
         <ImageOff className="w-8 h-8" />
-        <span className="text-xs">Media unavailable</span>
+        <span className="text-xs">{t("mediaUnavailable")}</span>
       </div>
     );
   }
@@ -173,7 +180,7 @@ function MediaFrame({ sources, type, poster }: { sources: string[]; type: string
     <img
       key={src}
       src={src}
-      alt="Post media"
+      alt={t("postMediaAltLarge")}
       onError={next}
       className="max-w-full max-h-[60vh] md:max-h-full w-auto h-auto object-contain"
     />
@@ -181,6 +188,7 @@ function MediaFrame({ sources, type, poster }: { sources: string[]; type: string
 }
 
 function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostDetails | null }) {
+  const t = useTranslations("agentWorkflowPanels");
   const [slide, setSlide] = useState(0);
 
   // Carousel children > single Meta media > the copy stored with the post
@@ -204,7 +212,7 @@ function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostD
     return (
       <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 shadow-xl">
         <p className="text-base leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap break-words">
-          {text || <span className="italic text-[var(--text-muted)]">No caption</span>}
+          {text || <span className="italic text-[var(--text-muted)]">{t("noCaption")}</span>}
         </p>
       </div>
     );
@@ -221,7 +229,7 @@ function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostD
           <button
             type="button"
             onClick={() => setSlide((current - 1 + slides.length) % slides.length)}
-            aria-label="Previous media"
+            aria-label={t("previousMedia")}
             className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -229,7 +237,7 @@ function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostD
           <button
             type="button"
             onClick={() => setSlide((current + 1) % slides.length)}
-            aria-label="Next media"
+            aria-label={t("nextMedia")}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
@@ -243,7 +251,7 @@ function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostD
                 key={i}
                 type="button"
                 onClick={() => setSlide(i)}
-                aria-label={`Show media ${i + 1}`}
+                aria-label={t("showMedia", { n: i + 1 })}
                 className={`h-1.5 rounded-full transition-all ${i === current ? "w-4 bg-white" : "w-1.5 bg-white/50"}`}
               />
             ))}
@@ -257,6 +265,8 @@ function PostMedia({ item, meta }: { item: PublishedContentItem; meta: MetaPostD
 // ── Dialog ───────────────────────────────────────────────────────────────────
 
 function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClose: () => void }) {
+  const t = useTranslations("agentWorkflowPanels");
+  const locale = useLocale();
   const [data, setData] = useState<PostMetaResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -271,11 +281,11 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
         if (res?.success) setData(res.data as PostMetaResponse);
         // A 404 without our JSON error body means the API server has no such route: it runs an older backend
         else if (res?.status === 404 && !res?.data?.error)
-          setLoadError("The API server doesn't have the post details endpoint yet. Deploy or restart the backend with this change.");
-        else setLoadError(res?.error || "Could not load post details");
+          setLoadError(t("apiMissingEndpoint"));
+        else setLoadError(res?.error || t("loadPostFailed"));
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Could not load post details");
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : t("loadPostFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -283,7 +293,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
     return () => {
       cancelled = true;
     };
-  }, [item.id, item.source]);
+  }, [item.id, item.source, t]);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -300,24 +310,24 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
   const entry = data?.posts[Math.min(activeIdx, Math.max(0, (data?.posts.length ?? 1) - 1))] ?? null;
   const meta = entry?.meta ?? null;
   const pKey = platformKey(entry?.platform ?? item.platform);
-  const pLabel = platformLabel(pKey);
+  const pLabel = platformLabel(pKey, t("platformOther"));
   const verdict = item.check ? VERDICT_STYLES[item.check.verdict] : null;
 
   const statusMessage = loadError
     ? loadError
     : data && data.status !== "ok"
-      ? STATUS_MESSAGES[data.status]
+      ? t(STATUS_MESSAGES[data.status])
       : entry?.error
-        ? entryErrorMessage(entry.error, pLabel)
+        ? entryErrorMessage(t, entry.error, pLabel)
         : null;
 
   const mediaUrl = meta?.media_url ?? meta?.children.find((c) => c.media_url)?.media_url ?? null;
   const postType = meta?.media_type
-    ? POST_TYPE_LABELS[meta.media_type.toUpperCase()] ?? meta.media_type
+    ? (POST_TYPE_LABELS[meta.media_type.toUpperCase()] ? t(POST_TYPE_LABELS[meta.media_type.toUpperCase()]) : meta.media_type)
     : item.mediaUrl
-      ? (VIDEO_EXT.test(item.mediaUrl) ? "Video" : "Image")
-      : "Text";
-  const publishedAt = formatTimestamp(meta?.timestamp, item.timezone);
+      ? (VIDEO_EXT.test(item.mediaUrl) ? t("postTypeVideo") : t("postTypeImage"))
+      : t("postTypeText");
+  const publishedAt = formatTimestamp(meta?.timestamp, item.timezone, locale);
   const account = meta?.username ? `@${meta.username}` : entry?.account_name ?? null;
 
   return createPortal(
@@ -337,7 +347,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
               {pLabel}
             </span>
             <h2 id="post-detail-title" className="text-sm font-semibold text-[var(--text-primary)] truncate">
-              {account || "Post details"}
+              {account || t("postDetails")}
             </h2>
             {item.status && (
               <span className="px-2 py-0.5 rounded-md bg-[var(--surface-hover)] text-[var(--text-secondary)] border border-[var(--border)] text-[10px] font-semibold uppercase tracking-wide">
@@ -348,7 +358,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("close")}
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
@@ -377,7 +387,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                         : "text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {platformLabel(platformKey(p.platform))} · {p.account_name || p.account_id.slice(0, 6)}
+                    {platformLabel(platformKey(p.platform), t("platformOther"))} · {p.account_name || p.account_id.slice(0, 6)}
                   </button>
                 ))}
               </div>
@@ -391,15 +401,15 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                 </div>
               )}
 
-              <Detail label="Description">
+              <Detail label={t("detailDescription")}>
                 <p className="whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">
-                  {(meta?.text ?? item.content) || <span className="italic text-[var(--text-muted)]">No caption</span>}
+                  {(meta?.text ?? item.content) || <span className="italic text-[var(--text-muted)]">{t("noCaption")}</span>}
                 </p>
               </Detail>
 
-              <Detail label="Post type">{loading ? <SkeletonLine w="w-1/4" /> : postType}</Detail>
+              <Detail label={t("detailPostType")}>{loading ? <SkeletonLine w="w-1/4" /> : postType}</Detail>
 
-              <Detail label="Permanent link">
+              <Detail label={t("detailPermanentLink")}>
                 {loading ? (
                   <SkeletonLine />
                 ) : meta?.permalink ? (
@@ -413,42 +423,42 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                     >
                       {meta.permalink.replace(/^https?:\/\/(www\.)?/, "")}
                     </a>
-                    <CopyButton value={meta.permalink} label="Copy link" />
+                    <CopyButton value={meta.permalink} label={t("copyLink")} />
                   </div>
                 ) : (
                   <Empty />
                 )}
               </Detail>
 
-              <Detail label="Published at">
+              <Detail label={t("detailPublishedAt")}>
                 {loading ? (
                   <SkeletonLine w="w-1/2" />
                 ) : publishedAt ? (
                   <span title={meta?.timestamp ?? undefined}>{publishedAt}</span>
                 ) : item.createdAt ? (
                   <span>
-                    {formatTimestamp(item.createdAt, item.timezone)}{" "}
-                    <span className="text-xs text-[var(--text-muted)]">(created in ZoikoVertex)</span>
+                    {formatTimestamp(item.createdAt, item.timezone, locale)}{" "}
+                    <span className="text-xs text-[var(--text-muted)]">{t("createdInVertex")}</span>
                   </span>
                 ) : (
                   <Empty />
                 )}
               </Detail>
 
-              <Detail label="Post ID">
+              <Detail label={t("detailPostId")}>
                 {loading ? (
                   <SkeletonLine w="w-1/2" />
                 ) : entry?.post_id ? (
                   <div className="flex items-center gap-1 min-w-0">
                     <span className="font-mono text-xs truncate">{entry.post_id}</span>
-                    <CopyButton value={entry.post_id} label="Copy post ID" />
+                    <CopyButton value={entry.post_id} label={t("copyPostId")} />
                   </div>
                 ) : (
                   <Empty />
                 )}
               </Detail>
 
-              <Detail label="Media URL">
+              <Detail label={t("detailMediaUrl")}>
                 {loading ? (
                   <SkeletonLine />
                 ) : mediaUrl ? (
@@ -467,12 +477,12 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                 )}
               </Detail>
 
-              <Detail label="Risk check · Agent">
+              <Detail label={t("detailRiskCheck")}>
                 <div className="flex items-center gap-2 flex-wrap">
                   {verdict && item.check ? (
                     <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wide ${verdict.cls}`}>
                       {verdict.icon}
-                      {verdict.label}
+                      {t(verdict.labelKey)}
                       {item.check.risk > 0 && <span className="opacity-70">· {item.check.risk}%</span>}
                     </span>
                   ) : (
@@ -480,7 +490,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                   )}
                   <span className="flex items-center gap-1 text-xs text-success-text">
                     <Bot className="w-3.5 h-3.5" />
-                    {item.agentName || "Agent"}
+                    {item.agentName || t("agent")}
                   </span>
                 </div>
                 {item.check?.kb_proof && (
@@ -503,7 +513,7 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
 
               {entry?.matched && (
                 <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-                  Found on {pLabel} by matching the caption, since this post was published before post IDs were saved.
+                  {t("matchedNote", { platform: pLabel })}
                 </p>
               )}
 
@@ -518,17 +528,17 @@ function PostDetailDialog({ item, onClose }: { item: PublishedContentItem; onClo
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-info-text text-white text-sm font-semibold hover:opacity-90 transition-opacity"
                 >
-                  Open on {pLabel}
+                  {t("openOn", { platform: pLabel })}
                   <ExternalLink className="w-4 h-4" />
                 </a>
               ) : (
                 <button
                   type="button"
                   disabled
-                  title="No live link for this post"
+                  title={t("noLiveLinkTitle")}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-[var(--border)] text-[var(--text-muted)] text-sm font-semibold opacity-60 cursor-not-allowed"
                 >
-                  {loading ? "Loading post…" : `No live ${pLabel} link`}
+                  {loading ? t("loadingPost") : t("noLiveLink", { platform: pLabel })}
                 </button>
               )}
             </div>

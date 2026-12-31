@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 
 const COLOR_PRESETS = [
   "#6366f1", "#8b5cf6", "#ec4899", "#f43f5e",
@@ -12,11 +13,11 @@ const COLOR_PRESETS = [
 ];
 
 const UNIT_TYPES = [
-  { value: "department", label: "Department" },
-  { value: "region", label: "Region" },
-  { value: "team", label: "Team" },
-  { value: "division", label: "Division" },
-  { value: "project", label: "Project" },
+  { value: "department", label: "Department", labelKey: "typeDepartment" },
+  { value: "region", label: "Region", labelKey: "typeRegion" },
+  { value: "team", label: "Team", labelKey: "typeTeam" },
+  { value: "division", label: "Division", labelKey: "typeDivision" },
+  { value: "project", label: "Project", labelKey: "typeProject" },
 ];
 
 interface WorkspaceMember {
@@ -27,6 +28,7 @@ interface WorkspaceMember {
 export default function CreateUnitWizard({ onClose, onCreated }: {
   onClose: () => void; onCreated: () => void;
 }) {
+  const t = useTranslations("accessUnitWizard");
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +45,7 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
   const [availableMembers, setAvailableMembers] = useState<WorkspaceMember[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
 
-  const steps = ["Unit Details", "Assign Members", "Review"];
+  const steps = [t("stepDetails"), t("stepMembers"), t("stepReview")];
   const fetchedRef = useRef({ members: false, units: false });
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
       });
 
       if (createRes.success === false) {
-        setError(String(createRes.error || "Failed to create business unit"));
+        setError(String(createRes.error || t("createFailed")));
         setSubmitting(false);
         return;
       }
@@ -100,7 +102,7 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
 
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to create business unit";
+      const msg = err instanceof Error ? err.message : t("createFailed");
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -125,7 +127,7 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
       <div className="absolute right-0 bottom-0 w-full max-w-[600px] bg-[var(--surface)] border-l border-[var(--border)] shadow-2xl flex flex-col" style={{ top: "var(--app-header-height, 64px)" }} onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 bg-[var(--surface)] shrink-0 px-6 py-5 border-b border-[var(--border)]">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-[var(--foreground)]">Create Business Unit</h2>
+            <h2 className="text-lg font-bold text-[var(--foreground)]">{t("title")}</h2>
             <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)]">
               <X className="w-4 h-4" />
             </button>
@@ -149,46 +151,46 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
           {step === 0 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Name *</label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("nameLabel")}</label>
                 <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Marketing, APAC Region"
+                  placeholder={t("namePlaceholder")}
                   className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Description</label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("descriptionLabel")}</label>
                 <input type="text" value={description} onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional short description"
+                  placeholder={t("descriptionPlaceholder")}
                   className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border/50 transition-all" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Unit Type</label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("unitTypeLabel")}</label>
                 <select value={unitType} onChange={(e) => setUnitType(e.target.value)}
                   className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  {UNIT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  {UNIT_TYPES.map((ut) => <option key={ut.value} value={ut.value}>{t(ut.labelKey)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Owner (optional)</label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("ownerLabel")}</label>
                 <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)}
                   className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  <option value="">— No owner —</option>
+                  <option value="">{t("noOwner")}</option>
                   {availableMembers.map((m) => (
                     <option key={m.id} value={m.workspace_member_id || m.id}>{m.full_name} ({m.email})</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">Parent Unit <span className="font-normal normal-case tracking-normal text-[var(--foreground-muted)]">(optional)</span></label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-1.5 uppercase tracking-wide">{t("parentLabel")} <span className="font-normal normal-case tracking-normal text-[var(--foreground-muted)]">{t("optional")}</span></label>
                 <select value={parentId} onChange={(e) => setParentId(e.target.value)}
                   className="w-full bg-[var(--surface-hover)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-info-border/50 transition-all">
-                  <option value="">— No parent (top-level) —</option>
+                  <option value="">{t("noParent")}</option>
                   {units.map((u) => (
                     <option key={u.id} value={u.id}>{u.name} ({u.unit_type})</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">Colour</label>
+                <label className="block text-xs font-semibold text-[var(--foreground-muted)] mb-2 uppercase tracking-wide">{t("colourLabel")}</label>
                 <div className="flex items-center gap-2 flex-wrap">
                   {COLOR_PRESETS.map((c) => (
                     <button key={c} onClick={() => setColor(c)}
@@ -202,13 +204,13 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
 
           {step === 1 && (
             <div className="space-y-3">
-              <p className="text-xs text-[var(--foreground-muted)] mb-2">Select workspace members to assign to this unit.</p>
+              <p className="text-xs text-[var(--foreground-muted)] mb-2">{t("selectMembersHint")}</p>
               {loadingMembers ? (
                 <div className="flex items-center gap-2 text-sm text-[var(--foreground-muted)]">
-                  <Loader2 className="w-4 h-4 animate-spin" /> Loading members…
+                  <Loader2 className="w-4 h-4 animate-spin" /> {t("loadingMembers")}
                 </div>
               ) : availableMembers.length === 0 ? (
-                <p className="text-sm text-[var(--foreground-muted)]">No members available.</p>
+                <p className="text-sm text-[var(--foreground-muted)]">{t("noMembers")}</p>
               ) : (
                 <div className="space-y-1 max-h-80 overflow-y-auto">
                   {availableMembers.map((m) => (
@@ -224,7 +226,7 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
                 </div>
               )}
               {selectedMembers.length > 0 && (
-                <p className="text-xs text-info-text font-medium">{selectedMembers.length} member(s) selected</p>
+                <p className="text-xs text-info-text font-medium">{t("membersSelected", { count: selectedMembers.length })}</p>
               )}
             </div>
           )}
@@ -234,18 +236,18 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
-                  <span className="text-sm font-semibold text-[var(--foreground)]">{name || "Unnamed Unit"}</span>
-                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-info-text/10 text-info-text">New</span>
+                  <span className="text-sm font-semibold text-[var(--foreground)]">{name || t("unnamedUnit")}</span>
+                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-info-text/10 text-info-text">{t("newBadge")}</span>
                 </div>
                 {description && <p className="text-xs text-[var(--foreground-muted)]">{description}</p>}
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div><span className="text-[var(--foreground-muted)]">Type:</span> <span className="text-[var(--foreground)] font-medium">{UNIT_TYPES.find(t => t.value === unitType)?.label}</span></div>
-                  <div><span className="text-[var(--foreground-muted)]">Owner:</span> <span className="text-[var(--foreground)] font-medium">{ownerId ? availableMembers.find(m => (m.workspace_member_id || m.id) === ownerId)?.full_name || "Assigned" : "None"}</span></div>
-                  <div><span className="text-[var(--foreground-muted)]">Parent:</span> <span className="text-[var(--foreground)] font-medium">{parentId ? units.find(u => u.id === parentId)?.name || "Unknown" : "Top-level"}</span></div>
-                  <div><span className="text-[var(--foreground-muted)]">Members:</span> <span className="text-[var(--foreground)] font-medium">{selectedMembers.length}</span></div>
+                  <div><span className="text-[var(--foreground-muted)]">{t("reviewType")}</span> <span className="text-[var(--foreground)] font-medium">{(() => { const ut = UNIT_TYPES.find(u => u.value === unitType); return ut ? t(ut.labelKey) : undefined; })()}</span></div>
+                  <div><span className="text-[var(--foreground-muted)]">{t("reviewOwner")}</span> <span className="text-[var(--foreground)] font-medium">{ownerId ? availableMembers.find(m => (m.workspace_member_id || m.id) === ownerId)?.full_name || t("assigned") : t("none")}</span></div>
+                  <div><span className="text-[var(--foreground-muted)]">{t("reviewParent")}</span> <span className="text-[var(--foreground)] font-medium">{parentId ? units.find(u => u.id === parentId)?.name || t("unknown") : t("topLevel")}</span></div>
+                  <div><span className="text-[var(--foreground-muted)]">{t("reviewMembers")}</span> <span className="text-[var(--foreground)] font-medium">{selectedMembers.length}</span></div>
                 </div>
               </div>
-              <p className="text-xs text-[var(--foreground-muted)] text-center pt-2">Review the details above. You can edit these later.</p>
+              <p className="text-xs text-[var(--foreground-muted)] text-center pt-2">{t("reviewHint")}</p>
             </div>
           )}
         </div>
@@ -253,19 +255,19 @@ export default function CreateUnitWizard({ onClose, onCreated }: {
         <div className="sticky bottom-0 bg-[var(--surface)] border-t border-[var(--border)] shrink-0 px-6 py-4 flex items-center justify-between">
           <button onClick={() => step > 0 ? setStep(step - 1) : onClose()}
             className="text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors">
-            {step > 0 ? "Back" : "Cancel"}
+            {step > 0 ? t("back") : t("cancel")}
           </button>
           {step < 2 ? (
             <button onClick={() => setStep(step + 1)}
               disabled={step === 0 && !name.trim()}
               className="px-5 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-sm font-semibold rounded-xl transition-colors">
-              Continue
+              {t("continue")}
             </button>
           ) : (
             <button onClick={handleCreate} disabled={submitting || !name.trim()}
               className="px-5 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              {submitting ? "Creating…" : "Create Unit"}
+              {submitting ? t("creating") : t("createUnit")}
             </button>
           )}
         </div>

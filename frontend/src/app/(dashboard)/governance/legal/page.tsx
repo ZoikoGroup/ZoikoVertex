@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
 import { BookMarked, ShieldCheck, Scale, AlertTriangle, FileText, Settings, Code, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function BrandStandardsPage() {
+  const t = useTranslations("govLegal");
   const { hasRole, isLoading: rolesLoading } = useRoles();
   const [loading, setLoading] = useState(true);
   const [profiles, setProfiles] = useState<any[]>([]);
@@ -39,11 +41,11 @@ export default function BrandStandardsPage() {
   }, [rolesLoading]);
 
   if (rolesLoading || loading) {
-    return <div className="p-8 text-foreground-muted">Loading Brand Standards...</div>;
+    return <div className="p-8 text-foreground-muted">{t("loading")}</div>;
   }
 
   if (!hasRole(["WORKSPACE_OWNER", "GOVERNANCE_ADMIN", "ADMIN", "BRAND_REVIEWER"])) {
-    return <div className="p-8 text-error-text">Unauthorized. You need Brand Reviewer privileges to access Brand Standards.</div>;
+    return <div className="p-8 text-error-text">{t("unauthorized")}</div>;
   }
 
   const mainBrand = profiles.length > 0 ? profiles[0] : null;
@@ -58,21 +60,21 @@ export default function BrandStandardsPage() {
           </div>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-foreground">{mainBrand?.name || "Enterprise Brand"}</h1>
+              <h1 className="text-2xl font-bold text-foreground">{mainBrand?.name || t("enterpriseBrand")}</h1>
               <span className="px-2.5 py-0.5 rounded-full bg-success-bg text-success-text text-xs font-black uppercase tracking-widest border border-success-border">
-                {mainBrand?.status || "ACTIVE"}
+                {mainBrand?.status || t("active")}
               </span>
             </div>
             <p className="text-foreground-muted mt-1 text-sm flex items-center gap-4">
-              <span>Type: <span className="text-foreground">{mainBrand?.type}</span></span>
-              <span>Policy Version: <span className="text-foreground">{mainBrand?.version || "1.0"}</span></span>
+              <span>{t("type")} <span className="text-foreground">{mainBrand?.type}</span></span>
+              <span>{t("policyVersion")} <span className="text-foreground">{mainBrand?.version || "1.0"}</span></span>
             </p>
           </div>
         </div>
         <div className="flex gap-3">
           <button className="px-4 py-2 bg-card hover:bg-surface-hover border border-border text-foreground rounded-lg transition-colors text-sm font-medium flex items-center gap-2">
             <Settings className="w-4 h-4" />
-            Governance Settings
+            {t("governanceSettings")}
           </button>
         </div>
       </div>
@@ -80,10 +82,10 @@ export default function BrandStandardsPage() {
       {/* Tabs */}
       <div className="flex gap-6 border-b border-border">
         {[
-          { id: "registry", label: "Brand Profile Registry" },
-          { id: "linguistic", label: "Linguistic Sovereign Profile" },
-          { id: "claims", label: "Claims Substantiation Ledger" },
-          { id: "code", label: "Brand-as-Code Console" },
+          { id: "registry", label: t("tabs.registry") },
+          { id: "linguistic", label: t("tabs.linguistic") },
+          { id: "claims", label: t("tabs.claims") },
+          { id: "code", label: t("tabs.code") },
         ].map(tab => (
           <button
             key={tab.id}
@@ -107,8 +109,8 @@ export default function BrandStandardsPage() {
                 <h3 className="text-lg font-bold text-foreground mb-1">{p.name}</h3>
                 <div className="text-xs text-info-text font-medium mb-4">{p.type}</div>
                 <div className="space-y-2 text-sm text-foreground-muted">
-                  <div className="flex justify-between"><span>Markets:</span><span className="text-foreground">{p.markets?.join(", ")}</span></div>
-                  <div className="flex justify-between"><span>Languages:</span><span className="text-foreground">{p.languages?.join(", ")}</span></div>
+                  <div className="flex justify-between"><span>{t("markets")}</span><span className="text-foreground">{p.markets?.join(", ")}</span></div>
+                  <div className="flex justify-between"><span>{t("languages")}</span><span className="text-foreground">{p.languages?.join(", ")}</span></div>
                 </div>
               </div>
             ))}
@@ -121,15 +123,15 @@ export default function BrandStandardsPage() {
               <div className="bg-surface border border-border rounded-xl p-6">
                 <h3 className="text-lg font-bold text-foreground mb-6 flex items-center gap-2">
                   <Scale className="w-5 h-5 text-info-text" />
-                  Voice Indices
+                  {t("voiceIndices")}
                 </h3>
                 <div className="space-y-5">
                   {[
-                    { label: "Warmth Index", value: linguistic.warmth_index, color: "bg-warning-text" },
-                    { label: "Authority Index", value: linguistic.authority_index, color: "bg-info-text" },
-                    { label: "Restraint Index", value: linguistic.restraint_index, color: "bg-foreground-muted/30" },
-                    { label: "Cultural Sensitivity", value: linguistic.cultural_sensitivity, color: "bg-success-text" },
-                    { label: "Evidence Dependency", value: linguistic.evidence_dependency, color: "bg-info-text" },
+                    { label: t("indices.warmth"), value: linguistic.warmth_index, color: "bg-warning-text" },
+                    { label: t("indices.authority"), value: linguistic.authority_index, color: "bg-info-text" },
+                    { label: t("indices.restraint"), value: linguistic.restraint_index, color: "bg-foreground-muted/30" },
+                    { label: t("indices.culturalSensitivity"), value: linguistic.cultural_sensitivity, color: "bg-success-text" },
+                    { label: t("indices.evidenceDependency"), value: linguistic.evidence_dependency, color: "bg-info-text" },
                   ].map(stat => (
                     <div key={stat.label}>
                       <div className="flex justify-between text-sm mb-1.5">
@@ -148,7 +150,7 @@ export default function BrandStandardsPage() {
               <div className="bg-surface border border-border rounded-xl p-6">
                 <h3 className="text-lg font-bold text-error-text mb-4 flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5" />
-                  Prohibited Lexicon
+                  {t("prohibitedLexicon")}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {linguistic.prohibited_terms?.map((term: string) => (
@@ -161,7 +163,7 @@ export default function BrandStandardsPage() {
               <div className="bg-surface border border-border rounded-xl p-6">
                 <h3 className="text-lg font-bold text-success-text mb-4 flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5" />
-                  Allowed Lexicon
+                  {t("allowedLexicon")}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {linguistic.allowed_lexicon?.map((term: string) => (
@@ -180,21 +182,21 @@ export default function BrandStandardsPage() {
             <div className="p-5 border-b border-border flex items-center justify-between">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <FileText className="w-5 h-5 text-info-text" />
-                Atomic Claims Registry
+                {t("claimsRegistry")}
               </h2>
               <button className="px-3 py-1.5 bg-info-text hover:bg-info-text text-foreground rounded-md text-sm font-medium transition-colors">
-                + Register Claim
+                {t("registerClaim")}
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-surface">
-                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">Claim ID</th>
-                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">Claim Text</th>
-                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">Source Anchor</th>
-                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">Risk Class</th>
-                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">Status / Expiry</th>
+                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("cols.claimId")}</th>
+                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("cols.claimText")}</th>
+                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("cols.sourceAnchor")}</th>
+                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("cols.riskClass")}</th>
+                    <th className="p-4 text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("cols.statusExpiry")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#222]">
@@ -220,7 +222,7 @@ export default function BrandStandardsPage() {
                   ))}
                   {claims.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="p-8 text-center text-foreground-muted">No claims registered in ledger.</td>
+                      <td colSpan={5} className="p-8 text-center text-foreground-muted">{t("noClaims")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -234,7 +236,7 @@ export default function BrandStandardsPage() {
             <div className="p-5 border-b border-border flex items-center justify-between">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Code className="w-5 h-5 text-info-text" />
-                Brand-as-Code Configuration
+                {t("brandAsCodeConfig")}
               </h2>
             </div>
             <div className="flex-1 p-4 bg-background overflow-auto">

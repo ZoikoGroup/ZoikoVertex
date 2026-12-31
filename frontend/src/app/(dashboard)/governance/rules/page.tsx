@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
+import { useTranslations } from "next-intl";
 
 type KeywordAction = "BLOCK" | "REQUEST_REVIEW";
 
@@ -67,7 +68,9 @@ interface ActionPickerProps {
   setEditAction: Dispatch<SetStateAction<KeywordAction>>;
 }
 
-const ActionPicker = ({ size = "md", editAction, canManage, setEditAction }: ActionPickerProps) => (
+const ActionPicker = ({ size = "md", editAction, canManage, setEditAction }: ActionPickerProps) => {
+  const t = useTranslations("govRules");
+  return (
   <div className={`grid grid-cols-2 ${size === "sm" ? "gap-2" : "gap-3"}`}>
     {(["BLOCK", "REQUEST_REVIEW"] as KeywordAction[]).map(a => {
       const active = editAction === a;
@@ -94,17 +97,18 @@ const ActionPicker = ({ size = "md", editAction, canManage, setEditAction }: Act
           </div>
           <div className="min-w-0">
             <p className={`text-xs font-bold leading-none mb-1 ${active ? (isBlock ? "text-error-text" : "text-info-text") : "text-foreground-muted"}`}>
-              {ACTION_LABELS[a]}
+              {t(`actions.${a}`)}
             </p>
             <p className="text-[9px] text-foreground-muted leading-snug">
-              {isBlock ? "Prevents publication" : "Sends to human review"}
+              {isBlock ? t("preventsPublication") : t("sendsToReview")}
             </p>
           </div>
         </button>
       );
     })}
   </div>
-);
+  );
+};
 
 interface AiPanelProps {
   aiTopic: string;
@@ -129,15 +133,17 @@ const AiPanel = ({
   aiTopic, setAiTopic, aiContext, setAiContext, aiGenerating, handleAiGenerate,
   aiSuggested, setAiSuggested, aiSelected, setAiSelected, editKeywords,
   toggleAiKeyword, addAiKeywords, showAiContext, setShowAiContext, setShowAiPanel,
-}: AiPanelProps) => (
+}: AiPanelProps) => {
+  const t = useTranslations("govRules");
+  return (
   <div className="rounded-xl border border-info-border bg-info-bg p-4 space-y-3">
     <div className="flex items-center gap-2">
       <div className="w-6 h-6 rounded-lg bg-info-text/15 flex items-center justify-center">
         <Sparkles className="w-3.5 h-3.5 text-info-text" />
       </div>
       <div className="flex-1">
-        <p className="text-[11px] font-bold text-info-text">AI Keyword Generator</p>
-        <p className="text-[9px] text-foreground-muted">Describe a topic — AI generates relevant keywords to review and add</p>
+        <p className="text-[11px] font-bold text-info-text">{t("aiGenerator")}</p>
+        <p className="text-[9px] text-foreground-muted">{t("aiGeneratorDesc")}</p>
       </div>
       <button onClick={() => setShowAiPanel(false)} className="text-foreground-muted hover:text-foreground p-1">
         <X className="w-3.5 h-3.5" />
@@ -145,13 +151,13 @@ const AiPanel = ({
     </div>
 
     <div>
-      <label className="text-[9px] text-info-text/60 font-semibold uppercase tracking-wider block mb-1.5">Topic</label>
+      <label className="text-[9px] text-info-text/60 font-semibold uppercase tracking-wider block mb-1.5">{t("topic")}</label>
       <div className="flex gap-2">
         <input
           value={aiTopic}
           onChange={e => setAiTopic(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter" && !aiGenerating) handleAiGenerate(); }}
-          placeholder="e.g. profanity, competitor brands, violence..."
+          placeholder={t("topicPlaceholder")}
           className="flex-1 px-3 py-2 bg-background border border-border rounded-lg text-xs text-foreground placeholder-foreground-muted focus:outline-none focus:border-info-border transition-colors"
         />
         <button
@@ -160,7 +166,7 @@ const AiPanel = ({
           className="px-4 py-2 bg-info-text hover:brightness-110 disabled:opacity-40 text-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all"
         >
           {aiGenerating ? <RefreshCcw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-          {aiGenerating ? "Generating..." : "Generate"}
+          {aiGenerating ? t("generating") : t("generate")}
         </button>
       </div>
     </div>
@@ -168,15 +174,15 @@ const AiPanel = ({
     {!aiSuggested.length && !aiGenerating && (
       <>
         <div>
-          <p className="text-[9px] text-foreground-muted mb-1.5">Quick examples:</p>
+          <p className="text-[9px] text-foreground-muted mb-1.5">{t("quickExamples")}</p>
           <div className="flex flex-wrap gap-1.5">
-            {AI_EXAMPLES.map(ex => (
+            {AI_EXAMPLES.map((ex, i) => (
               <button
                 key={ex}
                 onClick={() => setAiTopic(ex)}
                 className="px-2 py-0.5 bg-surface-hover border border-border text-foreground-muted hover:text-foreground hover:border-info-border rounded-full text-[9px] transition-colors"
               >
-                {ex}
+                {t(`aiExamples.${i}`)}
               </button>
             ))}
           </div>
@@ -186,13 +192,13 @@ const AiPanel = ({
           className="flex items-center gap-1.5 text-[9px] text-foreground-muted hover:text-info-text transition-colors"
         >
           {showAiContext ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          Add platform/industry context
+          {t("addContext")}
         </button>
         {showAiContext && (
           <input
             value={aiContext}
             onChange={e => setAiContext(e.target.value)}
-            placeholder="e.g. children's education platform, luxury brand, B2B SaaS..."
+            placeholder={t("contextPlaceholder")}
             className="w-full px-3 py-2 bg-background border border-border rounded-lg text-xs text-foreground placeholder-foreground-muted focus:outline-none focus:border-info-border"
           />
         )}
@@ -202,18 +208,18 @@ const AiPanel = ({
     {aiGenerating && (
       <div className="flex items-center gap-2 text-[10px] text-info-text py-1">
         <div className="w-3.5 h-3.5 border border-info-text border-t-transparent rounded-full animate-spin shrink-0" />
-        Analyzing topic and generating keyword variants...
+        {t("analyzing")}
       </div>
     )}
 
     {aiSuggested.length > 0 && (
       <>
         <div className="flex items-center justify-between">
-          <p className="text-[9px] text-info-text/60">{aiSuggested.length} keywords — click to toggle selection</p>
+          <p className="text-[9px] text-info-text/60">{t("suggestedCount", { count: String(aiSuggested.length) })}</p>
           <div className="flex items-center gap-2">
-            <button onClick={() => setAiSelected(new Set(aiSuggested))} className="text-[9px] text-info-text">All</button>
+            <button onClick={() => setAiSelected(new Set(aiSuggested))} className="text-[9px] text-info-text">{t("all")}</button>
             <span className="text-foreground-muted">·</span>
-            <button onClick={() => setAiSelected(new Set())} className="text-[9px] text-foreground-muted hover:text-foreground">None</button>
+            <button onClick={() => setAiSelected(new Set())} className="text-[9px] text-foreground-muted hover:text-foreground">{t("none")}</button>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
@@ -233,7 +239,7 @@ const AiPanel = ({
                       : "bg-surface-hover text-foreground-muted border-border line-through hover:no-underline hover:text-foreground"
                 }`}
               >
-                {kw}{exists && <span className="ml-1 text-[7px] not-italic">exists</span>}
+                {kw}{exists && <span className="ml-1 text-[7px] not-italic">{t("exists")}</span>}
               </button>
             );
           })}
@@ -244,26 +250,27 @@ const AiPanel = ({
             disabled={aiSelected.size === 0}
             className="px-4 py-1.5 bg-info-text hover:brightness-110 disabled:opacity-40 text-foreground text-xs font-bold rounded-lg transition-all"
           >
-            Add {aiSelected.size} keyword{aiSelected.size !== 1 ? "s" : ""}
+            {t("addKeywords", { n: aiSelected.size, count: String(aiSelected.size) })}
           </button>
           <button
             onClick={handleAiGenerate}
             disabled={aiGenerating}
             className="px-3 py-1.5 bg-surface-hover border border-border text-foreground-muted hover:text-foreground text-xs rounded-lg transition-colors flex items-center gap-1.5"
           >
-            <RefreshCcw className="w-3 h-3" /> Regenerate
+            <RefreshCcw className="w-3 h-3" /> {t("regenerate")}
           </button>
           <button
             onClick={() => { setAiSuggested([]); setAiSelected(new Set()); setAiTopic(""); }}
             className="text-[9px] text-foreground-muted hover:text-foreground ml-auto transition-colors"
           >
-            Clear
+            {t("clear")}
           </button>
         </div>
       </>
     )}
   </div>
-);
+  );
+};
 
 interface KeywordsSectionProps {
   editKeywords: string[];
@@ -274,13 +281,15 @@ interface KeywordsSectionProps {
   addKeyword: () => void;
 }
 
-const KeywordsSection = ({ editKeywords, canManage, removeKeyword, kwInput, setKwInput, addKeyword }: KeywordsSectionProps) => (
+const KeywordsSection = ({ editKeywords, canManage, removeKeyword, kwInput, setKwInput, addKeyword }: KeywordsSectionProps) => {
+  const t = useTranslations("govRules");
+  return (
   <div className="space-y-3">
     {/* Keyword cloud */}
     <div className="p-3 bg-background border border-border rounded-xl min-h-[72px] flex flex-wrap gap-2 content-start">
       {editKeywords.length === 0 ? (
         <span className="text-[10px] text-foreground-muted italic self-center">
-          No keywords yet — add manually below or use AI Suggest above.
+          {t("noKeywordsHint")}
         </span>
       ) : (
         editKeywords.map(kw => (
@@ -307,21 +316,23 @@ const KeywordsSection = ({ editKeywords, canManage, removeKeyword, kwInput, setK
           value={kwInput}
           onChange={e => setKwInput(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addKeyword(); } }}
-          placeholder="Type a keyword and press Enter, or paste comma-separated list..."
+          placeholder={t("keywordPlaceholder")}
           className="flex-1 font-mono px-3 py-2 bg-background border border-border rounded-lg text-xs text-foreground placeholder-foreground-muted focus:outline-none focus:border-info-border transition-colors"
         />
         <button
           onClick={addKeyword}
           className="px-3 py-2 bg-info-bg text-info-text border border-info-border rounded-lg text-xs font-bold hover:brightness-110 transition-all"
         >
-          Add
+          {t("add")}
         </button>
       </div>
     )}
   </div>
-);
+  );
+};
 
 export default function ApprovalRulesPage() {
+  const t = useTranslations("govRules");
   const { role: currentRole, isSuperAdmin } = useRoles();
   const canManage = isSuperAdmin || ["GOVERNANCE_ADMIN", "ADMIN", "WORKSPACE_OWNER"].includes(currentRole ?? "");
 
@@ -417,10 +428,10 @@ export default function ApprovalRulesPage() {
         setAiSuggested(res.keywords);
         setAiSelected(new Set(res.keywords));
       } else {
-        setMessage({ type: "error", text: "AI returned no keywords. Try a more specific topic." });
+        setMessage({ type: "error", text: t("aiNoKeywords") });
       }
     } catch {
-      setMessage({ type: "error", text: "AI generation failed. Try again." });
+      setMessage({ type: "error", text: t("aiFailed") });
     } finally {
       setAiGenerating(false);
     }
@@ -468,7 +479,7 @@ export default function ApprovalRulesPage() {
   // Persist a new rule — requires a non-empty name.
   async function handleCreateSave() {
     if (!editName.trim()) {
-      setMessage({ type: "error", text: "Please enter a rule name before creating." });
+      setMessage({ type: "error", text: t("nameRequired") });
       return;
     }
     setActionLoading("create");
@@ -485,12 +496,12 @@ export default function ApprovalRulesPage() {
         setRules(prev => [mapped, ...prev]);
         closeCreateModal();
         selectRule(mapped);
-        setMessage({ type: "success", text: "Rule created." });
+        setMessage({ type: "success", text: t("ruleCreated") });
       } else {
-        setMessage({ type: "error", text: res.error || "Failed to create rule." });
+        setMessage({ type: "error", text: res.error || t("createFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to create rule." });
+      setMessage({ type: "error", text: t("createFailed") });
     } finally {
       setActionLoading(null);
     }
@@ -505,14 +516,14 @@ export default function ApprovalRulesPage() {
         keyword_rules: [{ keywords: editKeywords, action: editAction, scopes: ["title", "description", "image"] }],
       });
       if (res.success) {
-        setMessage({ type: "success", text: "Saved." });
+        setMessage({ type: "success", text: t("saved") });
         setRules(prev => prev.map(r => r.id === selectedId ? { ...r, name: editName, keywords: editKeywords, action: editAction } : r));
         setCreateModalOpen(false); // close the modal once the new rule is saved
       } else {
-        setMessage({ type: "error", text: res.error || "Save failed." });
+        setMessage({ type: "error", text: res.error || t("saveFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Network error." });
+      setMessage({ type: "error", text: t("networkError") });
     } finally {
       setActionLoading(null);
     }
@@ -520,22 +531,22 @@ export default function ApprovalRulesPage() {
 
   async function handleDelete() {
     if (!selectedId) return;
-    if (!confirm("Delete this rule? This cannot be undone.")) return;
+    if (!confirm(t("confirmDelete"))) return;
     setActionLoading("delete");
     try {
       const result = await api.delete(`/api/v1/governance/rules/${selectedId}`);
       if (!result.success) {
-        setMessage({ type: "error", text: result.error || "Delete failed." });
+        setMessage({ type: "error", text: result.error || t("deleteFailed") });
         return;
       }
       const remaining = rules.filter(r => r.id !== selectedId);
       setRules(remaining);
       if (remaining.length > 0) selectRule(remaining[0]);
       else { setSelectedId(null); setEditName(""); setEditKeywords([]); setEditAction("BLOCK"); }
-      setMessage({ type: "success", text: "Rule deleted." });
+      setMessage({ type: "success", text: t("ruleDeleted") });
       setMobileView("list");
     } catch {
-      setMessage({ type: "error", text: "Delete failed." });
+      setMessage({ type: "error", text: t("deleteFailed") });
     } finally {
       setActionLoading(null);
     }
@@ -565,7 +576,7 @@ export default function ApprovalRulesPage() {
         {/* Action badge */}
         <span className={`absolute top-3 right-3 font-mono text-[8px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded border
           ${isBlock ? "text-error-text bg-error-bg border-error-border" : "text-info-text bg-info-bg border-info-border"}`}>
-          {ACTION_LABELS[rule.action]}
+          {t(`actions.${rule.action}`)}
         </span>
 
         {/* Name */}
@@ -576,8 +587,8 @@ export default function ApprovalRulesPage() {
           {previewKws.map(kw => (
             <span key={kw} className="font-mono text-[9px] bg-surface-hover border border-border rounded px-1.5 py-0.5 text-foreground-muted">{kw}</span>
           ))}
-          {overflow > 0 && <span className="text-[9px] text-foreground-muted">+{overflow} more</span>}
-          {rule.keywords.length === 0 && <span className="text-[9px] text-foreground-muted italic">No keywords yet</span>}
+          {overflow > 0 && <span className="text-[9px] text-foreground-muted">{t("moreCount", { count: String(overflow) })}</span>}
+          {rule.keywords.length === 0 && <span className="text-[9px] text-foreground-muted italic">{t("noKeywordsYet")}</span>}
         </div>
 
         {/* Case-weight number — large ghost numeral */}
@@ -603,8 +614,8 @@ export default function ApprovalRulesPage() {
         <div className="sticky top-0 z-20 bg-background border-b border-border">
           <div className="flex items-center justify-between px-4 py-3 gap-3">
             <div className="min-w-0">
-              <h1 className="text-[15px] font-bold text-foreground">Approval Rules</h1>
-              <p className="text-[10px] text-foreground-muted truncate">Keyword rules for content scanning</p>
+              <h1 className="text-[15px] font-bold text-foreground">{t("title")}</h1>
+              <p className="text-[10px] text-foreground-muted truncate">{t("mobileSubtitle")}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {canManage && (
@@ -613,7 +624,7 @@ export default function ApprovalRulesPage() {
                   disabled={actionLoading === "create"}
                   className="flex items-center gap-1.5 px-3 py-2 bg-foreground text-background text-xs font-bold rounded-lg disabled:opacity-40 transition-all"
                 >
-                  <Plus className="w-3.5 h-3.5" /> New
+                  <Plus className="w-3.5 h-3.5" /> {t("new")}
                 </button>
               )}
               <button
@@ -630,7 +641,7 @@ export default function ApprovalRulesPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
               <input
                 type="text"
-                placeholder="Search rules..."
+                placeholder={t("searchPlaceholder")}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-surface border border-border text-foreground placeholder-foreground-muted focus:outline-none focus:border-info-border"
@@ -657,16 +668,16 @@ export default function ApprovalRulesPage() {
           {loading ? (
             <div className="flex flex-col items-center py-16 text-foreground-muted gap-3">
               <div className="w-6 h-6 border-2 border-info-text border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs">Loading rules...</p>
+              <p className="text-xs">{t("loadingRules")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center py-16 text-foreground-muted gap-3 text-center px-6">
               <SlidersHorizontal className="w-8 h-8 opacity-20" />
-              <p className="text-sm font-semibold text-foreground">No rules yet</p>
-              <p className="text-xs">Create a rule to start filtering content by keyword.</p>
+              <p className="text-sm font-semibold text-foreground">{t("noRules")}</p>
+              <p className="text-xs">{t("noRulesDesc")}</p>
               {canManage && (
                 <button onClick={openCreateModal} className="mt-2 flex items-center gap-2 px-4 py-2.5 bg-foreground text-background text-sm font-bold rounded-xl">
-                  <Plus className="w-4 h-4" /> Create first rule
+                  <Plus className="w-4 h-4" /> {t("createFirst")}
                 </button>
               )}
             </div>
@@ -689,16 +700,16 @@ export default function ApprovalRulesPage() {
             onClick={() => setMobileView("list")}
             className="flex items-center gap-1.5 text-info-text text-sm font-medium -ml-1 p-1.5 rounded-lg"
           >
-            <ArrowLeft className="w-4 h-4" /> Rules
+            <ArrowLeft className="w-4 h-4" /> {t("rules")}
           </button>
-          <p className="flex-1 text-sm font-bold text-foreground truncate min-w-0">{editName || "New Rule"}</p>
+          <p className="flex-1 text-sm font-bold text-foreground truncate min-w-0">{editName || t("newRule")}</p>
           {canManage && (
             <button
               onClick={handleSave}
               disabled={actionLoading === "save"}
               className="px-4 py-1.5 bg-foreground text-background text-xs font-bold rounded-lg disabled:opacity-40 shrink-0"
             >
-              {actionLoading === "save" ? "Saving..." : "Save"}
+              {actionLoading === "save" ? t("saving") : t("save")}
             </button>
           )}
         </div>
@@ -721,22 +732,22 @@ export default function ApprovalRulesPage() {
 
           {/* Rule name */}
           <div className="flex flex-col gap-1.5">
-            <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted">Rule Name</label>
+            <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted">{t("ruleName")}</label>
             <input
               type="text"
               value={editName}
               onChange={e => setEditName(e.target.value)}
               disabled={!canManage}
-              placeholder="Name this rule..."
+              placeholder={t("namePlaceholder")}
               className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-base font-bold text-foreground focus:outline-none focus:border-info-border disabled:opacity-60 transition-colors"
             />
           </div>
 
           {/* Action */}
           <div className="flex flex-col gap-2">
-            <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted">Action When Triggered</label>
+            <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted">{t("actionWhenTriggered")}</label>
             <ActionPicker size="sm" editAction={editAction} canManage={canManage} setEditAction={setEditAction} />
-            <p className="text-[9px] text-foreground-muted">Applied when any keyword is found in asset title, description, or image text.</p>
+            <p className="text-[9px] text-foreground-muted">{t("appliedWhenFound")}</p>
           </div>
 
           {/* AI trigger (collapsed entry point on mobile) */}
@@ -749,8 +760,8 @@ export default function ApprovalRulesPage() {
                 <Sparkles className="w-4 h-4 text-info-text" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-info-text">AI Keyword Suggest</p>
-                <p className="text-[9px] text-foreground-muted mt-0.5">Generate relevant keywords from a topic description</p>
+                <p className="text-xs font-bold text-info-text">{t("aiSuggest")}</p>
+                <p className="text-[9px] text-foreground-muted mt-0.5">{t("aiSuggestDesc")}</p>
               </div>
               <ChevronDown className="w-4 h-4 text-info-text shrink-0" />
             </button>
@@ -761,7 +772,7 @@ export default function ApprovalRulesPage() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted flex items-center gap-1.5">
-                <Tag className="w-3 h-3" /> Keywords
+                <Tag className="w-3 h-3" /> {t("keywords")}
               </label>
               {editKeywords.length > 0 && (
                 <span className="font-mono text-[8px] font-bold px-1.5 py-0.5 bg-info-bg text-info-text border border-info-border rounded">
@@ -777,14 +788,14 @@ export default function ApprovalRulesPage() {
         {canManage && (
           <div className="fixed bottom-0 left-0 right-0 z-20 bg-surface border-t border-border px-4 py-3 flex items-center gap-3">
             <p className="text-[9px] font-mono text-foreground-muted flex-1 min-w-0 truncate">
-              {editKeywords.length} keyword{editKeywords.length !== 1 ? "s" : ""} · {ACTION_LABELS[editAction]}
+              {t("keywordSummary", { n: editKeywords.length, count: String(editKeywords.length), action: t(`actions.${editAction}`) })}
             </p>
             <button
               onClick={handleSave}
               disabled={actionLoading === "save"}
               className="px-6 py-2.5 bg-foreground text-background text-sm font-bold rounded-xl disabled:opacity-40 transition-all shrink-0"
             >
-              {actionLoading === "save" ? "Saving..." : "Save Rule"}
+              {actionLoading === "save" ? t("saving") : t("saveRule")}
             </button>
           </div>
         )}
@@ -798,9 +809,9 @@ export default function ApprovalRulesPage() {
         {/* Page header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
           <div>
-            <h1 className="text-lg font-bold text-foreground tracking-tight">Approval Rules</h1>
+            <h1 className="text-lg font-bold text-foreground tracking-tight">{t("title")}</h1>
             <p className="text-[11px] text-foreground-muted mt-0.5">
-              Keyword rules used by the Validation Desk to scan asset titles, descriptions, and image content
+              {t("subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -810,7 +821,7 @@ export default function ApprovalRulesPage() {
                 disabled={actionLoading === "create"}
                 className="flex items-center gap-1.5 px-3.5 py-2 bg-foreground hover:opacity-90 disabled:opacity-40 text-background text-xs font-bold rounded-lg transition-all"
               >
-                <Plus className="w-3.5 h-3.5" /> New Rule
+                <Plus className="w-3.5 h-3.5" /> {t("newRule")}
               </button>
             )}
             <button
@@ -845,7 +856,7 @@ export default function ApprovalRulesPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
               <input
                 type="text"
-                placeholder="Search rules..."
+                placeholder={t("searchPlaceholder")}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-surface border border-border text-foreground placeholder-foreground-muted focus:outline-none focus:border-info-border transition-colors"
@@ -857,15 +868,15 @@ export default function ApprovalRulesPage() {
               {loading ? (
                 <div className="flex flex-col items-center py-10 text-foreground-muted gap-2">
                   <div className="w-5 h-5 border-2 border-info-text border-t-transparent rounded-full animate-spin" />
-                  <p className="text-[10px]">Loading...</p>
+                  <p className="text-[10px]">{t("loading")}</p>
                 </div>
               ) : filtered.length === 0 ? (
                 <div className="bg-surface border border-border rounded-xl p-8 text-center">
                   <SlidersHorizontal className="w-6 h-6 text-foreground-muted opacity-30 mx-auto mb-2" />
-                  <p className="text-xs font-semibold text-foreground-muted">No rules yet</p>
+                  <p className="text-xs font-semibold text-foreground-muted">{t("noRules")}</p>
                   {canManage && (
                     <button onClick={openCreateModal} className="mt-3 text-[10px] text-info-text hover:underline">
-                      Create the first rule →
+                      {t("createFirstArrow")}
                     </button>
                   )}
                 </div>
@@ -882,15 +893,15 @@ export default function ApprovalRulesPage() {
             {!selectedRule ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-12 text-foreground-muted">
                 <SlidersHorizontal className="w-9 h-9 opacity-15 mb-3" />
-                <p className="text-sm font-semibold text-foreground">Select a rule to edit</p>
-                <p className="text-xs mt-1">Choose a rule from the list, or create a new one.</p>
+                <p className="text-sm font-semibold text-foreground">{t("selectRule")}</p>
+                <p className="text-xs mt-1">{t("selectRuleDesc")}</p>
                 {canManage && (
                   <button
                     onClick={openCreateModal}
                     disabled={actionLoading === "create"}
                     className="mt-5 flex items-center gap-2 px-4 py-2.5 bg-foreground text-background text-xs font-bold rounded-lg disabled:opacity-40 transition-all"
                   >
-                    <Plus className="w-3.5 h-3.5" /> New Rule
+                    <Plus className="w-3.5 h-3.5" /> {t("newRule")}
                   </button>
                 )}
               </div>
@@ -900,14 +911,14 @@ export default function ApprovalRulesPage() {
                 {/* ── Rule name header ────────────────────────────────── */}
                 <div className="pb-5 border-b border-border">
                   <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted block mb-2">
-                    Rule Name
+                    {t("ruleName")}
                   </label>
                   <input
                     type="text"
                     value={editName}
                     onChange={e => setEditName(e.target.value)}
                     disabled={!canManage}
-                    placeholder="Name this rule..."
+                    placeholder={t("namePlaceholder")}
                     className="w-full bg-transparent text-xl font-extrabold text-foreground tracking-tight focus:outline-none border-b-2 border-transparent focus:border-info-border transition-colors pb-1 disabled:opacity-60"
                   />
                 </div>
@@ -915,11 +926,11 @@ export default function ApprovalRulesPage() {
                 {/* ── Action when triggered ───────────────────────────── */}
                 <div>
                   <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted block mb-2.5">
-                    Action When Triggered
+                    {t("actionWhenTriggered")}
                   </label>
                   <ActionPicker editAction={editAction} canManage={canManage} setEditAction={setEditAction} />
                   <p className="text-[9px] text-foreground-muted mt-2">
-                    Applied when any keyword matches in asset title, description, or image text.
+                    {t("appliedWhenMatches")}
                   </p>
                 </div>
 
@@ -927,20 +938,20 @@ export default function ApprovalRulesPage() {
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
                     <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3" /> AI Keyword Generator
+                      <Sparkles className="w-3 h-3" /> {t("aiGenerator")}
                     </label>
                     {canManage && !showAiPanel && (
                       <button
                         onClick={() => { setShowAiPanel(true); setAiSuggested([]); setAiSelected(new Set()); setAiTopic(""); }}
                         className="text-[10px] font-bold text-info-text hover:brightness-110 flex items-center gap-1"
                       >
-                        Open <ChevronDown className="w-3 h-3" />
+                        {t("open")} <ChevronDown className="w-3 h-3" />
                       </button>
                     )}
                   </div>
                   {canManage && showAiPanel && <AiPanel aiTopic={aiTopic} setAiTopic={setAiTopic} aiContext={aiContext} setAiContext={setAiContext} aiGenerating={aiGenerating} handleAiGenerate={handleAiGenerate} aiSuggested={aiSuggested} setAiSuggested={setAiSuggested} aiSelected={aiSelected} setAiSelected={setAiSelected} editKeywords={editKeywords} toggleAiKeyword={toggleAiKeyword} addAiKeywords={addAiKeywords} showAiContext={showAiContext} setShowAiContext={setShowAiContext} setShowAiPanel={setShowAiPanel} />}
                   {!canManage && (
-                    <p className="text-[10px] text-foreground-muted italic">AI suggestions require Governance Admin or above.</p>
+                    <p className="text-[10px] text-foreground-muted italic">{t("aiRequiresAdmin")}</p>
                   )}
                 </div>
 
@@ -948,7 +959,7 @@ export default function ApprovalRulesPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-2.5">
                     <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted flex items-center gap-1.5">
-                      <Tag className="w-3 h-3" /> Keywords
+                      <Tag className="w-3 h-3" /> {t("keywords")}
                     </label>
                     {editKeywords.length > 0 && (
                       <span className="font-mono text-[8px] font-bold px-1.5 py-0.5 bg-info-bg text-info-text border border-info-border rounded">
@@ -963,14 +974,14 @@ export default function ApprovalRulesPage() {
                 {canManage && (
                   <div className="flex items-center justify-between pt-4 border-t border-border">
                     <p className="font-mono text-[9px] text-foreground-muted">
-                      {editKeywords.length} keyword{editKeywords.length !== 1 ? "s" : ""} · {ACTION_LABELS[editAction]} · title + description + image
+                      {t("keywordSummaryScopes", { n: editKeywords.length, count: String(editKeywords.length), action: t(`actions.${editAction}`) })}
                     </p>
                     <button
                       onClick={handleSave}
                       disabled={actionLoading === "save"}
                       className="px-5 py-2 bg-foreground hover:opacity-90 disabled:opacity-40 text-background text-xs font-bold rounded-lg transition-all"
                     >
-                      {actionLoading === "save" ? "Saving..." : "Save Rule"}
+                      {actionLoading === "save" ? t("saving") : t("saveRule")}
                     </button>
                   </div>
                 )}
@@ -985,9 +996,9 @@ export default function ApprovalRulesPage() {
                     <Trash2 className="w-3.5 h-3.5 text-foreground-muted group-hover:text-error-text transition-colors shrink-0" />
                     <div>
                       <p className="text-xs font-semibold text-foreground-muted group-hover:text-error-text transition-colors">
-                        {actionLoading === "delete" ? "Deleting..." : "Delete this rule"}
+                        {actionLoading === "delete" ? t("deleting") : t("deleteRule")}
                       </p>
-                      <p className="text-[9px] text-foreground-muted">Removes the rule and all its keywords permanently.</p>
+                      <p className="text-[9px] text-foreground-muted">{t("deleteRuleDesc")}</p>
                     </div>
                   </button>
                 )}
@@ -1011,8 +1022,8 @@ export default function ApprovalRulesPage() {
           >
             {/* Header */}
             <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
-              <p className="text-sm font-bold text-foreground">New Approval Rule</p>
-              <button onClick={closeCreateModal} className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-background transition-colors" aria-label="Close">
+              <p className="text-sm font-bold text-foreground">{t("newApprovalRule")}</p>
+              <button onClick={closeCreateModal} className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-background transition-colors" aria-label={t("close")}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1034,24 +1045,24 @@ export default function ApprovalRulesPage() {
               {/* Rule name (required) */}
               <div>
                 <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted block mb-2">
-                  Rule Name <span className="text-error-text">*</span>
+                  {t("ruleName")} <span className="text-error-text">*</span>
                 </label>
                 <input
                   type="text"
                   value={editName}
                   onChange={e => setEditName(e.target.value)}
-                  placeholder="Name this rule..."
+                  placeholder={t("namePlaceholder")}
                   autoFocus
                   className="w-full bg-transparent text-xl font-extrabold text-foreground tracking-tight focus:outline-none border-b-2 border-border focus:border-info-border transition-colors pb-1"
                 />
                 {!editName.trim() && (
-                  <p className="text-[10px] text-foreground-muted mt-1.5">A name is required to create the rule.</p>
+                  <p className="text-[10px] text-foreground-muted mt-1.5">{t("nameRequiredHint")}</p>
                 )}
               </div>
 
               {/* Action */}
               <div>
-                <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted block mb-2.5">Action When Triggered</label>
+                <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted block mb-2.5">{t("actionWhenTriggered")}</label>
                 <ActionPicker editAction={editAction} canManage={canManage} setEditAction={setEditAction} />
               </div>
 
@@ -1059,11 +1070,11 @@ export default function ApprovalRulesPage() {
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3" /> AI Keyword Generator
+                    <Sparkles className="w-3 h-3" /> {t("aiGenerator")}
                   </label>
                   {canManage && !showAiPanel && (
                     <button onClick={() => { setShowAiPanel(true); setAiSuggested([]); setAiSelected(new Set()); setAiTopic(""); }} className="text-[10px] font-bold text-info-text hover:brightness-110 flex items-center gap-1">
-                      Open <ChevronDown className="w-3 h-3" />
+                      {t("open")} <ChevronDown className="w-3 h-3" />
                     </button>
                   )}
                 </div>
@@ -1074,7 +1085,7 @@ export default function ApprovalRulesPage() {
               <div>
                 <div className="flex items-center gap-2 mb-2.5">
                   <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-foreground-muted flex items-center gap-1.5">
-                    <Tag className="w-3 h-3" /> Keywords
+                    <Tag className="w-3 h-3" /> {t("keywords")}
                   </label>
                   {editKeywords.length > 0 && (
                     <span className="font-mono text-[8px] font-bold px-1.5 py-0.5 bg-info-bg text-info-text border border-info-border rounded">{editKeywords.length}</span>
@@ -1086,13 +1097,13 @@ export default function ApprovalRulesPage() {
 
             {/* Footer */}
             <div className="sticky bottom-0 flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-surface">
-              <button onClick={closeCreateModal} className="px-4 py-2 text-xs font-bold text-foreground-muted hover:text-foreground transition-colors">Cancel</button>
+              <button onClick={closeCreateModal} className="px-4 py-2 text-xs font-bold text-foreground-muted hover:text-foreground transition-colors">{t("cancel")}</button>
               <button
                 onClick={handleCreateSave}
                 disabled={actionLoading === "create" || !editName.trim()}
                 className="px-5 py-2 bg-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-background text-xs font-bold rounded-lg transition-all"
               >
-                {actionLoading === "create" ? "Creating..." : "Create Rule"}
+                {actionLoading === "create" ? t("creating") : t("createRule")}
               </button>
             </div>
           </div>

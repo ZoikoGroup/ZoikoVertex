@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-24T06:23:23+00:00",
+  "metric": "COMET-22 (Unbabel/wmt22-comet-da), reference-based, system score = mean of segment scores",
+  "checkpoint_sha256": "e213091cde220f97b89f8bdfa750c458cfea741ad62affb455b59900210ff2af",
+  "checkpoint_revision": "2760a223ac957f30acfb18c8aa649b01cf1d75f2",
+  "dataset": "FLORES-200 devtest, first N sentences (CC-BY-SA-4.0)",
+  "note": "Automatic metric only. COMET scores are comparable between systems on the same pair and data, not across language pairs. Not a substitute for human review.",
+  "results": [
+    {
+      "pair": "en-ar",
+      "model_id": "opus-mt-en-ar",
+      "model_revision": "03087980e8ce753d64b3248ed0a912444545b840",
+      "n": 200,
+      "comet22": 0.8458,
+      "comet22_segment_sd": 0.088
+    },
+    {
+      "pair": "en-ar",
+      "model_id": "opus-mt-tc-big-en-ar",
+      "model_revision": "ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac",
+      "n": 200,
+      "comet22": 0.8665,
+      "comet22_segment_sd": 0.0762
+    },
+    {
+      "pair": "ar-en",
+      "model_id": "opus-mt-ar-en",
+      "model_revision": "c5b2a50db78d6be98ae207223f8d4f63bc7a0ff1",
+      "n": 200,
+      "comet22": 0.8454,
+      "comet22_segment_sd": 0.0682
+    },
+    {
+      "pair": "en-hi",
+      "model_id": "opus-mt-en-hi",
+      "model_revision": "75d7f7c9232b2891c7d65fe4ef635616c72be867",
+      "n": 200,
+      "comet22": 0.5757,
+      "comet22_segment_sd": 0.1545
+    },
+    {
+      "pair": "hi-en",
+      "model_id": "opus-mt-hi-en",
+      "model_revision": "a7d96a16729f812578bd55e7366147beda625d86",
+      "n": 200,
+      "comet22": 0.741,
+      "comet22_segment_sd": 0.1011
+    }
+  ],
+  "comparisons": [
+    {
+      "pair": "en-ar",
+      "a": "opus-mt-en-ar",
+      "b": "opus-mt-tc-big-en-ar",
+      "delta": 0.0206,
+      "ci95": [
+        0.0127,
+        0.029
+      ],
+      "p_second_not_better": 0.0,
+      "samples": 1000,
+      "seed": 12345
+    }
+  ]
+}

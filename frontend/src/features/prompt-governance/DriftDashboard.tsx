@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, Activity } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import {
   CardSection,
@@ -43,6 +44,7 @@ const CATEGORY_LABELS: Record<BehavioralDriftCategory, string> = {
 };
 
 export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}) {
+  const t = useTranslations("govDrift");
   const { hasRole } = useRoleContext();
   const allowed = hasRole(["ADMIN", "WORKSPACE_OWNER", "GOVERNANCE_ADMIN", "AGENT_ARCHITECT"]);
   const [data, setData] = useState<DriftView | null>(null);
@@ -61,7 +63,7 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
         if (!cancelled) setData(d);
       })
       .catch((e) => {
-        if (!cancelled) setErr(e?.message || "Unable to load drift dashboard.");
+        if (!cancelled) setErr(e?.message || t("loadFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -72,9 +74,9 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
   }, [allowed]);
 
   if (!allowed) return <PermissionDenied />;
-  if (loading) return <Spinner label="Loading drift dashboard…" />;
+  if (loading) return <Spinner label={t("loading")} />;
   if (err) return isPermissionError(err) ? <PermissionDenied /> : <ErrorNote msg={err} />;
-  if (!data) return <Empty msg="No drift data available for this workspace yet." />;
+  if (!data) return <Empty msg={t("noData")} />;
 
   const { summary, by_category, incidents, reports } = data;
   const categoryEntries = (Object.entries(by_category) as [BehavioralDriftCategory, { total: number; by_severity: Record<string, number> }][])
@@ -87,18 +89,17 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-[var(--foreground)] flex items-center gap-2">
-              <Activity className="h-5 w-5" /> Behavioral Drift Dashboard
+              <Activity className="h-5 w-5" /> {t("title")}
             </h1>
             <p className={`text-sm ${muted}`}>
-              Runtime drift findings across the workspace. Prompts exceeding drift thresholds
-              are locked from autonomy-level upgrades until a regression suite passes.
+              {t("subtitle")}
             </p>
           </div>
           <a
             href="/agents/prompts"
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs ${muted} hover:text-[var(--foreground)]`}
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Prompt Registry
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("promptRegistry")}
           </a>
         </div>
       )}
@@ -106,21 +107,21 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
       {!data.validation_enabled && <ValidationDisabled scope="drift" />}
 
       {/* Summary */}
-      <CardSection title="Drift Summary">
+      <CardSection title={t("summaryTitle")}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-          <Field k="Total findings" v={summary.total_findings} />
-          <Field k="Prompts with drift" v={summary.prompts_with_drift} />
-          <Field k="Low" v={summary.by_severity.low} />
-          <Field k="Medium" v={summary.by_severity.medium} />
-          <Field k="High" v={summary.by_severity.high} />
-          <Field k="Critical" v={summary.by_severity.critical} />
+          <Field k={t("totalFindings")} v={summary.total_findings} />
+          <Field k={t("promptsWithDrift")} v={summary.prompts_with_drift} />
+          <Field k={t("low")} v={summary.by_severity.low} />
+          <Field k={t("medium")} v={summary.by_severity.medium} />
+          <Field k={t("high")} v={summary.by_severity.high} />
+          <Field k={t("critical")} v={summary.by_severity.critical} />
         </div>
       </CardSection>
 
       {/* By category */}
-      <CardSection title="By Category">
+      <CardSection title={t("byCategory")}>
         {categoryEntries.length === 0 ? (
-          <Empty msg="No drift findings recorded yet." />
+          <Empty msg={t("noFindings")} />
         ) : (
           <div className="space-y-1">
             {categoryEntries.map(([id, stats]) => (
@@ -128,8 +129,8 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
                 key={id}
                 className="grid grid-cols-[1.6fr_auto_auto_auto_auto] items-center gap-2 rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px]"
               >
-                <span className="font-medium">{CATEGORY_LABELS[id] || id}</span>
-                <span className={muted}>{stats.total} total</span>
+                <span className="font-medium">{CATEGORY_LABELS[id] ? t(`categories.${id}`) : id}</span>
+                <span className={muted}>{t("total", { count: String(stats.total) })}</span>
                 {(["low", "medium", "high", "critical"] as const).map((sev) => {
                   const count = stats.by_severity[sev] || 0;
                   if (count === 0) return null;
@@ -138,7 +139,7 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
                       key={sev}
                       className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${SEVERITY_COLOR[sev]}`}
                     >
-                      {count} {sev}
+                      {count} {t(`sev.${sev}`)}
                     </span>
                   );
                 })}
@@ -149,9 +150,9 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
       </CardSection>
 
       {/* Incidents */}
-      <CardSection title="Open Incidents">
+      <CardSection title={t("openIncidents")}>
         {incidents.length === 0 ? (
-          <Empty msg="No open drift incidents." />
+          <Empty msg={t("noIncidents")} />
         ) : (
           <div className="space-y-1">
             {incidents.slice(0, 20).map((inc) => (
@@ -165,7 +166,7 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
                 >
                   {inc.severity}
                 </span>
-                <span className={muted}>{CATEGORY_LABELS[inc.category] || inc.category}</span>
+                <span className={muted}>{CATEGORY_LABELS[inc.category] ? t(`categories.${inc.category}`) : inc.category}</span>
                 <span className={muted}>{new Date(inc.opened_at).toLocaleString()}</span>
               </div>
             ))}
@@ -174,9 +175,9 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
       </CardSection>
 
       {/* Reports */}
-      <CardSection title="Drift Reports">
+      <CardSection title={t("reportsTitle")}>
         {reports.length === 0 ? (
-          <Empty msg="No drift reports available." />
+          <Empty msg={t("noReports")} />
         ) : (
           <div className="space-y-1">
             {reports.slice(0, 20).map((r, i) => (
@@ -185,8 +186,8 @@ export function DriftDashboard({ embedded = false }: { embedded?: boolean } = {}
                 className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px]"
               >
                 <span className="font-mono truncate">{r.prompt_id}</span>
-                <span className={muted}>drift {r.drift_score}</span>
-                <span className={muted}>{r.findings_count} findings</span>
+                <span className={muted}>{t("driftScore", { score: String(r.drift_score) })}</span>
+                <span className={muted}>{t("findingsCount", { count: String(r.findings_count) })}</span>
                 <span className={muted}>{new Date(r.opened_at).toLocaleString()}</span>
               </div>
             ))}

@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { AlertTriangle, X, ShieldAlert, Trash2, Power, LogOut, AlertCircle, Loader2 } from 'lucide-react';
 import { Modal } from "@/components/ui/primitives";
+import { useTranslations } from 'next-intl';
 
 type Variant = 'danger' | 'warning' | 'info' | 'default';
 
@@ -81,6 +82,7 @@ export default function ConfirmActionModal({
   onConfirm,
   onCancel,
 }: ConfirmActionModalProps) {
+  const t = useTranslations('shell');
   const [inputValue, setInputValue] = useState(promptDefault || '');
   const [reasonValue, setReasonValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -144,7 +146,7 @@ export default function ConfirmActionModal({
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder={promptPlaceholder || 'Enter value...'}
+              placeholder={promptPlaceholder || t('confirmPromptPlaceholder')}
               className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none mb-6"
               onKeyDown={(e) => { if (e.key === 'Enter' && canConfirm) handleConfirm(); }}
             />
@@ -155,7 +157,7 @@ export default function ConfirmActionModal({
               ref={textareaRef}
               value={reasonValue}
               onChange={(e) => setReasonValue(e.target.value)}
-              placeholder={reasonPlaceholder || 'Provide a reason...'}
+              placeholder={reasonPlaceholder || t('confirmReasonPlaceholder')}
               rows={3}
               className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none resize-none mb-6"
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canConfirm) handleConfirm(); }}
@@ -169,7 +171,7 @@ export default function ConfirmActionModal({
                 disabled={loading}
                 className="flex-1 py-3 rounded-xl border border-[var(--border)] text-[var(--foreground)] font-semibold text-sm hover:bg-[var(--surface-hover)] transition-all disabled:opacity-50"
               >
-                {cancelLabel || 'Cancel'}
+                {cancelLabel || t('cancel')}
               </button>
             )}
             <button
@@ -178,7 +180,7 @@ export default function ConfirmActionModal({
               className={`flex-1 py-3 rounded-xl ${styles.btnBg} text-foreground font-bold text-sm ${styles.btnHover} active:scale-[0.98] transition-all ${styles.btnShadow} disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2`}
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              {confirmLabel || (mode === 'prompt' ? 'Submit' : 'Confirm')}
+              {confirmLabel || (mode === 'prompt' ? t('submit') : t('confirm'))}
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { Eye } from 'lucide-react';
+import { useTranslations } from "next-intl";
 
 interface MediaPreviewProps {
   url?: string | string[];
@@ -8,13 +9,14 @@ interface MediaPreviewProps {
   className?: string;
 }
 
-const MediaPreview: React.FC<MediaPreviewProps> = ({ url, alt = "Content", className = "" }) => {
+const MediaPreview: React.FC<MediaPreviewProps> = ({ url, alt, className = "" }) => {
+  const t = useTranslations("uiKit");
   const urls = Array.isArray(url) ? url : url ? [url] : [];
 
   if (urls.length === 0) {
     return (
       <div className={`w-full aspect-video bg-black rounded-xl border border-[var(--border)] flex items-center justify-center ${className}`}>
-        <div className="text-xs text-[var(--foreground-muted)] font-medium text-center p-4">No Media Attached</div>
+        <div className="text-xs text-[var(--foreground-muted)] font-medium text-center p-4">{t("mediaNoMediaAttached")}</div>
       </div>
     );
   }
@@ -31,7 +33,7 @@ const MediaPreview: React.FC<MediaPreviewProps> = ({ url, alt = "Content", class
               ) : (
                 <Image 
                   src={u} 
-                  alt={`${alt} ${i + 1}`} 
+                  alt={`${alt ?? t("mediaContentAlt")} ${i + 1}`} 
                   width={400} 
                   height={225} 
                   className="w-full h-full object-cover" 
@@ -46,7 +48,7 @@ const MediaPreview: React.FC<MediaPreviewProps> = ({ url, alt = "Content", class
       {urls.length > 1 && (
         <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md border border-white/10 px-2 py-1 rounded-lg flex items-center gap-1.5 shadow-xl">
           <Eye className="w-3 h-3 text-info-text" />
-          <span className="text-[9px] font-black text-foreground">{urls.length} Files</span>
+          <span className="text-[9px] font-black text-foreground">{t("mediaFilesCount", { count: String(urls.length) })}</span>
         </div>
       )}
 

@@ -7,6 +7,7 @@ import {
   Zap, CheckCircle2, XCircle, Shield,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -46,41 +47,43 @@ interface DeliveryLog {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const ALL_SCOPES = [
-  { value: "read:content",    label: "Read Content" },
-  { value: "write:content",   label: "Write Content" },
-  { value: "read:analytics",  label: "Read Analytics" },
-  { value: "write:publish",   label: "Publish Posts" },
-  { value: "read:agents",     label: "Read Agents" },
-  { value: "write:agents",    label: "Manage Agents" },
-  { value: "read:governance", label: "Read Governance" },
-  { value: "*",               label: "Full Access" },
+  { value: "read:content",    label: "Read Content", labelKey: "scopeReadContent" },
+  { value: "write:content",   label: "Write Content", labelKey: "scopeWriteContent" },
+  { value: "read:analytics",  label: "Read Analytics", labelKey: "scopeReadAnalytics" },
+  { value: "write:publish",   label: "Publish Posts", labelKey: "scopePublishPosts" },
+  { value: "read:agents",     label: "Read Agents", labelKey: "scopeReadAgents" },
+  { value: "write:agents",    label: "Manage Agents", labelKey: "scopeManageAgents" },
+  { value: "read:governance", label: "Read Governance", labelKey: "scopeReadGovernance" },
+  { value: "*",               label: "Full Access", labelKey: "scopeFullAccess" },
 ];
 
 const ALL_EVENTS = [
-  { value: "post.published",       label: "Post Published" },
-  { value: "post.failed",          label: "Post Failed" },
-  { value: "post.scheduled",       label: "Post Scheduled" },
-  { value: "agent.action",         label: "Agent Action" },
-  { value: "approval.requested",   label: "Approval Requested" },
-  { value: "approval.completed",   label: "Approval Completed" },
-  { value: "account.connected",    label: "Account Connected" },
-  { value: "account.disconnected", label: "Account Disconnected" },
+  { value: "post.published",       label: "Post Published", labelKey: "eventPostPublished" },
+  { value: "post.failed",          label: "Post Failed", labelKey: "eventPostFailed" },
+  { value: "post.scheduled",       label: "Post Scheduled", labelKey: "eventPostScheduled" },
+  { value: "agent.action",         label: "Agent Action", labelKey: "eventAgentAction" },
+  { value: "approval.requested",   label: "Approval Requested", labelKey: "eventApprovalRequested" },
+  { value: "approval.completed",   label: "Approval Completed", labelKey: "eventApprovalCompleted" },
+  { value: "account.connected",    label: "Account Connected", labelKey: "eventAccountConnected" },
+  { value: "account.disconnected", label: "Account Disconnected", labelKey: "eventAccountDisconnected" },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function timeAgo(iso: string | null): string {
-  if (!iso) return "Never";
+type ApiT = ReturnType<typeof useTranslations>;
+
+function timeAgo(iso: string | null, t: ApiT): string {
+  if (!iso) return t("never");
   const diff = Date.now() - new Date(iso).getTime();
   const s = Math.floor(diff / 1000);
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  if (s < 60) return t("secondsAgo", { n: s });
+  if (s < 3600) return t("minutesAgo", { n: Math.floor(s / 60) });
+  if (s < 86400) return t("hoursAgo", { n: Math.floor(s / 3600) });
+  return t("daysAgo", { n: Math.floor(s / 86400) });
 }
 
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+function fmtDate(iso: string, locale: string = "en-US"): string {
+  return new Date(iso).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
 }
 
 // BUG-02: expiry must be a future date — earliest selectable day is tomorrow
@@ -111,16 +114,17 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function StatusBadge({ active, failCount }: { active: boolean; failCount?: number }) {
+  const t = useTranslations("integApi");
   if (!active) return (
-    <span className="px-2 py-0.5 rounded-full text-xs bg-[#2a1a1a] text-error-text border border-error-border">Disabled</span>
+    <span className="px-2 py-0.5 rounded-full text-xs bg-[#2a1a1a] text-error-text border border-error-border">{t("disabled")}</span>
   );
   if (failCount && failCount > 0) return (
     <span className="px-2 py-0.5 rounded-full text-xs bg-[#2a1f10] text-warning-text border border-warning-border">
-      {failCount} fail{failCount > 1 ? "s" : ""}
+      {t("failCount", { count: failCount })}
     </span>
   );
   return (
-    <span className="px-2 py-0.5 rounded-full text-xs bg-success-bg text-success-text border border-success-border">Active</span>
+    <span className="px-2 py-0.5 rounded-full text-xs bg-success-bg text-success-text border border-success-border">{t("active")}</span>
   );
 }
 
@@ -129,6 +133,8 @@ function StatusBadge({ active, failCount }: { active: boolean; failCount?: numbe
 let keysCache: ApiKey[] | null = null;
 
 function ApiKeysTab() {
+  const t = useTranslations("integApi");
+  const locale = useLocale();
   const [keys, setKeys] = useState<ApiKey[]>(keysCache ?? []);
   const [loading, setLoading] = useState(keysCache === null);
   const [showCreate, setShowCreate] = useState(false);
@@ -151,13 +157,13 @@ function ApiKeysTab() {
   useEffect(() => { load(); }, [load]);
 
   const handleCreate = async () => {
-    if (!newName.trim()) { setError("Key name is required"); return; }
-    if (newScopes.length === 0) { setError("Select at least one scope"); return; }
+    if (!newName.trim()) { setError(t("keyNameRequired")); return; }
+    if (newScopes.length === 0) { setError(t("selectScope")); return; }
     if (newExpiry) {
       const expiryEnd = new Date(`${newExpiry}T23:59:59`).getTime();
       const minExpiry = new Date(`${MIN_EXPIRY_DATE}T00:00:00`).getTime();
-      if (Number.isNaN(expiryEnd)) { setError("Expiry date is invalid"); return; }
-      if (expiryEnd < minExpiry) { setError("Expiry date must be a future date"); return; }
+      if (Number.isNaN(expiryEnd)) { setError(t("expiryInvalid")); return; }
+      if (expiryEnd < minExpiry) { setError(t("expiryFuture")); return; }
     }
     setCreating(true);
     setError("");
@@ -175,7 +181,7 @@ function ApiKeysTab() {
       setNewExpiry("");
       load();
     } else {
-      setError(res.error?.message || "Failed to create key");
+      setError(res.error?.message || t("createKeyFailed"));
     }
     setCreating(false);
   };
@@ -210,8 +216,8 @@ function ApiKeysTab() {
           <div className="flex items-start gap-3">
             <Shield size={18} className="text-success-text mt-0.5 shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-success-text mb-1">API key created — copy it now</p>
-              <p className="text-xs text-foreground-muted mb-3">This is the only time the full key will be shown.</p>
+              <p className="text-sm font-medium text-success-text mb-1">{t("keyCreatedTitle")}</p>
+              <p className="text-xs text-foreground-muted mb-3">{t("keyCreatedBody")}</p>
               <div className="flex items-center gap-2 bg-background border border-border rounded-lg px-3 py-2">
                 <code className="text-xs text-success-text flex-1 truncate font-mono">
                   {showFull
@@ -230,31 +236,31 @@ function ApiKeysTab() {
       )}
 
       <div className="flex items-center justify-between">
-        <p className="text-sm text-foreground-muted">{keys.length} key{keys.length !== 1 ? "s" : ""}</p>
+        <p className="text-sm text-foreground-muted">{t("keyCount", { count: keys.length })}</p>
         <button
           onClick={() => { setShowCreate(v => !v); setError(""); }}
           className="flex items-center gap-2 px-3 py-1.5 bg-white text-black rounded-lg text-sm font-medium hover:bg-[#e0e0e0] transition-colors"
         >
           <Plus size={14} />
-          New Key
+          {t("newKey")}
         </button>
       </div>
 
       {showCreate && (
         <div className="border border-border rounded-xl p-4 bg-background space-y-4">
-          <p className="text-sm font-medium text-foreground">Create API Key</p>
+          <p className="text-sm font-medium text-foreground">{t("createApiKey")}</p>
           {error && <p className="text-xs text-error-text">{error}</p>}
           <div>
-            <label className="text-xs text-foreground-muted mb-1 block">Key Name</label>
+            <label className="text-xs text-foreground-muted mb-1 block">{t("keyName")}</label>
             <input
               value={newName}
               onChange={e => setNewName(e.target.value)}
-              placeholder="e.g. Production CMS Integration"
+              placeholder={t("keyNamePlaceholder")}
               className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-foreground-muted focus:outline-none focus:border-border"
             />
           </div>
           <div>
-            <label className="text-xs text-foreground-muted mb-2 block">Scopes</label>
+            <label className="text-xs text-foreground-muted mb-2 block">{t("scopes")}</label>
             <div className="flex flex-wrap gap-2">
               {ALL_SCOPES.map(s => (
                 <button
@@ -266,13 +272,13 @@ function ApiKeysTab() {
                       : "border-border text-foreground-muted hover:border-border hover:text-foreground-muted"
                   }`}
                 >
-                  {s.label}
+                  {t(s.labelKey)}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <label className="text-xs text-foreground-muted mb-1 block">Expiry Date (optional)</label>
+            <label className="text-xs text-foreground-muted mb-1 block">{t("expiryDate")}</label>
             <input
               type="date"
               value={newExpiry}
@@ -287,10 +293,10 @@ function ApiKeysTab() {
               disabled={creating}
               className="px-4 py-2 bg-white text-black rounded-lg text-sm font-medium hover:bg-[#e0e0e0] disabled:opacity-50 transition-colors"
             >
-              {creating ? "Creating..." : "Create Key"}
+              {creating ? t("creating") : t("createKey")}
             </button>
             <button onClick={() => { setShowCreate(false); setError(""); }} className="px-4 py-2 text-foreground-muted text-sm hover:text-foreground transition-colors">
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -303,8 +309,8 @@ function ApiKeysTab() {
       ) : keys.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-border rounded-xl">
           <Key size={32} className="mx-auto text-foreground-muted mb-3" />
-          <p className="text-sm text-foreground-muted">No API keys yet</p>
-          <p className="text-xs text-foreground-muted mt-1">Create a key to authenticate external integrations</p>
+          <p className="text-sm text-foreground-muted">{t("noKeys")}</p>
+          <p className="text-xs text-foreground-muted mt-1">{t("noKeysHint")}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -321,9 +327,9 @@ function ApiKeysTab() {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-foreground-muted">
                   <code className="font-mono text-foreground-muted">{key.key_prefix}••••••••••••</code>
                   <CopyButton text={key.key_prefix} />
-                  <span>Created {fmtDate(key.created_at)}</span>
-                  <span>Last used {timeAgo(key.last_used_at)}</span>
-                  {key.expires_at && <span className="text-warning-text">Expires {fmtDate(key.expires_at)}</span>}
+                  <span>{t("createdOn", { date: fmtDate(key.created_at, locale) })}</span>
+                  <span>{t("lastUsed", { ago: timeAgo(key.last_used_at, t) })}</span>
+                  {key.expires_at && <span className="text-warning-text">{t("expiresOn", { date: fmtDate(key.expires_at, locale) })}</span>}
                 </div>
                 <div className="flex gap-1 mt-2">
                   {key.scopes.map(s => (
@@ -338,7 +344,7 @@ function ApiKeysTab() {
                     disabled={revoking === key.id}
                     className="px-3 py-1.5 text-xs border border-border rounded-lg text-foreground-muted hover:text-warning-text hover:border-warning-border transition-colors disabled:opacity-50"
                   >
-                    {revoking === key.id ? "..." : "Revoke"}
+                    {revoking === key.id ? "..." : t("revoke")}
                   </button>
                 )}
                 <button
@@ -362,6 +368,7 @@ function ApiKeysTab() {
 let webhooksCache: WebhookEndpoint[] | null = null;
 
 function WebhooksTab() {
+  const t = useTranslations("integApi");
   const [webhooks, setWebhooks] = useState<WebhookEndpoint[]>(webhooksCache ?? []);
   const [loading, setLoading] = useState(webhooksCache === null);
   const [showCreate, setShowCreate] = useState(false);
@@ -387,9 +394,9 @@ function WebhooksTab() {
   useEffect(() => { load(); }, [load]);
 
   const handleCreate = async () => {
-    if (!newName.trim()) { setError("Webhook name is required"); return; }
-    if (!newUrl.trim()) { setError("URL is required"); return; }
-    if (newEvents.length === 0) { setError("Select at least one event"); return; }
+    if (!newName.trim()) { setError(t("webhookNameRequired")); return; }
+    if (!newUrl.trim()) { setError(t("urlRequired")); return; }
+    if (newEvents.length === 0) { setError(t("selectEvent")); return; }
     setCreating(true);
     setError("");
     const res = await api.post("/api/v1/integrations/webhooks", { name: newName, url: newUrl, events: newEvents });
@@ -401,7 +408,7 @@ function WebhooksTab() {
       setNewEvents([]);
       load();
     } else {
-      setError(res.error?.message || "Failed to create webhook");
+      setError(res.error?.message || t("createWebhookFailed"));
     }
     setCreating(false);
   };
@@ -451,9 +458,9 @@ function WebhooksTab() {
           <div className="flex items-start gap-3">
             <Shield size={18} className="text-success-text mt-0.5 shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-success-text mb-1">Webhook created — save the signing secret</p>
+              <p className="text-sm font-medium text-success-text mb-1">{t("webhookCreatedTitle")}</p>
               <p className="text-xs text-foreground-muted mb-3">
-                Use this to verify <code className="text-foreground-muted">X-ZV-Signature</code> on incoming requests. Not shown again.
+                {t.rich("webhookCreatedBody", { code: (chunks) => <code className="text-foreground-muted">{chunks}</code> })}
               </p>
               <div className="flex items-center gap-2 bg-background border border-border rounded-lg px-3 py-2">
                 <code className="text-xs text-success-text flex-1 truncate font-mono">{createdWebhook.secret}</code>
@@ -466,31 +473,31 @@ function WebhooksTab() {
       )}
 
       <div className="flex items-center justify-between">
-        <p className="text-sm text-foreground-muted">{webhooks.length} endpoint{webhooks.length !== 1 ? "s" : ""}</p>
+        <p className="text-sm text-foreground-muted">{t("endpointCount", { count: webhooks.length })}</p>
         <button
           onClick={() => { setShowCreate(v => !v); setError(""); }}
           className="flex items-center gap-2 px-3 py-1.5 bg-white text-black rounded-lg text-sm font-medium hover:bg-[#e0e0e0] transition-colors"
         >
           <Plus size={14} />
-          Add Endpoint
+          {t("addEndpoint")}
         </button>
       </div>
 
       {showCreate && (
         <div className="border border-border rounded-xl p-4 bg-background space-y-4">
-          <p className="text-sm font-medium text-foreground">Register Webhook Endpoint</p>
+          <p className="text-sm font-medium text-foreground">{t("registerEndpoint")}</p>
           {error && <p className="text-xs text-error-text">{error}</p>}
           <div>
-            <label className="text-xs text-foreground-muted mb-1 block">Name</label>
+            <label className="text-xs text-foreground-muted mb-1 block">{t("name")}</label>
             <input
               value={newName}
               onChange={e => setNewName(e.target.value)}
-              placeholder="e.g. Slack Notifications"
+              placeholder={t("namePlaceholder")}
               className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-foreground-muted focus:outline-none focus:border-border"
             />
           </div>
           <div>
-            <label className="text-xs text-foreground-muted mb-1 block">Endpoint URL</label>
+            <label className="text-xs text-foreground-muted mb-1 block">{t("endpointUrl")}</label>
             <input
               value={newUrl}
               onChange={e => setNewUrl(e.target.value)}
@@ -499,7 +506,7 @@ function WebhooksTab() {
             />
           </div>
           <div>
-            <label className="text-xs text-foreground-muted mb-2 block">Events to subscribe</label>
+            <label className="text-xs text-foreground-muted mb-2 block">{t("eventsToSubscribe")}</label>
             <div className="flex flex-wrap gap-2">
               {ALL_EVENTS.map(e => (
                 <button
@@ -511,7 +518,7 @@ function WebhooksTab() {
                       : "border-border text-foreground-muted hover:border-border hover:text-foreground-muted"
                   }`}
                 >
-                  {e.label}
+                  {t(e.labelKey)}
                 </button>
               ))}
             </div>
@@ -522,10 +529,10 @@ function WebhooksTab() {
               disabled={creating}
               className="px-4 py-2 bg-white text-black rounded-lg text-sm font-medium hover:bg-[#e0e0e0] disabled:opacity-50 transition-colors"
             >
-              {creating ? "Creating..." : "Create Webhook"}
+              {creating ? t("creating") : t("createWebhook")}
             </button>
             <button onClick={() => { setShowCreate(false); setError(""); }} className="px-4 py-2 text-foreground-muted text-sm hover:text-foreground transition-colors">
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -538,8 +545,8 @@ function WebhooksTab() {
       ) : webhooks.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-border rounded-xl">
           <Webhook size={32} className="mx-auto text-foreground-muted mb-3" />
-          <p className="text-sm text-foreground-muted">No webhook endpoints yet</p>
-          <p className="text-xs text-foreground-muted mt-1">Add an endpoint to receive real-time event notifications</p>
+          <p className="text-sm text-foreground-muted">{t("noWebhooks")}</p>
+          <p className="text-xs text-foreground-muted mt-1">{t("noWebhooksHint")}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -557,7 +564,7 @@ function WebhooksTab() {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground-muted mb-2">
                       <code className="font-mono text-foreground-muted truncate max-w-[200px] sm:max-w-[280px]">{wh.url}</code>
-                      <span>· Last triggered {timeAgo(wh.last_triggered_at)}</span>
+                      <span>{t("lastTriggered", { ago: timeAgo(wh.last_triggered_at, t) })}</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {wh.events.map(ev => (
@@ -572,7 +579,7 @@ function WebhooksTab() {
                       {testResult.status === "success"
                         ? <CheckCircle2 size={12} />
                         : <XCircle size={12} />}
-                      {testResult.status === "success" ? `${testResult.code} · ${testResult.ms}ms` : "Failed"}
+                      {testResult.status === "success" ? `${testResult.code} · ${testResult.ms}ms` : t("failed")}
                     </span>
                   )}
                   <button
@@ -580,19 +587,19 @@ function WebhooksTab() {
                     disabled={testing === wh.id || !wh.is_active}
                     className="px-3 py-1.5 text-xs border border-border rounded-lg text-foreground-muted hover:text-foreground hover:border-border transition-colors disabled:opacity-40"
                   >
-                    {testing === wh.id ? <RefreshCw size={11} className="animate-spin" /> : "Test"}
+                    {testing === wh.id ? <RefreshCw size={11} className="animate-spin" /> : t("test")}
                   </button>
                   <button
                     onClick={() => handleToggle(wh)}
                     className={`p-1.5 rounded-lg transition-colors ${wh.is_active ? "text-success-text hover:text-foreground-muted" : "text-foreground-muted hover:text-success-text"}`}
-                    title={wh.is_active ? "Disable" : "Enable"}
+                    title={wh.is_active ? t("disable") : t("enable")}
                   >
                     {wh.is_active ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
                   </button>
                   <button
                     onClick={() => toggleLogs(wh.id)}
                     className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground transition-colors"
-                    title="View delivery logs"
+                    title={t("viewDeliveryLogs")}
                   >
                     {expandedLogs === wh.id ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                   </button>
@@ -608,11 +615,11 @@ function WebhooksTab() {
 
               {expandedLogs === wh.id && (
                 <div className="border-t border-border bg-background px-4 py-3">
-                  <p className="text-xs text-foreground-muted mb-2 font-medium">Recent Deliveries</p>
+                  <p className="text-xs text-foreground-muted mb-2 font-medium">{t("recentDeliveries")}</p>
                   {logsLoading ? (
                     <div className="h-8 bg-surface rounded animate-pulse" />
                   ) : !logs[wh.id] || logs[wh.id].length === 0 ? (
-                    <p className="text-xs text-foreground-muted">No deliveries yet — send a test ping above</p>
+                    <p className="text-xs text-foreground-muted">{t("noDeliveries")}</p>
                   ) : (
                     <div className="space-y-1">
                       {logs[wh.id].map(log => (
@@ -625,7 +632,7 @@ function WebhooksTab() {
                             {log.response_status ?? "—"}
                           </span>
                           <span className="text-foreground-muted">{log.duration_ms != null ? `${log.duration_ms}ms` : "—"}</span>
-                          <span className="text-foreground-muted ml-auto">{timeAgo(log.created_at)}</span>
+                          <span className="text-foreground-muted ml-auto">{timeAgo(log.created_at, t)}</span>
                         </div>
                       ))}
                     </div>
@@ -643,6 +650,7 @@ function WebhooksTab() {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function ApiWebhooksPage() {
+  const tx = useTranslations("integApi");
   const [tab, setTab] = useState<"keys" | "webhooks">("keys");
 
   return (
@@ -652,10 +660,10 @@ export default function ApiWebhooksPage() {
           <div className="p-2 rounded-lg bg-surface border border-border">
             <Zap size={18} className="text-foreground" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">API & Webhooks</h1>
+          <h1 className="text-xl font-semibold text-foreground">{tx("pageTitle")}</h1>
         </div>
         <p className="text-sm text-foreground-muted ml-11">
-          Generate API keys for programmatic access and configure webhooks to receive real-time event notifications.
+          {tx("pageSubtitle")}
         </p>
       </div>
 
@@ -663,23 +671,23 @@ export default function ApiWebhooksPage() {
         <div className="border border-border rounded-xl p-3 bg-background">
           <div className="flex items-center gap-2 mb-0.5">
             <Key size={13} className="text-foreground-muted" />
-            <span className="text-xs text-foreground-muted font-medium">API Keys</span>
+            <span className="text-xs text-foreground-muted font-medium">{tx("apiKeys")}</span>
           </div>
-          <p className="text-xs text-foreground-muted">Authenticate external systems via <code className="text-foreground-muted">Authorization: Bearer &lt;key&gt;</code></p>
+          <p className="text-xs text-foreground-muted">{tx.rich("apiKeysInfo", { header: "Authorization: Bearer <key>", code: (chunks) => <code className="text-foreground-muted">{chunks}</code> })}</p>
         </div>
         <div className="border border-border rounded-xl p-3 bg-background">
           <div className="flex items-center gap-2 mb-0.5">
             <Webhook size={13} className="text-foreground-muted" />
-            <span className="text-xs text-foreground-muted font-medium">Webhooks</span>
+            <span className="text-xs text-foreground-muted font-medium">{tx("webhooks")}</span>
           </div>
-          <p className="text-xs text-foreground-muted">Receive events via POST. Verify with <code className="text-foreground-muted">X-ZV-Signature: sha256=...</code></p>
+          <p className="text-xs text-foreground-muted">{tx.rich("webhooksInfo", { code: (chunks) => <code className="text-foreground-muted">{chunks}</code> })}</p>
         </div>
         <div className="border border-border rounded-xl p-3 bg-background">
           <div className="flex items-center gap-2 mb-0.5">
             <Shield size={13} className="text-foreground-muted" />
-            <span className="text-xs text-foreground-muted font-medium">Security</span>
+            <span className="text-xs text-foreground-muted font-medium">{tx("security")}</span>
           </div>
-          <p className="text-xs text-foreground-muted">Keys hashed at rest. Secrets shown once only. HMAC-SHA256 signing.</p>
+          <p className="text-xs text-foreground-muted">{tx("securityInfo")}</p>
         </div>
       </div>
 
@@ -693,7 +701,7 @@ export default function ApiWebhooksPage() {
             }`}
           >
             {t === "keys" ? <Key size={13} /> : <Webhook size={13} />}
-            {t === "keys" ? "API Keys" : "Webhooks"}
+            {t === "keys" ? tx("apiKeys") : tx("webhooks")}
           </button>
         ))}
       </div>

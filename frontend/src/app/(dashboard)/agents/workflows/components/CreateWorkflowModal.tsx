@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { X, GitBranch, Loader2, AlertCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 // Per Workflows Document §6.2 (Create Wizard) and §10 (Workflow Template data model).
@@ -14,26 +15,33 @@ interface CreateWorkflowModalProps {
 }
 
 const RISK_LEVELS = [
-  { value: "low",      label: "Low",      desc: "Tier 1 — owner approval only" },
-  { value: "medium",   label: "Medium",   desc: "Tier 2 — owner + brand reviewer" },
-  { value: "high",     label: "High",     desc: "Tier 3 — owner + brand + compliance" },
-  { value: "critical", label: "Critical", desc: "Tier 4 — three-key approval, executive sign-off" },
+  { value: "low",      labelKey: "riskLow",      descKey: "riskLowDesc" },
+  { value: "medium",   labelKey: "riskMedium",   descKey: "riskMediumDesc" },
+  { value: "high",     labelKey: "riskHigh",     descKey: "riskHighDesc" },
+  { value: "critical", labelKey: "riskCritical", descKey: "riskCriticalDesc" },
 ];
 
 const WORKFLOW_TYPES = [
-  { value: "content_creation",  label: "Content Creation" },
-  { value: "content_review",    label: "Content Review" },
-  { value: "approval_flow",     label: "Approval Flow" },
-  { value: "publishing",        label: "Publishing" },
-  { value: "moderation",        label: "Moderation" },
-  { value: "reporting",         label: "Reporting" },
-  { value: "campaign_handoff",  label: "Campaign Handoff" },
-  { value: "custom",            label: "Custom" },
+  { value: "content_creation",  labelKey: "typeContentCreation" },
+  { value: "content_review",    labelKey: "typeContentReview" },
+  { value: "approval_flow",     labelKey: "typeApprovalFlow" },
+  { value: "publishing",        labelKey: "typePublishing" },
+  { value: "moderation",        labelKey: "typeModeration" },
+  { value: "reporting",         labelKey: "typeReporting" },
+  { value: "campaign_handoff",  labelKey: "typeCampaignHandoff" },
+  { value: "custom",            labelKey: "typeCustom" },
 ];
 
 const PLATFORMS = ["linkedin", "x", "facebook", "instagram", "youtube", "blog", "internal"];
 
+// Non-brand platform chips get a translated label; brand names render as-is.
+const PLATFORM_LABEL_KEYS: Record<string, string> = {
+  blog: "platformBlog",
+  internal: "platformInternal",
+};
+
 export default function CreateWorkflowModal({ open, onClose, onCreated }: CreateWorkflowModalProps) {
+  const t = useTranslations("agentWorkflows");
   const [name, setName]               = useState("");
   const [description, setDescription] = useState("");
   const [riskLevel, setRiskLevel]     = useState("medium");
@@ -63,11 +71,11 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError("Workflow name is required.");
+      setError(t("errorNameRequired"));
       return;
     }
     if (trimmedName.length < 3) {
-      setError("Name must be at least 3 characters.");
+      setError(t("errorNameMinLength"));
       return;
     }
 
@@ -104,9 +112,9 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
           ? res?.error?.message
           : res?.error || res?.message;
 
-      setError(backendMsg || "Failed to create workflow. Please try again.");
+      setError(backendMsg || t("errorCreateFailedRetry"));
     } catch (err: any) {
-      setError(err?.message || "Failed to create workflow.");
+      setError(err?.message || t("errorCreateFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -121,14 +129,14 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
               <GitBranch className="w-5 h-5 text-info-text" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">Create Workflow</h2>
-              <p className="text-xs text-[var(--text-secondary)]">Identity + scope. Builder &amp; gates come next.</p>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">{t("createWorkflowTitle")}</h2>
+              <p className="text-xs text-[var(--text-secondary)]">{t("createWorkflowSubtitle")}</p>
             </div>
           </div>
           <button
             onClick={() => { reset(); onClose(); }}
             className="p-1.5 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-            aria-label="Close"
+            aria-label={t("close")}
           >
             <X className="w-4 h-4" />
           </button>
@@ -144,13 +152,13 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Workflow Name <span className="text-error-text">*</span>
+              {t("workflowNameLabel")} <span className="text-error-text">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. LinkedIn Campaign Approval Flow"
+              placeholder={t("workflowNamePlaceholder")}
               className="w-full px-3 py-2 text-sm rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-info-border/40"
               required
               minLength={3}
@@ -161,12 +169,12 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Description
+              {t("descriptionLabel")}
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What does this workflow do? Who owns it? When does it run?"
+              placeholder={t("descriptionPlaceholder")}
               className="w-full px-3 py-2 text-sm rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-info-border/40 resize-none"
               rows={3}
               maxLength={500}
@@ -176,7 +184,7 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Workflow Type
+              {t("workflowTypeLabel")}
             </label>
             <select
               value={type}
@@ -184,15 +192,15 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
               className="w-full px-3 py-2 text-sm rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-info-border/40"
               disabled={submitting}
             >
-              {WORKFLOW_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              {WORKFLOW_TYPES.map((wt) => (
+                <option key={wt.value} value={wt.value}>{t(wt.labelKey)}</option>
               ))}
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Risk Tier <span className="text-error-text">*</span>
+              {t("riskTierLabel")} <span className="text-error-text">*</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
               {RISK_LEVELS.map((r) => (
@@ -207,8 +215,8 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
                       : "bg-[var(--surface-hover)] border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]"
                   }`}
                 >
-                  <p className="text-xs font-semibold">{r.label}</p>
-                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{r.desc}</p>
+                  <p className="text-xs font-semibold">{t(r.labelKey)}</p>
+                  <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{t(r.descKey)}</p>
                 </button>
               ))}
             </div>
@@ -216,7 +224,7 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Platforms / Channels
+              {t("platformsLabel")}
             </label>
             <div className="flex flex-wrap gap-1.5">
               {PLATFORMS.map((p) => (
@@ -231,7 +239,7 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
                       : "bg-[var(--surface-hover)] border-[var(--border)] text-[var(--text-muted)]"
                   }`}
                 >
-                  {p}
+                  {PLATFORM_LABEL_KEYS[p] ? t(PLATFORM_LABEL_KEYS[p]) : p}
                 </button>
               ))}
             </div>
@@ -244,7 +252,7 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
               disabled={submitting}
               className="px-4 py-2 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Cancel
+              {t("cancel")}
             </button>
             <button
               type="submit"
@@ -252,7 +260,7 @@ export default function CreateWorkflowModal({ open, onClose, onCreated }: Create
               className="px-4 py-2 rounded-xl bg-info-text hover:bg-info-text disabled:bg-info-text/50 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition-colors flex items-center gap-2"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Create Draft
+              {t("createDraft")}
             </button>
           </div>
         </form>

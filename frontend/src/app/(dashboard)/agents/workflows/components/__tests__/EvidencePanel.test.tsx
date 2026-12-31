@@ -3,6 +3,10 @@ import { render } from '@testing-library/react';
 import { screen } from '@testing-library/dom';
 import EvidencePanel from '../EvidencePanel';
 import { api } from '@/lib/api';
+import { NextIntlClientProvider } from 'next-intl';
+import en from '../../../../../../../messages/en-US.json';
+
+const wrap = (ui: React.ReactNode) => <NextIntlClientProvider locale="en-US" messages={en}>{ui}</NextIntlClientProvider>;
 
 vi.mock('@/lib/api', () => ({
   api: {
@@ -23,19 +27,19 @@ describe('EvidencePanel', () => {
   });
 
   it('shows loading state initially', () => {
-    render(<EvidencePanel instanceId="inst-1" />);
+    render(wrap(<EvidencePanel instanceId="inst-1" />));
     expect(screen.getByText(/loading evidence/i)).toBeDefined();
   });
 
   it('shows no evidence when api returns null', async () => {
-    render(<EvidencePanel instanceId="inst-1" />);
+    render(wrap(<EvidencePanel instanceId="inst-1" />));
     const empty = await screen.findByText(/no evidence bundles found/i);
     expect(empty).toBeDefined();
   });
 
   it('calls api.getWorkflowEvidence once', async () => {
     const getEvidence = api.getWorkflowEvidence as ReturnType<typeof vi.fn>;
-    render(<EvidencePanel instanceId="inst-1" />);
+    render(wrap(<EvidencePanel instanceId="inst-1" />));
     await screen.findByText(/no evidence bundles found/i);
     expect(getEvidence).toHaveBeenCalledTimes(1);
   });

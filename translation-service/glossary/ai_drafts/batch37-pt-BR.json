@@ -1,0 +1,2778 @@
+{
+ "batch": "batch37-pt-BR",
+ "description": "Section 37 dashboard localisation for pt-BR: chunks a01, n01, r01",
+ "method": "Claude (Anthropic) contextual drafting with module/source-file context and per-locale terminology (approved navigation glossary, §36 context-checked labels); blind back-translation by a separate agent without the English; meaning comparison by a third agent (uncertain = rejected); automated checks",
+ "created": "2026-12-30",
+ "status": "ai_assisted_draft_unreviewed",
+ "items": [
+  {
+   "key": "adminAdAccounts.infoTitle",
+   "en": "Agency Model — Clients Never See This",
+   "context": "module adminAdAccounts; used in app/(dashboard)/admin/ad-accounts/page.tsx"
+  },
+  {
+   "key": "adminBilling.enableOverchargeHint",
+   "en": "Allow usage beyond your plan quota — extra AI tokens and additional storage are charged from your wallet.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.title",
+   "en": "Billing & Administration",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.toastPaymentReceivedRefresh",
+   "en": "Payment received — refresh to see your balance.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.toastPaymentReceivedShortly",
+   "en": "Payment received — credits will appear shortly.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminPrivacy.ret_backups_days_desc",
+   "en": "Rolling resilience copies — not an archive",
+   "context": "module adminPrivacy; used in app/(dashboard)/admin/privacy/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.subtitle",
+   "en": "Governed source-of-truth for agents — collections, sources, and approved content.",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.transferRequested",
+   "en": "Transfer to {name} sent to the admin / workspace owner for approval.",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.verifiedMember",
+   "en": "Verified — this matches a member of your organization.",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentModeLabels.draft_only.description",
+   "en": "May draft content only — no external actions.",
+   "context": "module agentModeLabels"
+  },
+  {
+   "key": "agentPrompts.purposes.FACTUAL_CLAIM_NO_KB",
+   "en": "Detects product claims, pricing claims, numerical claims, guarantee language, and performance claims.",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.statusApprovedStaging",
+   "en": "Approved — Staging",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentStudio.stepTurnedOffSkipped",
+   "en": "Turned off — skipped",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.publishedContentSubtitle",
+   "en": "Posts published or scheduled from the Publish Hub — each linked to its agent",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.quorumMet",
+   "en": "Quorum Met — All required approvals received.",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflows.decisionSourceCompleted",
+   "en": "Governance Engine — all checks passed",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.kbNotCheckedAgentOff",
+   "en": "Not checked — Evidence / KB Agent is off",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.notUsedAgentOff",
+   "en": "Not used — Evidence / KB Agent is off",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.pageSubtitle",
+   "en": "Governed execution circuits — chained actions, decision gates, approvals, policy checks, and evidence capture.",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.riskCriticalDesc",
+   "en": "Tier 4 — three-key approval, executive sign-off",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "authLayout.trustEvidence",
+   "en": "Evidence-grade governance — not bolted on",
+   "context": "module authLayout; used in components/auth/AuthLayout.tsx"
+  },
+  {
+   "key": "authPlatform.eyebrow",
+   "en": "Platform Administration",
+   "context": "module authPlatform; used in app/platform-login/page.tsx"
+  },
+  {
+   "key": "campaignCreator.leadSwitchLocked",
+   "en": "A published ad can't switch to or from a Lead Form ad — add a new ad instead",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.pixelHelp",
+   "en": "Select a pixel from your ad account, or paste a Pixel ID from <link>Meta Events Manager</link> → Data Sources → your Pixel.",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.publishedPaused",
+   "en": "The campaign is PAUSED — nothing is delivering or spending. Meta reviews the ads in the meantime.",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaigns.noAdAccountLinked",
+   "en": "No ad account linked yet. Click the account selector above then \"Link ad account\" to connect your Meta Ad Account.",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.openTestEvents",
+   "en": "Open Events Manager Test Events",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "govOverview.subtitle",
+   "en": "Platform trust layer — policies, risk, audit, and compliance.",
+   "context": "module govOverview; used in app/(dashboard)/governance/audit/events/[id]/page.tsx, app/(dashboard)/governance/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.models.m8.fail",
+   "en": "No traceability — cannot verify who approved this prompt or what it was tested against.",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.noRebuildDesc",
+   "en": "This prompt scored {score}/100 with no FAIL conditions — it is approved for deployment at {tier}.",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.rebuiltDesc",
+   "en": "Score was below 70 or one or more models failed — a production-ready governed prompt has been generated.",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.section3",
+   "en": "Section 3 — Executive Summary",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.tierOptions.tier1",
+   "en": "Tier 1 — Low Risk",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.tierOptions.tier3",
+   "en": "Tier 3 — High Risk",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govPromptAuditor.tierOptions.tier4",
+   "en": "Tier 4 — Critical Risk",
+   "context": "module govPromptAuditor; used in app/(dashboard)/governance/prompt-auditor/page.tsx"
+  },
+  {
+   "key": "govReviews.msgApproved",
+   "en": "Approved. Publishing…",
+   "context": "module govReviews"
+  },
+  {
+   "key": "govReviews.msgBlocked",
+   "en": "Governance blocked this post — not published.",
+   "context": "module govReviews; used in app/(dashboard)/governance/reviews/page.tsx"
+  },
+  {
+   "key": "inbox.autoReplyDescription",
+   "en": "When a new message matches a keyword, a draft reply is auto-created for one-click sending.",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "integApi.noDeliveries",
+   "en": "No deliveries yet — send a test ping above",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.webhookCreatedTitle",
+   "en": "Webhook created — save the signing secret",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "onboarding.perkFree",
+   "en": "Free plan to start — upgrade any time",
+   "context": "module onboarding; used in app/onboarding/page.tsx"
+  },
+  {
+   "key": "onboarding.perkInvite",
+   "en": "Invite your team after setup — any size",
+   "context": "module onboarding; used in app/onboarding/page.tsx"
+  },
+  {
+   "key": "profile.unknownOs",
+   "en": "Unknown OS",
+   "context": "module profile; used in app/(dashboard)/profile/page.tsx"
+  },
+  {
+   "key": "publish.metaHintVertical",
+   "en": "Reels & Stories require vertical video (9:16 ratio). Your video is landscape — it won't appear in Reels or Stories placement.",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publishParts.platformUnsupportedMedia",
+   "en": "Unsupported media",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "resources.suspendedTitle",
+   "en": "AI Services Suspended — No Credits",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "returned.subtitle",
+   "en": "Posts and media sent back from reviewers or approvers — review the feedback and resubmit.",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "reviewQueue.approvedResolved",
+   "en": "Approved — Resolved",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "reviewQueue.msgApproved",
+   "en": "Approved. Publishing…",
+   "context": "module reviewQueue"
+  },
+  {
+   "key": "reviewQueue.msgBlocked",
+   "en": "Governance blocked this post — not published.",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "reviewQueue.rejectedResolved",
+   "en": "Rejected — Resolved",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "widgets.setupTakingLonger",
+   "en": "Taking a little longer than usual — please wait.",
+   "context": "module widgets; used in components/ChatbotWidget.tsx, components/MediaPreview.tsx, components/MediaVaultPicker.tsx"
+  },
+  {
+   "key": "accessOrg.colStatus",
+   "en": "Status",
+   "context": "module accessOrg; used in app/(dashboard)/access/organization/page.tsx"
+  },
+  {
+   "key": "accessOrg.daysAgo",
+   "en": "{days}d ago",
+   "context": "module accessOrg; used in app/(dashboard)/access/organization/page.tsx"
+  },
+  {
+   "key": "accessOrg.hoursAgo",
+   "en": "{hr}h ago",
+   "context": "module accessOrg; used in app/(dashboard)/access/organization/page.tsx"
+  },
+  {
+   "key": "accessOrg.minutesAgo",
+   "en": "{min}m ago",
+   "context": "module accessOrg; used in app/(dashboard)/access/organization/page.tsx"
+  },
+  {
+   "key": "accessRoles.showingRoles",
+   "en": "Showing {shown} of {total} roles",
+   "context": "module accessRoles; used in app/(dashboard)/access/roles/page.tsx"
+  },
+  {
+   "key": "accessUnitDetail.daysAgo",
+   "en": "{days}d ago",
+   "context": "module accessUnitDetail; used in app/(dashboard)/access/organization/units/[id]/page.tsx"
+  },
+  {
+   "key": "accessUnitDetail.hoursAgo",
+   "en": "{hr}h ago",
+   "context": "module accessUnitDetail; used in app/(dashboard)/access/organization/units/[id]/page.tsx"
+  },
+  {
+   "key": "accessUnitDetail.link",
+   "en": "Link",
+   "context": "module accessUnitDetail; used in app/(dashboard)/access/organization/units/[id]/page.tsx"
+  },
+  {
+   "key": "accessUnitDetail.minutesAgo",
+   "en": "{min}m ago",
+   "context": "module accessUnitDetail; used in app/(dashboard)/access/organization/units/[id]/page.tsx"
+  },
+  {
+   "key": "accessUnitDetail.status",
+   "en": "Status",
+   "context": "module accessUnitDetail; used in app/(dashboard)/access/organization/units/[id]/page.tsx"
+  },
+  {
+   "key": "adminAdAccounts.metaAdAccountId",
+   "en": "Meta Ad Account ID",
+   "context": "module adminAdAccounts; used in app/(dashboard)/admin/ad-accounts/page.tsx"
+  },
+  {
+   "key": "adminBilling.autoTopup",
+   "en": "Auto Top-up",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.chargedLabel",
+   "en": "Charged:",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.chargedToDefaultCard",
+   "en": "Charged to your default card",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.colStatus",
+   "en": "Status",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.errOpenCardSetup",
+   "en": "Could not open card setup. Please try again.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.errStartTrial",
+   "en": "Could not start the trial. Please try again.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.feeBreakdown",
+   "en": "Fee Breakdown",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.noCards",
+   "en": "No cards saved yet",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.payAmount",
+   "en": "Pay {amount}",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminBilling.toastTrialStarted",
+   "en": "Trial started — no card required. You will not be charged automatically.",
+   "context": "module adminBilling; used in app/(dashboard)/admin/billing/page.tsx"
+  },
+  {
+   "key": "adminPrivacy.colStatus",
+   "en": "Status",
+   "context": "module adminPrivacy; used in app/(dashboard)/admin/privacy/page.tsx"
+  },
+  {
+   "key": "adminPrivacy.ret_backups_days_label",
+   "en": "Backups",
+   "context": "module adminPrivacy; used in app/(dashboard)/admin/privacy/page.tsx"
+  },
+  {
+   "key": "adminStatus.svcAuthService",
+   "en": "Auth Service",
+   "context": "module adminStatus; used in app/(dashboard)/admin/status/page.tsx"
+  },
+  {
+   "key": "agentAutonomy.levelName.L6",
+   "en": "Enterprise",
+   "context": "module agentAutonomy; used in app/(dashboard)/agents/autonomy/page.tsx"
+  },
+  {
+   "key": "agentAutonomy.lockShort.L4",
+   "en": "Enterprise",
+   "context": "module agentAutonomy; used in app/(dashboard)/agents/autonomy/page.tsx"
+  },
+  {
+   "key": "agentAutonomy.statAvgTrust",
+   "en": "Avg Trust",
+   "context": "module agentAutonomy; used in app/(dashboard)/agents/autonomy/page.tsx"
+  },
+  {
+   "key": "agentChannelLabels.blog_cms",
+   "en": "Blog / CMS",
+   "context": "module agentChannelLabels"
+  },
+  {
+   "key": "agentDetails.prompts",
+   "en": "Prompts",
+   "context": "module agentDetails; used in components/agents/AgentDetailsDrawer.tsx"
+  },
+  {
+   "key": "agentKnowledge.addTagPlaceholder",
+   "en": "+ tag",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.attachedChars",
+   "en": "{count} chars",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.byAuthor",
+   "en": "by {author}",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.charsLoaded",
+   "en": "({count} chars loaded)",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.eventLastUpdated",
+   "en": "last updated",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.eventStatus",
+   "en": "Status: {status}",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentKnowledge.tags",
+   "en": "Tags",
+   "context": "module agentKnowledge; used in app/(dashboard)/agents/knowledge/page.tsx"
+  },
+  {
+   "key": "agentOps.bundleLabel",
+   "en": "Bundle: {id}",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.colStatus",
+   "en": "Status",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.daysAgo",
+   "en": "{d}d ago",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.degradedMode",
+   "en": "Degraded mode — realtime updates unavailable. Last synced: {time}",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.hashLabel",
+   "en": "Hash:",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.hoursAgo",
+   "en": "{h}h ago",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.lastExportedBy",
+   "en": "Last exported by {name} · {date}",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.minutesAgo",
+   "en": "{m}m ago",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.pageOf",
+   "en": "Page {page} of {total}",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.runsCsvHeaders.last_event_at",
+   "en": "Last Event",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.runsCsvHeaders.status",
+   "en": "Status",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.showingRange",
+   "en": "Showing {from}–{to} of {total}",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.status.QUARANTINED",
+   "en": "Quarantined",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentOps.tabPrompt",
+   "en": "Prompt",
+   "context": "module agentOps; used in app/(dashboard)/agents/operations/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colLastDecision",
+   "en": "Last Decision",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colLastReason",
+   "en": "Last Reason",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colLastUsed",
+   "en": "Last Used",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colPrompt",
+   "en": "Prompt",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colStatus",
+   "en": "Status",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.colTimestamp",
+   "en": "Timestamp",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.envStaging",
+   "en": "Staging",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.lastGovernanceCheck",
+   "en": "Last Governance Check",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.noChecksPublish",
+   "en": "No governance checks recorded yet. Publish a post to run the governed checks.",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.scopePrompt",
+   "en": "Prompt: {name}",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.sectionTestRuns",
+   "en": "Test Runs",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.tabGuardrails",
+   "en": "Guardrails",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentPrompts.waive",
+   "en": "Waive",
+   "context": "module agentPrompts; used in app/(dashboard)/agents/prompts/page.tsx"
+  },
+  {
+   "key": "agentStudio.killSwitchAllOff",
+   "en": "{count, plural, one {All # agent is off.} other {All # agents are off.}} Posts skip every check.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.killSwitchEngaged",
+   "en": "Engaged",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.stepAgentOffTitle",
+   "en": "{agent} is turned off — this check is skipped",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.templates.smbStarter.title",
+   "en": "SMB Starter Agent",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.toastAllOffBody",
+   "en": "{count, plural, one {# agent stopped.} other {# agents stopped.}} Posts skip their checks until agents are turned back on.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.toastAllOnBody",
+   "en": "{count, plural, one {# agent running again.} other {# agents running again.}} Every check is back on posts.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.toastNoAgentsChanged",
+   "en": "No agents were changed. Please try again.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.toastTurnedOffBody",
+   "en": "Its check is skipped on every post until an owner or admin turns it back on.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentStudio.toastTurnedOnBody",
+   "en": "Its check runs again on every post.",
+   "context": "module agentStudio; used in app/(dashboard)/agents/studio/page.tsx"
+  },
+  {
+   "key": "agentTemplateLabels.content_drafting.description",
+   "en": "Drafts posts, captions, outlines, newsletters, and campaign copy. No external action.",
+   "context": "module agentTemplateLabels"
+  },
+  {
+   "key": "agentTemplateLabels.content_research.description",
+   "en": "Reads approved knowledge, analyzes sources, produces briefs. No publishing.",
+   "context": "module agentTemplateLabels"
+  },
+  {
+   "key": "agentTemplateLabels.scheduling.description",
+   "en": "Recommends schedule and channel sequencing. No posting unless approved.",
+   "context": "module agentTemplateLabels"
+  },
+  {
+   "key": "agentTemplateLabels.smb_starter.label",
+   "en": "SMB Starter Agent",
+   "context": "module agentTemplateLabels"
+  },
+  {
+   "key": "agentTemplateLabels.social_response.description",
+   "en": "Drafts replies and escalation recommendations. No auto-reply by default.",
+   "context": "module agentTemplateLabels"
+  },
+  {
+   "key": "agentWizard.chars",
+   "en": "{count} chars",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWizard.contract.prompts",
+   "en": "Prompts",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWizard.resources.prompt.label",
+   "en": "Prompts",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWizard.roles.aiGovernanceLead",
+   "en": "AI Governance Lead",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWizard.sandboxChecks.brand_drift.label",
+   "en": "Brand Drift",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWizard.stepOf",
+   "en": "Step {current} of {total}",
+   "context": "module agentWizard; used in components/agents/CreateAgentWizard.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.decisionAbstained",
+   "en": "Abstained",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.emptyAll",
+   "en": "No published content yet. Publish or schedule a post from the Publish Hub and it will appear here.",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.healthStale",
+   "en": "Stale",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.itemsOfTotal",
+   "en": "{visible} of {total} items",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.postMediaAlt",
+   "en": "post media",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.postTypeReel",
+   "en": "Reel",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.simEmpty",
+   "en": "No simulations yet. Click \"Run Simulation\" to start.",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.timeDaysAgo",
+   "en": "{d}d ago",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.timeHoursAgo",
+   "en": "{h}h ago",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflowPanels.timeMinutesAgo",
+   "en": "{m}m ago",
+   "context": "module agentWorkflowPanels; used in app/(dashboard)/agents/workflows/components/ApprovalChainPanel.tsx, app/(dashboard)/agents/workflows/components/DependencyHealthPanel.tsx, app/(dashboard)/agents/workflows/components/EvidencePanel.tsx"
+  },
+  {
+   "key": "agentWorkflows.colPrompt",
+   "en": "Prompt",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.colStatus",
+   "en": "Status",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.drStatus",
+   "en": "Status",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.drTimestamp",
+   "en": "Timestamp",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.durationDaysHours",
+   "en": "{days}d {hours}h",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.durationHoursMinutes",
+   "en": "{hours}h {mins}m",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.durationMinutes",
+   "en": "{mins}m",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.enterFieldPlaceholder",
+   "en": "Enter {field}...",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.fieldFallbackOwner",
+   "en": "Fallback Owner",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.noEscalations",
+   "en": "No escalations active. Workflow escalation events will appear here.",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.nodePrompt",
+   "en": "Prompt",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.platformBlog",
+   "en": "blog",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.reasonScheduledWithNext",
+   "en": "The post is scheduled. {next}.",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "agentWorkflows.timeAgo",
+   "en": "{time} ago",
+   "context": "module agentWorkflows; used in app/(dashboard)/agents/workflows/components/ActiveOrchestrations.tsx, app/(dashboard)/agents/workflows/components/CreateWorkflowModal.tsx, app/(dashboard)/agents/workflows/components/EscalationPaths.tsx"
+  },
+  {
+   "key": "aiImageModal.ratioLandscape169",
+   "en": "Landscape 16:9",
+   "context": "module aiImageModal; used in components/library/AiImageModal.tsx"
+  },
+  {
+   "key": "aiImageModal.ratioSquareHint",
+   "en": "Feed posts",
+   "context": "module aiImageModal; used in components/library/AiImageModal.tsx"
+  },
+  {
+   "key": "analytics.periodLast30d",
+   "en": "Last 30D",
+   "context": "module analytics; used in app/(dashboard)/analytics/page.tsx"
+  },
+  {
+   "key": "analytics.periodLast7d",
+   "en": "Last 7D",
+   "context": "module analytics; used in app/(dashboard)/analytics/page.tsx"
+  },
+  {
+   "key": "analytics.throughput30d",
+   "en": "30D Throughput",
+   "context": "module analytics; used in app/(dashboard)/analytics/page.tsx"
+  },
+  {
+   "key": "auditorView.chainIntact",
+   "en": "Chain Intact",
+   "context": "module auditorView; used in app/(auditor)/auditor-view/page.tsx"
+  },
+  {
+   "key": "auditorView.chainIntactBody",
+   "en": "All {count} cryptographic hashes have been verified against the ledger. No tampering detected.",
+   "context": "module auditorView; used in app/(auditor)/auditor-view/page.tsx"
+  },
+  {
+   "key": "auditorView.colHash",
+   "en": "Hash",
+   "context": "module auditorView; used in app/(auditor)/auditor-view/page.tsx"
+  },
+  {
+   "key": "auditorView.colPrevHash",
+   "en": "Prev Hash",
+   "context": "module auditorView; used in app/(auditor)/auditor-view/page.tsx"
+  },
+  {
+   "key": "authLogin.tos",
+   "en": "By signing in you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>",
+   "context": "module authLogin; used in app/login/page.tsx"
+  },
+  {
+   "key": "authSignup.companyPlaceholder",
+   "en": "Acme Corp",
+   "context": "module authSignup; used in app/signup/page.tsx"
+  },
+  {
+   "key": "campaignCreator.adAccountId",
+   "en": "id: {id}",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.adErrorPrefix",
+   "en": "Ad {num} (\"{name}\"): ",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.addPaymentMethod",
+   "en": "Add a payment method on Facebook â†—",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.aiUnreachable",
+   "en": "Couldn't reach the AI service. Please try again in a moment.",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.bucketMissing",
+   "en": "Storage bucket not set up. Create a public bucket named \"campaign-images\" in Supabase Storage.",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.copyGenFailed",
+   "en": "Couldn't generate ad copy. Please try again.",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.evStartTrial",
+   "en": "Start trial",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.lockedAge",
+   "en": "Locked: 18–65+ by special category",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.maxCards",
+   "en": "Maximum 10 cards reached",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.metaPixelId",
+   "en": "Meta Pixel ID",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.objLeads",
+   "en": "Leads",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.optAdRecallLift",
+   "en": "Ad recall lift",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.optThruPlay",
+   "en": "ThruPlay",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.plFacebookMarketplace",
+   "en": "Facebook Marketplace",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.plInstagramExplore",
+   "en": "Instagram Explore",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignCreator.reviewAudience",
+   "en": "Age {min}–{max}, {gender}, {location}",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "campaignDetail.adTypeHeadline",
+   "en": "{type} Ad",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.amountTotal",
+   "en": "<amount></amount> total",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.billingThruPlay",
+   "en": "ThruPlay",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.boostTypePost",
+   "en": "Post boost",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.convBuyShort",
+   "en": "{n} buy",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.convLeads",
+   "en": "Leads",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.createdOn",
+   "en": "on {date}",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.deviceAndroid",
+   "en": "Android",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.deviceIpad",
+   "en": "iPad",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.deviceIphone",
+   "en": "iPhone",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.deviceIpod",
+   "en": "iPod",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.metaPixel",
+   "en": "Meta Pixel",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.optAdRecallLift",
+   "en": "Ad Recall Lift",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.qualitySignalsNotEnoughData",
+   "en": "Not enough data yet — Meta calculates quality rankings after ~500 impressions. Rankings will appear once this campaign gets more delivery.",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.totalUnit",
+   "en": "total",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.valueTotal",
+   "en": "{value} total",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaignDetail.verifyColStatus",
+   "en": "Status",
+   "context": "module campaignDetail; used in app/(dashboard)/campaigns/[id]/page.tsx"
+  },
+  {
+   "key": "campaigns.ageRange",
+   "en": "Age {min}–{max}",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.alertNotActiveYet",
+   "en": "Not active yet. Please wait for sometime until we receive activity.",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.capiKeySecretHint",
+   "en": "Keep this secret. Use it as the <code>Authorization: Bearer</code> token when sending events.",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.colMetaPixel",
+   "en": "Meta Pixel",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.colStatus",
+   "en": "Status",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.detailToken",
+   "en": "Token",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.emqScoreHint",
+   "en": "Score 0–10 · Measures how well Meta can match pixel events to users",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.navMetaPixels",
+   "en": "Meta Pixels",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.pixelPrefix",
+   "en": "Pixel: ",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.timeDaysAgo",
+   "en": "{n}d ago",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.timeHoursAgo",
+   "en": "{n}h ago",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.timeMinutesAgo",
+   "en": "{n}m ago",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.totalLower",
+   "en": "total",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaigns.totalSuffix",
+   "en": " total",
+   "context": "module campaigns; used in app/(dashboard)/campaigns/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.colMetaPixel",
+   "en": "Meta Pixel",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.colStatus",
+   "en": "Status",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.daysAgo",
+   "en": "{n}d ago",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.metaPixelsTitle",
+   "en": "Meta Pixels",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "campaignsExtra.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module campaignsExtra; used in app/(dashboard)/campaigns/meta-pixels/page.tsx"
+  },
+  {
+   "key": "controlLayerLabels.BUILD.name",
+   "en": "Build Control",
+   "context": "module controlLayerLabels"
+  },
+  {
+   "key": "ctx.notifPostRejectedNoReason",
+   "en": "A reviewer rejected this post. No reason was provided.",
+   "context": "module ctx; used in app/(dashboard)/admin/notifications/page.tsx, lib/context/NotificationContext.tsx"
+  },
+  {
+   "key": "currency.description",
+   "en": "Indicative conversion using daily reference rates. Not a quote, an invoice amount or a live market rate.",
+   "context": "module currency; used in components/tools/CurrencyConverterPanel.tsx"
+  },
+  {
+   "key": "dashboard.chainIntact",
+   "en": "Chain Intact",
+   "context": "module dashboard; used in app/(dashboard)/dashboard/page.tsx, lib/i18nfx/__tests__/platform-switching.test.tsx"
+  },
+  {
+   "key": "dashboard.lastEvent",
+   "en": "Last event",
+   "context": "module dashboard; used in app/(dashboard)/dashboard/page.tsx, lib/i18nfx/__tests__/platform-switching.test.tsx"
+  },
+  {
+   "key": "displayCurrency.saveFailed",
+   "en": "Your currency choice could not be saved. Please try again.",
+   "context": "module displayCurrency; used in components/i18n/DisplayCurrencyNote.tsx, components/i18n/Money.tsx, components/settings/GlobalPreferencesCard.tsx"
+  },
+  {
+   "key": "displayCurrency.suggestAccept",
+   "en": "Use {code}",
+   "context": "module displayCurrency; used in components/i18n/DisplayCurrencyNote.tsx, components/i18n/Money.tsx, components/settings/GlobalPreferencesCard.tsx"
+  },
+  {
+   "key": "docsChrome.helpfulQuestion",
+   "en": "Is this helpful?",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.noResults",
+   "en": "No results found",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.onThisPage",
+   "en": "On this page",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.openApp",
+   "en": "Open App",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.openZoikoVertex",
+   "en": "Open ZoikoVertex",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.otherSections",
+   "en": "Other Sections",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.read",
+   "en": "Read",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.searchPlaceholder",
+   "en": "Search docs...",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.thanksFeedback",
+   "en": "Thanks for the feedback!",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "docsChrome.willImprove",
+   "en": "We will work on improving this.",
+   "context": "module docsChrome; used in app/(public)/docs/DocsClient.tsx"
+  },
+  {
+   "key": "drafts.colStatus",
+   "en": "Status",
+   "context": "module drafts; used in app/(dashboard)/translations/page.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "drafts.empty",
+   "en": "No translation drafts yet. Use the Translator and choose “Save as draft”.",
+   "context": "module drafts; used in app/(dashboard)/translations/page.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "draftsPage.daysAgo",
+   "en": "{n}d ago",
+   "context": "module draftsPage; used in app/(dashboard)/drafts/page.tsx"
+  },
+  {
+   "key": "draftsPage.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module draftsPage; used in app/(dashboard)/drafts/page.tsx"
+  },
+  {
+   "key": "draftsPage.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module draftsPage; used in app/(dashboard)/drafts/page.tsx"
+  },
+  {
+   "key": "draftsPage.viral",
+   "en": "Viral",
+   "context": "module draftsPage; used in app/(dashboard)/drafts/page.tsx"
+  },
+  {
+   "key": "evidAudit.ctxLinks",
+   "en": "links {id}",
+   "context": "module evidAudit; used in app/(dashboard)/evidence/audit-trail/page.tsx"
+  },
+  {
+   "key": "evidAuditEvent.storyOn",
+   "en": "{actor} {what} on {target}",
+   "context": "module evidAuditEvent; used in app/(dashboard)/evidence/audit-trail/events/[id]/page.tsx"
+  },
+  {
+   "key": "evidForensic.assignOwner",
+   "en": "Assign owner (optional — defaults to you)",
+   "context": "module evidForensic; used in app/(dashboard)/evidence/forensic-hub/page.tsx"
+  },
+  {
+   "key": "evidForensic.type_ai_agent_misfire",
+   "en": "AI Misfire",
+   "context": "module evidForensic; used in app/(dashboard)/evidence/forensic-hub/page.tsx"
+  },
+  {
+   "key": "evidForensicCase.type_ai_agent_misfire",
+   "en": "AI Misfire",
+   "context": "module evidForensicCase; used in app/(dashboard)/evidence/forensic-hub/cases/[caseId]/page.tsx"
+  },
+  {
+   "key": "evidVault.colStatus",
+   "en": "Status",
+   "context": "module evidVault; used in app/(dashboard)/evidence/evidence-vault/page.tsx"
+  },
+  {
+   "key": "evidVault.srcSocialPost",
+   "en": "Social Post",
+   "context": "module evidVault; used in app/(dashboard)/evidence/evidence-vault/page.tsx"
+  },
+  {
+   "key": "govAdversarial.total",
+   "en": "{count} total",
+   "context": "module govAdversarial; used in features/prompt-governance/AdversarialDashboard.tsx"
+  },
+  {
+   "key": "govAudit.byLower",
+   "en": "by {name}",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govAudit.compare.ai_draft",
+   "en": "AI Draft",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govAudit.daysAgo",
+   "en": "{n}d ago",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govAudit.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govAudit.item",
+   "en": "Item",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govAudit.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module govAudit; used in app/(dashboard)/governance/audit/page.tsx"
+  },
+  {
+   "key": "govCollusion.collusionIndex",
+   "en": "Workspace Collusion Index",
+   "context": "module govCollusion; used in app/(dashboard)/governance/collusion-monitor/page.tsx"
+  },
+  {
+   "key": "govCollusion.rescan",
+   "en": "Re-Scan Workspace",
+   "context": "module govCollusion; used in app/(dashboard)/governance/collusion-monitor/page.tsx"
+  },
+  {
+   "key": "govDrift.driftScore",
+   "en": "drift {score}",
+   "context": "module govDrift; used in features/prompt-governance/DriftDashboard.tsx"
+  },
+  {
+   "key": "govDrift.total",
+   "en": "{count} total",
+   "context": "module govDrift; used in features/prompt-governance/DriftDashboard.tsx"
+  },
+  {
+   "key": "govEvaluation.lastEvaluation",
+   "en": "Last evaluation",
+   "context": "module govEvaluation; used in features/prompt-governance/EvaluationDashboard.tsx"
+  },
+  {
+   "key": "govEvaluation.score",
+   "en": "score {score}",
+   "context": "module govEvaluation; used in features/prompt-governance/EvaluationDashboard.tsx"
+  },
+  {
+   "key": "govEvidence.artifactCols.status",
+   "en": "Status",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.buildPack",
+   "en": "Build Pack",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.hashLabel",
+   "en": "Hash:",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.packCols.hash",
+   "en": "Hash",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.packCols.packId",
+   "en": "Pack ID",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.packCols.status",
+   "en": "Status",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govEvidence.packIdLabel",
+   "en": "Pack ID:",
+   "context": "module govEvidence; used in app/(dashboard)/governance/evidence/page.tsx"
+  },
+  {
+   "key": "govForensic.stats.complianceDrift",
+   "en": "Compliance Drift",
+   "context": "module govForensic; used in app/(dashboard)/governance/forensic/page.tsx"
+  },
+  {
+   "key": "govForensic.stats.nominal",
+   "en": "NOMINAL",
+   "context": "module govForensic; used in app/(dashboard)/governance/forensic/page.tsx"
+  },
+  {
+   "key": "govLegal.cols.sourceAnchor",
+   "en": "Source Anchor",
+   "context": "module govLegal; used in app/(dashboard)/governance/legal/page.tsx"
+  },
+  {
+   "key": "govLegal.indices.authority",
+   "en": "Authority Index",
+   "context": "module govLegal; used in app/(dashboard)/governance/legal/page.tsx"
+  },
+  {
+   "key": "govLegal.indices.restraint",
+   "en": "Restraint Index",
+   "context": "module govLegal; used in app/(dashboard)/governance/legal/page.tsx"
+  },
+  {
+   "key": "govLegal.indices.warmth",
+   "en": "Warmth Index",
+   "context": "module govLegal; used in app/(dashboard)/governance/legal/page.tsx"
+  },
+  {
+   "key": "govLegal.voiceIndices",
+   "en": "Voice Indices",
+   "context": "module govLegal; used in app/(dashboard)/governance/legal/page.tsx"
+  },
+  {
+   "key": "govPolicy.tiers.tier-1.name",
+   "en": "Standard Corporate",
+   "context": "module govPolicy; used in app/(dashboard)/governance/policy/page.tsx"
+  },
+  {
+   "key": "govPolicy.tiers.tier-3.description",
+   "en": "Minimal restrictions for sandbox testing. Cannot be promoted past L2 autonomy.",
+   "context": "module govPolicy; used in app/(dashboard)/governance/policy/page.tsx"
+  },
+  {
+   "key": "govPolicy.tiers.tier-3.name",
+   "en": "Experimental",
+   "context": "module govPolicy; used in app/(dashboard)/governance/policy/page.tsx"
+  },
+  {
+   "key": "govPrompt.code.prompt",
+   "en": "Prompt",
+   "context": "module govPrompt; used in features/prompt-governance/PromptGovernanceCenter.tsx, features/prompt-governance/_ui.tsx"
+  },
+  {
+   "key": "govPrompt.diff.base",
+   "en": "Base (A)",
+   "context": "module govPrompt; used in features/prompt-governance/PromptGovernanceCenter.tsx, features/prompt-governance/_ui.tsx"
+  },
+  {
+   "key": "govPrompt.receipt.na",
+   "en": "(n/a)",
+   "context": "module govPrompt; used in features/prompt-governance/PromptGovernanceCenter.tsx, features/prompt-governance/_ui.tsx"
+  },
+  {
+   "key": "govPrompt.views.diff",
+   "en": "Diff Viewer",
+   "context": "module govPrompt; used in features/prompt-governance/PromptGovernanceCenter.tsx, features/prompt-governance/_ui.tsx"
+  },
+  {
+   "key": "govReviews.daysAgo",
+   "en": "{n}d ago",
+   "context": "module govReviews; used in app/(dashboard)/governance/reviews/page.tsx"
+  },
+  {
+   "key": "govReviews.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module govReviews; used in app/(dashboard)/governance/reviews/page.tsx"
+  },
+  {
+   "key": "govReviews.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module govReviews; used in app/(dashboard)/governance/reviews/page.tsx"
+  },
+  {
+   "key": "govReviews.socialPost",
+   "en": "Social Post",
+   "context": "module govReviews; used in app/(dashboard)/governance/reviews/page.tsx"
+  },
+  {
+   "key": "govRisk.feedback",
+   "en": "Feedback: {feedback}",
+   "context": "module govRisk; used in app/(dashboard)/governance/risk/page.tsx"
+  },
+  {
+   "key": "govRisk.refreshPulse",
+   "en": "Refresh Pulse",
+   "context": "module govRisk; used in app/(dashboard)/governance/risk/page.tsx"
+  },
+  {
+   "key": "govRules.addKeywords",
+   "en": "Add {n, plural, one {{count} keyword} other {{count} keywords}}",
+   "context": "module govRules; used in app/(dashboard)/governance/rules/page.tsx"
+  },
+  {
+   "key": "govRules.confirmDelete",
+   "en": "Delete this rule? This cannot be undone.",
+   "context": "module govRules; used in app/(dashboard)/governance/rules/page.tsx"
+  },
+  {
+   "key": "govSafety.lastEvaluated",
+   "en": "Last Evaluated:",
+   "context": "module govSafety; used in app/(dashboard)/governance/safety/page.tsx"
+  },
+  {
+   "key": "govSafety.tenant",
+   "en": "Tenant:",
+   "context": "module govSafety; used in app/(dashboard)/governance/safety/page.tsx"
+  },
+  {
+   "key": "govSafety.topRuleHits",
+   "en": "Top Rule Hits",
+   "context": "module govSafety; used in app/(dashboard)/governance/safety/page.tsx"
+  },
+  {
+   "key": "govSignals.cols.status",
+   "en": "Status",
+   "context": "module govSignals; used in app/(dashboard)/governance/signals/page.tsx"
+  },
+  {
+   "key": "govSignals.criticalOpen",
+   "en": "Critical Open",
+   "context": "module govSignals; used in app/(dashboard)/governance/signals/page.tsx"
+  },
+  {
+   "key": "govSignals.slaBreaches",
+   "en": "SLA Breaches",
+   "context": "module govSignals; used in app/(dashboard)/governance/signals/page.tsx"
+  },
+  {
+   "key": "govSignals.sources.aiAgentRuntime",
+   "en": "AI Agent Runtime",
+   "context": "module govSignals; used in app/(dashboard)/governance/signals/page.tsx"
+  },
+  {
+   "key": "govSignals.triageSuffix",
+   "en": " · Triage T-0",
+   "context": "module govSignals; used in app/(dashboard)/governance/signals/page.tsx"
+  },
+  {
+   "key": "header.superAdmin",
+   "en": "SuperAdmin",
+   "context": "module header"
+  },
+  {
+   "key": "inbox.demoBadge",
+   "en": "Demo",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.filterStatus",
+   "en": "Status",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.keywordsHint",
+   "en": "(comma-sep.)",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.maxRetries",
+   "en": "max retries",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.tabThread",
+   "en": "Thread",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.timeDays",
+   "en": "{count}d",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.timeHours",
+   "en": "{count}h",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.timeMinutes",
+   "en": "{count}m",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "inbox.toneFormal",
+   "en": "Formal",
+   "context": "module inbox; used in app/(dashboard)/inbox/page.tsx"
+  },
+  {
+   "key": "integApi.daysAgo",
+   "en": "{n}d ago",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.endpointCount",
+   "en": "{count, plural, one {# endpoint} other {# endpoints}}",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.eventAgentAction",
+   "en": "Agent Action",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.keyCount",
+   "en": "{count, plural, one {# key} other {# keys}}",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.lastTriggered",
+   "en": "· Last triggered {ago}",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.lastUsed",
+   "en": "Last used {ago}",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.securityInfo",
+   "en": "Keys hashed at rest. Secrets shown once only. HMAC-SHA256 signing.",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integApi.webhooks",
+   "en": "Webhooks",
+   "context": "module integApi; used in app/(dashboard)/integrations/api/page.tsx"
+  },
+  {
+   "key": "integData.finishHint",
+   "en": "Select or create a Knowledge Base above to enable “Finish & Save”.",
+   "context": "module integData; used in app/(dashboard)/integrations/data/page.tsx"
+  },
+  {
+   "key": "integDeveloper.statusOnline",
+   "en": "Online",
+   "context": "module integDeveloper; used in app/(dashboard)/integrations/developer/page.tsx"
+  },
+  {
+   "key": "integDeveloper.webhookEndpoints",
+   "en": "Webhook Endpoints",
+   "context": "module integDeveloper; used in app/(dashboard)/integrations/developer/page.tsx"
+  },
+  {
+   "key": "integHealth.daysAgo",
+   "en": "{d}d ago",
+   "context": "module integHealth; used in app/(dashboard)/integrations/health/page.tsx"
+  },
+  {
+   "key": "integHealth.hoursAgo",
+   "en": "{h}h ago",
+   "context": "module integHealth; used in app/(dashboard)/integrations/health/page.tsx"
+  },
+  {
+   "key": "integHealth.minutesAgo",
+   "en": "{m}m ago",
+   "context": "module integHealth; used in app/(dashboard)/integrations/health/page.tsx"
+  },
+  {
+   "key": "integHealth.okCount",
+   "en": "{count} ok",
+   "context": "module integHealth; used in app/(dashboard)/integrations/health/page.tsx"
+  },
+  {
+   "key": "integHealth.statWebhooks",
+   "en": "Webhooks",
+   "context": "module integHealth; used in app/(dashboard)/integrations/health/page.tsx"
+  },
+  {
+   "key": "language.noMatches",
+   "en": "No language matches “{query}”",
+   "context": "module language; used in components/i18n/UnreviewedLocaleBanner.tsx, components/tools/LanguageSelector.tsx"
+  },
+  {
+   "key": "libraryPage.filter.all",
+   "en": "Alls",
+   "context": "module libraryPage; used in app/(dashboard)/library/page.tsx"
+  },
+  {
+   "key": "libraryPage.previewAlt",
+   "en": "{title} {index} of {total}",
+   "context": "module libraryPage; used in app/(dashboard)/library/page.tsx"
+  },
+  {
+   "key": "libraryUpload.audioUpTo",
+   "en": "Audio up to {max} MB",
+   "context": "module libraryUpload; used in app/(dashboard)/library/upload/page.tsx"
+  },
+  {
+   "key": "libraryUpload.imagesUpTo",
+   "en": "Images up to {max} MB",
+   "context": "module libraryUpload; used in app/(dashboard)/library/upload/page.tsx"
+  },
+  {
+   "key": "libraryUpload.videosUpTo",
+   "en": "Videos up to {max} MB",
+   "context": "module libraryUpload; used in app/(dashboard)/library/upload/page.tsx"
+  },
+  {
+   "key": "linkedinPage.daysAgo",
+   "en": "{n}d ago",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "linkedinPage.deleteConfirm",
+   "en": "Delete this comment? This cannot be undone.",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "linkedinPage.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "linkedinPage.metricShares",
+   "en": "Shares",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "linkedinPage.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "linkedinPage.tabFeed",
+   "en": "Post Feed",
+   "context": "module linkedinPage; used in app/(dashboard)/linkedin/page.tsx"
+  },
+  {
+   "key": "notFound.body",
+   "en": "The page you’re looking for doesn’t exist or may have moved.",
+   "context": "module notFound; used in app/not-found.tsx"
+  },
+  {
+   "key": "onboarding.companyPlaceholder",
+   "en": "Acme Corporation",
+   "context": "module onboarding; used in app/onboarding/page.tsx"
+  },
+  {
+   "key": "onboarding.tos",
+   "en": "By continuing you agree to ZoikoVertex's <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+   "context": "module onboarding; used in app/onboarding/page.tsx"
+  },
+  {
+   "key": "onboarding.workspacePlaceholder",
+   "en": "Acme Workspace",
+   "context": "module onboarding; used in app/onboarding/page.tsx"
+  },
+  {
+   "key": "profile.avatarAlt",
+   "en": "Avatar",
+   "context": "module profile; used in app/(dashboard)/profile/page.tsx"
+  },
+  {
+   "key": "publish.age25to34",
+   "en": "25-34 Millennials",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.aiScheduler",
+   "en": "AI Scheduler",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.aiStudio",
+   "en": "AI Studio",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.aiVisionError",
+   "en": "AI Vision: {error}. {details}",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.altLogo",
+   "en": "Logo",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.dateAtTime",
+   "en": "{date} at {time}",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.dayThu",
+   "en": "Thu",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.dayWed",
+   "en": "Wed",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.draftComposer",
+   "en": "Draft Composer",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.durationMinutesSeconds",
+   "en": "{minutes}m {seconds}s",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.durationSeconds",
+   "en": "{seconds}s",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.previewFacebookCounts",
+   "en": "0 comments · 0 shares",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.scheduledPostsSuccess",
+   "en": "Scheduled {count, plural, one {# post} other {# posts}} for {when}{failedSuffix}!",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.tomorrowShort",
+   "en": "Tmrw",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publish.universalTab",
+   "en": "Universal",
+   "context": "module publish; used in app/(dashboard)/publish/page.tsx"
+  },
+  {
+   "key": "publishParts.age18to24",
+   "en": "18-24 (Gen Z)",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.age25to34",
+   "en": "25-34 (Millennials)",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.categoryMarketing",
+   "en": "Marketing",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.formatHintInstagramReel",
+   "en": "Single vertical video 3–90s, full-screen",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.formatLabelPin",
+   "en": "Pin",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.formatLabelReel",
+   "en": "Reel",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.formatLabelTweet",
+   "en": "Tweet",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.mediaPackInPostHeading",
+   "en": "In Post — drag to reorder · click ✕ to remove",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.pendingAdminFeedback",
+   "en": "Admin Feedback:",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.reasonReelsPreferVerticalCropped",
+   "en": "Reels prefer vertical 9:16 — will be cropped",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.regionGlobal",
+   "en": "Global",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "publishParts.schedulingConfidence",
+   "en": "{percent}% Conf",
+   "context": "module publishParts; used in components/publish/AIWriterPanel.tsx, components/publish/MediaPackManager.tsx, components/publish/MediaUploader.tsx"
+  },
+  {
+   "key": "resources.amountTokens",
+   "en": "{amount} tokens",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.baseAmount",
+   "en": "{amount} base",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.costShare",
+   "en": "Cost share",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.filterPdfs",
+   "en": "PDFs",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.perMonth",
+   "en": "{amount}/mo",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.ratePer1k",
+   "en": "Rate: {rate}/1K tokens",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "resources.topUp",
+   "en": "Top Up",
+   "context": "module resources; used in app/(dashboard)/resources/page.tsx"
+  },
+  {
+   "key": "returned.daysAgo",
+   "en": "{n}d ago",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "returned.emptyMessage",
+   "en": "No {label} at the moment.",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "returned.feedbackLabel",
+   "en": "Feedback:",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "returned.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "returned.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "reviewQueue.daysAgo",
+   "en": "{n}d ago",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "reviewQueue.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "reviewQueue.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module reviewQueue; used in app/(dashboard)/review-queue/page.tsx"
+  },
+  {
+   "key": "roleLabels.ANALYST.category",
+   "en": "Insights",
+   "context": "module roleLabels"
+  },
+  {
+   "key": "roleLabels.AUDITOR.name",
+   "en": "Auditor",
+   "context": "module roleLabels"
+  },
+  {
+   "key": "roleLabels.VIEWER.responsibilities.2",
+   "en": "Dashboards",
+   "context": "module roleLabels"
+  },
+  {
+   "key": "serverErrors.budget_authorization_requested_x_tier_x_approval",
+   "en": "Budget authorization requested ({tier} tier, {approvals_required} approval{p2} required). Approvers have been notified.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.cannot_lock_constraint_shadow_no_compiled_shadow",
+   "en": "Cannot lock constraint shadow: no compiled shadow found for this version",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.constraint_shadow_locked",
+   "en": "Constraint shadow locked",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.emergency_pause_x_successfully_operations",
+   "en": "Emergency pause {p0} successfully. Operations suspended.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.the_agent_run_was_x_before_the_result_could_be",
+   "en": "The agent run was {p0} before the result could be returned",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.this_invite_was_already_x",
+   "en": "This invite was already {p0}.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "shell.breadcrumbAriaLabel",
+   "en": "Breadcrumb",
+   "context": "module shell; used in app/(dashboard)/layout.tsx, components/Breadcrumbs.tsx, components/ConfirmActionModal.tsx"
+  },
+  {
+   "key": "shell.enterpriseProtocolFooter",
+   "en": "ZoikoVertex Enterprise Protocol",
+   "context": "module shell; used in app/(dashboard)/layout.tsx, components/Breadcrumbs.tsx, components/ConfirmActionModal.tsx"
+  },
+  {
+   "key": "shell.perkGrowthAgentStudio",
+   "en": "AI Agent Studio & Workflows",
+   "context": "module shell; used in app/(dashboard)/layout.tsx, components/Breadcrumbs.tsx, components/ConfirmActionModal.tsx"
+  },
+  {
+   "key": "shell.roleSuperAdmin",
+   "en": "Super Admin",
+   "context": "module shell; used in app/(dashboard)/layout.tsx, components/Breadcrumbs.tsx, components/ConfirmActionModal.tsx"
+  },
+  {
+   "key": "shell.superAdminBadge",
+   "en": "SuperAdmin",
+   "context": "module shell; used in app/(dashboard)/layout.tsx, components/Breadcrumbs.tsx, components/ConfirmActionModal.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.colStatus",
+   "en": "Status",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.pageCount",
+   "en": "{shown} of {total}",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.planEnterprise",
+   "en": "Vertex Enterprise",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.planGrowth",
+   "en": "Vertex Growth",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.planStarter",
+   "en": "Vertex Starter",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.prev",
+   "en": "Prev",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "superAdminAnalytics.tabAll",
+   "en": "All {count}",
+   "context": "module superAdminAnalytics; used in app/(dashboard)/superadmin/analytics/page.tsx"
+  },
+  {
+   "key": "teamPage.colStatus",
+   "en": "Status",
+   "context": "module teamPage; used in app/(dashboard)/team/page.tsx"
+  },
+  {
+   "key": "teamPage.groupBuild",
+   "en": "Build Control",
+   "context": "module teamPage; used in app/(dashboard)/team/page.tsx"
+  },
+  {
+   "key": "teamPage.planEnterprise",
+   "en": "Enterprise",
+   "context": "module teamPage; used in app/(dashboard)/team/page.tsx"
+  },
+  {
+   "key": "themeToggle.toDark",
+   "en": "Switch to dark mode",
+   "context": "module themeToggle; used in components/ThemeToggle.tsx"
+  },
+  {
+   "key": "themeToggle.toLight",
+   "en": "Switch to light mode",
+   "context": "module themeToggle; used in components/ThemeToggle.tsx"
+  },
+  {
+   "key": "timezoneSelect.matchCount",
+   "en": "{count, plural, one {# match} other {# matches}}",
+   "context": "module timezoneSelect; used in components/publish/TimezoneSelect.tsx"
+  },
+  {
+   "key": "translator.class_marketing",
+   "en": "Marketing",
+   "context": "module translator; used in components/settings/GlobalPreferencesCard.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "translator.historyRestoreLabel",
+   "en": "Restore “{text}”",
+   "context": "module translator; used in components/settings/GlobalPreferencesCard.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "translator.lang_hi",
+   "en": "Hindi",
+   "context": "module translator; used in components/settings/GlobalPreferencesCard.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "translator.machineLabel",
+   "en": "Machine-generated. Review before use.",
+   "context": "module translator; used in components/settings/GlobalPreferencesCard.tsx, components/tools/TranslatorPanel.tsx"
+  },
+  {
+   "key": "validation.badgeAuto",
+   "en": "auto",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.daysAgo",
+   "en": "{n}d ago",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.hoursAgo",
+   "en": "{n}h ago",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.minutesAgo",
+   "en": "{n}m ago",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.stageAiScan",
+   "en": "AI Scan",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.stageVault",
+   "en": "Vault",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validation.systemAuthor",
+   "en": "⚡ System",
+   "context": "module validation; used in app/(dashboard)/validation/page.tsx"
+  },
+  {
+   "key": "validationAgentsStatus.operationsAllOff",
+   "en": "Agents are not running, so no agent operations are detected for new posts.",
+   "context": "module validationAgentsStatus; used in components/agents/ValidationAgentsStatus.tsx"
+  },
+  {
+   "key": "validationAgentsStatus.operationsSomeOff",
+   "en": "Their operations are not detected for new posts.",
+   "context": "module validationAgentsStatus; used in components/agents/ValidationAgentsStatus.tsx"
+  },
+  {
+   "key": "validationAgentsStatus.workflowsAllOff",
+   "en": "New posts publish without any checks.",
+   "context": "module validationAgentsStatus; used in components/agents/ValidationAgentsStatus.tsx"
+  },
+  {
+   "key": "validationAgentsStatus.workflowsSomeOff",
+   "en": "Their checks are skipped on new posts.",
+   "context": "module validationAgentsStatus; used in components/agents/ValidationAgentsStatus.tsx"
+  },
+  {
+   "key": "widgets.chatbotTitle",
+   "en": "ZoikoTime Assistant",
+   "context": "module widgets; used in components/ChatbotWidget.tsx, components/MediaPreview.tsx, components/MediaVaultPicker.tsx"
+  },
+  {
+   "key": "campaignCreator.evStartTrial",
+   "en": "Start trial",
+   "context": "module campaignCreator; used in components/campaigns/CampaignCreatorModal.tsx"
+  },
+  {
+   "key": "evidAudit.ctxLinks",
+   "en": "links {id}",
+   "context": "module evidAudit; used in app/(dashboard)/evidence/audit-trail/page.tsx"
+  },
+  {
+   "key": "evidAuditEvent.storyOn",
+   "en": "{actor} {what} on {target}",
+   "context": "module evidAuditEvent; used in app/(dashboard)/evidence/audit-trail/events/[id]/page.tsx"
+  },
+  {
+   "key": "evidForensic.type_ai_agent_misfire",
+   "en": "AI Misfire",
+   "context": "module evidForensic; used in app/(dashboard)/evidence/forensic-hub/page.tsx"
+  },
+  {
+   "key": "evidForensicCase.type_ai_agent_misfire",
+   "en": "AI Misfire",
+   "context": "module evidForensicCase; used in app/(dashboard)/evidence/forensic-hub/cases/[caseId]/page.tsx"
+  },
+  {
+   "key": "govRisk.refreshPulse",
+   "en": "Refresh Pulse",
+   "context": "module govRisk; used in app/(dashboard)/governance/risk/page.tsx"
+  },
+  {
+   "key": "returned.emptyMessage",
+   "en": "No {label} at the moment.",
+   "context": "module returned; used in app/(dashboard)/returned/page.tsx"
+  },
+  {
+   "key": "serverErrors.budget_authorization_requested_x_tier_x_approval",
+   "en": "Budget authorization requested ({tier} tier, {approvals_required} approval{p2} required). Approvers have been notified.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.cannot_lock_constraint_shadow_no_compiled_shadow",
+   "en": "Cannot lock constraint shadow: no compiled shadow found for this version",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.constraint_shadow_locked",
+   "en": "Constraint shadow locked",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.emergency_pause_x_successfully_operations",
+   "en": "Emergency pause {p0} successfully. Operations suspended.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.the_agent_run_was_x_before_the_result_could_be",
+   "en": "The agent run was {p0} before the result could be returned",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  },
+  {
+   "key": "serverErrors.this_invite_was_already_x",
+   "en": "This invite was already {p0}.",
+   "context": "module serverErrors; used in components/ServerErrorLocalizer.tsx"
+  }
+ ],
+ "translations": {
+  "pt-BR": {
+   "adminAdAccounts.infoTitle": "Modelo de agência — os clientes nunca veem isto",
+   "adminBilling.enableOverchargeHint": "Permitir o uso além da cota do seu plano — tokens de IA extras e armazenamento adicional são cobrados da sua carteira.",
+   "adminBilling.title": "Faturamento e administração",
+   "adminBilling.toastPaymentReceivedRefresh": "Pagamento recebido — atualize a página para ver seu saldo.",
+   "adminBilling.toastPaymentReceivedShortly": "Pagamento recebido — os créditos aparecerão em breve.",
+   "adminPrivacy.ret_backups_days_desc": "Cópias rotativas de resiliência — não são um arquivamento",
+   "agentKnowledge.subtitle": "Fonte da verdade com governança para os agentes — coleções, fontes e conteúdo aprovado.",
+   "agentKnowledge.transferRequested": "Transferência para {name} enviada ao administrador / proprietário do espaço de trabalho para aprovação.",
+   "agentKnowledge.verifiedMember": "Verificado — corresponde a um membro da sua organização.",
+   "agentModeLabels.draft_only.description": "Pode apenas redigir conteúdo — sem ações externas.",
+   "agentPrompts.purposes.FACTUAL_CLAIM_NO_KB": "Detecta alegações sobre produtos, preços, números e desempenho, além de linguagem de garantia.",
+   "agentPrompts.statusApprovedStaging": "Aprovado — Homologação",
+   "agentStudio.stepTurnedOffSkipped": "Desligado — ignorado",
+   "agentWorkflowPanels.publishedContentSubtitle": "Posts publicados ou agendados na Central de publicação — cada um vinculado ao seu agente",
+   "agentWorkflowPanels.quorumMet": "Quórum atingido — todas as aprovações necessárias foram recebidas.",
+   "agentWorkflows.decisionSourceCompleted": "Motor de governança — todas as verificações foram aprovadas",
+   "agentWorkflows.kbNotCheckedAgentOff": "Não verificado — o agente de evidências / KB está desligado",
+   "agentWorkflows.notUsedAgentOff": "Não usado — o agente de evidências / KB está desligado",
+   "agentWorkflows.pageSubtitle": "Circuitos de execução com governança — ações encadeadas, pontos de decisão, aprovações, verificações de políticas e captura de evidências.",
+   "agentWorkflows.riskCriticalDesc": "Nível 4 — aprovação com três chaves, aval executivo",
+   "authLayout.trustEvidence": "Governança com rigor de evidência — nativa, não um complemento",
+   "authPlatform.eyebrow": "Administração da plataforma",
+   "campaignCreator.leadSwitchLocked": "Um anúncio publicado não pode passar a ser nem deixar de ser um anúncio de formulário de cadastro — adicione um novo anúncio",
+   "campaignCreator.pixelHelp": "Selecione um pixel da sua conta de anúncios ou cole um ID do Pixel do <link>Gerenciador de Eventos da Meta</link> → Fontes de dados → seu Pixel.",
+   "campaignCreator.publishedPaused": "A campanha está PAUSADA — nada está sendo veiculado nem gasto. Enquanto isso, a Meta analisa os anúncios.",
+   "campaigns.noAdAccountLinked": "Nenhuma conta de anúncios vinculada ainda. Clique no seletor de contas acima e depois em \"Vincular conta de anúncios\" para conectar sua conta de anúncios da Meta.",
+   "campaigns.openTestEvents": "Abrir Eventos de teste no Gerenciador de Eventos",
+   "govOverview.subtitle": "Camada de confiança da plataforma — políticas, risco, auditoria e conformidade.",
+   "govPromptAuditor.models.m8.fail": "Sem rastreabilidade — não é possível verificar quem aprovou este prompt nem com o que ele foi testado.",
+   "govPromptAuditor.noRebuildDesc": "Este prompt obteve {score}/100 sem condições de FAIL — está aprovado para implantação em {tier}.",
+   "govPromptAuditor.rebuiltDesc": "A pontuação ficou abaixo de 70 ou um ou mais modelos falharam — foi gerado um prompt com governança pronto para produção.",
+   "govPromptAuditor.section3": "Seção 3 — Resumo executivo",
+   "govPromptAuditor.tierOptions.tier1": "Nível 1 — Risco baixo",
+   "govPromptAuditor.tierOptions.tier3": "Nível 3 — Risco alto",
+   "govPromptAuditor.tierOptions.tier4": "Nível 4 — Risco crítico",
+   "govReviews.msgApproved": "Aprovado. Publicando…",
+   "govReviews.msgBlocked": "A governança bloqueou este post — ele não foi publicado.",
+   "inbox.autoReplyDescription": "Quando uma nova mensagem corresponde a uma palavra-chave, um rascunho de resposta é criado automaticamente para envio com um clique.",
+   "integApi.noDeliveries": "Nenhuma entrega ainda — envie um ping de teste acima",
+   "integApi.webhookCreatedTitle": "Webhook criado — salve o segredo de assinatura",
+   "onboarding.perkFree": "Plano gratuito para começar — faça upgrade quando quiser",
+   "onboarding.perkInvite": "Convide sua equipe após a configuração — de qualquer tamanho",
+   "profile.unknownOs": "Sistema operacional desconhecido",
+   "publish.metaHintVertical": "Reels e Stories exigem vídeo vertical (proporção 9:16). Seu vídeo está na horizontal — ele não aparecerá no posicionamento de Reels ou Stories.",
+   "publishParts.platformUnsupportedMedia": "Mídia sem suporte",
+   "resources.suspendedTitle": "Serviços de IA suspensos — sem créditos",
+   "returned.subtitle": "Posts e mídias devolvidos por revisores ou aprovadores — revise o feedback e reenvie.",
+   "reviewQueue.approvedResolved": "Aprovado — Resolvido",
+   "reviewQueue.msgApproved": "Aprovado. Publicando…",
+   "reviewQueue.msgBlocked": "A governança bloqueou este post — ele não foi publicado.",
+   "reviewQueue.rejectedResolved": "Rejeitado — Resolvido",
+   "widgets.setupTakingLonger": "Está demorando um pouco mais que o normal — aguarde.",
+   "accessOrg.colStatus": "Status",
+   "accessOrg.daysAgo": "há {days} d",
+   "accessOrg.hoursAgo": "há {hr} h",
+   "accessOrg.minutesAgo": "há {min} min",
+   "accessRoles.showingRoles": "Exibindo {shown} de {total} funções",
+   "accessUnitDetail.daysAgo": "há {days} d",
+   "accessUnitDetail.hoursAgo": "há {hr} h",
+   "accessUnitDetail.link": "Vincular",
+   "accessUnitDetail.minutesAgo": "há {min} min",
+   "accessUnitDetail.status": "Status",
+   "adminAdAccounts.metaAdAccountId": "ID da conta de anúncios da Meta",
+   "adminBilling.autoTopup": "Recarga automática",
+   "adminBilling.chargedLabel": "Cobrado:",
+   "adminBilling.chargedToDefaultCard": "Cobrado no seu cartão padrão",
+   "adminBilling.colStatus": "Status",
+   "adminBilling.errOpenCardSetup": "Não foi possível abrir a configuração do cartão. Tente novamente.",
+   "adminBilling.errStartTrial": "Não foi possível iniciar o período de teste. Tente novamente.",
+   "adminBilling.feeBreakdown": "Detalhamento das taxas",
+   "adminBilling.noCards": "Nenhum cartão salvo ainda",
+   "adminBilling.payAmount": "Pagar {amount}",
+   "adminBilling.toastTrialStarted": "Período de teste iniciado — nenhum cartão necessário. Você não será cobrado automaticamente.",
+   "adminPrivacy.colStatus": "Status",
+   "adminPrivacy.ret_backups_days_label": "Backups",
+   "adminStatus.svcAuthService": "Serviço de autenticação",
+   "agentAutonomy.statAvgTrust": "Confiança média",
+   "agentDetails.prompts": "Prompts",
+   "agentKnowledge.addTagPlaceholder": "+ tag",
+   "agentKnowledge.attachedChars": "{count} caracteres",
+   "agentKnowledge.byAuthor": "por {author}",
+   "agentKnowledge.charsLoaded": "({count} caracteres carregados)",
+   "agentKnowledge.eventLastUpdated": "última atualização",
+   "agentKnowledge.eventStatus": "Status: {status}",
+   "agentKnowledge.tags": "Tags",
+   "agentOps.bundleLabel": "Pacote: {id}",
+   "agentOps.colStatus": "Status",
+   "agentOps.daysAgo": "há {d} d",
+   "agentOps.degradedMode": "Modo degradado — atualizações em tempo real indisponíveis. Última sincronização: {time}",
+   "agentOps.hoursAgo": "há {h} h",
+   "agentOps.lastExportedBy": "Última exportação por {name} · {date}",
+   "agentOps.minutesAgo": "há {m} min",
+   "agentOps.pageOf": "Página {page} de {total}",
+   "agentOps.runsCsvHeaders.last_event_at": "Último evento",
+   "agentOps.runsCsvHeaders.status": "Status",
+   "agentOps.showingRange": "Exibindo {from}–{to} de {total}",
+   "agentOps.status.QUARANTINED": "Em quarentena",
+   "agentOps.tabPrompt": "Prompt",
+   "agentPrompts.colLastDecision": "Última decisão",
+   "agentPrompts.colLastReason": "Último motivo",
+   "agentPrompts.colLastUsed": "Último uso",
+   "agentPrompts.colPrompt": "Prompt",
+   "agentPrompts.colStatus": "Status",
+   "agentPrompts.colTimestamp": "Data e hora",
+   "agentPrompts.envStaging": "Homologação",
+   "agentPrompts.lastGovernanceCheck": "Última verificação de governança",
+   "agentPrompts.noChecksPublish": "Nenhuma verificação de governança registrada ainda. Publique um post para executar as verificações governadas.",
+   "agentPrompts.scopePrompt": "Prompt: {name}",
+   "agentPrompts.sectionTestRuns": "Execuções de teste",
+   "agentPrompts.tabGuardrails": "Barreiras de proteção",
+   "agentPrompts.waive": "Dispensar",
+   "agentStudio.killSwitchAllOff": "{count, plural, one {O único agente (#) está desligado.} other {Todos os # agentes estão desligados.}} Os posts ignoram todas as verificações.",
+   "agentStudio.killSwitchEngaged": "Acionado",
+   "agentStudio.stepAgentOffTitle": "{agent} está desligado — esta verificação é ignorada",
+   "agentStudio.templates.smbStarter.title": "Agente inicial para PMEs",
+   "agentStudio.toastAllOffBody": "{count, plural, one {# agente parado.} other {# agentes parados.}} Os posts ignoram as verificações até que os agentes sejam ligados novamente.",
+   "agentStudio.toastAllOnBody": "{count, plural, one {# agente em execução novamente.} other {# agentes em execução novamente.}} Todas as verificações voltaram a ser aplicadas aos posts.",
+   "agentStudio.toastNoAgentsChanged": "Nenhum agente foi alterado. Tente novamente.",
+   "agentStudio.toastTurnedOffBody": "A verificação dele é ignorada em todos os posts até que um proprietário ou administrador o ligue novamente.",
+   "agentStudio.toastTurnedOnBody": "A verificação dele volta a ser executada em todos os posts.",
+   "agentTemplateLabels.content_drafting.description": "Redige posts, legendas, roteiros, newsletters e textos de campanha. Nenhuma ação externa.",
+   "agentTemplateLabels.content_research.description": "Lê conhecimento aprovado, analisa fontes e produz briefings. Sem publicação.",
+   "agentTemplateLabels.scheduling.description": "Recomenda agendamento e sequência de canais. Não publica sem aprovação.",
+   "agentTemplateLabels.smb_starter.label": "Agente inicial para PMEs",
+   "agentTemplateLabels.social_response.description": "Redige respostas e recomendações de escalonamento. Sem resposta automática por padrão.",
+   "agentWizard.chars": "{count} caracteres",
+   "agentWizard.contract.prompts": "Prompts",
+   "agentWizard.resources.prompt.label": "Prompts",
+   "agentWizard.roles.aiGovernanceLead": "Líder de governança de IA",
+   "agentWizard.sandboxChecks.brand_drift.label": "Desvio de marca",
+   "agentWizard.stepOf": "Etapa {current} de {total}",
+   "agentWorkflowPanels.decisionAbstained": "Absteve-se",
+   "agentWorkflowPanels.emptyAll": "Nenhum conteúdo publicado ainda. Publique ou agende um post na Central de publicação e ele aparecerá aqui.",
+   "agentWorkflowPanels.healthStale": "Desatualizado",
+   "agentWorkflowPanels.itemsOfTotal": "{visible} de {total} itens",
+   "agentWorkflowPanels.postMediaAlt": "mídia do post",
+   "agentWorkflowPanels.simEmpty": "Nenhuma simulação ainda. Clique em \"Executar simulação\" para começar.",
+   "agentWorkflowPanels.timeDaysAgo": "há {d} d",
+   "agentWorkflowPanels.timeHoursAgo": "há {h} h",
+   "agentWorkflowPanels.timeMinutesAgo": "há {m} min",
+   "agentWorkflows.colPrompt": "Prompt",
+   "agentWorkflows.colStatus": "Status",
+   "agentWorkflows.drStatus": "Status",
+   "agentWorkflows.drTimestamp": "Data e hora",
+   "agentWorkflows.durationDaysHours": "{days} d {hours} h",
+   "agentWorkflows.durationHoursMinutes": "{hours} h {mins} min",
+   "agentWorkflows.durationMinutes": "{mins} min",
+   "agentWorkflows.enterFieldPlaceholder": "Insira {field}...",
+   "agentWorkflows.fieldFallbackOwner": "Responsável substituto",
+   "agentWorkflows.noEscalations": "Nenhum escalonamento ativo. Os eventos de escalonamento do fluxo de trabalho aparecerão aqui.",
+   "agentWorkflows.nodePrompt": "Prompt",
+   "agentWorkflows.reasonScheduledWithNext": "O post está agendado. {next}.",
+   "agentWorkflows.timeAgo": "há {time}",
+   "aiImageModal.ratioLandscape169": "Paisagem 16:9",
+   "aiImageModal.ratioSquareHint": "Posts do feed",
+   "analytics.periodLast30d": "Últimos 30 dias",
+   "analytics.periodLast7d": "Últimos 7 dias",
+   "analytics.throughput30d": "Vazão de 30 dias",
+   "auditorView.chainIntact": "Cadeia íntegra",
+   "auditorView.chainIntactBody": "Todos os {count} hashes criptográficos foram verificados em relação ao registro. Nenhuma adulteração detectada.",
+   "auditorView.colPrevHash": "Hash anterior",
+   "authLogin.tos": "Ao entrar, você concorda com nossos <terms>Termos de Serviço</terms> e a <privacy>Política de Privacidade</privacy>",
+   "campaignCreator.adErrorPrefix": "Anúncio {num} (\"{name}\"): ",
+   "campaignCreator.addPaymentMethod": "Adicionar uma forma de pagamento no Facebook ↗",
+   "campaignCreator.aiUnreachable": "Não foi possível acessar o serviço de IA. Tente novamente em instantes.",
+   "campaignCreator.bucketMissing": "Bucket de armazenamento não configurado. Crie um bucket público chamado \"campaign-images\" no Supabase Storage.",
+   "campaignCreator.copyGenFailed": "Não foi possível gerar o texto do anúncio. Tente novamente.",
+   "campaignCreator.lockedAge": "Bloqueado: 18–65+ por categoria especial",
+   "campaignCreator.maxCards": "Máximo de 10 cartões atingido",
+   "campaignCreator.metaPixelId": "ID do Pixel da Meta",
+   "campaignCreator.objLeads": "Leads",
+   "campaignCreator.optAdRecallLift": "Aumento da lembrança do anúncio",
+   "campaignCreator.plInstagramExplore": "Explorar do Instagram",
+   "campaignCreator.reviewAudience": "Idade {min}–{max}, {gender}, {location}",
+   "campaignDetail.adTypeHeadline": "Anúncio {type}",
+   "campaignDetail.amountTotal": "<amount></amount> no total",
+   "campaignDetail.boostTypePost": "Impulsionamento de post",
+   "campaignDetail.convBuyShort": "{n} compra",
+   "campaignDetail.convLeads": "Leads",
+   "campaignDetail.createdOn": "em {date}",
+   "campaignDetail.metaPixel": "Pixel da Meta",
+   "campaignDetail.optAdRecallLift": "Aumento da lembrança do anúncio",
+   "campaignDetail.qualitySignalsNotEnoughData": "Ainda não há dados suficientes — a Meta calcula os rankings de qualidade após cerca de 500 impressões. Os rankings aparecerão quando esta campanha tiver mais veiculação.",
+   "campaignDetail.totalUnit": "total",
+   "campaignDetail.valueTotal": "{value} no total",
+   "campaignDetail.verifyColStatus": "Status",
+   "campaigns.ageRange": "Idade {min}–{max}",
+   "campaigns.alertNotActiveYet": "Ainda não está ativo. Aguarde um pouco até recebermos atividade.",
+   "campaigns.capiKeySecretHint": "Mantenha isso em segredo. Use como token <code>Authorization: Bearer</code> ao enviar eventos.",
+   "campaigns.colMetaPixel": "Pixel da Meta",
+   "campaigns.colStatus": "Status",
+   "campaigns.detailToken": "Token",
+   "campaigns.emqScoreHint": "Pontuação 0–10 · Mede o quão bem a Meta consegue associar eventos do pixel aos usuários",
+   "campaigns.navMetaPixels": "Pixels da Meta",
+   "campaigns.pixelPrefix": "Pixel: ",
+   "campaigns.timeDaysAgo": "há {n} d",
+   "campaigns.timeHoursAgo": "há {n} h",
+   "campaigns.timeMinutesAgo": "há {n} min",
+   "campaigns.totalLower": "total",
+   "campaigns.totalSuffix": " no total",
+   "campaignsExtra.colMetaPixel": "Pixel da Meta",
+   "campaignsExtra.colStatus": "Status",
+   "campaignsExtra.daysAgo": "há {n} d",
+   "campaignsExtra.hoursAgo": "há {n} h",
+   "campaignsExtra.metaPixelsTitle": "Pixels da Meta",
+   "campaignsExtra.minutesAgo": "há {n} min",
+   "controlLayerLabels.BUILD.name": "Controle de criação",
+   "ctx.notifPostRejectedNoReason": "Um revisor rejeitou este post. Nenhum motivo foi informado.",
+   "currency.description": "Conversão indicativa com base em taxas de referência diárias. Não é uma cotação, um valor de fatura nem uma taxa de mercado em tempo real.",
+   "dashboard.chainIntact": "Cadeia íntegra",
+   "dashboard.lastEvent": "Último evento",
+   "displayCurrency.saveFailed": "Não foi possível salvar sua escolha de moeda. Tente novamente.",
+   "displayCurrency.suggestAccept": "Usar {code}",
+   "docsChrome.helpfulQuestion": "Isso foi útil?",
+   "docsChrome.noResults": "Nenhum resultado encontrado",
+   "docsChrome.onThisPage": "Nesta página",
+   "docsChrome.openApp": "Abrir app",
+   "docsChrome.openZoikoVertex": "Abrir ZoikoVertex",
+   "docsChrome.otherSections": "Outras seções",
+   "docsChrome.read": "Ler",
+   "docsChrome.searchPlaceholder": "Pesquisar na documentação...",
+   "docsChrome.thanksFeedback": "Obrigado pelo feedback!",
+   "docsChrome.willImprove": "Vamos trabalhar para melhorar isso.",
+   "drafts.colStatus": "Status",
+   "drafts.empty": "Ainda não há rascunhos de tradução. Use o Tradutor e escolha “Salvar como rascunho”.",
+   "draftsPage.daysAgo": "há {n} d",
+   "draftsPage.hoursAgo": "há {n} h",
+   "draftsPage.minutesAgo": "há {n} min",
+   "draftsPage.viral": "Viral",
+   "evidForensic.assignOwner": "Atribuir responsável (opcional — o padrão é você)",
+   "evidVault.colStatus": "Status",
+   "evidVault.srcSocialPost": "Post em rede social",
+   "govAdversarial.total": "{count} no total",
+   "govAudit.byLower": "por {name}",
+   "govAudit.compare.ai_draft": "Rascunho de IA",
+   "govAudit.daysAgo": "há {n} d",
+   "govAudit.hoursAgo": "há {n} h",
+   "govAudit.item": "Item",
+   "govAudit.minutesAgo": "há {n} min",
+   "govCollusion.collusionIndex": "Índice de conluio do espaço de trabalho",
+   "govCollusion.rescan": "Verificar espaço de trabalho novamente",
+   "govDrift.driftScore": "desvio {score}",
+   "govDrift.total": "{count} no total",
+   "govEvaluation.lastEvaluation": "Última avaliação",
+   "govEvaluation.score": "pontuação {score}",
+   "govEvidence.artifactCols.status": "Status",
+   "govEvidence.buildPack": "Gerar pacote",
+   "govEvidence.packCols.packId": "ID do pacote",
+   "govEvidence.packCols.status": "Status",
+   "govEvidence.packIdLabel": "ID do pacote:",
+   "govForensic.stats.complianceDrift": "Desvio de conformidade",
+   "govForensic.stats.nominal": "NORMAL",
+   "govLegal.cols.sourceAnchor": "Âncora de origem",
+   "govLegal.indices.authority": "Índice de autoridade",
+   "govLegal.indices.restraint": "Índice de moderação",
+   "govLegal.indices.warmth": "Índice de cordialidade",
+   "govLegal.voiceIndices": "Índices de voz",
+   "govPolicy.tiers.tier-1.name": "Corporativo padrão",
+   "govPolicy.tiers.tier-3.description": "Restrições mínimas para testes em sandbox. Não pode ser promovido além da autonomia L2.",
+   "govPolicy.tiers.tier-3.name": "Experimental",
+   "govPrompt.code.prompt": "Prompt",
+   "govPrompt.diff.base": "Base (A)",
+   "govPrompt.receipt.na": "(n/d)",
+   "govPrompt.views.diff": "Visualizador de diferenças",
+   "govReviews.daysAgo": "há {n} d",
+   "govReviews.hoursAgo": "há {n} h",
+   "govReviews.minutesAgo": "há {n} min",
+   "govReviews.socialPost": "Post em rede social",
+   "govRisk.feedback": "Feedback: {feedback}",
+   "govRules.addKeywords": "Adicionar {n, plural, one {{count} palavra-chave} other {{count} palavras-chave}}",
+   "govRules.confirmDelete": "Excluir esta regra? Esta ação não pode ser desfeita.",
+   "govSafety.lastEvaluated": "Última avaliação:",
+   "govSafety.tenant": "Locatário:",
+   "govSafety.topRuleHits": "Regras mais acionadas",
+   "govSignals.cols.status": "Status",
+   "govSignals.criticalOpen": "Críticos em aberto",
+   "govSignals.slaBreaches": "Violações de SLA",
+   "govSignals.sources.aiAgentRuntime": "Ambiente de execução de agentes de IA",
+   "govSignals.triageSuffix": " · Triagem T-0",
+   "header.superAdmin": "Superadministrador",
+   "inbox.demoBadge": "Demo",
+   "inbox.filterStatus": "Status",
+   "inbox.keywordsHint": "(separadas por vírgula)",
+   "inbox.maxRetries": "máx. de tentativas",
+   "inbox.tabThread": "Conversa",
+   "inbox.timeDays": "{count} d",
+   "inbox.timeHours": "{count} h",
+   "inbox.timeMinutes": "{count} min",
+   "inbox.toneFormal": "Formal",
+   "integApi.daysAgo": "há {n} d",
+   "integApi.endpointCount": "{count, plural, one {# endpoint} other {# endpoints}}",
+   "integApi.eventAgentAction": "Ação do agente",
+   "integApi.hoursAgo": "há {n} h",
+   "integApi.keyCount": "{count, plural, one {# chave} other {# chaves}}",
+   "integApi.lastTriggered": "· Último acionamento {ago}",
+   "integApi.lastUsed": "Último uso {ago}",
+   "integApi.minutesAgo": "há {n} min",
+   "integApi.securityInfo": "Chaves armazenadas com hash. Segredos exibidos uma única vez. Assinatura HMAC-SHA256.",
+   "integApi.webhooks": "Webhooks",
+   "integData.finishHint": "Selecione ou crie uma base de conhecimento acima para habilitar “Concluir e salvar”.",
+   "integDeveloper.statusOnline": "Online",
+   "integDeveloper.webhookEndpoints": "Endpoints de webhook",
+   "integHealth.daysAgo": "há {d} d",
+   "integHealth.hoursAgo": "há {h} h",
+   "integHealth.minutesAgo": "há {m} min",
+   "integHealth.okCount": "{count} OK",
+   "integHealth.statWebhooks": "Webhooks",
+   "language.noMatches": "Nenhum idioma corresponde a “{query}”",
+   "libraryPage.filter.all": "Todos",
+   "libraryPage.previewAlt": "{title} {index} de {total}",
+   "libraryUpload.audioUpTo": "Áudio de até {max} MB",
+   "libraryUpload.imagesUpTo": "Imagens de até {max} MB",
+   "libraryUpload.videosUpTo": "Vídeos de até {max} MB",
+   "linkedinPage.daysAgo": "há {n} d",
+   "linkedinPage.deleteConfirm": "Excluir este comentário? Esta ação não pode ser desfeita.",
+   "linkedinPage.hoursAgo": "há {n} h",
+   "linkedinPage.metricShares": "Compartilhamentos",
+   "linkedinPage.minutesAgo": "há {n} min",
+   "linkedinPage.tabFeed": "Feed de posts",
+   "notFound.body": "A página que você está procurando não existe ou pode ter sido movida.",
+   "onboarding.tos": "Ao continuar, você concorda com os <terms>Termos</terms> e a <privacy>Política de Privacidade</privacy> do ZoikoVertex.",
+   "onboarding.workspacePlaceholder": "Espaço de trabalho Acme",
+   "profile.avatarAlt": "Avatar",
+   "publish.aiScheduler": "Agendador de IA",
+   "publish.aiStudio": "Estúdio de IA",
+   "publish.aiVisionError": "Visão de IA: {error}. {details}",
+   "publish.altLogo": "Logo",
+   "publish.dateAtTime": "{date} às {time}",
+   "publish.dayThu": "Qui",
+   "publish.dayWed": "Qua",
+   "publish.draftComposer": "Editor de rascunhos",
+   "publish.durationMinutesSeconds": "{minutes} min {seconds} s",
+   "publish.durationSeconds": "{seconds} s",
+   "publish.previewFacebookCounts": "0 comentários · 0 compartilhamentos",
+   "publish.scheduledPostsSuccess": "{count, plural, one {# post agendado} other {# posts agendados}} para {when}{failedSuffix}!",
+   "publish.tomorrowShort": "Amanhã",
+   "publish.universalTab": "Universal",
+   "publishParts.age18to24": "18-24 (Geração Z)",
+   "publishParts.categoryMarketing": "Marketing",
+   "publishParts.formatHintInstagramReel": "Um único vídeo vertical de 3–90 s, em tela cheia",
+   "publishParts.mediaPackInPostHeading": "No post — arraste para reordenar · clique em ✕ para remover",
+   "publishParts.pendingAdminFeedback": "Feedback do administrador:",
+   "publishParts.reasonReelsPreferVerticalCropped": "Reels devem ser verticais 9:16 de preferência — será cortado",
+   "publishParts.regionGlobal": "Global",
+   "publishParts.schedulingConfidence": "{percent}% de confiança",
+   "resources.amountTokens": "{amount} tokens",
+   "resources.baseAmount": "{amount} de base",
+   "resources.costShare": "Participação no custo",
+   "resources.perMonth": "{amount}/mês",
+   "resources.ratePer1k": "Taxa: {rate}/1K tokens",
+   "resources.topUp": "Recarregar",
+   "returned.daysAgo": "há {n} d",
+   "returned.feedbackLabel": "Feedback:",
+   "returned.hoursAgo": "há {n} h",
+   "returned.minutesAgo": "há {n} min",
+   "reviewQueue.daysAgo": "há {n} d",
+   "reviewQueue.hoursAgo": "há {n} h",
+   "reviewQueue.minutesAgo": "há {n} min",
+   "roleLabels.ANALYST.category": "Insights",
+   "roleLabels.AUDITOR.name": "Auditor",
+   "roleLabels.VIEWER.responsibilities.2": "Painéis",
+   "shell.breadcrumbAriaLabel": "Trilha de navegação",
+   "shell.perkGrowthAgentStudio": "Estúdio de agentes de IA e fluxos de trabalho",
+   "shell.roleSuperAdmin": "Superadministrador",
+   "shell.superAdminBadge": "Superadministrador",
+   "superAdminAnalytics.colStatus": "Status",
+   "superAdminAnalytics.pageCount": "{shown} de {total}",
+   "superAdminAnalytics.prev": "Anterior",
+   "superAdminAnalytics.tabAll": "Todos {count}",
+   "teamPage.colStatus": "Status",
+   "teamPage.groupBuild": "Controle de criação",
+   "themeToggle.toDark": "Mudar para o modo escuro",
+   "themeToggle.toLight": "Mudar para o modo claro",
+   "timezoneSelect.matchCount": "{count, plural, one {# resultado} other {# resultados}}",
+   "translator.class_marketing": "Marketing",
+   "translator.historyRestoreLabel": "Restaurar “{text}”",
+   "translator.lang_hi": "Hindi",
+   "translator.machineLabel": "Gerado por máquina. Revise antes de usar.",
+   "validation.badgeAuto": "automático",
+   "validation.daysAgo": "há {n} d",
+   "validation.hoursAgo": "há {n} h",
+   "validation.minutesAgo": "há {n} min",
+   "validation.stageAiScan": "Verificação por IA",
+   "validation.stageVault": "Cofre",
+   "validation.systemAuthor": "⚡ Sistema",
+   "validationAgentsStatus.operationsAllOff": "Os agentes não estão em execução, portanto nenhuma operação de agente é detectada para novos posts.",
+   "validationAgentsStatus.operationsSomeOff": "As operações deles não são detectadas para novos posts.",
+   "validationAgentsStatus.workflowsAllOff": "Novos posts são publicados sem nenhuma verificação.",
+   "validationAgentsStatus.workflowsSomeOff": "As verificações deles são ignoradas em novos posts.",
+   "widgets.chatbotTitle": "Assistente ZoikoTime",
+   "evidAudit.ctxLinks": "vinculado a {id}"
+  }
+ },
+ "low_confidence": {
+  "pt-BR": [
+   "agentAutonomy.levelName.L6",
+   "agentAutonomy.lockShort.L4",
+   "agentChannelLabels.blog_cms",
+   "agentOps.hashLabel",
+   "agentWorkflowPanels.postTypeReel",
+   "agentWorkflows.platformBlog",
+   "auditorView.colHash",
+   "authSignup.companyPlaceholder",
+   "campaignCreator.adAccountId",
+   "campaignCreator.evStartTrial",
+   "campaignCreator.optThruPlay",
+   "campaignCreator.plFacebookMarketplace",
+   "campaignDetail.billingThruPlay",
+   "campaignDetail.deviceAndroid",
+   "campaignDetail.deviceIpad",
+   "campaignDetail.deviceIphone",
+   "campaignDetail.deviceIpod",
+   "evidAuditEvent.storyOn",
+   "evidForensic.type_ai_agent_misfire",
+   "evidForensicCase.type_ai_agent_misfire",
+   "govEvidence.hashLabel",
+   "govEvidence.packCols.hash",
+   "govRisk.refreshPulse",
+   "onboarding.companyPlaceholder",
+   "publish.age25to34",
+   "publishParts.age25to34",
+   "publishParts.formatLabelPin",
+   "publishParts.formatLabelReel",
+   "publishParts.formatLabelTweet",
+   "resources.filterPdfs",
+   "returned.emptyMessage",
+   "serverErrors.budget_authorization_requested_x_tier_x_approval",
+   "serverErrors.cannot_lock_constraint_shadow_no_compiled_shadow",
+   "serverErrors.constraint_shadow_locked",
+   "serverErrors.emergency_pause_x_successfully_operations",
+   "serverErrors.the_agent_run_was_x_before_the_result_could_be",
+   "serverErrors.this_invite_was_already_x",
+   "shell.enterpriseProtocolFooter",
+   "superAdminAnalytics.planEnterprise",
+   "superAdminAnalytics.planGrowth",
+   "superAdminAnalytics.planStarter",
+   "teamPage.planEnterprise"
+  ]
+ },
+ "rejected_at_backtranslation": {
+  "pt-BR": {
+   "govPromptAuditor.noRebuildDesc": "uncertain: English 'FAIL' left in the sentence ('condições de FAIL'); the glossary translates status tokens (FAILED → FALHOU), so it should likely be 'FALHA'."
+  }
+ },
+ "notes": {
+  "pt-BR": {
+   "adminBilling.title": "current value correct — 'Administração' is the glossary term for Admin; detector flag is noise",
+   "profile.unknownOs": "current value correct — 'Sistema operacional' is the standard term; detector flag is noise",
+   "publishParts.platformUnsupportedMedia": "current value correct — standard pt-BR UI phrasing; detector flag is noise",
+   "campaignCreator.publishedPaused": "PAUSED rendered as emphasised PAUSADA (sentence context); reviewer may prefer the literal status value",
+   "campaignCreator.pixelHelp": "Meta UI names given as Meta's pt-BR labels (Gerenciador de Eventos, Fontes de dados)",
+   "campaignCreator.leadSwitchLocked": "Lead Form ad = Meta pt-BR 'anúncio de formulário de cadastro'",
+   "authLayout.trustEvidence": "'not bolted on' rendered as 'nativa, não um complemento' (built-in, not an add-on)",
+   "agentPrompts.statusApprovedStaging": "Staging = Homologação, consistent with n01 agentPrompts.envStaging",
+   "agentAutonomy.levelName.L6": "'Enterprise' is used as a tier/level name; kept in English like the Vertex plan names.",
+   "agentPrompts.envStaging": "'Homologação' is the usual pt-BR term for a staging environment.",
+   "agentStudio.killSwitchAllOff": "Singular branch rendered 'the only agent (#) is off' to keep 'all' meaning natural.",
+   "agentOps.hashLabel": "'Hash' is the standard term in pt-BR technical UIs.",
+   "campaignCreator.addPaymentMethod": "Source contains mojibake 'â†—' (a broken ↗); rendered as ↗ — source should be fixed.",
+   "campaignCreator.evStartTrial": "Meta standard event 'StartTrial' — not sure of Meta's exact pt-BR label.",
+   "evidAudit.ctxLinks": "audit-trail/page.tsx: sub-context shown when an event references a decision (decision_id), i.e. the event is linked to decision {id}.",
+   "evidAuditEvent.storyOn": "{what} is a raw English event phrase inserted mid-sentence; pt-BR word order cannot be guaranteed.",
+   "evidForensic.type_ai_agent_misfire": "'Misfire' (agent acted wrongly) has no settled pt-BR UI term.",
+   "govRisk.refreshPulse": "'Pulse' is a product metaphor; unsure whether to translate ('pulso') or keep.",
+   "campaignCreator.optAdRecallLift": "Check against Meta's pt-BR optimisation-goal label.",
+   "returned.emptyMessage": "{label} is a runtime plural noun; pt-BR gender/article agreement ('Nenhum/Nenhuma') can't be guaranteed.",
+   "serverErrors.budget_authorization_requested_x_tier_x_approval": "{p2} is an English plural suffix ('s'); unusable in pt-BR.",
+   "serverErrors.cannot_lock_constraint_shadow_no_compiled_shadow": "'Constraint shadow' is an internal concept with no clear pt-BR equivalent.",
+   "serverErrors.constraint_shadow_locked": "Same 'constraint shadow' uncertainty.",
+   "serverErrors.emergency_pause_x_successfully_operations": "{p0} is an English participle (activated/lifted) inserted at runtime.",
+   "serverErrors.the_agent_run_was_x_before_the_result_could_be": "{p0} is an English participle inserted at runtime.",
+   "serverErrors.this_invite_was_already_x": "{p0} is an English participle inserted at runtime.",
+   "publish.age25to34": "'Millennials' is the usual term in Brazilian marketing; text identical to English.",
+   "shell.enterpriseProtocolFooter": "Branded footer line; kept as product name.",
+   "libraryPage.filter.all": "Source 'Alls' looks like a typo for 'All'."
+  }
+ },
+ "replace": {
+  "pt-BR": [
+   "adminAdAccounts.infoTitle",
+   "adminBilling.enableOverchargeHint",
+   "adminBilling.title",
+   "adminBilling.toastPaymentReceivedRefresh",
+   "adminBilling.toastPaymentReceivedShortly",
+   "adminPrivacy.ret_backups_days_desc",
+   "agentKnowledge.subtitle",
+   "agentKnowledge.transferRequested",
+   "agentKnowledge.verifiedMember",
+   "agentModeLabels.draft_only.description",
+   "agentPrompts.purposes.FACTUAL_CLAIM_NO_KB",
+   "agentPrompts.statusApprovedStaging",
+   "agentStudio.stepTurnedOffSkipped",
+   "agentWorkflowPanels.publishedContentSubtitle",
+   "agentWorkflowPanels.quorumMet",
+   "agentWorkflows.decisionSourceCompleted",
+   "agentWorkflows.kbNotCheckedAgentOff",
+   "agentWorkflows.notUsedAgentOff",
+   "agentWorkflows.pageSubtitle",
+   "agentWorkflows.riskCriticalDesc",
+   "authLayout.trustEvidence",
+   "authPlatform.eyebrow",
+   "campaignCreator.leadSwitchLocked",
+   "campaignCreator.pixelHelp",
+   "campaignCreator.publishedPaused",
+   "campaigns.noAdAccountLinked",
+   "campaigns.openTestEvents",
+   "evidAudit.ctxLinks",
+   "govOverview.subtitle",
+   "govPromptAuditor.models.m8.fail",
+   "govPromptAuditor.noRebuildDesc",
+   "govPromptAuditor.rebuiltDesc",
+   "govPromptAuditor.section3",
+   "govPromptAuditor.tierOptions.tier1",
+   "govPromptAuditor.tierOptions.tier3",
+   "govPromptAuditor.tierOptions.tier4",
+   "govReviews.msgApproved",
+   "govReviews.msgBlocked",
+   "inbox.autoReplyDescription",
+   "integApi.noDeliveries",
+   "integApi.webhookCreatedTitle",
+   "onboarding.perkFree",
+   "onboarding.perkInvite",
+   "profile.unknownOs",
+   "publish.metaHintVertical",
+   "publishParts.platformUnsupportedMedia",
+   "resources.suspendedTitle",
+   "returned.subtitle",
+   "reviewQueue.approvedResolved",
+   "reviewQueue.msgApproved",
+   "reviewQueue.msgBlocked",
+   "reviewQueue.rejectedResolved",
+   "widgets.setupTakingLonger"
+  ]
+ },
+ "replace_english_copies": {
+  "pt-BR": 1
+ }
+}

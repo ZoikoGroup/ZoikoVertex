@@ -1,0 +1,55 @@
+{
+  "generated_at": "20261224T034606Z",
+  "host": "local dev (macOS arm64, CPU)",
+  "beam": "4",
+  "note": "Automatic metrics only. Not a release gate on their own; human review and COMET pending.",
+  "dataset_license": "FLORES-200 (NLLB Team, Meta AI), CC-BY-SA-4.0; the few sample sentences below are under that license.",
+  "results": [
+    {
+      "pair": "en->ar",
+      "model_id": "opus-mt-tc-big-en-ar",
+      "license": "CC-BY-4.0",
+      "revision": "ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac",
+      "dataset": "FLORES-200 devtest (first 200)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "RUN",
+      "n": 200,
+      "device": "cpu",
+      "bleu": 30.76,
+      "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+      "chrf_pp": 58.72,
+      "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.5.1",
+      "latency_ms_per_sentence_mean": 970.3,
+      "latency_ms_per_sentence_p95": 1456.6,
+      "wall_seconds": 194.2,
+      "samples": [
+        {
+          "src": "\"We now have 4-month-old mice that are non-diabetic that used to be diabetic,\" he added.",
+          "ref": "أضاف قائلاً، \"لدينا الآن فئران تبلغ من العمر 4 أشهر التي كانت تعاني في السابق من مرض السكري، ولكنها لم تعد تعاني منه الآن.",
+          "hyp": "وأضاف: \"لدينا الآن فئران عمرها 4 أشهر غير مصابة بالسكري كانت مصابة بمرض السكري\"."
+        },
+        {
+          "src": "Dr. Ehud Ur, professor of medicine at Dalhousie University in Halifax, Nova Scotia and chair of the clinical and scientific division of the Canadian Diabetes Association cautioned that the research is still in its early days.",
+          "ref": "نبه الدكتور إيهود أور -أستاذ الطب في جامعة دالهوزي في هاليفاكس، نوفا سكوتيا ورئيس الشعبة الطبية والعلمية في الجمعية الكندية للسكري- إلى أن البحث لا يزال في أيامه الأولى.",
+          "hyp": "وحذر الدكتور إيهود أور، أستاذ الطب في جامعة دالهوزي في هاليفاكس، نوفا سكوتيا ورئيس القسم السريري والعلمي في جمعية السكري الكندية، من أن البحث لا يزال في أيامه الأولى."
+        },
+        {
+          "src": "Like some other experts, he is skeptical about whether diabetes can be cured, noting that these findings have no relevance to people who already have Type 1 diabetes.",
+          "ref": "مثل باقي الخبراء الآخرين، فهو متشكك فيما إذا كان يمكن علاج السكري، مع ملاحظة أن هذه النتائج ليس لها علاقة بالناس الذي لديهم السكري من النوع الأول سابقاً.",
+          "hyp": "مثل بعض الخبراء الآخرين ، يشكك في إمكانية علاج مرض السكري ، مشيرًا إلى أن هذه النتائج ليس لها صلة بالأشخاص الذين يعانون بالفعل من مرض السكري من النوع الأول."
+        },
+        {
+          "src": "On Monday, Sara Danius, permanent secretary of the Nobel Committee for Literature at the Swedish Academy, publicly announced during a radio program on Sveriges Radio in Sweden the committee, unable to reach Bob Dylan directly about winning the 2016 Nobel Prize in Literature, had abandoned its efforts to reach him.",
+          "ref": "في يوم الإثنين ، أعلنت سارة دانيوس -السكرتيرة الدائمة للجنة نوبل للأدب في الأكاديمية السويدية- على الملأ خلال برنامج إذاعي على راديو السويد في السويد، أن اللجنة -التي لم تتمكن من الوصول مباشرة إلى بوب ديلان بشأن الفوز بجائزة نوبل في الأدب لعام 2016- قد تخلت عن جهودها للوصول إليه.",
+          "hyp": "ويوم الاثنين أعلنت سارة دانيوس الأمينة الدائمة للجنة نوبل للآداب في الأكاديمية السويدية خلال برنامج إذاعي على إذاعة السويد أن اللجنة التي لم تتمكن من الوصول إلى بوب ديلان مباشرة بشأن الفوز بجائزة نوبل للآداب لعام 2016 تخلت عن جهودها للوصول إليه."
+        },
+        {
+          "src": "Danius said, \"Right now we are doing nothing. I have called and sent emails to his closest collaborator and received very friendly replies. For now, that is certainly enough.\"",
+          "ref": "قال دانيوس \"لن نقوم الآن بفعل أي شيء. لقد قمت بالاتصال وإرسال رسائل بريد إلكتروني إلى أقرب المتعاونين معه وحصلت على ردود لطيفة جداً. هذا يكفي في الوقت الحالي بالطبع\".",
+          "hyp": "قال دانيوس ، \"في الوقت الحالي نحن لا نفعل شيئا. لقد اتصلت وأرسلت رسائل بريد إلكتروني إلى أقرب متعاون معه وتلقيت ردودًا ودية للغاية. في الوقت الحالي ، هذا بالتأكيد يكفي \"."
+        }
+      ]
+    }
+  ]
+}

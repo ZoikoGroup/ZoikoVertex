@@ -9,6 +9,7 @@ import {
   Settings2, X, Search, Trash2, FileImage, FileVideo, FileText,
   File, ChevronDown, CheckSquare, Square, Loader2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface UsageLog {
@@ -106,19 +107,20 @@ function formatBytes(bytes: number | null | undefined): string {
   return `${bytes} B`;
 }
 
-const FILE_TYPE_META: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  image:    { label: "Image",    icon: FileImage, color: "text-blue-400"   },
-  video:    { label: "Video",    icon: FileVideo, color: "text-purple-400" },
-  document: { label: "Document", icon: FileText,  color: "text-warning-text"  },
-  pdf:      { label: "PDF",      icon: FileText,  color: "text-error-text"   },
+const FILE_TYPE_META: Record<string, { label: string; labelKey?: string; icon: React.ElementType; color: string }> = {
+  image:    { label: "Image",    labelKey: "fileTypeImage",    icon: FileImage, color: "text-blue-400"   },
+  video:    { label: "Video",    labelKey: "fileTypeVideo",    icon: FileVideo, color: "text-purple-400" },
+  document: { label: "Document", labelKey: "fileTypeDocument", icon: FileText,  color: "text-warning-text"  },
+  pdf:      { label: "PDF",      labelKey: "fileTypePdf",      icon: FileText,  color: "text-error-text"   },
 };
 
-function fileTypeMeta(fileType: string) {
+function fileTypeMeta(fileType: string): { label: string; labelKey?: string; icon: React.ElementType; color: string } {
   const key = Object.keys(FILE_TYPE_META).find(k => fileType?.toLowerCase().startsWith(k));
-  return FILE_TYPE_META[key ?? ''] ?? { label: fileType || "File", icon: File, color: "text-foreground-muted" };
+  return FILE_TYPE_META[key ?? ''] ?? { label: fileType || "File", labelKey: fileType ? undefined : "fileTypeFile", icon: File, color: "text-foreground-muted" };
 }
 
 function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const t = useTranslations("resources");
   const [mounted, setMounted]       = useState(false);
   const [items, setItems]           = useState<MediaItem[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -181,10 +183,10 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
         await fetchItems();
         onDeleted();
       } else {
-        setDeleteError(r.error ?? "Delete failed. Please try again.");
+        setDeleteError(r.error ?? t("deleteFailed"));
       }
     } catch {
-      setDeleteError("Delete failed. Please try again.");
+      setDeleteError(t("deleteFailed"));
     } finally {
       setDeleting(false);
     }
@@ -213,8 +215,8 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
               <HardDrive className="w-4 h-4 text-success-text" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-foreground">Manage Storage</h2>
-              <p className="text-xs text-foreground-muted">Select items to free up storage space</p>
+              <h2 className="text-base font-semibold text-foreground">{t("manageStorage")}</h2>
+              <p className="text-xs text-foreground-muted">{t("manageStorageSubtitle")}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface transition-colors">
@@ -230,7 +232,7 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search by name or uploader…"
+              placeholder={t("searchPlaceholder")}
               className="w-full pl-9 pr-3 py-2 text-sm bg-card border border-border rounded-lg text-foreground placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
             />
           </div>
@@ -242,11 +244,11 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
               onChange={e => setTypeFilter(e.target.value)}
               className="appearance-none pl-3 pr-8 py-2 text-sm bg-card border border-border rounded-lg text-foreground focus:outline-none focus:border-zinc-500 cursor-pointer"
             >
-              <option value="all">All types</option>
-              <option value="image">Images</option>
-              <option value="video">Videos</option>
-              <option value="document">Documents</option>
-              <option value="pdf">PDFs</option>
+              <option value="all">{t("filterAllTypes")}</option>
+              <option value="image">{t("filterImages")}</option>
+              <option value="video">{t("filterVideos")}</option>
+              <option value="document">{t("filterDocuments")}</option>
+              <option value="pdf">{t("filterPdfs")}</option>
             </select>
             <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted pointer-events-none" />
           </div>
@@ -262,9 +264,9 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
                   ? <CheckSquare className="w-4 h-4 text-foreground-muted" />
                   : <Square className="w-4 h-4 text-foreground-muted" />
               }
-              {allSelected ? "Deselect all" : "Select all"}
+              {allSelected ? t("deselectAll") : t("selectAll")}
             </button>
-            <span className="text-xs text-foreground-muted">{filteredItems.length} item{filteredItems.length !== 1 ? 's' : ''}</span>
+            <span className="text-xs text-foreground-muted">{t("itemCount", { count: filteredItems.length })}</span>
           </div>
         )}
 
@@ -277,7 +279,7 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
           ) : filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 gap-2">
               <Database className="w-8 h-8 text-zinc-700" />
-              <p className="text-sm text-foreground-muted">No media assets found</p>
+              <p className="text-sm text-foreground-muted">{t("noMediaAssets")}</p>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
@@ -312,23 +314,23 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{item.title || "Untitled"}</p>
+                      <p className="text-sm font-medium text-foreground truncate">{item.title || t("untitled")}</p>
                       <p className="text-xs text-foreground-muted">
-                        {item.uploader?.full_name || item.uploader?.email || "Unknown"} · {new Date(item.created_at).toLocaleDateString()} · {formatBytes(item.file_size_bytes) || "–"}
+                        {item.uploader?.full_name || item.uploader?.email || t("unknown")} · {new Date(item.created_at).toLocaleDateString()} · {formatBytes(item.file_size_bytes) || "–"}
                       </p>
                     </div>
 
                     {/* Badges */}
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${ft.color} bg-card border-border`}>
-                        {ft.label}
+                        {ft.labelKey ? t(ft.labelKey) : ft.label}
                       </span>
                       {item.status !== "available" && (
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border
                           ${item.status === "blocked"
                             ? "text-error-text bg-error-text/10 border-error-border/20"
                             : "text-warning-text bg-warning-text/10 border-warning-border/20"}`}>
-                          {item.status === "pending_review" ? "In Review" : item.status}
+                          {item.status === "pending_review" ? t("inReview") : item.status}
                         </span>
                       )}
                     </div>
@@ -349,8 +351,9 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
           {showConfirm ? (
             <div className="space-y-3">
               <p className="text-sm text-foreground">
-                Permanently delete <strong className="text-white">{selected.size}</strong> item{selected.size !== 1 ? 's' : ''}
-                {totalSelectedSize > 0 && <> (<strong className="text-white">{formatBytes(totalSelectedSize)}</strong>)</>}? This cannot be undone.
+                {totalSelectedSize > 0
+                  ? t.rich("confirmDeleteWithSize", { count: selected.size, size: formatBytes(totalSelectedSize), strong: (chunks) => <strong className="text-white">{chunks}</strong> })
+                  : t.rich("confirmDelete", { count: selected.size, strong: (chunks) => <strong className="text-white">{chunks}</strong> })}
               </p>
               <div className="flex gap-3">
                 <button
@@ -359,14 +362,14 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
                   className="flex-1 flex items-center justify-center gap-2 h-10 bg-error-text hover:bg-error-text disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors"
                 >
                   {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                  {deleting ? "Deleting…" : `Yes, delete ${selected.size} item${selected.size !== 1 ? 's' : ''}${totalSelectedSize > 0 ? ` (${formatBytes(totalSelectedSize)})` : ''}`}
+                  {deleting ? t("deleting") : totalSelectedSize > 0 ? t("yesDeleteItemsWithSize", { count: selected.size, size: formatBytes(totalSelectedSize) }) : t("yesDeleteItems", { count: selected.size })}
                 </button>
                 <button
                   onClick={() => setShowConfirm(false)}
                   disabled={deleting}
                   className="px-5 h-10 border border-border text-foreground-muted hover:text-foreground text-sm font-medium rounded-xl transition-colors disabled:opacity-50"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </div>
@@ -379,14 +382,16 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
               >
                 <Trash2 className="w-4 h-4" />
                 {selected.size === 0
-                  ? "Select items to delete"
-                  : `Delete ${selected.size} item${selected.size !== 1 ? 's' : ''}${totalSelectedSize > 0 ? ` (${formatBytes(totalSelectedSize)})` : ''}`}
+                  ? t("selectItemsToDelete")
+                  : totalSelectedSize > 0
+                    ? t("deleteItemsWithSize", { count: selected.size, size: formatBytes(totalSelectedSize) })
+                    : t("deleteItems", { count: selected.size })}
               </button>
               <button
                 onClick={onClose}
                 className="px-5 h-10 border border-border text-foreground-muted hover:text-foreground text-sm font-medium rounded-xl transition-colors"
               >
-                Close
+                {t("close")}
               </button>
             </div>
           )}
@@ -397,14 +402,14 @@ function ManageStoragePanel({ onClose, onDeleted }: { onClose: () => void; onDel
   );
 }
 
-const RESOURCE_META: Record<string, { label: string; icon: React.ElementType; color: string; iconBg: string }> = {
-  AI_TOKENS:        { label: "AI Tokens",        icon: Zap,       color: "text-warning-text",  iconBg: "bg-warning-text/10"  },
-  SOCIAL_API_CALLS: { label: "Social API Calls", icon: Globe,     color: "text-info-text", iconBg: "bg-info-text/10" },
-  STORAGE_MB:       { label: "Storage",          icon: Database,  color: "text-success-text",iconBg: "bg-success-text/10"},
-  MEDIA_ASSETS:     { label: "Media Vault",      icon: HardDrive, color: "text-teal-500",   iconBg: "bg-teal-500/10"  },
+const RESOURCE_META: Record<string, { label: string; labelKey?: string; icon: React.ElementType; color: string; iconBg: string }> = {
+  AI_TOKENS:        { label: "AI Tokens",        labelKey: "typeAiTokens",       icon: Zap,       color: "text-warning-text",  iconBg: "bg-warning-text/10"  },
+  SOCIAL_API_CALLS: { label: "Social API Calls", labelKey: "typeSocialApiCalls", icon: Globe,     color: "text-info-text", iconBg: "bg-info-text/10" },
+  STORAGE_MB:       { label: "Storage",          labelKey: "typeStorage",        icon: Database,  color: "text-success-text",iconBg: "bg-success-text/10"},
+  MEDIA_ASSETS:     { label: "Media Vault",      labelKey: "typeMediaVault",     icon: HardDrive, color: "text-teal-500",   iconBg: "bg-teal-500/10"  },
 };
 
-function getResourceMeta(type: string) {
+function getResourceMeta(type: string): { label: string; labelKey?: string; icon: React.ElementType; color: string; iconBg: string } {
   return RESOURCE_META[type] ?? { label: type, icon: Cpu, color: "text-foreground-muted", iconBg: "bg-zinc-500/10" };
 }
 
@@ -434,18 +439,20 @@ function quotaBarColor(pct: number): string {
 }
 
 function QuotaStatusBadge({ pct, overage }: { pct: number; overage: number }) {
+  const t = useTranslations("resources");
   if (overage > 0) return (
-    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-error-text/10 text-error-text">Over Quota</span>
+    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-error-text/10 text-error-text">{t("statusOverQuota")}</span>
   );
   if (pct >= 80) return (
-    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-warning-text/10 text-warning-text">Warning</span>
+    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-warning-text/10 text-warning-text">{t("statusWarning")}</span>
   );
   return (
-    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-text/10 text-success-text">Healthy</span>
+    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-text/10 text-success-text">{t("statusHealthy")}</span>
   );
 }
 
 export default function ResourceMonitoringPage() {
+  const t = useTranslations("resources");
   const [loading, setLoading] = useState(true);
   const [quotaLoading, setQuotaLoading] = useState(true);
   const [storageLoading, setStorageLoading] = useState(true);
@@ -526,14 +533,14 @@ export default function ResourceMonitoringPage() {
           if (r.success) setStorageQuota(r.data);
         }
       } else if (result.overcharge_required) {
-        setPurchaseError({ message: "Enable overcharge billing first to purchase storage add-ons.", link: "/admin/billing" });
+        setPurchaseError({ message: t("enableOverchargeFirst"), link: "/admin/billing" });
       } else if (result.available !== undefined) {
-        setPurchaseError({ message: `Insufficient wallet balance (need $${result.required?.toFixed(2)}, have $${result.available?.toFixed(2)}). Top up to continue.`, link: "/admin/billing" });
+        setPurchaseError({ message: t("insufficientBalance", { required: `$${result.required?.toFixed(2)}`, available: `$${result.available?.toFixed(2)}` }), link: "/admin/billing" });
       } else {
-        setPurchaseError({ message: result.error ?? "Purchase failed. Please try again." });
+        setPurchaseError({ message: result.error ?? t("purchaseFailed") });
       }
     } catch {
-      setPurchaseError({ message: "Purchase failed. Please try again." });
+      setPurchaseError({ message: t("purchaseFailed") });
     } finally {
       setPurchasingPack(null);
     }
@@ -560,14 +567,13 @@ export default function ResourceMonitoringPage() {
         <div className="flex items-center gap-3 p-4 bg-error-text/10 border border-error-border/20 rounded-xl">
           <AlertTriangle className="w-5 h-5 text-error-text shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-error-text">AI Services Suspended — No Credits</p>
+            <p className="text-sm font-semibold text-error-text">{t("suspendedTitle")}</p>
             <p className="text-xs text-foreground-muted mt-0.5">
-              Your wallet balance reached $0. AI features are unavailable until you top up or your billing cycle resets
-              {billingPeriod && ` on ${formatCycleDate(billingPeriod.end)}`}.
+              {billingPeriod ? t("suspendedBodyWithDate", { date: formatCycleDate(billingPeriod.end) }) : t("suspendedBody")}
             </p>
           </div>
           <a href="/admin/billing" className="shrink-0 px-3 py-1.5 bg-error-text hover:bg-error-text text-white text-xs font-semibold rounded-lg transition-colors">
-            Top Up
+            {t("topUp")}
           </a>
         </div>
       )}
@@ -576,27 +582,27 @@ export default function ResourceMonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
-            Resource Monitoring
+            {t("title")}
           </h1>
           <p className="text-sm text-[var(--foreground-muted)] mt-1">
-            Token consumption, API usage, storage, and infrastructure cost.
+            {t("subtitle")}
           </p>
           {billingPeriod && (
             <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] border border-[var(--border)] px-3 py-1 rounded-full">
               <CalendarClock className="w-3.5 h-3.5 text-info-text shrink-0" />
               <span>
-                Cycle: <strong className="text-[var(--foreground)]">{formatCycleDate(billingPeriod.start)} – {formatCycleDate(billingPeriod.end)}</strong>
+                {t.rich("cycleRange", { start: formatCycleDate(billingPeriod.start), end: formatCycleDate(billingPeriod.end), strong: (chunks) => <strong className="text-[var(--foreground)]">{chunks}</strong> })}
               </span>
               <span className="mx-1 opacity-30">·</span>
               <span className={billingPeriod.days_remaining <= 5 ? "text-warning-text font-medium" : ""}>
-                Resets in {billingPeriod.days_remaining}d
+                {t("resetsInDays", { days: String(billingPeriod.days_remaining) })}
               </span>
             </div>
           )}
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-right">
-            <p className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wide">This Cycle Spend</p>
+            <p className="text-[10px] text-[var(--foreground-muted)] uppercase tracking-wide">{t("thisCycleSpend")}</p>
             <p className="text-lg font-bold text-[var(--foreground)] tabular-nums">
               {loading ? "—" : `$${totalCost.toFixed(4)}`}
             </p>
@@ -606,7 +612,7 @@ export default function ResourceMonitoringPage() {
             className="flex items-center gap-2 px-3 py-2 text-sm font-medium bg-[var(--card)] border border-[var(--border)] rounded-lg hover:bg-[var(--surface)] transition-colors min-h-[44px]"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">Refresh</span>
+            <span className="hidden sm:inline">{t("refresh")}</span>
           </button>
         </div>
       </div>
@@ -621,10 +627,10 @@ export default function ResourceMonitoringPage() {
                 <Zap className="w-5 h-5 text-warning-text" />
               </div>
               <div>
-                <p className="text-sm text-[var(--foreground-muted)]">AI Token Quota</p>
+                <p className="text-sm text-[var(--foreground-muted)]">{t("aiTokenQuota")}</p>
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-bold text-[var(--foreground)]">
-                    {quotaLoading ? "—" : quota?.quota.unlimited ? "Unlimited" : (
+                    {quotaLoading ? "—" : quota?.quota.unlimited ? t("unlimited") : (
                       `${formatTokens(quota?.usage.tokens_used ?? 0)} / ${formatTokens(quota?.quota.monthly_tokens ?? 0)}`
                     )}
                   </h2>
@@ -646,10 +652,10 @@ export default function ResourceMonitoringPage() {
                   />
                 </div>
                 <div className="flex justify-between text-xs text-[var(--foreground-muted)]">
-                  <span className="tabular-nums">{usedPct.toFixed(1)}% used</span>
+                  <span className="tabular-nums">{t("pctUsed", { pct: usedPct.toFixed(1) })}</span>
                   {quota.usage.tokens_remaining !== null && (
                     <span className="tabular-nums">
-                      {formatTokens(quota.usage.tokens_remaining)} remaining
+                      {t("amountRemaining", { amount: formatTokens(quota.usage.tokens_remaining) })}
                     </span>
                   )}
                 </div>
@@ -660,7 +666,7 @@ export default function ResourceMonitoringPage() {
             {!quotaLoading && quota && (
               <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 rounded-full capitalize">
                 <TrendingUp className="w-3 h-3" />
-                {quota.plan} plan · {quota.quota.unlimited ? "Unlimited tokens" : `${formatTokens(quota.quota.monthly_tokens)}/mo`}
+                {t("planLine", { plan: quota.plan, detail: quota.quota.unlimited ? t("unlimitedTokens") : t("perMonth", { amount: formatTokens(quota.quota.monthly_tokens) }) })}
               </div>
             )}
           </div>
@@ -675,17 +681,17 @@ export default function ResourceMonitoringPage() {
             ) : quota && !quota.quota.unlimited ? (
               <>
                 <div className={`rounded-xl p-4 ${hasOverage ? "bg-error-text/10 border border-error-border/20" : "bg-[var(--surface)]"}`}>
-                  <p className="text-xs text-[var(--foreground-muted)] mb-1">Overage this cycle</p>
+                  <p className="text-xs text-[var(--foreground-muted)] mb-1">{t("overageThisCycle")}</p>
                   <p className={`text-xl font-bold tabular-nums ${hasOverage ? "text-error-text" : "text-[var(--foreground)]"}`}>
-                    {hasOverage ? formatTokens(quota.overage.tokens) : "0"} tokens
+                    {t("amountTokens", { amount: hasOverage ? formatTokens(quota.overage.tokens) : "0" })}
                   </p>
                   {hasOverage && (
                     <>
                       <p className="text-sm text-error-text tabular-nums mt-0.5">
-                        +${quota.overage.cost_usd.toFixed(4)} overage
+                        {t("overageCost", { cost: `$${quota.overage.cost_usd.toFixed(4)}` })}
                       </p>
                       <p className="text-[10px] text-[var(--foreground-muted)] mt-1">
-                        Rate: ${quota.quota.overage_rate_per_k}/1K tokens
+                        {t("ratePer1k", { rate: `$${quota.quota.overage_rate_per_k}` })}
                       </p>
                     </>
                   )}
@@ -697,15 +703,15 @@ export default function ResourceMonitoringPage() {
                     className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold rounded-xl bg-warning-text hover:bg-warning-text text-white transition-colors"
                   >
                     <ArrowUpRight className="w-4 h-4" />
-                    Upgrade Plan
+                    {t("upgradePlan")}
                   </a>
                 )}
               </>
             ) : (
               <div className="rounded-xl p-4 bg-[var(--surface)]">
-                <p className="text-xs text-[var(--foreground-muted)] mb-1">Overage</p>
-                <p className="text-xl font-bold text-success-text">None</p>
-                <p className="text-xs text-[var(--foreground-muted)] mt-1">Unlimited on current plan</p>
+                <p className="text-xs text-[var(--foreground-muted)] mb-1">{t("overage")}</p>
+                <p className="text-xl font-bold text-success-text">{t("none")}</p>
+                <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("unlimitedOnCurrentPlan")}</p>
               </div>
             )}
           </div>
@@ -729,11 +735,11 @@ export default function ResourceMonitoringPage() {
                       <Database className="w-5 h-5 text-success-text" />
                     </div>
                     <div>
-                      <p className="text-sm text-[var(--foreground-muted)]">Storage Quota</p>
+                      <p className="text-sm text-[var(--foreground-muted)]">{t("storageQuota")}</p>
                       <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold text-[var(--foreground)]">
-                          {storageLoading ? "—" : sq?.quota.unlimited ? "Unlimited" : (
-                            `${formatStorage(sq?.usage.used_mb ?? 0)} / ${sq?.quota.total_gb ?? 0} GB`
+                          {storageLoading ? "—" : sq?.quota.unlimited ? t("unlimited") : (
+                            t("storageUsedOfTotal", { used: formatStorage(sq?.usage.used_mb ?? 0), total: String(sq?.quota.total_gb ?? 0) })
                           )}
                         </h2>
                         {!storageLoading && sq && !sq.quota.unlimited && (
@@ -747,7 +753,7 @@ export default function ResourceMonitoringPage() {
                     className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-success-text bg-success-text/10 border border-success-border/20 rounded-lg hover:bg-success-text/15 transition-colors shrink-0"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
-                    Manage Storage
+                    {t("manageStorage")}
                   </button>
                 </div>
 
@@ -764,11 +770,11 @@ export default function ResourceMonitoringPage() {
                     <div className="flex justify-between text-xs text-[var(--foreground-muted)]">
                       <span className="tabular-nums">
                         {sq.usage.used_mb > 0 && storageUsedPct < 0.1
-                          ? `< 0.1% used (${formatStorage(sq.usage.used_mb)})`
-                          : `${storageUsedPct.toFixed(1)}% used`}
+                          ? t("lessThanTenthPctUsed", { amount: formatStorage(sq.usage.used_mb) })
+                          : t("pctUsed", { pct: storageUsedPct.toFixed(1) })}
                       </span>
                       {sq.usage.remaining_mb !== null && (
-                        <span className="tabular-nums">{formatStorage(sq.usage.remaining_mb)} remaining</span>
+                        <span className="tabular-nums">{t("amountRemaining", { amount: formatStorage(sq.usage.remaining_mb) })}</span>
                       )}
                     </div>
                   </>
@@ -779,12 +785,12 @@ export default function ResourceMonitoringPage() {
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <div className="inline-flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 rounded-full capitalize">
                       <TrendingUp className="w-3 h-3" />
-                      {sq.plan} plan · {sq.quota.unlimited ? "Unlimited" : `${sq.quota.base_gb >= 1 ? `${sq.quota.base_gb} GB` : `${sq.quota.base_gb * 1024} MB`} base`}
+                      {t("planLine", { plan: sq.plan, detail: sq.quota.unlimited ? t("unlimited") : t("baseAmount", { amount: sq.quota.base_gb >= 1 ? `${sq.quota.base_gb} GB` : `${sq.quota.base_gb * 1024} MB` }) })}
                     </div>
                     {sq.quota.addons_gb > 0 && (
                       <div className="inline-flex items-center gap-1.5 text-xs text-success-text bg-success-text/10 border border-success-border/20 px-2.5 py-1 rounded-full">
                         <Plus className="w-3 h-3" />
-                        {sq.quota.addons_gb} GB add-ons active
+                        {t("addonsActive", { gb: String(sq.quota.addons_gb) })}
                       </div>
                     )}
                   </div>
@@ -802,15 +808,15 @@ export default function ResourceMonitoringPage() {
                   <>
                     {storageOverage && (
                       <div className="rounded-xl p-4 bg-error-text/10 border border-error-border/20">
-                        <p className="text-xs text-[var(--foreground-muted)] mb-1">Storage over quota</p>
+                        <p className="text-xs text-[var(--foreground-muted)] mb-1">{t("storageOverQuota")}</p>
                         <p className="text-xl font-bold text-error-text tabular-nums">{formatStorage(sq.overage.mb)}</p>
-                        <p className="text-xs text-[var(--foreground-muted)] mt-1">Purchase an add-on to increase your limit</p>
+                        <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("purchaseAddonHint")}</p>
                       </div>
                     )}
 
                     <div>
                       <p className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide mb-2">
-                        Purchase Add-on Storage
+                        {t("purchaseAddonStorage")}
                       </p>
                       <div className="grid grid-cols-2 gap-2">
                         {(sq.addon_packs ?? []).map((pack) => {
@@ -842,7 +848,7 @@ export default function ResourceMonitoringPage() {
                         })}
                       </div>
                       <p className="text-[10px] text-[var(--foreground-muted)] mt-2 text-center">
-                        Charged from wallet · Valid until cycle reset
+                        {t("chargedFromWallet")}
                       </p>
                       {purchaseError && (
                         <div className="mt-2 flex items-start gap-2 p-3 bg-error-text/10 border border-error-border/20 rounded-lg">
@@ -850,7 +856,7 @@ export default function ResourceMonitoringPage() {
                           <p className="text-xs text-error-text flex-1">
                             {purchaseError.message}
                             {purchaseError.link && (
-                              <> <a href={purchaseError.link} className="underline hover:text-error-text transition-colors">Go to Billing</a></>
+                              <> <a href={purchaseError.link} className="underline hover:text-error-text transition-colors">{t("goToBilling")}</a></>
                             )}
                           </p>
                         </div>
@@ -859,9 +865,9 @@ export default function ResourceMonitoringPage() {
                   </>
                 ) : (
                   <div className="rounded-xl p-4 bg-[var(--surface)]">
-                    <p className="text-xs text-[var(--foreground-muted)] mb-1">Storage</p>
-                    <p className="text-xl font-bold text-success-text">Unlimited</p>
-                    <p className="text-xs text-[var(--foreground-muted)] mt-1">No storage cap on your plan</p>
+                    <p className="text-xs text-[var(--foreground-muted)] mb-1">{t("storage")}</p>
+                    <p className="text-xl font-bold text-success-text">{t("unlimited")}</p>
+                    <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("noStorageCap")}</p>
                   </div>
                 )}
               </div>
@@ -895,19 +901,19 @@ export default function ResourceMonitoringPage() {
                 </span>
               </div>
 
-              <p className="text-sm text-[var(--foreground-muted)] mb-1">{meta.label}</p>
+              <p className="text-sm text-[var(--foreground-muted)] mb-1">{meta.labelKey ? t(meta.labelKey) : meta.label}</p>
               <div className="text-2xl font-bold text-[var(--foreground)] tabular-nums mb-1">
                 {loading ? <Skeleton className="h-7 w-24" /> : data ? data.quantity.toLocaleString() : "0"}
               </div>
               <p className="text-xs text-[var(--foreground-muted)] mb-4">
-                {data?.unit ?? "units"}
+                {data?.unit ?? t("units")}
               </p>
 
               <div className="space-y-1">
                 {isAI && quota && !quota.quota.unlimited ? (
                   <>
                     <div className="flex justify-between text-xs text-[var(--foreground-muted)]">
-                      <span>Monthly quota</span>
+                      <span>{t("monthlyQuota")}</span>
                       <span className="tabular-nums">{loading ? "—" : `${quota.usage.used_pct.toFixed(1)}%`}</span>
                     </div>
                     <div className="h-1.5 bg-[var(--surface)] rounded-full overflow-hidden">
@@ -920,7 +926,7 @@ export default function ResourceMonitoringPage() {
                 ) : (
                   <>
                     <div className="flex justify-between text-xs text-[var(--foreground-muted)]">
-                      <span>Cost share</span>
+                      <span>{t("costShare")}</span>
                       <span className="tabular-nums">{loading ? "—" : `${costShare.toFixed(1)}%`}</span>
                     </div>
                     <div className="h-1.5 bg-[var(--surface)] rounded-full overflow-hidden">
@@ -944,11 +950,11 @@ export default function ResourceMonitoringPage() {
           <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-info-text" />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Live Consumption Feed</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("liveConsumptionFeed")}</h2>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)]">
               <span className="w-1.5 h-1.5 rounded-full bg-success-text inline-block animate-pulse" />
-              {logs.length} {logs.length === 1 ? "record" : "records"}
+              {t("recordCount", { count: logs.length })}
             </div>
           </div>
 
@@ -969,17 +975,17 @@ export default function ResourceMonitoringPage() {
             ) : logs.length === 0 ? (
               <div className="py-16 text-center">
                 <Database className="w-8 h-8 text-[var(--foreground-muted)] mx-auto mb-2 opacity-40" />
-                <p className="text-sm text-[var(--foreground-muted)] italic">No usage records yet.</p>
+                <p className="text-sm text-[var(--foreground-muted)] italic">{t("noUsageRecords")}</p>
               </div>
             ) : (
               <table className="w-full min-w-[580px] text-sm">
                 <thead className="sticky top-0 bg-[var(--card)] border-b border-[var(--border)]">
                   <tr>
-                    <th className="text-left px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Type</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Resource</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Quantity</th>
-                    <th className="text-right px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Cost</th>
-                    <th className="text-right px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">Time</th>
+                    <th className="text-left px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("colType")}</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("colResource")}</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("colQuantity")}</th>
+                    <th className="text-right px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("colCost")}</th>
+                    <th className="text-right px-5 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">{t("colTime")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -1023,7 +1029,7 @@ export default function ResourceMonitoringPage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-5">
               <DollarSign className="w-4 h-4 text-success-text" />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Cost Breakdown</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("costBreakdown")}</h2>
             </div>
 
             {loading ? (
@@ -1039,7 +1045,7 @@ export default function ResourceMonitoringPage() {
                 ))}
               </div>
             ) : totalCost === 0 ? (
-              <p className="text-sm text-[var(--foreground-muted)] italic">No cost data yet.</p>
+              <p className="text-sm text-[var(--foreground-muted)] italic">{t("noCostData")}</p>
             ) : (
               <div className="space-y-4">
                 {allTypes
@@ -1052,7 +1058,7 @@ export default function ResourceMonitoringPage() {
                     return (
                       <div key={type}>
                         <div className="flex justify-between mb-1.5">
-                          <span className="text-sm text-[var(--foreground-muted)]">{meta.label}</span>
+                          <span className="text-sm text-[var(--foreground-muted)]">{meta.labelKey ? t(meta.labelKey) : meta.label}</span>
                           <span className="text-sm font-semibold text-[var(--foreground)] tabular-nums">
                             ${data.cost.toFixed(4)}
                           </span>
@@ -1063,13 +1069,13 @@ export default function ResourceMonitoringPage() {
                             style={{ width: `${Math.min(pct, 100)}%` }}
                           />
                         </div>
-                        <p className="text-[10px] text-[var(--foreground-muted)] mt-0.5 text-right">{pct.toFixed(1)}% of total</p>
+                        <p className="text-[10px] text-[var(--foreground-muted)] mt-0.5 text-right">{t("pctOfTotal", { pct: pct.toFixed(1) })}</p>
                       </div>
                     );
                   })}
 
                 <div className="border-t border-[var(--border)] pt-4 flex justify-between items-center">
-                  <span className="text-sm font-medium text-[var(--foreground-muted)]">Cycle Total</span>
+                  <span className="text-sm font-medium text-[var(--foreground-muted)]">{t("cycleTotal")}</span>
                   <span className="text-lg font-bold text-[var(--foreground)] tabular-nums">${totalCost.toFixed(4)}</span>
                 </div>
               </div>
@@ -1080,34 +1086,33 @@ export default function ResourceMonitoringPage() {
           <div className={`border rounded-2xl p-6 ${hasOverage || totalCost > 1 ? "bg-error-text/5 border-error-border/20" : "bg-[var(--card)] border-[var(--border)]"}`}>
             <div className="flex items-center gap-2 mb-3">
               <AlertTriangle className={`w-4 h-4 ${hasOverage || totalCost > 1 ? "text-error-text" : "text-[var(--foreground-muted)]"}`} />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Quota Alerts</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("quotaAlerts")}</h2>
             </div>
             {loading || quotaLoading ? (
               <Skeleton className="h-4 w-full" />
             ) : hasOverage ? (
               <div className="space-y-1.5">
                 <p className="text-sm text-error-text font-medium">
-                  Token quota exceeded by {formatTokens(quota!.overage.tokens)} tokens.
+                  {t("tokenQuotaExceeded", { amount: formatTokens(quota!.overage.tokens) })}
                 </p>
                 <p className="text-sm text-error-text">
-                  Overage charge: <strong>${quota!.overage.cost_usd.toFixed(4)}</strong> at ${quota!.quota.overage_rate_per_k}/1K tokens.
+                  {t.rich("overageCharge", { cost: `$${quota!.overage.cost_usd.toFixed(4)}`, rate: `$${quota!.quota.overage_rate_per_k}`, strong: (chunks) => <strong>{chunks}</strong> })}
                 </p>
                 <a href="/settings/billing" className="inline-flex items-center gap-1 text-xs text-warning-text hover:text-warning-text mt-1">
-                  Upgrade plan <ArrowUpRight className="w-3 h-3" />
+                  {t("upgradePlanLower")} <ArrowUpRight className="w-3 h-3" />
                 </a>
               </div>
             ) : usedPct >= 80 && quota ? (
               <p className="text-sm text-warning-text">
-                {usedPct.toFixed(1)}% of monthly AI token quota used. Consider upgrading before the cycle ends.
+                {t("quotaNearLimit", { pct: usedPct.toFixed(1) })}
               </p>
             ) : totalCost > 1 ? (
               <p className="text-sm text-error-text">
-                Daily spend ${totalCost.toFixed(4)} may exceed quota at this rate.
-                Est. monthly: <strong>${totalCostMonthly.toFixed(2)}</strong>
+                {t.rich("dailySpendWarning", { spend: `$${totalCost.toFixed(4)}`, monthly: `$${totalCostMonthly.toFixed(2)}`, strong: (chunks) => <strong>{chunks}</strong> })}
               </p>
             ) : (
               <p className="text-sm text-[var(--foreground-muted)]">
-                No critical quota violations detected. Est. monthly burn: <strong className="text-[var(--foreground)]">${totalCostMonthly.toFixed(2)}</strong>.
+                {t.rich("noViolations", { monthly: `$${totalCostMonthly.toFixed(2)}`, strong: (chunks) => <strong className="text-[var(--foreground)]">{chunks}</strong> })}
               </p>
             )}
           </div>

@@ -1,0 +1,10 @@
+{
+  "_meta": {
+    "locale": "ar-MA",
+    "overlay_of": "ar-SA",
+    "status": "MACHINE_DRAFT_UNREVIEWED",
+    "created_at": "2026-12-26",
+    "parent_excluded": [],
+    "note": "ar-SA strings are Modern Standard Arabic with no Saudi-specific vocabulary found in a local scan (2026-12-26); no exclusions. Formatting uses the ar-MA CLDR locale (Latin digits, MAD). Darija is out of scope. A Moroccan reviewer must confirm before release."
+  }
+}

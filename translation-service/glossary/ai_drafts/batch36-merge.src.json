@@ -1,0 +1,351 @@
+{
+ "batch": "batch36-merge",
+ "description": "69 strings introduced by the GitHub main merge (report §35): auth redesign, SplitAuthLayout, billing trial, LinkedIn, 10 server errors",
+ "items": [
+  {
+   "key": "publish.schedulePostsFailedReason",
+   "en": "Could not schedule: {reason}",
+   "context": "Error toast on Publish page when scheduling social posts fails; {reason} is a server message."
+  },
+  {
+   "key": "supportPage.openChat",
+   "en": "Open Chat",
+   "context": "Button on Support page that opens the live support chat."
+  },
+  {
+   "key": "linkedinPage.loadPagesFailed",
+   "en": "Could not load your LinkedIn pages.",
+   "context": "Error shown when the user's LinkedIn company pages could not be loaded."
+  },
+  {
+   "key": "linkedinPage.subtitlePostsAnalytics",
+   "en": "Posts · Page Analytics",
+   "context": "Page subtitle under 'LinkedIn': the two sections, Posts and Page Analytics, separated by a middle dot."
+  },
+  {
+   "key": "linkedinPage.loadingPages",
+   "en": "Loading LinkedIn pages…",
+   "context": "Loading indicator while LinkedIn company pages load."
+  },
+  {
+   "key": "linkedinPage.retry",
+   "en": "Retry",
+   "context": "Button to retry loading (verb, imperative)."
+  },
+  {
+   "key": "adminBilling.toastTrialStartedCardCharged",
+   "en": "Trial started. Your card will be charged after 14 days unless you cancel.",
+   "context": "Toast after a free trial starts on the Billing page."
+  },
+  {
+   "key": "adminBilling.toastAddCardForTrial",
+   "en": "Add a card to start your free trial. You will not be charged today.",
+   "context": "Toast asking the user to add a payment card to begin the free trial."
+  },
+  {
+   "key": "adminBilling.trialCardRequiredNote",
+   "en": "Card required. Free for 14 days, then {price}/month — cancel anytime before the trial ends and you will not be charged.",
+   "context": "Note under the trial button. {price} is a formatted amount like $299."
+  },
+  {
+   "key": "authLogin.welcomeBack",
+   "en": "Welcome back!",
+   "context": "Heading of the sign-in card."
+  },
+  {
+   "key": "authLogin.signInSubtitle",
+   "en": "Sign in to your ZoikoVertex account.",
+   "context": "Subtitle of the sign-in card. ZoikoVertex is the product name; never translate it."
+  },
+  {
+   "key": "authLogin.orSignInWithEmail",
+   "en": "or sign in with email",
+   "context": "Divider text between social sign-in buttons and the email form (lowercase style)."
+  },
+  {
+   "key": "authLogin.emailAddress",
+   "en": "Email address",
+   "context": "Form field label."
+  },
+  {
+   "key": "authLogin.emailPlaceholderName",
+   "en": "name@company.com",
+   "context": "Placeholder example email address in the email field. Localise only the generic words if natural (e.g. keep as-is or use a local equivalent like nom@entreprise.com); must remain a syntactically valid email address."
+  },
+  {
+   "key": "authLogin.showPassword",
+   "en": "Show password",
+   "context": "Accessible label of the eye icon button that reveals the password."
+  },
+  {
+   "key": "authLogin.hidePassword",
+   "en": "Hide password",
+   "context": "Accessible label of the eye icon button that hides the password."
+  },
+  {
+   "key": "authLogin.rememberMe30",
+   "en": "Remember me for 30 days",
+   "context": "Checkbox label on sign-in."
+  },
+  {
+   "key": "authLogin.logIn",
+   "en": "Log in",
+   "context": "Primary submit button on the sign-in form."
+  },
+  {
+   "key": "authLogin.newToZv",
+   "en": "New to ZoikoVertex?",
+   "context": "Text before a 'Register' link at the bottom of the sign-in form."
+  },
+  {
+   "key": "authLogin.register",
+   "en": "Register",
+   "context": "Link to the sign-up page (imperative / short label)."
+  },
+  {
+   "key": "authReset.sendLinkFailed",
+   "en": "Could not send reset link. Please try again.",
+   "context": "Error when the password-reset email could not be sent."
+  },
+  {
+   "key": "authReset.workEmailLabel",
+   "en": "Work email",
+   "context": "Form field label on reset-password page (email address at work)."
+  },
+  {
+   "key": "authUpdatePassword.linkInvalid",
+   "en": "This reset link is invalid or has expired. Please request a new one.",
+   "context": "Error on the set-new-password page when the emailed reset link is invalid or expired."
+  },
+  {
+   "key": "authUpdatePassword.requestNewLink",
+   "en": "Request a new link",
+   "context": "Button/link to request a new password-reset link."
+  },
+  {
+   "key": "authSignup.digitN",
+   "en": "Digit {n}",
+   "context": "Accessible label of one box of the 6-digit verification code input; {n} is 1..6."
+  },
+  {
+   "key": "authSignup.orSignUpWithEmail",
+   "en": "or sign up with email",
+   "context": "Divider text between social sign-up buttons and the email form (lowercase style)."
+  },
+  {
+   "key": "authSignup.firstNameLabel",
+   "en": "First name",
+   "context": "Form field label (given name)."
+  },
+  {
+   "key": "authSignup.lastNameLabel",
+   "en": "Last name",
+   "context": "Form field label (family name)."
+  },
+  {
+   "key": "authSignup.workEmailLabel",
+   "en": "Work email",
+   "context": "Form field label (email address at work)."
+  },
+  {
+   "key": "authSignup.companyNameLabel",
+   "en": "Company name",
+   "context": "Form field label."
+  },
+  {
+   "key": "authSignup.showPassword",
+   "en": "Show password",
+   "context": "Accessible label of the eye icon button that reveals the password."
+  },
+  {
+   "key": "authSignup.hidePassword",
+   "en": "Hide password",
+   "context": "Accessible label of the eye icon button that hides the password."
+  },
+  {
+   "key": "authSignup.confirmPasswordLabel",
+   "en": "Confirm password",
+   "context": "Form field label: re-enter the password."
+  },
+  {
+   "key": "serverErrors.add_a_card_to_start_your_14_day_free_trial_you",
+   "en": "Add a card to start your 14-day free trial. You will not be charged today — the Growth plan ($299/month) starts automatically after 14 days unless you cancel.",
+   "context": "Server error/notice on billing. Keep $299/month and 'Growth' (plan name, do not translate)."
+  },
+  {
+   "key": "serverErrors.could_not_start_the_trial_with_this_card_please",
+   "en": "Could not start the trial with this card. Please try another card.",
+   "context": "Server error on billing."
+  },
+  {
+   "key": "serverErrors.enter_a_valid_email_address",
+   "en": "Enter a valid email address.",
+   "context": "Server validation error."
+  },
+  {
+   "key": "serverErrors.if_an_account_exists_for_this_email_a_reset_link",
+   "en": "If an account exists for this email, a reset link has been sent.",
+   "context": "Neutral confirmation after requesting a password reset (must not reveal whether the account exists)."
+  },
+  {
+   "key": "serverErrors.paid_plans_require_payment_use_upgrade_to",
+   "en": "Paid plans require payment. Use Upgrade to complete checkout.",
+   "context": "Server error on billing. 'Upgrade' is the name of a button in the UI; translate it the same way as the Upgrade button (adminBilling.upgrade)."
+  },
+  {
+   "key": "serverErrors.payment_amount_does_not_match_the_credit_request",
+   "en": "Payment amount does not match the credit request",
+   "context": "Server error on billing (no final period in source; keep none)."
+  },
+  {
+   "key": "serverErrors.payments_are_not_configured_please_contact",
+   "en": "Payments are not configured. Please contact support.",
+   "context": "Server error on billing."
+  },
+  {
+   "key": "serverErrors.this_card_session_does_not_belong_to_your",
+   "en": "This card session does not belong to your workspace",
+   "context": "Server error: a card-setup session belongs to another workspace (no final period)."
+  },
+  {
+   "key": "serverErrors.this_payment_session_does_not_belong_to_your",
+   "en": "This payment session does not belong to your workspace",
+   "context": "Server error: a payment checkout session belongs to another workspace (no final period)."
+  },
+  {
+   "key": "serverErrors.you_have_an_active_paid_subscription_cancel_it",
+   "en": "You have an active paid subscription. Cancel it first — you keep paid features until the period ends.",
+   "context": "Server error when choosing the free plan while subscribed."
+  },
+  {
+   "key": "authShell.featUnifiedTitle",
+   "en": "Unified\nSocial Management",
+   "context": "Feature card title on the sign-in/sign-up marketing panel. \\n is a line break: keep exactly one \\n, placed at a natural break (or none if the language does not need it - but keep one)."
+  },
+  {
+   "key": "authShell.featUnifiedText",
+   "en": "All your channels\nin one place.",
+   "context": "Feature card text; keep exactly one \\n line break."
+  },
+  {
+   "key": "authShell.featInsightsTitle",
+   "en": "AI-Powered\nInsights",
+   "context": "Feature card title; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.featInsightsText",
+   "en": "Turn data into\ngrowth.",
+   "context": "Feature card text; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.featPlanTitle",
+   "en": "Plan & Publish\nwith Confidence",
+   "context": "Feature card title; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.featPlanText",
+   "en": "Save time,\nmaximize impact.",
+   "context": "Feature card text; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.featGovernedTitle",
+   "en": "Governed\nand Secure",
+   "context": "Feature card title; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.featGovernedText",
+   "en": "Enterprise-grade\ncontrol.",
+   "context": "Feature card text; keep exactly one \\n."
+  },
+  {
+   "key": "authShell.tabLogin",
+   "en": "Login",
+   "context": "Tab label on the auth panel (noun/verb label for the sign-in page)."
+  },
+  {
+   "key": "authShell.tabRegister",
+   "en": "Register",
+   "context": "Tab label for the sign-up page."
+  },
+  {
+   "key": "authShell.tabReset",
+   "en": "Reset Password",
+   "context": "Tab label for the reset-password page."
+  },
+  {
+   "key": "authShell.footerPrivacy",
+   "en": "Privacy",
+   "context": "Footer link to the privacy policy."
+  },
+  {
+   "key": "authShell.footerTerms",
+   "en": "Terms",
+   "context": "Footer link to the terms of service."
+  },
+  {
+   "key": "authShell.footerSecurity",
+   "en": "Security",
+   "context": "Footer link to the security page."
+  },
+  {
+   "key": "authShell.footerAccessibility",
+   "en": "Accessibility",
+   "context": "Footer link to the accessibility statement."
+  },
+  {
+   "key": "authShell.footerHelp",
+   "en": "Help",
+   "context": "Footer link to help."
+  },
+  {
+   "key": "authShell.comingSoon",
+   "en": "{feature} is coming soon.",
+   "context": "Notice when clicking a not-yet-available feature; {feature} is e.g. 'Sign in with Apple' or 'Company SSO'."
+  },
+  {
+   "key": "authShell.signInWithGoogle",
+   "en": "Sign in with Google",
+   "context": "Social sign-in button. Google is a brand."
+  },
+  {
+   "key": "authShell.signInWithApple",
+   "en": "Sign in with Apple",
+   "context": "Social sign-in button. Apple is a brand."
+  },
+  {
+   "key": "authShell.companySso",
+   "en": "Company SSO",
+   "context": "Button for single sign-on with the user's company identity provider. 'SSO' is usually kept."
+  },
+  {
+   "key": "authShell.continueWith",
+   "en": "Continue with {provider}",
+   "context": "Button: continue with {provider} (e.g. Google)."
+  },
+  {
+   "key": "authShell.headline",
+   "en": "Turn Conversations<br></br>Into <accent>Opportunity.</accent>",
+   "context": "Marketing headline. <br></br> is a line break and <accent>…</accent> wraps the highlighted final words; keep both tags exactly, and keep the accent around the word(s) meaning 'Opportunity'."
+  },
+  {
+   "key": "authShell.intro",
+   "en": "AI-powered social media management, engagement and analytics for brands, creators and enterprises.",
+   "context": "Marketing intro paragraph."
+  },
+  {
+   "key": "authShell.dashboardPreviewAlt",
+   "en": "ZoikoVertex dashboard preview",
+   "context": "Image alt text. ZoikoVertex is the product name."
+  },
+  {
+   "key": "authShell.tagline",
+   "en": "Create. Engage. Analyse.<br></br>Grow. Globally.",
+   "context": "Marketing tagline of short imperative verbs. Keep the <br></br> tag exactly once."
+  },
+  {
+   "key": "authShell.copyright",
+   "en": "© {year} Zoiko Tech Inc. All rights reserved.",
+   "context": "Copyright footer. Keep '©', {year} and the company name 'Zoiko Tech Inc.' unchanged."
+  }
+ ]
+}

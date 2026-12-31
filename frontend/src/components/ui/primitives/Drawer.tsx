@@ -4,6 +4,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type DrawerPosition = "right" | "left";
 
@@ -51,20 +52,32 @@ export function Drawer({
   const contentRef = useRef<HTMLDivElement>(null);
   const focusableElementsRef = useRef<HTMLElement[]>([]);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+  const tCommon = useTranslations("common");
+
+  // Read at every Tab press, not once on open: content that appears later
+  // (results, copy/save buttons, history) must stay inside the Tab cycle
+  // (WCAG 2.1.1). Disabled and hidden elements are not focus stops.
+  const focusableNow = useCallback((): HTMLElement[] => {
+    const content = contentRef.current;
+    if (!content) return [];
+    return Array.from(content.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+    )).filter((el) =>
+      !(el as HTMLButtonElement).disabled &&
+      el.getAttribute("tabindex") !== "-1" &&
+      el.getClientRects().length > 0 &&
+      // Inside a collapsed <details> only its own <summary> can take focus
+      // (a summary is hidden only if an OUTER <details> is collapsed).
+      !(el.tagName !== "SUMMARY" && el.closest("details:not([open])")) &&
+      !(el.tagName === "SUMMARY" && el.parentElement?.parentElement?.closest("details:not([open])")));
+  }, []);
 
   const trapFocus = useCallback(() => {
-    const content = contentRef.current;
-    if (!content) return;
-
-    const focusable = content.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    focusableElementsRef.current = Array.from(focusable);
-
+    focusableElementsRef.current = focusableNow();
     if (focusableElementsRef.current.length > 0) {
       focusableElementsRef.current[0].focus();
     }
-  }, []);
+  }, [focusableNow]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -76,7 +89,8 @@ export function Drawer({
       }
 
       if (e.key === "Tab") {
-        const elements = focusableElementsRef.current;
+        const elements = focusableNow();
+        focusableElementsRef.current = elements;
         if (elements.length === 0) return;
 
         const first = elements[0];
@@ -91,7 +105,7 @@ export function Drawer({
         }
       }
     },
-    [closeOnEscape, onClose]
+    [closeOnEscape, onClose, focusableNow]
   );
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
@@ -201,8 +215,8 @@ export function Drawer({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors"
-                    aria-label="Close"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    aria-label={tCommon("close")}
                   >
                     <X className="h-4 w-4" />
                   </button>

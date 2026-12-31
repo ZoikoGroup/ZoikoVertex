@@ -2,6 +2,7 @@
 
 import { Rocket, Clock, ArrowLeft, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface ComingSoonProps {
   title: string;
@@ -11,9 +12,10 @@ interface ComingSoonProps {
 
 export default function ComingSoon({ 
   title, 
-  description = "We're currently engineering this module to meet Enterprise standards. Stay tuned for a world-class experience.",
+  description,
   icon: Icon = Rocket 
 }: ComingSoonProps) {
+  const t = useTranslations("uiKit");
   const router = useRouter();
 
   return (
@@ -34,13 +36,13 @@ export default function ComingSoon({
       <div className="max-w-md space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--info-bg)] border-[var(--info-border)] text-[var(--info-text)] text-xs font-bold uppercase tracking-widest mb-2">
           <Clock className="w-3 h-3" />
-          Coming Soon
+          {t("comingSoonBadge")}
         </div>
         <h1 className="text-4xl font-black tracking-tight text-[var(--foreground)]">
           {title}
         </h1>
         <p className="text-[var(--foreground-muted)] text-lg leading-relaxed">
-          {description}
+          {description ?? t("comingSoonDefaultDescription")}
         </p>
       </div>
 
@@ -51,20 +53,20 @@ export default function ComingSoon({
           className="flex items-center gap-2 px-6 py-3 bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] font-bold rounded-2xl transition-all border border-[var(--border)]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Go Back
+          {t("comingSoonGoBack")}
         </button>
         <button
           onClick={() => router.push('/')}
           className="px-8 py-3 bg-[var(--accent)] text-[var(--accent-foreground)] font-bold rounded-2xl transition-all shadow-lg shadow-[var(--accent)]/25 active:scale-95 hover:brightness-110"
         >
-          Return to Dashboard
+          {t("comingSoonReturnToDashboard")}
         </button>
       </div>
 
       {/* Progress Indicator */}
       <div className="mt-16 w-full max-w-xs space-y-2">
         <div className="flex justify-between text-xs font-bold text-[var(--foreground-muted)] uppercase tracking-wider">
-          <span>Development Progress</span>
+          <span>{t("comingSoonDevProgress")}</span>
           <span>75%</span>
         </div>
         <div className="h-1.5 w-full bg-[var(--surface)] rounded-full overflow-hidden border border-[var(--border)]">

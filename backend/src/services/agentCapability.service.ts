@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../shared/supabase';
 import { logToDatabase } from '../shared/databaseLogger';
+import { isFeatureEnabled } from '../shared/i18nfx/features';
 
 const SERVICE = 'AgentCapability';
 
@@ -12,6 +13,17 @@ export interface AgentCapability {
   requires_approval: boolean;
   evidence_required: boolean;
 }
+
+const TRANSLATE_CAPABILITY: AgentCapability = {
+  action: 'translate', allowed_tools: ['translate'], allowed_platforms: [], workflow_steps: ['translate', 'review'],
+  risk_level: 'medium', requires_approval: true, evidence_required: true,
+};
+
+// Deterministic, read-only, indicative calculation: no draft, nothing published.
+const CONVERT_CURRENCY_CAPABILITY: AgentCapability = {
+  action: 'convert_currency', allowed_tools: ['convert_currency'], allowed_platforms: [], workflow_steps: ['convert'],
+  risk_level: 'low', requires_approval: false, evidence_required: true,
+};
 
 const DEFAULT_CAPABILITIES_BY_AUTONOMY: Record<string, AgentCapability[]> = {
   L0: [
@@ -78,7 +90,12 @@ export async function getAgentCapabilities(agentId: string): Promise<{ success: 
     }
 
     const level = agent.autonomy_level || 'L0';
-    const base = DEFAULT_CAPABILITIES_BY_AUTONOMY[level] || DEFAULT_CAPABILITIES_BY_AUTONOMY.L0;
+    let base = DEFAULT_CAPABILITIES_BY_AUTONOMY[level] || DEFAULT_CAPABILITIES_BY_AUTONOMY.L0;
+    // Translation tool (ZV-ENG-I18N-FX-001): only while the TRANSLATION flag is on, only
+    // above L0, and the tool itself stays disabled unless 'translate' is a permitted action.
+    if (level !== 'L0' && isFeatureEnabled('TRANSLATION')) base = [...base, TRANSLATE_CAPABILITY];
+    // Currency tool: same rule under the FX flag; off unless 'convert_currency' is permitted.
+    if (level !== 'L0' && isFeatureEnabled('FX')) base = [...base, CONVERT_CURRENCY_CAPABILITY];
 
     const permitted = new Set(agent.permitted_actions || []);
     const prohibited = new Set(agent.prohibited_actions || []);

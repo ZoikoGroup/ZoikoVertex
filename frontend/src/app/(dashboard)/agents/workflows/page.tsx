@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 import ActiveOrchestrations from "./components/ActiveOrchestrations";
 import WorkflowRunDetailDrawer from "./components/WorkflowRunDetailDrawer";
@@ -52,28 +53,30 @@ const INSTANCE_STATUS_MAP: Record<string, string> = {
   cancelled: "Failed",
 };
 
-function formatRelativeMinutes(date?: string | null) {
-  if (!date) return "Just now";
+type WorkflowsT = ReturnType<typeof useTranslations>;
+
+function formatRelativeMinutes(t: WorkflowsT, date?: string | null) {
+  if (!date) return t("justNow");
   const diff = Math.max(0, Date.now() - new Date(date).getTime());
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m`;
+  if (mins < 1) return t("justNow");
+  if (mins < 60) return t("durationMinutes", { mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ${mins % 60}m`;
+  if (hours < 24) return t("durationHoursMinutes", { hours, mins: mins % 60 });
   const days = Math.floor(hours / 24);
-  return `${days}d ${hours % 24}h`;
+  return t("durationDaysHours", { days: String(days), hours: hours % 24 });
 }
 
-function mapActiveInstance(instance: any) {
+function mapActiveInstance(instance: any, t: WorkflowsT, locale?: string) {
   // A Publish Hub scheduled post waiting for its time reads "Scheduled" with its publish time.
-  const scheduled = scheduledRunView(instance);
+  const scheduled = scheduledRunView(instance, undefined, undefined, locale);
   return {
     id: instance.id,
     workflowId: instance.workflow_id,
     workflowName: safeStr(
       instance.workflowName ||
         instance.workflow_templates?.name,
-      "Workflow Run",
+      t("workflowRunFallback"),
     ),
     currentStep: safeStr(
       instance.currentStep ||
@@ -84,7 +87,7 @@ function mapActiveInstance(instance: any) {
     agentAssigned: safeStr(
       instance.agentAssigned ||
         instance.assigned_agent_name,
-      "Assigned Agent",
+      t("assignedAgentFallback"),
     ),
     validationAgents: Array.isArray(instance.validationAgents)
       ? instance.validationAgents
@@ -92,6 +95,7 @@ function mapActiveInstance(instance: any) {
     owner: safeStr(instance.owner || instance.started_by) || undefined,
     status: scheduled?.status || INSTANCE_STATUS_MAP[instance.status] || safeStr(instance.status, "Pending"),
     timeInStep: formatRelativeMinutes(
+      t,
       instance.started_at || instance.created_at,
     ),
     startedAt: instance.started_at || instance.created_at,
@@ -118,7 +122,7 @@ function mapActiveInstance(instance: any) {
       instance.knowledge_source ||
       undefined,
     nextStep:
-      scheduled?.nextStep ||
+      (scheduled?.parts ? t("nextStepPublishesAt", scheduled.parts) : scheduled?.nextStep) ||
       instance.nextStep || instance.next_step || instance.nextAction || instance.next_action || undefined,
     kbCollection: instance.kbCollection || instance.kb_collection || undefined,
     reviewerName: instance.reviewerName || undefined,
@@ -155,6 +159,7 @@ function ControlStrip({
   // the matching indicator by 1 automatically). Each post's verdict drives one
   // bucket: block → Blocked, review → Pending Approvals, otherwise → Successful.
   // Failed Runs stays a true workflow-execution count from the stats endpoint.
+  const t = useTranslations("agentWorkflows");
   const items = posts ?? [];
   let successful = 0;
   let pendingReview = 0;
@@ -171,7 +176,7 @@ function ControlStrip({
 
   const strip = [
     {
-      label: "Successful Runs",
+      label: t("stripSuccessfulRuns"),
       value: successful,
       icon: CheckCircle2,
       color: "text-success-text",
@@ -179,7 +184,7 @@ function ControlStrip({
       success: true,
     },
     {
-      label: "Pending Approvals",
+      label: t("stripPendingApprovals"),
       value: pendingReview,
       icon: FileCheck2,
       color: "text-warning-text",
@@ -187,7 +192,7 @@ function ControlStrip({
       success: false,
     },
     {
-      label: "Blocked Runs",
+      label: t("stripBlockedRuns"),
       value: blocked,
       icon: XCircle,
       color: "text-error-text",
@@ -195,7 +200,7 @@ function ControlStrip({
       success: false,
     },
     {
-      label: "Failed Runs",
+      label: t("stripFailedRuns"),
       value: failed,
       icon: AlertCircle,
       color: "text-red-400",
@@ -203,7 +208,7 @@ function ControlStrip({
       success: false,
     },
     {
-      label: "High-Risk Runs",
+      label: t("stripHighRiskRuns"),
       value: highRisk,
       icon: AlertTriangle,
       color: "text-error-text",
@@ -245,6 +250,8 @@ function ControlStrip({
 // ── Main Page ──────────────────────────────────────────────────────────────
 
 export default function WorkflowsPage() {
+  const t = useTranslations("agentWorkflows");
+  const locale = useLocale();
   const [stats, setStats] = useState<any>(undefined);
   const [active, setActive] = useState<any[]>([]);
   const [publishedContent, setPublishedContent] = useState<any[] | undefined>(undefined);
@@ -275,12 +282,12 @@ export default function WorkflowsPage() {
     );
     if (statsRes.success) setStats(statsRes.data);
     if (activeRes.success)
-      setActive((activeRes.data || []).map(mapActiveInstance));
+      setActive((activeRes.data || []).map((instance: any) => mapActiveInstance(instance, t, locale)));
     if (approvalsRes.success) setApprovalStats(approvalsRes.data || null);
     if (publishedRes.success) setPublishedContent(publishedRes.data || []);
     else setPublishedContent([]);
     setLoading(false);
-  }, []);
+  }, [t, locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -332,15 +339,14 @@ export default function WorkflowsPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                Agent Workflows
+                {t("pageTitle")}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-success-text/10 text-success-text border-success-border/20 uppercase tracking-widest">
-                Production
+                {t("productionBadge")}
               </span>
             </div>
             <p className="text-[var(--text-secondary)] mt-1 text-sm">
-              Governed execution circuits — chained actions, decision gates,
-              approvals, policy checks, and evidence capture.
+              {t("pageSubtitle")}
             </p>
           </div>
         </div>
@@ -348,7 +354,7 @@ export default function WorkflowsPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-success-text/10 border border-success-border/20 rounded-full text-xs font-medium text-success-text">
             <span className="w-1.5 h-1.5 bg-success-text rounded-full animate-pulse" />
-            Auto-refresh 60s
+            {t("autoRefresh60s")}
           </div>
           <button
             onClick={fetchAll}
@@ -356,7 +362,7 @@ export default function WorkflowsPage() {
             className="flex items-center gap-2 px-4 py-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-all"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            {t("refresh")}
           </button>
         </div>
       </div>

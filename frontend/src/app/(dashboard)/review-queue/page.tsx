@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ReviewItem {
   id: string;
@@ -55,61 +56,75 @@ interface ReviewNote {
   created_at: string;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
+const STATUS_CONFIG: Record<string, { label: string; labelKey: string; color: string }> = {
   PENDING_REVIEW: {
     label: "Pending",
+    labelKey: "statusPending",
     color: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   },
   ASSIGNED: {
     label: "Assigned",
+    labelKey: "statusAssigned",
     color: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
   },
   IN_REVIEW: {
     label: "In Review",
+    labelKey: "statusInReview",
     color: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   },
   AWAITING_REVISION: {
     label: "Returned",
+    labelKey: "statusReturned",
     color: "bg-orange-500/10 text-orange-300 border-orange-500/20",
   },
   RESUBMITTED: {
     label: "Resubmitted",
+    labelKey: "statusResubmitted",
     color: "bg-teal-500/10 text-teal-300 border-teal-500/20",
   },
   APPROVED: {
     label: "Approved",
+    labelKey: "statusApproved",
     color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
   },
   REJECTED: {
     label: "Rejected",
+    labelKey: "statusRejected",
     color: "bg-red-500/10 text-red-400 border-red-500/20",
   },
   RETURNED: {
     label: "Returned",
+    labelKey: "statusReturned",
     color: "bg-orange-500/10 text-orange-300 border-orange-500/20",
   },
   GOVERNANCE_BLOCKED: {
     label: "Blocked",
+    labelKey: "statusBlocked",
     color: "bg-red-600/10 text-red-400 border-red-600/20",
   },
   PENDING_VALIDATION: {
     label: "Pending",
+    labelKey: "statusPending",
     color: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   },
   PENDING_AUTHORIZATION: {
     label: "Pending",
+    labelKey: "statusPending",
     color: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   },
   PENDING_GOVERNANCE: {
     label: "Pending",
+    labelKey: "statusPending",
     color: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   },
   ESCALATED: {
     label: "Escalated",
+    labelKey: "statusEscalated",
     color: "bg-rose-500/10 text-rose-300 border-rose-500/20",
   },
   RELEASED: {
     label: "Released",
+    labelKey: "statusReleased",
     color: "bg-emerald-600/10 text-emerald-300 border-emerald-600/20",
   },
 };
@@ -121,20 +136,20 @@ const RISK_CONFIG: Record<string, string> = {
   CRITICAL: "bg-red-500/10 text-red-400 border-red-500/20",
 };
 
-function formatRelative(d?: string) {
+function formatRelative(t: ReturnType<typeof useTranslations>, d?: string) {
   if (!d) return "—";
   const diff = Date.now() - new Date(d).getTime();
   const h = Math.floor(diff / 3600000);
   const m = Math.floor(diff / 60000);
-  if (h > 24) return `${Math.floor(h / 24)}d ago`;
-  if (h > 0) return `${h}h ago`;
-  if (m > 0) return `${m}m ago`;
-  return "Just now";
+  if (h > 24) return t("daysAgo", { n: Math.floor(h / 24) });
+  if (h > 0) return t("hoursAgo", { n: h });
+  if (m > 0) return t("minutesAgo", { n: m });
+  return t("justNow");
 }
 
-function formatDateTime(d?: string) {
+function formatDateTime(d?: string, locale: string = "en-US") {
   if (!d) return "—";
-  return new Date(d).toLocaleString("en-US", {
+  return new Date(d).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -143,6 +158,8 @@ function formatDateTime(d?: string) {
 }
 
 export default function ReviewQueuePage() {
+  const t = useTranslations("reviewQueue");
+  const locale = useLocale();
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [stats, setStats] = useState<ReviewStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -235,17 +252,17 @@ export default function ReviewQueuePage() {
       );
       if (r.success) {
         const labels: Record<string, string> = {
-          claim: "Item claimed.",
-          unclaim: "Released to pool.",
+          claim: t("msgClaimed"),
+          unclaim: t("msgReleased"),
           approve: r.blocked
-            ? "Governance blocked this post — not published."
-            : "Approved. Publishing…",
-          reject: "Rejected. Creator notified.",
-          request_revision: "Returned to creator.",
+            ? t("msgBlocked")
+            : t("msgApproved"),
+          reject: t("msgRejected"),
+          request_revision: t("msgReturned"),
         };
         setMessage({
           type: r.blocked ? "error" : "success",
-          text: labels[action] || "Done.",
+          text: labels[action] || t("msgDone"),
         });
         setShowActionDrawer(null);
         setDrawerText("");
@@ -253,19 +270,19 @@ export default function ReviewQueuePage() {
         initialSelectDone.current = false;
         fetchData();
       } else {
-        setMessage({ type: "error", text: r.error || "Action failed." });
+        setMessage({ type: "error", text: r.error || t("msgActionFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed." });
+      setMessage({ type: "error", text: t("msgFailed") });
     } finally {
       setActionLoading(null);
     }
   };
 
   const TABS = [
-    { key: "needs_review", label: "Needs Review" },
-    { key: "resolve", label: "Resolve" },
-    { key: "resolved", label: "Resolved" },
+    { key: "needs_review", label: t("tabNeedsReview") },
+    { key: "resolve", label: t("tabResolve") },
+    { key: "resolved", label: t("tabResolved") },
   ];
 
   const filtered = items
@@ -366,11 +383,10 @@ export default function ReviewQueuePage() {
             <div className="w-8 h-8 bg-surface border border-border rounded-lg flex items-center justify-center">
               <Layers className="w-4 h-4 text-foreground" />
             </div>
-            <h1 className="text-xl font-bold text-foreground">Review Queue</h1>
+            <h1 className="text-xl font-bold text-foreground">{t("title")}</h1>
           </div>
           <p className="text-sm text-foreground-muted ml-11">
-            Human review pool. Claim an item, then approve, reject, or return to
-            creator.
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -381,7 +397,7 @@ export default function ReviewQueuePage() {
           <RefreshCcw
             className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
           />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -414,22 +430,22 @@ export default function ReviewQueuePage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
           {[
             {
-              label: "Needs Review",
+              label: t("tabNeedsReview"),
               value: counts.needs_review,
               color: "text-blue-400",
             },
             {
-              label: "Resolve",
+              label: t("tabResolve"),
               value: counts.resolve,
               color: "text-amber-400",
             },
             {
-              label: "Approved",
+              label: t("statApproved"),
               value: stats.approved,
               color: "text-emerald-400",
             },
             {
-              label: "Returned",
+              label: t("statReturned"),
               value: stats.rejected + stats.awaiting_revision,
               color: "text-rose-400",
             },
@@ -455,7 +471,7 @@ export default function ReviewQueuePage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-card border border-border rounded-lg text-xs text-foreground placeholder-foreground-muted focus:outline-none focus:border-border transition-colors"
@@ -493,12 +509,12 @@ export default function ReviewQueuePage() {
             {loading ? (
               <div className="flex flex-col items-center py-12 text-foreground-muted gap-3">
                 <div className="w-5 h-5 border-2 border-border border-t-zinc-400 rounded-full animate-spin" />
-                <p className="text-[10px]">Loading...</p>
+                <p className="text-[10px]">{t("loading")}</p>
               </div>
             ) : sorted.length === 0 ? (
               <div className="bg-card border border-border rounded-lg p-8 text-center">
                 <CheckCircle2 className="w-6 h-6 text-foreground-muted mx-auto mb-2" />
-                <p className="text-xs text-foreground-muted">No items</p>
+                <p className="text-xs text-foreground-muted">{t("noItems")}</p>
               </div>
             ) : (
               sorted.map((item) => {
@@ -524,7 +540,7 @@ export default function ReviewQueuePage() {
                       <span
                         className={`px-1.5 py-[1px] rounded border text-[8px] font-bold ${status.color}`}
                       >
-                        {status.label}
+                        {STATUS_CONFIG[item.status] ? t(STATUS_CONFIG[item.status].labelKey) : status.label}
                       </span>
                       <span
                         className={`px-1.5 py-[1px] rounded border text-[8px] font-bold ${RISK_CONFIG[item.risk_level] || ""}`}
@@ -536,7 +552,7 @@ export default function ReviewQueuePage() {
                       <span>
                         {item.submitter_name || item.submitted_by?.slice(0, 12)}
                       </span>
-                      <span>{formatRelative(item.submitted_at)}</span>
+                      <span>{formatRelative(t, item.submitted_at)}</span>
                     </div>
                   </button>
                 );
@@ -551,10 +567,10 @@ export default function ReviewQueuePage() {
             <div className="bg-card border border-border rounded-lg p-16 text-center">
               <Eye className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
               <p className="text-sm font-semibold text-foreground-muted">
-                Select an item to review
+                {t("selectItem")}
               </p>
               <p className="text-xs text-foreground-muted mt-1">
-                Choose from the queue on the left
+                {t("chooseFromQueue")}
               </p>
             </div>
           ) : (
@@ -577,7 +593,7 @@ export default function ReviewQueuePage() {
                         <span
                           className={`px-2 py-0.5 rounded border text-[8px] font-bold ${STATUS_CONFIG[selectedItem.status]?.color || "bg-surface text-foreground-muted border-border"}`}
                         >
-                          {STATUS_CONFIG[selectedItem.status]?.label ||
+                          {(STATUS_CONFIG[selectedItem.status] ? t(STATUS_CONFIG[selectedItem.status].labelKey) : undefined) ||
                             selectedItem.status}
                         </span>
                         <span
@@ -600,7 +616,7 @@ export default function ReviewQueuePage() {
                       </div>
                       <div className="flex items-center gap-1.5 text-[9px] text-foreground-muted mt-0.5">
                         <Calendar className="w-3 h-3 shrink-0" />
-                        <span>{formatDateTime(selectedItem.submitted_at)}</span>
+                        <span>{formatDateTime(selectedItem.submitted_at, locale)}</span>
                       </div>
                       <p className="text-[9px] text-foreground-muted mt-1">
                         {selectedItem.item_type} · {selectedItem.source_module}
@@ -610,7 +626,7 @@ export default function ReviewQueuePage() {
                     {/* Topic */}
                     {snapTopic && (
                       <div className="text-[9px] text-foreground-muted">
-                        Topic: <span className="text-foreground font-semibold">{snapTopic}</span>
+                        {t("topicLabel")} <span className="text-foreground font-semibold">{snapTopic}</span>
                       </div>
                     )}
 
@@ -618,7 +634,7 @@ export default function ReviewQueuePage() {
                     {snapCopy && (
                       <div className="bg-background border border-border rounded-lg p-2.5">
                         <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider mb-1">
-                          {isPostItem && platformCaptions ? "Universal Caption" : "Content"}
+                          {isPostItem && platformCaptions ? t("universalCaption") : t("content")}
                         </p>
                         <p className="text-[10px] text-foreground-muted leading-relaxed">
                           {snapCopy}
@@ -629,7 +645,7 @@ export default function ReviewQueuePage() {
                     {/* Uploader description (media uploads) */}
                     {snapDescription && (
                       <div className="bg-background border border-border rounded-lg p-2.5">
-                        <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider mb-1">Description</p>
+                        <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider mb-1">{t("descriptionLabel")}</p>
                         <p className="text-[10px] text-foreground-muted leading-relaxed whitespace-pre-wrap break-words">{snapDescription}</p>
                       </div>
                     )}
@@ -638,7 +654,7 @@ export default function ReviewQueuePage() {
                     {isPostItem && platformCaptions && Object.keys(platformCaptions).length > 0 && (
                       <div className="space-y-1.5">
                         <p className="text-[9px] font-bold text-foreground-muted uppercase tracking-wider">
-                          Platform Captions
+                          {t("platformCaptions")}
                         </p>
                         {Object.entries(platformCaptions).slice(0, 4).map(([platform, caption]) => (
                           <div key={platform} className="bg-background border border-border rounded-lg p-2">
@@ -659,7 +675,7 @@ export default function ReviewQueuePage() {
                         <Shield className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
                         <div>
                           <p className="text-[9px] font-bold text-red-300 mb-0.5 uppercase tracking-wide">
-                            Block Reason
+                            {t("blockReason")}
                           </p>
                           <p className="text-[10px] text-red-300/80 leading-relaxed">
                             {violation}
@@ -681,7 +697,7 @@ export default function ReviewQueuePage() {
                           ) : (
                             <Eye className="w-3.5 h-3.5" />
                           )}
-                          Claim & Review
+                          {t("claimReview")}
                         </button>
                       )}
                       {isMyClaim && (
@@ -698,7 +714,7 @@ export default function ReviewQueuePage() {
                           ) : (
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           )}
-                          Approve
+                          {t("approve")}
                           </button>
                           <button
                             onClick={() => {
@@ -708,7 +724,7 @@ export default function ReviewQueuePage() {
                             disabled={actionLoading !== null}
                             className="w-full px-3 py-2 bg-surface hover:bg-surface-hover border border-border text-red-400 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
-                            <XCircle className="w-3.5 h-3.5" /> Reject
+                            <XCircle className="w-3.5 h-3.5" /> {t("reject")}
                           </button>
                           <button
                             onClick={() => {
@@ -718,15 +734,14 @@ export default function ReviewQueuePage() {
                             disabled={actionLoading !== null}
                             className="w-full px-3 py-2 bg-surface hover:bg-surface-hover border border-border text-orange-400 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" /> Return to
-                            Creator
+                            <RotateCcw className="w-3.5 h-3.5" /> {t("returnToCreator")}
                           </button>
                           <button
                             onClick={() => handleAction("unclaim")}
                             disabled={actionLoading !== null}
                             className="w-full px-2 py-1.5 text-[10px] text-foreground-muted hover:text-foreground-muted flex items-center justify-center gap-1 transition-colors"
                           >
-                            <X className="w-3 h-3" /> Release to pool
+                            <X className="w-3 h-3" /> {t("releaseToPool")}
                           </button>
                         </>
                       )}
@@ -741,10 +756,10 @@ export default function ReviewQueuePage() {
                           }`}
                         >
                           {selectedItem.status === "APPROVED"
-                            ? "Approved — Resolved"
+                            ? t("approvedResolved")
                             : selectedItem.status === "REJECTED"
-                              ? "Rejected — Resolved"
-                              : "Returned to Creator"}
+                              ? t("rejectedResolved")
+                              : t("returnedToCreator")}
                         </div>
                       )}
                     </div>
@@ -770,7 +785,7 @@ export default function ReviewQueuePage() {
                               <div className="flex items-center gap-2 bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-lg">
                                 <Ban className="w-4 h-4 text-red-400" />
                                 <span className="text-red-300 text-xs font-bold uppercase tracking-wide">
-                                  Blocked
+                                  {t("blocked")}
                                 </span>
                               </div>
                             </div>
@@ -798,7 +813,7 @@ export default function ReviewQueuePage() {
                               <div className="flex items-center gap-2 bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-lg">
                                 <Ban className="w-4 h-4 text-red-400" />
                                 <span className="text-red-300 text-xs font-bold uppercase tracking-wide">
-                                  Blocked
+                                  {t("blocked")}
                                 </span>
                               </div>
                             </div>
@@ -850,8 +865,8 @@ export default function ReviewQueuePage() {
                       className={`text-xs font-bold ${showActionDrawer === "reject" ? "text-red-300" : "text-orange-300"}`}
                     >
                       {showActionDrawer === "reject"
-                        ? "Rejection Reason"
-                        : "Return Instructions"}
+                        ? t("rejectionReason")
+                        : t("returnInstructions")}
                     </p>
                     <button
                       onClick={() => setShowActionDrawer(null)}
@@ -863,8 +878,8 @@ export default function ReviewQueuePage() {
                   <textarea
                     placeholder={
                       showActionDrawer === "reject"
-                        ? "Reason for rejection..."
-                        : "Instructions for the creator..."
+                        ? t("rejectionPlaceholder")
+                        : t("returnPlaceholder")
                     }
                     value={drawerText}
                     onChange={(e) => setDrawerText(e.target.value)}
@@ -880,7 +895,7 @@ export default function ReviewQueuePage() {
                       onClick={() => setShowActionDrawer(null)}
                       className="px-3 py-1.5 bg-surface border border-border hover:bg-surface-hover text-xs font-semibold rounded-lg text-foreground-muted"
                     >
-                      Cancel
+                      {t("cancel")}
                     </button>
                     <button
                       onClick={() =>
@@ -895,8 +910,8 @@ export default function ReviewQueuePage() {
                       className="px-4 py-1.5 bg-background-subtle hover:bg-surface-hover text-foreground text-xs font-bold rounded-lg transition-colors disabled:opacity-40"
                     >
                       {showActionDrawer === "reject"
-                        ? "Confirm Reject"
-                        : "Send to Creator"}
+                        ? t("confirmReject")
+                        : t("sendToCreator")}
                     </button>
                   </div>
                 </div>
@@ -906,7 +921,7 @@ export default function ReviewQueuePage() {
               {notes.length > 0 && (
                 <div className="bg-card border border-border rounded-lg p-4">
                   <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-3">
-                    Review Notes
+                    {t("reviewNotes")}
                   </p>
                   <div className="space-y-2">
                     {notes.map((note) => (
@@ -918,7 +933,7 @@ export default function ReviewQueuePage() {
                           {note.note_body}
                         </p>
                         <p className="text-[9px] text-foreground-muted mt-0.5">
-                          {note.created_by} · {formatRelative(note.created_at)}
+                          {note.created_by} · {formatRelative(t, note.created_at)}
                         </p>
                       </div>
                     ))}

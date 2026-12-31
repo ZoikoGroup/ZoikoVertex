@@ -13,12 +13,14 @@ import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import WorkspaceSetupScreen from "@/components/WorkspaceSetupScreen";
+import { useTranslations } from "next-intl";
+import { localizeServerError } from "@/lib/i18nfx/serverErrors";
 
 /* ─── Perks (onboarding form) ────────────────────────────────────────────── */
 const PERKS = [
-  { icon: ShieldCheck, text: "You become Workspace Owner with full control" },
-  { icon: Users,       text: "Invite your team after setup — any size" },
-  { icon: Zap,         text: "Free plan to start — upgrade any time" },
+  { icon: ShieldCheck, text: "You become Workspace Owner with full control", textKey: "perkOwner" },
+  { icon: Users,       text: "Invite your team after setup — any size", textKey: "perkInvite" },
+  { icon: Zap,         text: "Free plan to start — upgrade any time", textKey: "perkFree" },
 ];
 
 /* ─── Plans (matches billing page exactly) ───────────────────────────────── */
@@ -108,6 +110,7 @@ function WelcomeScreen({
   workspaceName: string;
   onAction:      (kind: PlanKind, planId: string) => void;
 }) {
+  const t = useTranslations("onboarding");
   return (
     <>
       <style>{`
@@ -165,16 +168,16 @@ function WelcomeScreen({
           {/* Heading */}
           <div className="w-enter" style={{ animationDelay:"70ms", textAlign:"center" }}>
             <h1 style={{ fontSize:"clamp(26px,3.5vw,38px)", fontWeight:800, color:"#fff", letterSpacing:"-0.03em", lineHeight:1.1, margin:0 }}>
-              Welcome, {userName.split(" ")[0]}
+              {t("welcome", { name: userName.split(" ")[0] })}
             </h1>
             <p style={{ fontSize:14, color:"#71717a", marginTop:8, marginBottom:0 }}>
-              <span style={{ color:"#a1a1aa", fontWeight:600 }}>{workspaceName}</span>{" "}is live · You&apos;re the Workspace Owner
+              {t.rich("isLive", { name: workspaceName, ws: (chunks) => <span style={{ color:"#a1a1aa", fontWeight:600 }}>{chunks}</span> })}
             </p>
           </div>
 
           {/* Section label */}
           <p className="w-enter" style={{ animationDelay:"140ms", fontSize:11, color:"#52525b", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.12em", margin:0 }}>
-            Choose your plan to continue
+            {t("choosePlan")}
           </p>
 
           {/* Plan grid */}
@@ -196,7 +199,7 @@ function WelcomeScreen({
                   {/* Popular badge */}
                   {"badge" in plan && plan.badge && (
                     <div style={{ position:"absolute", top:-1, right:16, background:"#fff", borderRadius:"0 0 8px 8px", padding:"3px 10px" }}>
-                      <span style={{ fontSize:9, fontWeight:800, color:"#09090b", letterSpacing:"0.08em" }}>POPULAR</span>
+                      <span style={{ fontSize:9, fontWeight:800, color:"#09090b", letterSpacing:"0.08em" }}>{t("popularBadge")}</span>
                     </div>
                   )}
 
@@ -216,24 +219,24 @@ function WelcomeScreen({
 
                   {/* Annual note */}
                   {plan.annualNote && (
-                    <p style={{ fontSize:10, color:"#52525b", margin:"0 0 10px 0" }}>{plan.annualNote}</p>
+                    <p style={{ fontSize:10, color:"#52525b", margin:"0 0 10px 0" }}>{t(`plans.${plan.id}.annualNote`)}</p>
                   )}
 
                   {/* Description */}
                   <p style={{ fontSize:11, color:"#71717a", lineHeight:1.5, margin:"0 0 14px 0", flexGrow:0 }}>
-                    {plan.desc}
+                    {t(`plans.${plan.id}.desc`)}
                   </p>
 
                   {/* Features */}
                   <div style={{ borderTop:"1px solid #27272a", paddingTop:12, marginBottom:14, display:"flex", flexDirection:"column", gap:8, flex:1 }}>
-                    {plan.features.map(f => (
+                    {plan.features.map((f, fi) => (
                       <div key={f} style={{ display:"flex", alignItems:"flex-start", gap:7 }}>
                         <CheckCircle2 style={{ width:12, height:12, color:"#52525b", flexShrink:0, marginTop:1 }} />
-                        <span style={{ fontSize:11, color:"#a1a1aa", lineHeight:1.4 }}>{f}</span>
+                        <span style={{ fontSize:11, color:"#a1a1aa", lineHeight:1.4 }}>{t(`plans.${plan.id}.feature${fi + 1}`)}</span>
                       </div>
                     ))}
                     {plan.limits && (
-                      <p style={{ fontSize:10, color:"#3f3f46", margin:"4px 0 0 0", paddingLeft:19 }}>{plan.limits}</p>
+                      <p style={{ fontSize:10, color:"#3f3f46", margin:"4px 0 0 0", paddingLeft:19 }}>{t(`plans.${plan.id}.limits`)}</p>
                     )}
                   </div>
 
@@ -244,7 +247,7 @@ function WelcomeScreen({
                       className="w-btn-ghost"
                       style={{ width:"100%", padding:"9px 0", borderRadius:9, border:"1px solid #3f3f46", background:"transparent", color:"#71717a", fontSize:13, fontWeight:600, cursor:"pointer" }}
                     >
-                      {plan.cta}
+                      {t(`plans.${plan.id}.cta`)}
                     </button>
                   ) : plan.kind === "contact" ? (
                     <button
@@ -252,7 +255,7 @@ function WelcomeScreen({
                       className="w-btn-white"
                       style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:5, width:"100%", padding:"9px 0", borderRadius:9, border:"none", background:"#fff", color:"#09090b", fontSize:13, fontWeight:600, cursor:"pointer" }}
                     >
-                      {plan.cta} <ArrowUpRight style={{ width:12, height:12 }} />
+                      {t(`plans.${plan.id}.cta`)} <ArrowUpRight style={{ width:12, height:12 }} />
                     </button>
                   ) : (
                     <button
@@ -260,7 +263,7 @@ function WelcomeScreen({
                       className="w-btn-white"
                       style={{ width:"100%", padding:"9px 0", borderRadius:9, border:"none", background:"#fff", color:"#09090b", fontSize:13, fontWeight:600, cursor:"pointer" }}
                     >
-                      {plan.cta}
+                      {t(`plans.${plan.id}.cta`)}
                     </button>
                   )}
                 </div>
@@ -270,7 +273,7 @@ function WelcomeScreen({
 
           {/* Footer */}
           <p className="w-enter" style={{ animationDelay:"360ms", fontSize:11, color:"#3f3f46", margin:0 }}>
-            No credit card required · Change plan anytime in Settings
+            {t("welcomeFooter")}
           </p>
         </div>
       </div>
@@ -281,6 +284,7 @@ function WelcomeScreen({
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 export default function OnboardingPage() {
+  const t = useTranslations("onboarding");
   const router = useRouter();
   const { refresh: refreshRole } = useRoleContext();
   // Stable ref so the polling effect doesn't restart when refreshRole changes reference
@@ -427,7 +431,7 @@ export default function OnboardingPage() {
         });
         const res = await response.json().catch(() => ({}));
         if (!response.ok || !res.success) {
-          setError(res.error || res.message || "Failed to set up workspace. Please try again.");
+          setError(localizeServerError(res.error || res.message) || t("setupFailed"));
           return;
         }
 
@@ -439,7 +443,7 @@ export default function OnboardingPage() {
             password: tempPwd,
           });
           if (signInError) {
-            setError("Workspace created but sign-in failed. Please try logging in.");
+            setError(t("signInFailed"));
             return;
           }
           document.cookie = "zv_auth=1; path=/; SameSite=Lax; max-age=3600";
@@ -453,7 +457,7 @@ export default function OnboardingPage() {
 
         if (!res.success) {
           const errMsg = typeof res.data?.error === 'object' ? res.data.error.message : res.data?.error;
-          setError(errMsg || res.error || "Something went wrong. Please try again.");
+          setError(localizeServerError(errMsg) || res.error || t("genericError"));
           return;
         }
       }
@@ -461,7 +465,7 @@ export default function OnboardingPage() {
       try { localStorage.removeItem("zv_role_cache"); } catch {}
       setStep("welcome");
     } catch {
-      setError("Connection error. Please try again.");
+      setError(t("connectionError"));
     } finally {
       setLoading(false);
     }
@@ -533,7 +537,7 @@ export default function OnboardingPage() {
               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
               : <LogOut className="w-3.5 h-3.5" />
             }
-            Sign out
+            {t("signOut")}
           </button>
         </div>
       </header>
@@ -548,25 +552,24 @@ export default function OnboardingPage() {
               <div className="w-6 h-6 rounded-full bg-black flex items-center justify-center">
                 <span className="text-[10px] font-bold text-white">1</span>
               </div>
-              <span className="text-xs font-semibold text-black">Set up workspace</span>
+              <span className="text-xs font-semibold text-black">{t("stepSetup")}</span>
             </div>
             <div className="flex-1 h-px bg-neutral-200" />
             <div className="flex items-center gap-1.5 opacity-40">
               <div className="w-6 h-6 rounded-full border border-neutral-300 flex items-center justify-center">
                 <span className="text-[10px] font-semibold text-neutral-400">2</span>
               </div>
-              <span className="text-xs font-semibold text-neutral-400">Dashboard</span>
+              <span className="text-xs font-semibold text-neutral-400">{t("stepDashboard")}</span>
             </div>
           </div>
 
           {/* Greeting */}
           <div className="mb-8">
             <h1 className="text-3xl font-extrabold tracking-tight text-black leading-tight">
-              Welcome, {userName.split(" ")[0]}
+              {t("welcome", { name: userName.split(" ")[0] })}
             </h1>
             <p className="mt-2 text-sm text-neutral-500 leading-relaxed">
-              Before you enter, tell us about your organisation.
-              This takes under 30 seconds.
+              {t("intro")}
             </p>
           </div>
 
@@ -582,7 +585,7 @@ export default function OnboardingPage() {
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">
-                Company name
+                {t("companyName")}
               </label>
               <div className="relative">
                 <Building2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
@@ -592,7 +595,7 @@ export default function OnboardingPage() {
                   autoFocus
                   value={companyName}
                   onChange={e => setCompanyName(e.target.value)}
-                  placeholder="Acme Corporation"
+                  placeholder={t("companyPlaceholder")}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-neutral-200 bg-white text-sm text-black placeholder:text-neutral-400 outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </div>
@@ -600,7 +603,7 @@ export default function OnboardingPage() {
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-1.5">
-                Workspace name
+                {t("workspaceName")}
               </label>
               <div className="relative">
                 <Layers className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
@@ -609,22 +612,22 @@ export default function OnboardingPage() {
                   required
                   value={workspaceName}
                   onChange={e => { setWorkspaceName(e.target.value); setWsEdited(true); }}
-                  placeholder="Acme Workspace"
+                  placeholder={t("workspacePlaceholder")}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-neutral-200 bg-white text-sm text-black placeholder:text-neutral-400 outline-none transition focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </div>
               <p className="mt-1.5 text-[11px] text-neutral-400 pl-1">
-                You can rename this later in Workspace Settings.
+                {t("renameHint")}
               </p>
             </div>
 
             <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 space-y-2.5">
-              {PERKS.map(({ icon: Icon, text }) => (
+              {PERKS.map(({ icon: Icon, text, textKey }) => (
                 <div key={text} className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-lg bg-black flex items-center justify-center shrink-0">
                     <Icon className="w-3.5 h-3.5 text-white" />
                   </div>
-                  <span className="text-xs text-neutral-600">{text}</span>
+                  <span className="text-xs text-neutral-600">{t(textKey)}</span>
                 </div>
               ))}
             </div>
@@ -637,11 +640,11 @@ export default function OnboardingPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating workspace…
+                  {t("creating")}
                 </>
               ) : (
                 <>
-                  Continue to dashboard
+                  {t("continueToDashboard")}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -650,17 +653,17 @@ export default function OnboardingPage() {
           </form>
 
           <p className="mt-6 text-center text-[11px] text-neutral-400">
-            By continuing you agree to ZoikoVertex&apos;s{" "}
-            <Link href="/terms" className="text-neutral-600 font-semibold hover:text-black underline underline-offset-2">Terms</Link>
-            {" "}and{" "}
-            <Link href="/privacy" className="text-neutral-600 font-semibold hover:text-black underline underline-offset-2">Privacy Policy</Link>.
+            {t.rich("tos", {
+              terms: (chunks) => <Link href="/terms" className="text-neutral-600 font-semibold hover:text-black underline underline-offset-2">{chunks}</Link>,
+              privacy: (chunks) => <Link href="/privacy" className="text-neutral-600 font-semibold hover:text-black underline underline-offset-2">{chunks}</Link>,
+            })}
           </p>
         </div>
       </main>
 
       <footer className="px-6 py-4 border-t border-neutral-100 text-center">
         <p className="text-[11px] text-neutral-400">
-          © {new Date().getFullYear()} ZoikoGroup Inc. · All rights reserved.
+          {t("copyright", { year: String(new Date().getFullYear()) })}
         </p>
       </footer>
     </div>

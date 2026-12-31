@@ -1,0 +1,1102 @@
+{
+  "_comment": "Pinned model revisions and file hashes. Edit only via scripts/download_models.py.",
+  "models": {
+    "m2m100-418m": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "d907ea45e4e4b9db163382a6674f6218b3c59566fe06d77f4055c208b4e87ed1",
+        "method": "zip-static-pickle-scan+weights_only+fp16+safetensors.save_file (tied copies dropped)",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "1fd660f130aedc5ecf1796b47ab47d43d3c4b36541f5387b7adb3df75cb5dfdb",
+        "config.json": "df0ae43e4e4b0d7e3c97b7f447857a70ef6b6a2aa1f145cedbcc730d95f67134",
+        "generation_config.json": "aed76366507333ddbb8bd49960f23c82fe6446b3319a46a54befdb45324ccf61",
+        "model.safetensors": "3d65870551adcf5a0f8eda3eb6ec37c2f86d2e703ba4a212b6e2c75a7c94d0ba",
+        "sentencepiece.bpe.model": "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a",
+        "special_tokens_map.json": "c1a4f86c3874d279ae1b2a05162858db5dd6c61665d84223ed886cbcff08fda6",
+        "tokenizer_config.json": "a53e6aa83da0b82565ed90c3849056307a9453843322ac5b8439ec4b9497fe48",
+        "vocab.json": "b6e77e474aeea8f441363aca7614317c06381f3eacfe10fb9856d5081d1074cc"
+      },
+      "hf_repo": "facebook/m2m100_418M",
+      "license": "MIT",
+      "reviewed_remote_code": {},
+      "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+    },
+    "opus-mt-ROMANCE-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "9d77bbbd43a214959e027ffc8713fbe31f8609d14827fba645f1361ca20a6f3a",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "9150c322db005f83bbb3c6794754b3896d94e88f2a938d8298f030ad07eef02b",
+        "config.json": "b11b54220c28a64966b51864dd4bf9688a935c3b6a18bbab73810d391d6ac39f",
+        "generation_config.json": "837839ed0534a27084f9b980fc33f47729052dd89cb26cca7ac830765ed30e49",
+        "model.safetensors": "e947d297e257cf8e17f71847d4f8823dec087d135bcd5ea283f9fa2b765d195d",
+        "source.spm": "baeab21ec00d0b490382b82499ef0348235c5a8e75de28aec8290adf62b007c4",
+        "target.spm": "121d4e0a20cda2052945d790d335f421f7bea7fa6b0ff7fbc9112eed5f12036f",
+        "tokenizer_config.json": "bc9965c5b3ff411850236229245cdf8076e138e57f82f623833981dfa512a4e8",
+        "vocab.json": "1ffaf15a0b51f0774c1dc24a1a675859dc18fc7705ebe6a0ac45a9c560457c29"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ROMANCE-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "e9ca9975e3972afd80732f08ce01d3a1339f47f8"
+    },
+    "opus-mt-ar-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "e937a8dd33fa352c278029f190b1d077deb8c637152ff4039c202b72683935fb",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "35e4a45fc28e591430ec663b3a5dff970311d90f94fcba3d9c983d5fe999a170",
+        "config.json": "06cabbca37bf0400a704980ca801611e391fc7b0554ffa17dfac0cb6847724c8",
+        "generation_config.json": "4d9f21624fd091edb790a4305f29290b0521dfa0b5e04002e441c26c6ba7baba",
+        "model.safetensors": "d47a288e32edbf598666432ee1aefa0f2f4ddcdb5cd63fff0843394c3c6f2a97",
+        "source.spm": "484f7210e5f4466f7e5b99b660717c6ef2a6f90746196daba507795b69dc02a2",
+        "target.spm": "156cae4f035ba812224e79d71626802a07296a3ad2ea5c6bc1f2cb35420dfeb4",
+        "tokenizer_config.json": "1088d572fe6716da4c14268c3261ecefcb9d99aa3be2b1853bcd7a1c2206f49e",
+        "vocab.json": "86c1be5815ed18525f1cff0d0e08bcd73e95f25f9f924ea7552113d005560b7c"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ar-en",
+      "license": "Apache-2.0 (HF model card; upstream OPUS-MT cites CC-BY-4.0, legal to confirm)",
+      "reviewed_remote_code": {},
+      "revision": "c5b2a50db78d6be98ae207223f8d4f63bc7a0ff1"
+    },
+    "opus-mt-bn-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "77965369cccb35b5a420d9c55bbbadc284c13cd1a70897c10d59d2f6db4492f2",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "082eaf76b9248fb73bef92b232d3888263985304d11f17de544c3c5ce3819fb0",
+        "config.json": "bd799ff7ca74b64255029fda5b598376c40be84d861716844fce0105e1ee04f5",
+        "generation_config.json": "bd9fec5abc17f931a499632b6f590a806462d7dd306cf9a286520b4005c71841",
+        "model.safetensors": "54ab08349368a43038941c6d43f4adbb417baf1198bc0d5af467ddc6403c4e53",
+        "source.spm": "43acc5ca145e0b2ec0b61f3d53ac630da1eb7ea440801346bee488d723c1984c",
+        "target.spm": "566c8638056538ea36378486f3aa46863ee4034e4e5c93d383fa5c5dc6890d75",
+        "tokenizer_config.json": "fc399bf0633b3499788449c0e2d1cd31092427dd7309f8ffa266dc9c0d6f2b2a",
+        "vocab.json": "2209b7df15f746767ae46088b322cec3e777230cf8f9464a6edc5481db3e6597"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-bn-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "098d427088fba65d683639e91742c783cc7c1434"
+    },
+    "opus-mt-de-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "e743c3070f61f477cb62fe95ef2c9be2e77f3e488cb6b8030ff8a19e8295c87d",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "ae6f262ce3e16c3ee213703b6e89bdc744e6c8d784a1f286a3de8abc86667e89",
+        "config.json": "89368ef76ea89581025cdf605caac75b8a22af2c1a90ec57c8a5001f10537eeb",
+        "generation_config.json": "e5cccf365761fb31175fc978a75f5e857a822f173d0e447aa3a25d7cbcda15a4",
+        "model.safetensors": "406799a8255d51d5597e8ccbf2d31423ff9ef70240f452e6081a0070d2184e6e",
+        "source.spm": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b",
+        "target.spm": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce",
+        "tokenizer_config.json": "51c3c3260d27cb7c4d11d0c53752b8fe87f2367129d7636fa917ce588b97306c",
+        "vocab.json": "0d70d89fee4a8b4ef99a56d712163baadcabd5600a597f71515547ee70306329"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-de-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "1a922f3b32a8e809e17a47d4b32142d8105924e5"
+    },
+    "opus-mt-en-ar": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "d6d0270434540ec1e54c387206b27ea916831a8ccaff3ab04c7b63a03313b3cc",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "7cc0866ce36041ab0f6e2d32241ebd55f3c372b44024f3fa36252da6b412129a",
+        "config.json": "5ad2d279ce62ceccb34e99e9f2bb455160c5cafa9a438e2f5785f0e9b61f48f0",
+        "generation_config.json": "21f527a7989577075722827758d23b369741911628c18b9acf1da6e65ce22b0b",
+        "model.safetensors": "7c954906806b63dd69ce734e8000b4baefb66dd3b428f3e61ca29a7f9b461900",
+        "source.spm": "81ac8f4d4ee271f4109eac67560a31f9c2d555463ba5eb95c32c6deee8ae819d",
+        "target.spm": "67d0f6afb87768c078ee46c0756b8cc94b1ec23c5526b49ecf6c3b2f9197ec39",
+        "tokenizer_config.json": "6e82e821d0dd36d78812ea2d8d6ccb8909f02a6b89cc0604206dc5e9e11200aa",
+        "vocab.json": "4d37dc73c39de711bd63330835a54ac9751b2702e737ee0943f01a2e66256115"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-ar",
+      "license": "Apache-2.0 (HF model card; upstream OPUS-MT cites CC-BY-4.0, legal to confirm)",
+      "reviewed_remote_code": {},
+      "revision": "03087980e8ce753d64b3248ed0a912444545b840"
+    },
+    "opus-mt-en-de": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "da068344b1b0c20e6d4a8f77f48e06646b90d679029006b18579e68977206bdd",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "7625de996b7c4c51c217095941cf2e27d2b5cc5b4cd695c382882679f2f53710",
+        "config.json": "41c7890e6f6c1f72c5c626569cfe739a8362080940edbb1747f25173f541653b",
+        "generation_config.json": "e5cccf365761fb31175fc978a75f5e857a822f173d0e447aa3a25d7cbcda15a4",
+        "model.safetensors": "8fe58ca31c92a7d5fad3a3321b41d12373faf1e3b663a09cc19c812627730e8f",
+        "source.spm": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce",
+        "target.spm": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b",
+        "tokenizer_config.json": "052c28be2c51ea3398bf9b9de92004270e29a51f8404f9921ec025986ffbefae",
+        "vocab.json": "0d70d89fee4a8b4ef99a56d712163baadcabd5600a597f71515547ee70306329"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-de",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "6183067f769a302e3861815543b9f312c71b0ca4"
+    },
+    "opus-mt-en-he": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "c0aad3671d8043d87ecbead016c218162f4c1549a4eb6ad8785e59657d22708b",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "42f0b8e96b580db37f4e6c1964af31d3e7bd333db62330b0367bb5f208934935",
+        "config.json": "b36e190a703da93920e504505f743ba90f6c19bb364a57e14167d6cc63afad9e",
+        "generation_config.json": "078524b1a757630498b0ab013ffaa9c1b95685bd0a1d4f4d679206cafdc9a405",
+        "model.safetensors": "62d1dbce65d3ef8c8c69bb41be6db96d1fa345c9f7d94e430b8d9aa7949d4cd2",
+        "source.spm": "d390d1e87cfdc0f22eeb61aa787992cd4d622bbf8f5b9ae53eef3e9fda478967",
+        "target.spm": "fc2027ba8b1dfda75e44d91c87d203551731c56872c12b0af9b7e1b5de6cd69d",
+        "tokenizer_config.json": "615d815e4d8519af3c1f1776a53105e00b38d6eef88303f3d4c66a671c20182f",
+        "vocab.json": "cc36fc104f67548ff398155cd4022418397b0ed3ec5aaac99ec5e3557f5799a1"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-he",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "b3df900afbb13bc343b0d28a03ac6f7990091f54"
+    },
+    "opus-mt-en-hi": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "b07f16822d80aabd93e5ae05ac7e0dbda18989ecb3942e926214ef13ddb593dd",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "53d8ba922f47b1e97b96b34e81ae273f3feabbb648bfed9ade4e5b2918447175",
+        "config.json": "46dc173b18926410535ce00d2a236794f454020a1d1ea8d2d3ec2292d1450b14",
+        "generation_config.json": "3867e1793eb1a7d824bd5f298b922d165c6d80addcdab40c7cf9fdfbec01574a",
+        "model.safetensors": "0515b1159d4d3bfb9f00c6dd9d3ffb1eef52c20d8b621756b12ddc5a73093349",
+        "source.spm": "fd4e951487aed00bae6a6c2ee4ef5d8d1db05fd098b19b608046c9334b58d24d",
+        "target.spm": "f5529d3a72f8c1d5f7e357f1b6fd30e3cf58f6e1ba0401db135a118ac92f4a76",
+        "tokenizer_config.json": "4014e88de4dd56ca55fc10c0a82b74f04e8658369a390fe5d93e8ade16fa6a8a",
+        "vocab.json": "4126cbe0acd618982d6fe0c4f7866b6545617b0dfe0ebdd17b8a2dcd4d9a3a40"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-hi",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "75d7f7c9232b2891c7d65fe4ef635616c72be867"
+    },
+    "opus-mt-en-id": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "55cf1d883321cfd3bcfc43ce37fa842fc01690c7cb05afaff0fc9ca2df15f859",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "b22576651af4091e2b7460f1a0a59b96ce24e2bbfeb4886941e7805d51db4a15",
+        "config.json": "4d7c70eec8e533308818fdbe89db9c56a3163261aa0c07ccc8d1dca4c1e5bd9d",
+        "generation_config.json": "d8826c233032ab2e70d024a30ba4de3af907f72d67ba79204f953b7f2e74ada5",
+        "model.safetensors": "500b93353931ca618872f3927c196c3b10bfc50410fb4466ef6b647da9b74593",
+        "source.spm": "e88300911c2c573ec5526777a1e84bae698d20925b82dcef9c7248bb0e537ed0",
+        "target.spm": "2a8fefe71c7f26cb0c6aa1b9f0cc0f8d18006b20fe41c547af7f25b9c8333465",
+        "tokenizer_config.json": "1e1ea5d4fd5b329d2f4c9bec15f6c1e34cfbe7383b10f88fdff1db3508bd1e1f",
+        "vocab.json": "efb902a7e49901c3dcdd4b2e079419a0b6ccead3fa2cabfc90820ce1ba66e157"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-id",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "6e4c52d61a6b16fe3509b0267cbfec65011b860b"
+    },
+    "opus-mt-en-map": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "d08e22cd57b693235aa17f05c1c425ab38e1ef9dcecd9263919f483f1dc81399",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "680ed06f6eca6d3bc43bbf5f2ff8a88f6cba10bc0ce1b316420ad1a000bdb847",
+        "config.json": "d35ee7ffc094cb74eb60a23ac26511dde6b80c9ceb176e0f4f25fd4c977b19e4",
+        "generation_config.json": "fc5f6cf153731d77cda4570942f7ccb395d3f9ff808ca21a0860273939394015",
+        "model.safetensors": "6c7efd5a75fb9ab8fc2060e7e1d909cbc2022ef0f34bbf69d9852d5776dfa39b",
+        "source.spm": "fcb0c414d6080b24ea952a27b4e7dc9ed1852f0fed18f4210a51ca6b6354bd5c",
+        "target.spm": "a5fce02fc99699d91cb3b70ae41464ea3de2f6cc7987887ad019848811073fc0",
+        "tokenizer_config.json": "79a7bb21389f2fe5d8af021576381947d45eef0e284fced2239b76d7d6a0a506",
+        "vocab.json": "421bfba9c331bdea155615b7c12f4beb1d519a3cf2b5b7ebcd82aab6279cb3e3"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-map",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "67fc13c5342683844405e0f954424870f1e27870"
+    },
+    "opus-mt-en-nl": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "8b2ff97027f9b35904984dca8508ab633dfffc4e58c7fbedb7eb236d2a937a36",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "0a0fbb867d334fca38994124f7416196e0323d7749edd307a512bb41b9b9e486",
+        "config.json": "d64feaab43c91ef67f7c743ba539f520ce554abcca859f67a00b1346e01bb48c",
+        "generation_config.json": "73e1fcce590b8c914675349db051e860ccec134280f7cea30e36cb1ac04bedad",
+        "model.safetensors": "30b3012ae1a317d30f09f348ba147f4881894d0216f3ba678a7b9c2ef557b68b",
+        "source.spm": "d05781fde84b8793191528a7a176e1b17f96265388f602379ee6ae3139f59141",
+        "target.spm": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94",
+        "tokenizer_config.json": "3414714550ffa39dd0882835044b0363b0ef2ff8d845d806cc139aca5dfaa3ba",
+        "vocab.json": "52ef60fa185ed5a6a6e75a4ea45de99582f1c1493df1c072a784489697407b2b"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-nl",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "8aad73b34ff36c090e7fc8a2eb7e2e7cca235d31"
+    },
+    "opus-mt-en-ru": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "d15fa58c6bc3efd3629c1b6b86d9aa6d15d2751a4620aa4cdd7eed7b5cbe583b",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "020bfd697b7d0da0338611cf445eb44ae45dda27ff49f2bf64e21ee46882b48b",
+        "config.json": "d3c2614fd099bc228fc257f047e46f1c6f94cfa12dee2b1fa6c0d780e6b7de06",
+        "generation_config.json": "152452cb7a96bff6c20b54f91fae2a655b72a8a9ce978ca3e9384f87253d5281",
+        "model.safetensors": "e69e8a8384aea3d20458402e5fbf4dfb64d88dc8d65fc4d2bbffa1f606e3b5f1",
+        "source.spm": "16bebef1389a0b8ab452772c4e35b9e605e5713f8ac7baa71ca701394eaa086d",
+        "target.spm": "745998e51ba5b058e38b7ac7765c25c43ed5c1c39cc92b27163b9b2e323c9d7c",
+        "tokenizer_config.json": "eca697b0e7109b94a9f2a1de82173fdbd4ddee97d1fd46a15b3162f191e6eed2",
+        "vocab.json": "33e95da3be3fa3b50169c4c46693ba2f29fbf4cb29d99044bd07d72d181fa1e9"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-ru",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "bb09c99d180016eac6819df3dae68edb1690fdee"
+    },
+    "opus-mt-en-sv": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "247201e3ffcb76028f47f13f6bacdfb884cf82a98cc1898862328fd0a66b092e",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "37d0b99b1aa9758a21cd78ace110fbf1ab53398347aab96a7176f0619e8c74c8",
+        "config.json": "02c519c7bad6da35ddab8c0462826387dde4b2109d4f40b066dd4d008bc96259",
+        "generation_config.json": "cd923f88e9cfd6c6ba4a96232cfd9b18bcf80eead6b478d66b6abe3a45f207db",
+        "model.safetensors": "f5314c1331b70e48628514fa19b34e807ca695e12c982d6e9f8b638b87a5105c",
+        "source.spm": "70d69a2c08a7a2c18e4529c8ff62886aad2f8fd0e94fedeafe4bafc47a5f0d69",
+        "target.spm": "845278915ae2a708063110903d08c1e75ebb36607ef16ec9530955e1e95e62b8",
+        "tokenizer_config.json": "3d62d23192d0c8e42553dbe040cc74363c29a32166493ffc2363993432919819",
+        "vocab.json": "24e474ba6c733601b3538b4ee05d9db7275caf45a2996c0cce9fb67c70b4a95b"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-sv",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "cec444c9ac08a87fcfcd172f2e6be8e112fda53c"
+    },
+    "opus-mt-en-sw": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "dd3fc2179f4c5e4ff79241d33f644091bd93036e6b11c17e1feb749e0f0324a5",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "7b84847254e1d970577af44e498437c197b23bdf19c23cdb1401a81d6db0c10e",
+        "config.json": "7b23a1dd783eea817e7afb9ae1be12ab07c0f4be43b0b13d6a98bb7d4be0d453",
+        "generation_config.json": "08a08a7d62afb36342774b5b51ae6d852b79431ebd37814e82caae44264d7ecc",
+        "model.safetensors": "a08c78b6ed79e76a03c7eb054f7915b01648ebfa96eb516019e1e98c9a431238",
+        "source.spm": "49d825aac86bf2083c0952b920479aa0d86376613cb9da552135723f9e6aebda",
+        "target.spm": "80090fbc9ccdbcd1982ddd13b2bb790bf927491fab206565c715f498a4803b9d",
+        "tokenizer_config.json": "2d255043dd211b674c800a3215cd354c311f34b3f2347ade4b2730f43a28711e",
+        "vocab.json": "a85e8af19dcb96063442dc2b096091ce044d379247677a23b12e7fca47b26581"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-sw",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "28780399d37e1161afc94577a717d7fcfa54fecc"
+    },
+    "opus-mt-en-tl": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "e418d573a717b2c81eaa3a80c8eb68f203c14c6b734dd36d41708c1369d0eb44",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "debb5b41e6d8c18590466ce0c3b9bcfc3634f14454cac8f66b71dd3dcb36a58e",
+        "config.json": "f7c975ff86205d2e19e4a2fa93dd8cd124a707ab567f4044173fd9cda895d1aa",
+        "generation_config.json": "2e6d06b221eee26979f89f53735306f4e3d927808cc61a062218936729c4329a",
+        "model.safetensors": "d0365359b476bc05fc46192e58ab6a11bc23b912b31ef41faf84927de398e6e0",
+        "source.spm": "feaf3e0cf579e3daeb6bac5dc94b906efed40e89b544d269cec9bdbb4f05f8e1",
+        "target.spm": "e26d20a4aae1e82aaab382ff47ad8b587d03d1087e295d4c51ff71d63427e059",
+        "tokenizer_config.json": "5ee0a3aea386b802c612ef5cce6f77fa4271ccb01b64dce0e4aca14725203ee1",
+        "vocab.json": "43bf29e5d430061afa7d978d68c09683dc95650959607ae74eaaf5471285df57"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-tl",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "e46e1761492cb6a6fb9515a72bb55ca654815ca5"
+    },
+    "opus-mt-en-uk": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "1fc8dc07ff5880253c0a51946f28ee4977efb84fa4e4586258994845b7384780",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "96ae8e43de3b038af7ba9afe95490e288a84f5191db67c858c2ca44595316c22",
+        "config.json": "01e85031802ed6c76c43269c1dc8b641d20687b79cc700cce8cd6e0440af8854",
+        "generation_config.json": "81d549041e2654bdeb608a40522386799e92c670c849c9570620d2d09a59f973",
+        "model.safetensors": "43559887765f9abfaf7d7448c46908f86f9cc078c5207484b0250b716937add5",
+        "source.spm": "4dc9157e60a15b157c2f3d5f892379b03aed111c9fe8ac7cecba5f2aa56379ef",
+        "target.spm": "7abd810b2df512e6fe177f8732f6a0b3107614c84cc52aba20d805b4cb0d7b6b",
+        "tokenizer_config.json": "33e70590c12ca4b2de861bec63a06eb2a884a1d835ecc6301122d77eb66b959f",
+        "vocab.json": "992107700c8d5f9c1f41fefa5f72ac99050852b39d75f979c4e59344e6d14770"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-uk",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "634fdc4b28bf0c8a1d4359cbbcfb29190a09dc0e"
+    },
+    "opus-mt-en-vi": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "50eec80a5807001b9efdf06e76a2d3a7ed61d798af6bc96539ea7679f7d97a99",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "1a41a58687158940cd4fa0c334a1e3ccd73f6f778433638191af96933940fcbd",
+        "config.json": "35c71b5df9d9500d557b90c7f6b86d5277ad8fdbff63a26a621ca1d23f4045fb",
+        "generation_config.json": "0891a4a4b224b5cf3cf119abb271969bbbfad657466702dba333646b1f41688b",
+        "model.safetensors": "435b1b4a377b169e6592348fa0d2d909f1afa606331b63b69a6f29783c09dcf5",
+        "source.spm": "fdd9ab486ca8ea060967105e30db7d8928729c78a67448711d2dd7c3153b37cd",
+        "target.spm": "fb8ad63c818f073c246952c91b2cb1f16aa30728bf51b5c179b8481bc0e20bb5",
+        "tokenizer_config.json": "980f614eaf68229ed1b38762d39c9ffaa1801524ad134b9e364248e2eca79f05",
+        "vocab.json": "fccff4e1ed80f65ebc9b13352b4267d735595480c86378534d46f9d4b3c13c7c"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-vi",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "989c9fb9ec63987901022baf0182dcec3e149be6"
+    },
+    "opus-mt-en-zh": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "69a1d6ec829cee349360b3b677ac0aa99a7d88822d1a6578370029efffdca3f5",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "83eee2a6598751f746a057e10d5c9dfd71d6b0cf0146f9e6c1bb3ebd6e90959b",
+        "config.json": "bcae8ed74fed77fb51c58462b62397fee6b1a1a34aece79183a0dd02ad329e71",
+        "generation_config.json": "837839ed0534a27084f9b980fc33f47729052dd89cb26cca7ac830765ed30e49",
+        "model.safetensors": "e91728864d889d24cbdcdd0d65dd2431bc6b76db72bad0ad885add0642261b39",
+        "source.spm": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8",
+        "target.spm": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052",
+        "tokenizer_config.json": "5df181fba586b7cb37d429c13c4f96cb43fb11de7bb6489733d9eded32418179",
+        "vocab.json": "f1832ca38f7aa158b9a944ff583e4901e6b37d9d4ad9241f03838e636e9cfb03"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-en-zh",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "408d9bc410a388e1d9aef112a2daba955b945255"
+    },
+    "opus-mt-es-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "586a4e69e0804459ac7c176a5dc76852652100d9af1ee0db796de719899a5deb",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "d67ee971854b4c166da1cc281b58fbdc8596e0412441ef71fb0d422263230e0a",
+        "config.json": "374443eacf8986c21386503e2fcd52eae6952ac09c87fd36695f5c12259a4cd1",
+        "generation_config.json": "837839ed0534a27084f9b980fc33f47729052dd89cb26cca7ac830765ed30e49",
+        "model.safetensors": "834f7d927ec717809c1a41a055728c8ef73669524319f5f446e942cc90eabf1c",
+        "source.spm": "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3",
+        "target.spm": "4dd547c24816a335e7b0b2e63376a8f1b3cbfc671eda5ab808dd44fdadaa8791",
+        "tokenizer_config.json": "dd009536f1cd954180a3004be20e9963eaf3d68b485d062ea1b90d3b9ded2bc5",
+        "vocab.json": "257f346d7a6b2ecceafcca8ba05648ce2fd68dfaf105fb0e913dca7198f3f6d5"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-es-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "c96e2c5399ebfae4fc43d9669556b9afa74bb69d"
+    },
+    "opus-mt-fr-en": {
+      "files": {
+        "README.md": "a923263e9691f40ce7c9afe5d59f6296051439ae7776a158d18d57258be48195",
+        "config.json": "b3be13d046d9899d7aab8cf4ed624d9a79f5776038ba793f6b4d2ce3e02192f7",
+        "generation_config.json": "4956fb9a7caaad7579cf8bb789c1e578b8a1cf48a0a8b779fda2f95dd10bbaa5",
+        "model.safetensors": "6e3837f34b903802c3d0d670362b997cee6e87584a1108eb3fa89e4625e4424a",
+        "source.spm": "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585",
+        "target.spm": "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838",
+        "tokenizer_config.json": "47de9ce87378593016432f8dc657202c03913ab3ce0c15d7f78d51edfc3ff9a3",
+        "vocab.json": "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-fr-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "c4aed37b318c763fd177aa449b44e3b783cc6c02"
+    },
+    "opus-mt-hi-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "1f0cb6c0ebbf49e3a58a0d9f7b4f098caf7d055ff6fe40aee8582ba423f88210",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "57f1b83c998bf52d1028a60177f70c1eeca5eaf6652081f4c133302bbf555838",
+        "config.json": "52a945ef5f9c60709e1e3b96f0b511494bc0982e1104dba704ddce9dd7117a8d",
+        "generation_config.json": "5aca4ef6053597b84f5eb48492d50ec1ad4df23417ebc992e67fb8d01d24e678",
+        "model.safetensors": "15f73bedd465beed9e7f38d705b6c5adf37631cc01245d4643074f03397b17a8",
+        "source.spm": "dd20c408ec4568361d32b41080e3f6fa5b82895135bd25c2747b2c145e42d07b",
+        "target.spm": "5e29ae4dc88885934c6c9de3aa93755484485d8b4eb545ee5f46821621c11671",
+        "tokenizer_config.json": "010c509c1beff4a26183f11cdcecb5116f2181e0fffe1907c97ff74200e2178d",
+        "vocab.json": "bbc167fda76fc7c321331b91024aad4ea1132bed7fab4246ba9819b7cab5ad97"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-hi-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "a7d96a16729f812578bd55e7366147beda625d86"
+    },
+    "opus-mt-id-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "798ff872a045346ff907fc9938ecd8d8dc9b346358cc514b35e08387776bee24",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "02362f9831450d02ed0a94c995a7168da502664ee30cc9e16fee04e9dc9bde0f",
+        "config.json": "67f3a2b3217f56c5efe717b2374a5599761de7a3103d8b9411a0521971056446",
+        "generation_config.json": "ddb872d4287d4a45f64e7a5f363d23a6d85e0890a75cb99d2e478f538a985e84",
+        "model.safetensors": "99ca32c9ac0b223860d776708626650d3722c4318e20fda09aeac06072ea969d",
+        "source.spm": "2a8fefe71c7f26cb0c6aa1b9f0cc0f8d18006b20fe41c547af7f25b9c8333465",
+        "target.spm": "e88300911c2c573ec5526777a1e84bae698d20925b82dcef9c7248bb0e537ed0",
+        "tokenizer_config.json": "77c1fac0929a2918f6d4652358a22e45a44dfc54a19f5bef78fb9072b3b87808",
+        "vocab.json": "efb902a7e49901c3dcdd4b2e079419a0b6ccead3fa2cabfc90820ce1ba66e157"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-id-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "9a7f1b0d0dfe0a92ba691030b01d6f23f966e7ec"
+    },
+    "opus-mt-it-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "7b16287e467858b369c477d39498427197500a6b477e3d76c2fbcc54d915d8f3",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "45a950bcb79576832baf346543ac3fe054d4fb2a03f713dc255b27811f4c0cbd",
+        "config.json": "579f74b8a178cb5d006a521e497d2de643185160d45da2df7cdf2cda65ea2861",
+        "generation_config.json": "ea4841f72bf72890019c5f16c102cd6778220d09e825acf624006d4fb281b7ef",
+        "model.safetensors": "3da0908a094f58e3e56deb9796ca1964ae8026a1d10aecb964d0a8afeb9b8171",
+        "source.spm": "1bd307e2756991d470e4b40172147f7889b46a323b1a9a2150e66274825b1f21",
+        "target.spm": "5d0ea845f1daa59c379e797de366607b75594935f7c6d476c933e527bf25e0a8",
+        "tokenizer_config.json": "2eeda0090411c6702e1b236e9198967c4c747017102d5d7823bcae171d76b68e",
+        "vocab.json": "f4ea61764cde265f25c2824bfe5b945685526ede81c5f2f76715a5652a63ccdb"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-it-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "42556a0848fc726f4d27399f20b19ff6f01afe11"
+    },
+    "opus-mt-ja-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "ed649116c143fc2d7aea690246f4b2b7caa814e9e00a8d5bbe047822b18de022",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "0b86e8b0db54d2371edbd3896da45f44c1d1c4d151c6a1164304da49fd841676",
+        "config.json": "e289b397c417050d9be37049677abf8929c35b16397389ad591a8d008e6db340",
+        "generation_config.json": "2a2ada2b87855613701872484737458add1c5d3a4330185e7fa4a3d1f6888f48",
+        "model.safetensors": "0cfd2511462f91762a84f39bc1ce1b1a96fc4fc2aa80e21afb22a0254c88615f",
+        "source.spm": "d0b5c3b10b5959f056ff2c86e2f2356129242ff1fc72d3a4a34d6a8c0eee4e57",
+        "target.spm": "35d89c704e270d441fade716a3931d49c43179400682edcca7f180694982a2f6",
+        "tokenizer_config.json": "9db10a7f6e536bc53ecdd33bb23fa7ba610d20ee7959059a9deee5f33d636e54",
+        "vocab.json": "0483c9c2b3deade6d6fbfe149eccf9cd3c44c77b348232030ae2d81400d65b61"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ja-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "0770961a39ba6bd66305b149c3f4110bcafca2e6"
+    },
+    "opus-mt-ko-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "4b2209fbd0c58a05e9c4b818b49b6b7e54406cdee93acdccf840752a94fe34f4",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "b570727abdf8bfd6ab579e3648d999fc8b4ace4b81a22160c0f03fb501ad07a3",
+        "config.json": "abe3c36f13da71bf49f175b114d8415dce5301330f849f66a1aeccd5d177a581",
+        "generation_config.json": "81f06422302b9f4666f20c6f20f43b904e38ccce9326a208f82ff97c2c9699e5",
+        "model.safetensors": "6351873c9259f7d0fe445ef62275ecc1bcfa4f561289fbef671639162a97a087",
+        "source.spm": "c9496f7c2be9aecb84c751ae9f35a875915dde8e3892f652a5c76811ab2a0f49",
+        "target.spm": "f1531ac8576fe64267dfca0dc33950a6e9a2d3fd9e05346558ad7ea5ee0e65bf",
+        "tokenizer_config.json": "a0b1b53b32e8fe6a39c07dc7dfa8e7e09a466bc29d9c38edf3ed07a6b73b3b40",
+        "vocab.json": "d42e3838e7ed0e43785fa013ef22ab4d382248cdf4e959c46a2b48db5eb019e9"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ko-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "e42d1f41b66194e6d10512f8a27bebc1f4f5097e"
+    },
+    "opus-mt-mul-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "33ff438ec37160a105f0700819a5b78a07918e1913fc2f249184b1f46a248e4e",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "91c4cdc5027a793ced4bc854d3446b4b0765041494c6d7e6b682ab723cbffb0d",
+        "config.json": "7253aeecb4f20d42ed1c6cd1fc7cfd270e3e0f5a88919a4992e8001bd50f4695",
+        "generation_config.json": "701433bb7e2a562cb86a58922c79e7299de226eb8935da94b5cce0c7ae3037dd",
+        "model.safetensors": "cafe8a1d85c593d61dc01885e0a2f392cc9aa5bf7ecf227b5737c9f4537c76e7",
+        "source.spm": "c4a99ea3602b29fbf901ade8b93a45efa3d7c64eab8fc5fa812383efa327a87d",
+        "target.spm": "c6dce5fa58fcd7dde9e81e279b8c075bf42ee558278f73d6fb48e342029d7f19",
+        "tokenizer_config.json": "e3af06817cc9f5d7d47bb84dfbd1d547465e9e9ea53c375f05b0ef26bcdcd1cf",
+        "vocab.json": "6f223b108c7ea7622561eb943a09ffd2329f493387bf12ab0e3aa341d355f837"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-mul-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "848eae0c1676cfce9bb791c200e8228e5a6396ff"
+    },
+    "opus-mt-nl-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "70243188530be305eaee44a120fc768a1f7f52abad2f7bb4f87b70bd4fe2a6c1",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "836d28b9ae7f2d46a204e0cb728882287befeb997390059464ab3eaee313b6c8",
+        "config.json": "d0e83dd5b75e1680ead94e4166b386bf901320455f0494120cbf629044fef1ba",
+        "generation_config.json": "e435b29c6b0352572f0d5180aa67ba641415e1034b6a9d08ff2cb816183173b7",
+        "model.safetensors": "cfdc2df963e9ae3d4163fa1d54eeecf1c66f48c25d61be6e192a04645f6676e5",
+        "source.spm": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94",
+        "target.spm": "d05781fde84b8793191528a7a176e1b17f96265388f602379ee6ae3139f59141",
+        "tokenizer_config.json": "17e0d2b021e841dfcf6714f20eb25da4d6d6b061f38d043f48b13e1bbd22251a",
+        "vocab.json": "52ef60fa185ed5a6a6e75a4ea45de99582f1c1493df1c072a784489697407b2b"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-nl-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "48af999f2c59b10c05ca6e008dcedc07677a9b15"
+    },
+    "opus-mt-pl-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "37b363be48e994dce37575cfe952e1c8394ba2efc8e08933264bcfa2caf0ae9c",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "3fb36ac316fc412aee8ddaca99822757295411584458b3288e46d2693b6cd222",
+        "config.json": "5303cdec6232c476b46f1b63cc792c46efe4cb2a962e4cc25396c2c0100c1590",
+        "generation_config.json": "17b2b5da860667d07fff33de45ec7455d51183b665f3c33dcde5b12121adccc3",
+        "model.safetensors": "1f97ae081eba836860777694bd20cc5de5406935494e6b3da4089ccd9295918a",
+        "source.spm": "86b3b5f9de4f5ed9c46321bab1f865e3aa9ddf63094e89b49dd515aeafa79ce4",
+        "target.spm": "9afaf3a45161adc40b0880d61f6f81f6ca352d68f881bc5d8da2b195023be1e0",
+        "tokenizer_config.json": "54e69c16555b2ea66db4c950fc2af4d457147b446bdd550a5153de5fbb9ac511",
+        "vocab.json": "c639e34d77775532ecf8a733a0955e351bf31daab149fd75841a1afc7b11e1e2"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-pl-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "7f2bb874fdfb6139f9842b91a9b75c4a6c93401c"
+    },
+    "opus-mt-ru-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "535450eb5613f3cc912f9ca3e54cfef6c14d201b319c24a88faf776a65538b5d",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "58decd5dfb14dfd59bd63a80286869798f94b7d432d249dd289de467ba9a1417",
+        "config.json": "5ea76c78596bce8fe005ef89e00de0924bf83e5f532ce08784ff1fcefb699f5f",
+        "generation_config.json": "31cff5e74efc263ff53efac09e3e350cd462d5c8198b1136b455d63a02d8cad5",
+        "model.safetensors": "de85dcf2c5a79f0db3cd2b6857a01e757f4332ceab4b58d79fe6c17c0ebdc404",
+        "source.spm": "745998e51ba5b058e38b7ac7765c25c43ed5c1c39cc92b27163b9b2e323c9d7c",
+        "target.spm": "16bebef1389a0b8ab452772c4e35b9e605e5713f8ac7baa71ca701394eaa086d",
+        "tokenizer_config.json": "8d826099b8c67179c83ab4ff94aff7ca7bf24ca14319cb0287b9a0b4c40b2a96",
+        "vocab.json": "33e95da3be3fa3b50169c4c46693ba2f29fbf4cb29d99044bd07d72d181fa1e9"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ru-en",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "fbd6dc73284f95536648512cc21d57f19191961a"
+    },
+    "opus-mt-sv-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "56ab845e998d320f655002c508bc077493bb69a2c71eae10e37dbd94ee97d2a5",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "1683b7fc7d2b9249d50400f9b775b9d8e5dd426835639bbc3f5c3825b7e4e0e3",
+        "config.json": "d47bbf76b7c3b746f3665a75f5da7f4e906cde98ef2c41f16dae46e00e0d2342",
+        "generation_config.json": "c16477ca92f66d0c08b2b963eaf27d02b31945df2b223a61be1636e8fcbe0d23",
+        "model.safetensors": "04323c389fe22a3a9e616744957d492afafb860d4a31ec6ca572147b8e8b79b9",
+        "source.spm": "845278915ae2a708063110903d08c1e75ebb36607ef16ec9530955e1e95e62b8",
+        "target.spm": "70d69a2c08a7a2c18e4529c8ff62886aad2f8fd0e94fedeafe4bafc47a5f0d69",
+        "tokenizer_config.json": "4a528c7e393f26c28fc758514708f2f9bae605b0008128e22cb20761a16e2e72",
+        "vocab.json": "24e474ba6c733601b3538b4ee05d9db7275caf45a2996c0cce9fb67c70b4a95b"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-sv-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "202cf6240046bd8b6d08c207ee751ffd630d7ba8"
+    },
+    "opus-mt-tc-bible-big-deu_eng_fra_por_spa-bnt": {
+      "files": {
+        "README.md": "e57d1cc2dfc79f1731be197604a1166189cdde46984088cd2d09c2a728615206",
+        "config.json": "2dfe8b2a2f61958f0d5f2836fcdeb7bb66f26d7be35f01082d34ea70cffea714",
+        "generation_config.json": "92dbf191728187179dc403d882112997e2333163d231d0ad73c01e0365d4f549",
+        "model.safetensors": "f64a550bc7eb8ed647319b9c9243eb532ea370b074f0337579537f8233d4bfd2",
+        "source.spm": "209ef0c41880cc0debff1037a59b8dd5a4f6972abeec8e4c65fb73b69b4d8f53",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "ec3e78d808debc36e0d66eef279d37bd7d09f270693e16cc5dbc91172d0ca897",
+        "tokenizer_config.json": "e831a7eb364a1f1fa2000e6bd177a23ac14713afd8c8136db953fee519b97875",
+        "vocab.json": "c6f12fc3d0d2c493fd9223110bfe927e39239453ab851ad1648b91b617e1f282"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-bnt",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "ad19d20784f2a0213872851d3d998590f4889e45"
+    },
+    "opus-mt-tc-bible-big-deu_eng_fra_por_spa-inc": {
+      "files": {
+        "README.md": "f889fd2f9ef64f8644d323d47416fe4317a871a5f89c0e48dae461ec05a698d0",
+        "config.json": "1cc20612a6a064474410661212dd7bf61a4981cf9898e805fd8f31f9b153de97",
+        "generation_config.json": "6707b2c845bf6e6a662ded254ea55ab30acc4cf7897336a8a2a6e051f5d114f9",
+        "model.safetensors": "f47a0dfde3088a518b94a468d65064cbd2e0358b965575153e2d72a5829d6880",
+        "source.spm": "beeeadf98e7c1cfb3609db2af734a2aad332091428d2c7d6d875073b31fdfd95",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "6c7d11c29930951f01ab91b858356808d171afc5cb276211349c2706b09c576b",
+        "tokenizer_config.json": "aaac1e331048a3372ec8e0fd542ffc99fc3728be63daeb55d8657da3b3aafcc5",
+        "vocab.json": "4061e9d94fe5e8b7d88fb756c5d50585f12b6a195ac9085ee34727c6c5462592"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-inc",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "fbdbc7e254bd11292c751508ef52c2a52ef4694f"
+    },
+    "opus-mt-tc-bible-big-deu_eng_fra_por_spa-mkh": {
+      "files": {
+        "README.md": "9ecacedc5ce0b158ccb3e1f5930bdd56c7c217627b76ae71c105aedef08589c9",
+        "config.json": "f72d0de71d0809dc1e36572c96274048655ba2da22f9142637e080fa8cbbfbb3",
+        "generation_config.json": "fd25a636f81ba5bf1e2aa031d97200f85a75bf30f734484fed66c3d479886c55",
+        "model.safetensors": "beed128e73a7bf58d78092f4448fea328563d3f7f3a2bfafd356d0e9c1d67fa4",
+        "source.spm": "67336bd918550d52b7bd0940036ef81a5de8a57e47cb17a7ed616fa84e978628",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "67b72e3c21d85a89b92db1032a9a9f6c548dfaa976bf9ba2388085527b63dffa",
+        "tokenizer_config.json": "1c0b44c115e40244dcf17ee87c09045fa623a487af9394f8e916482890b10b03",
+        "vocab.json": "c9a8ddfca84fd98aadb9db4cf400573d0aacf0c469140df62f37353bf6f50bc9"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-mkh",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "c3645de4a523ba4e0afadb8e36bb5d4f809c13bf"
+    },
+    "opus-mt-tc-bible-big-deu_eng_fra_por_spa-mul": {
+      "files": {
+        "README.md": "f20be723895a2519e6691db1c34a4117ca27ea459efda1ee3e52065b377ed695",
+        "config.json": "3afbcaf433ea3a4357ed37d9e749d51d1cec7784b870015985cac2f3361bcb94",
+        "generation_config.json": "2b2c1e078e8348019104441d1efdb5d8ff821daad4074a57ea3bbe7905416074",
+        "model.safetensors": "2c1ecd8ba1eba1410cafa5f05c36a7330a554edbd8338703b4e900827dfa75a3",
+        "source.spm": "65ad5af01db2eb3d54ce33e997cc19269963aed88587ac2c9508c7b91547a306",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "cb16370843987108b7b28b2e61bd542978cd4925c97a8fab56f030152edf40e9",
+        "tokenizer_config.json": "ec7463099a95587dd65f28f166ee4507a5dcd4979d54cfaefaf726f413c20d99",
+        "vocab.json": "5bf34ae56428e8b9df943e74c5810695e051ff60ab818c034cbca1a33e6ec838"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-mul",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "160f64269da14c836871f8acf97553b23c63b979"
+    },
+    "opus-mt-tc-bible-big-deu_eng_fra_por_spa-sla": {
+      "files": {
+        "README.md": "c7db042e61247ead94f9f07c5bca643efcd06a706a2ee53a2a2dfa86988b94da",
+        "config.json": "95ec65eb20969bcf1c7e7942fd26259f15509782c549dbbef5f94bcedadd8cef",
+        "generation_config.json": "608401ca48e7356c1f1000710678c210147bc458a1cbf94ffa258f50a41923c0",
+        "model.safetensors": "e9e4ce248f51f5f35a205c141aca5eff99b4984ab3a95b6f2b90ea7a9ce24a80",
+        "source.spm": "710f4b4204f788939c97981c12dfb0a6483d256449767b503048475284a30517",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "64a0c7c2d136fb57060c642e898f57c1dbd77c233a30612ddfc888488f1608dc",
+        "tokenizer_config.json": "064e9bc5b63f9102022b2feec6f7210926110a6373d0e52133a23cf18ea89244",
+        "vocab.json": "2efd85f0ac5e8065751ed0c7498f5b448bb1e0f291a4653c5e5be03f148653a8"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-sla",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "9b9fbdae5e6ebc9bc9cc04397d5f46ed68989cdf"
+    },
+    "opus-mt-tc-big-en-ar": {
+      "files": {
+        "README.md": "0083e6bca19b410ef4adea754f5fcef99c3e9e139521cfbb3bc0a714f4363752",
+        "config.json": "59aad45c9503689da0452350d436a4c2e18785e02c5f84af0e28951280403170",
+        "generation_config.json": "5dbf2995c8d097c286a6b739b0b14cf14bf72eff95df61ccf5ba63b65ed33b27",
+        "model.safetensors": "9c4fb5fba22fc64947213c1adc0c9ac7f018cda71a466eea08231054eecf9851",
+        "source.spm": "0a9b220e324e29d4fbab530747ab82968a79d5408f1b3210f0f6d812d148b7d2",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "db09c46631638384f2b13ccdececb1c88103f0e59c14d5def247975007e7eaac",
+        "tokenizer_config.json": "bede94e52f918d26060d5fd8c050d0a502042f8107928bb88b5c3e46b1c3661b",
+        "vocab.json": "960481e296cda090df4cd16f1917984ae128c3faded421927c2ad295fdf5dd69"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-ar",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac"
+    },
+    "opus-mt-tc-big-en-es": {
+      "files": {
+        "README.md": "c42997ca3767c6750c346d1da84758a9755422c7f5c5294f12a8f4d92f8a94bc",
+        "config.json": "40cf2a78774927cd8374514a73c96a3fc2285748fae1bcdfe197e1dc1cc54692",
+        "generation_config.json": "8f8c2aeb22e87bcb1ea19cb206f4d9341d178574ab41778ab104ee7cf8db8379",
+        "model.safetensors": "1cc0d454aed713ccd07b4cb7801f08f72c1f885c79c6fd76d2b0d99ea0d3cd2b",
+        "source.spm": "b1763341d3a71262ed5aacc3f8287d3c3c2f2ae82295e11d03aea80879c98009",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "c70086dcac73d9c759cca0b5f195a073033906dcd29433d6c5fe74e66b2cc8da",
+        "tokenizer_config.json": "87237f0fcc8644b8acf407ddc3fd941748c4392c6083fa6f1d81da0ca66d2f23",
+        "vocab.json": "ee2728c5deb7c2dbe255df52b02b45285fda8a7c4dafc236e6d2af5dbeab5a36"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-es",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "8f4d4924189681076e9c642b2fd85278d793fd4d"
+    },
+    "opus-mt-tc-big-en-fr": {
+      "files": {
+        "README.md": "6c0d6e0cc97d03683a0cd177554c7173a0b173b4857973d4e4dedf01c2c108cc",
+        "config.json": "ac35de27c1645637a46d3b2f41052365ef52a7c23e169719629381f6b1fb025c",
+        "generation_config.json": "e08b63c58a6de96ea4275ac59681cefbf88663a10419e65e1510156061c43a88",
+        "model.safetensors": "5c88b4f7a63934b8be72372b86661e616227c20be4b75612eeee7dca96494217",
+        "source.spm": "18bb5a422a53a0bd699b005c8086cbd58a85c4be427fd57ca687c958588edcc9",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "6437b5600d2ae14888939e589773b09bc667c77e81326e20e3f57698a4078593",
+        "tokenizer_config.json": "9cca379c911ab0d3b9138e0de1c521f1d7bad69889e168b3eb0e0f9f47e5a7fd",
+        "vocab.json": "2994b7def69d6495d8f02369b57e3f04e2474f76ce64eda2921643e1f76fef41"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-fr",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "6e062862ced6f5622a589ab2aadc2a1d4978db78"
+    },
+    "opus-mt-tc-big-en-it": {
+      "files": {
+        "README.md": "41b613845635a5abc7408b9ad792643d19107eca95d5491ea794e35a730768c5",
+        "config.json": "5861e40439bcde373a169f2d14c495d0f966276d7188375e040267168bdeceb2",
+        "generation_config.json": "9a66d67058bcb09dd2989fe532cfe826c0c3e2bc61d470649b105aa3d6e5e939",
+        "model.safetensors": "5c8e2b4c7c161fb30cb609818d187101697d06e5c6265700adfa91126478b6d1",
+        "source.spm": "50e828d41b3ea6c89ef4c3312cb74ba3d942f4d313ec19c5115aa535cb5ba286",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "cf5ee094f498d8391ff2bbd52c4488c3d53f72175ff9b3e8094bfd45ffc77c59",
+        "tokenizer_config.json": "5eabd035534ff0632cdc4b292cac52466ef6bfa45e909cf9739b7ebfdb2430d5",
+        "vocab.json": "9766cd57e5d252f2b905fff26fdb8c9b2d1f7b29dd9e1fffdffecf723980a394"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-it",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "592d2cfb0797867f1dd223e49141de051faa65c7"
+    },
+    "opus-mt-tc-big-en-ko": {
+      "files": {
+        "README.md": "6b2480ba58ec6c69d70ebec86dd93261b0a41e20ec816a479334de3606320bcf",
+        "config.json": "5364df1626882820628dec67310bb7ca14c8938e9f2b0b7766cf4f051d188413",
+        "generation_config.json": "95b6219063f279c3b0ee22a19981d1afe6f3f52c16a08453eaddadc51b0ce4ad",
+        "model.safetensors": "f7d6ccf642f1672e6b06d46bc406a3f12220b70603f6745dfbce5c097f8511c2",
+        "source.spm": "3d0591e65c49541d82f48df33d7b322c3d4ee7aa0ee8747f9a7f9355dbf22c95",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "3d2aa641a0890d8966ab8703b109895a4e522713ce99b4a0192bfacb495bc97c",
+        "tokenizer_config.json": "9160c71f954e46e4616cf13501c392b8ec0c4a05b5c663a654cfa44cbbf83b3f",
+        "vocab.json": "9e03014979d240f6a6d1c5dc53cd14f4841351326d345d437d48d115eff67b5f"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-ko",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "ae8606b7b29a495f31ce679cee2007f536a3a5ce"
+    },
+    "opus-mt-tc-big-en-pt": {
+      "files": {
+        "README.md": "c18db3029081e770aa17fb261d3c6220279275eaf81f2575d20e1b02e079e85d",
+        "config.json": "ca76b1818f066007e94fb2519c0752320cee36a5d4947bf7ef4477c845feacc5",
+        "generation_config.json": "0cf63469feb877c42fee042a5e9f429117297abee3d5641a4c347fec09597126",
+        "model.safetensors": "f1772ec97f6cb5b942bb6a5555a04272960a228a523f7ed47e24014236aa1716",
+        "source.spm": "7a7fcf812cf03a5785daa35d4932bbbe69e7e605c0fe56fce5a3f731d6c355aa",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "b3cf20ccd4e48a89882cfdba157c05fa1cd71a6b69517dfc80e3a34d387ea91f",
+        "tokenizer_config.json": "ad3762b908f346ceb1427259c041728c5e113a137e88b3e8153f6d8d62e9ceed",
+        "vocab.json": "dad10ad0acbf34ad92af16cb37fd71732d2b73851274698d58c5439386b506a1"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-pt",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "9f2863d807ecf91a374bdbecb8d01e402e90622e"
+    },
+    "opus-mt-tc-big-en-tr": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "7bc7e1973431752bcbb083c090c3c8f1e6eb3389d2e2e0faf9bf1a85d969a789",
+        "method": "zip-static-pickle-scan+weights_only+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "c79a92d2daf4cc9751e46ea4f47b42a4cd7fde60c8408738a1628a24f28efd23",
+        "config.json": "d5ff17d7f5373c403a3ed253d963e5f487a2b95607abdb873429ad4de64db598",
+        "generation_config.json": "ce15a9d95dab088acce51412f52923d21211575a610d892cd6fa63d07ec7cc16",
+        "model.safetensors": "808ea84bc0c3c6e137e007b2fa91a1da196420089c1b1b088b85b1dbbdaf8a08",
+        "source.spm": "180d3f94ddfee5585d78b702290ded0f4f9bd40f299349c8383b32a579fefad4",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "cd0c475692178b6c626aadaef01bd8f98d8053946938e4e67005fc1e4811d797",
+        "tokenizer_config.json": "d1c0ae7cc1a0792a689b16354433fd8825df850248e31a92b037233a1875b1da",
+        "vocab.json": "01ef522455d2bf22b0716416ee34688cc2b3f5fa257f742665d21b6acc450ac1"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-tr",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "e539fc16a8a1a0ea5950eb339b595bfcce990e90"
+    },
+    "opus-mt-tc-big-en-zle": {
+      "files": {
+        "README.md": "20a1bf8e91021f5aae1b271c633fbb70319acce47206292f0063f39db1cb67f9",
+        "config.json": "962d235879c9def4cfdf140be81436d4fb9da25271dd69079df2c90b459f1332",
+        "generation_config.json": "d851d84c804c745d92dae5659bd2d8e8b976b664dd0fbc39b82ee88340147802",
+        "model.safetensors": "e68caa9a233c177a3489257b69c18cece6da97767ab2581918ce3fc3c3899416",
+        "source.spm": "3612abfe04bf08344ba91115f0e15e228a7a15a621ea856bfd548097dbaeb43c",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "22940e744b3a9fd166a04880938fb61f7dfa8ba4b5d2d3f6371a6c4ba8f3b019",
+        "tokenizer_config.json": "41deeedfc0e3ce366d6bde180dee025a8ca1bcd62b1451889301e8ea4bcbb609",
+        "vocab.json": "41dbdff4a0b5a6ab125715c3342c5ce6516e93ffd49608813240403f036c5efb"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-en-zle",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "708be1d372fe4c358a352f404e6dc9ca0126ba48"
+    },
+    "opus-mt-tc-big-he-en": {
+      "files": {
+        "README.md": "d41e7ff563374bfada66121e4761a01e7da19875332cec485cdc294702a65fb0",
+        "config.json": "1683ad5411d493dd6a912b64a23b05a66685b8b0857968783ded5d69a5caefc9",
+        "generation_config.json": "178cc4339ea8866ac2ff9e1f20fb609786db7af6bee92824e9cdb26f6648bfb5",
+        "model.safetensors": "a87ec3a7225963cbc97874f7f39c6faaaa9de869dd5e84485617c6612ceac823",
+        "source.spm": "13dabf370542066abcfd660e72887d0ce1296a04e15913d2ec47793656434257",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "da28ecbe4e59653b716708410b78edbd9fd639978f01002e2a8bc9319b1ee933",
+        "tokenizer_config.json": "a762d3bfc6544225c4dd9940cd2d4e33330be65caf3bb339229e2b3564ce6cd5",
+        "vocab.json": "abe93c914993f4dd8c10a7ff9cd97e813fcd1dd28dafb539504b509d8ad6183f"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tc-big-he-en",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "134c5a850dcaa763eec85bd1f4eb25112fecedbb"
+    },
+    "opus-mt-th-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "04d12b26d23b7fdafb05e6e6b55c0d77eeb5c0553b009d7e8cd5c5027103f05a",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "1ef118a7eb09bafc0c2b3db9af7d1ed55dbcfb01b437d4300bcb46434a2d5e76",
+        "config.json": "8ef22c3121b2a6c4ead9e829a8dae2a92e3baf351a083acc4e275df7c637317d",
+        "generation_config.json": "042d048bd8d911b8b86488c36a9ff54b7464928d4cf9a0916201da7579996258",
+        "model.safetensors": "a11148f8bdfe94e7f1b3b25d9e84cc692d4e9c4950e04b1cfcc9a9b1e3236317",
+        "source.spm": "01ecb88d0f92bbb20c21257b92e93e301a10971ecd60971e8e637bc3eacd9124",
+        "target.spm": "fc618401104178afa0e8d67d469a49f8e71cd3151c51d640a7003a1f71b16b1e",
+        "tokenizer_config.json": "00ad99877212a956ebe5499664165713846420dc0775eea23df743377007491b",
+        "vocab.json": "2fe2fd208a8d1587c63fbbd18af1e6c75f8ae9ec7245903ad2e3f2d99879ee9a"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-th-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "0fff80be1c3f40d6180efd59f566ece956ace689"
+    },
+    "opus-mt-tl-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "a986664da3bf0d7c1640e716163a6a89ae7b7025d43f61de05eae63022b421a6",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "6b19c3ff27be43f7a8d3fd47d3b5052ce6832b70ca95a51436b758cd23a642f2",
+        "config.json": "2729b864e1f701ca51ee593430a372accbc358fee4d83e70daf10faa219f4f8a",
+        "generation_config.json": "3f8a71818bec7f39de797fde4624db08bb14597f3665824d3844c2d87d999f09",
+        "model.safetensors": "fe333c5ed596160cf9e69a83ea0855433af1b6ffda5b8a95ca8fb6dd101757e2",
+        "source.spm": "22951af70fe5dc1802f6464a3fd6975a377a9af2f124512a76784a351c10acbc",
+        "target.spm": "f2bdf44002127c90f3349c0ee9b418e56f07ee62803d9723f2180ed168dcc9d1",
+        "tokenizer_config.json": "5657b82d4fe1d7aee0c9204d7bf8b9b983c40dcd4ceaf0d7ee2fb8fab70e665e",
+        "vocab.json": "152a8619b2c63067e61580e37849fca3eaaec0221de2cbf8980e598e162db417"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tl-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "8d2dee91f8b3fa48dda8ec06ee2af8f24970dcbc"
+    },
+    "opus-mt-tr-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "e2b820f31c9348b0ae33d77ac23bd1686fa60a8afa0b9511bc7d9a35c125b534",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "b8e5d51c40ca2cf0e6d0621092c022093076768b27188cc28f8ee6602fc96bcc",
+        "config.json": "58c3d18b384cebc9383f6d85a72dae0e02cc47695097b69ff130f8be4c0e07e3",
+        "generation_config.json": "a633dc790450cf8c19347853cb323f9ea82f91e5f59e5b4be431a2248adfef11",
+        "model.safetensors": "71ccfa5d795592b356f8b7b735dd27ed44cdb165d1990e11a6f2b9af5982629f",
+        "source.spm": "4a6356e3ee892f2896dbf0b5cabeb51fdf16e03c70b0702cefc8b847e504241c",
+        "target.spm": "4cc15427e50b80e53b7dcf5f4d8a52edfe219b8d8e290c031f5578f5760b335f",
+        "tokenizer_config.json": "3483b08070a3abacc4422dc1672ba9a175a9ce7503a17d1ca999fb34664dfea7",
+        "vocab.json": "f6518b18a71fea3de99b5883cb80bcd188b74c33e7c6a5a597b7c64119f1b1fe"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-tr-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "19c65427cc2af5f191337d4899e0348c4af25902"
+    },
+    "opus-mt-uk-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "db67251736c28c6c703ce2ad11fbf2134f0d95b7ef053352d9e9df0f1b7ec633",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "161fd83fe3a548928daab6a6238970f4245e395528f7be37186b0a4b1e370e55",
+        "config.json": "767e0b7efd335e781b1856016407265b27893d213730e16b855a45ee85e17eda",
+        "generation_config.json": "88f6843fde44ee696384494096ed93d245c93dc8dc14a03b9f95fd95ae5968b0",
+        "model.safetensors": "593657aa5bd94705a177e90d0bdb76b88b8ace78618b09b3f802897c3653fd4a",
+        "source.spm": "7abd810b2df512e6fe177f8732f6a0b3107614c84cc52aba20d805b4cb0d7b6b",
+        "target.spm": "4dc9157e60a15b157c2f3d5f892379b03aed111c9fe8ac7cecba5f2aa56379ef",
+        "tokenizer_config.json": "5c27503ec1b2e2fd472a1c6f91369b8615bd50f858185916281971fb2de58311",
+        "vocab.json": "992107700c8d5f9c1f41fefa5f72ac99050852b39d75f979c4e59344e6d14770"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-uk-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "1b9a2a0d1aa2a329d8476d2be5c7b0b27d5397b0"
+    },
+    "opus-mt-ur-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "35665232703009e0c647ef2d75554e7d855f963b6b219dec1fe81c76f9a335e8",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "cdfd7b4843047ae5c47c73a0526b2e9617985abd3a31ae93e787777be514b4ce",
+        "config.json": "b97031181591c094fe4af7b13699c294972c4e363951e6ca6c8eee7d351836b0",
+        "generation_config.json": "6657c8a31251382643fdeabf33eb8413ffc8e281d4596e65309a0448544cb270",
+        "model.safetensors": "e6638e354b34cdddf2d3ba0f9d81d1bf54ec5fc5f5cbc639a780f80cb63bc8e5",
+        "source.spm": "6738ed8e5f56b2c3942cc11fd8c4890c9d589dfa806a897a84f67852a4150cdb",
+        "target.spm": "aa256554c4fcf35148069dc8d5fc3589c7d4b85869de7089c40a78f7172a5177",
+        "tokenizer_config.json": "c8f3436de7e25da6cd57c0926a69ffe4ad721547251dd481e80696d256f19d24",
+        "vocab.json": "473775f683d3da9fb099a0dfc6533547979d13ef63aed9c351a0ac48c0763dc9"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-ur-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "1425fec421641ff8b064596e77d42a2450d684c2"
+    },
+    "opus-mt-vi-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "b824e712e1668a5387d897cdd55f58ef45431bd61b14298d0426650cda4de58d",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "a01298b73b38800792c820bd3a649a7f8d6580f6a3cd1c95c4f1743acbc0da5e",
+        "config.json": "190952e8f4572e178fcadb653ed67d6fbd5a576e411b1e69b5628f3a287d40e4",
+        "generation_config.json": "bdf35ed0c2adac39290be99dc3111f704270425875f4a15b21403f15c2429161",
+        "model.safetensors": "470b95dbe3d00edd5e57d037f0848a81bf517cb2c225721dd235458476718aa7",
+        "source.spm": "9deb4f9e7bebd3876f4bf238a9eb52f2f95a1fba2210a4a8239167c55c15e67d",
+        "target.spm": "629182070d11db929990c603779345a11743b749f6586f224829303fa979c138",
+        "tokenizer_config.json": "8209e0a7ea4e8b8da5172e4c260320ab0bfd485d5735c722a084148e6e60274f",
+        "vocab.json": "07a5fc1c8250a0e3c503933c7e9145a9b5eee83afde59408deb640d85d79dd35"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-vi-en",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "c8d2853e77f5fae31124d993e0b35176b1c8914e"
+    },
+    "opus-mt-zh-en": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "9d8ceb91d103ef89400c9d9d62328b4858743cf8924878aee3b8afc594242ce0",
+        "method": "static-pickle-scan+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "7f4b7f90672cd55b85b213bbe21f4b2d0c92327e885734b7e86b019feb145a6b",
+        "config.json": "d84104da12fa90da59acf5f0ed30428e43cc92574ad4b9dfa88f29eeeb2b0eb0",
+        "generation_config.json": "81f06422302b9f4666f20c6f20f43b904e38ccce9326a208f82ff97c2c9699e5",
+        "model.safetensors": "9866cb7fcb30bca4c91f0ad2bde4183722bf015461aab8a7a6bea0c2cd030250",
+        "source.spm": "e27a3a1b539f4959ec72ea60e453f49156289f95d4e6000b29332efc45616203",
+        "target.spm": "6a881f4717cd7265f53fea54fd3dc689c767c05338fac7a4590f3088cb2d7855",
+        "tokenizer_config.json": "53cc7a6f05224f287476af4798d96b1b85da2edae60257e58633f092c7b5b823",
+        "vocab.json": "c0f79ee4c413ccb24cd808a0c727eec85b2130f23c82802cc1caeb07b5f0d458"
+      },
+      "hf_repo": "Helsinki-NLP/opus-mt-zh-en",
+      "license": "CC-BY-4.0",
+      "reviewed_remote_code": {},
+      "revision": "cf109095479db38d6df799875e34039d4938aaa6"
+    },
+    "opus-tatoeba-en-ja": {
+      "converted": {
+        "from": "pytorch_model.bin",
+        "from_sha256": "1ee0bb9e5dcd595bde03561394a54a9a9980d6a09c32e2008beb583e881cd773",
+        "method": "zip-static-pickle-scan+weights_only+save_pretrained",
+        "torch": "2.16.0"
+      },
+      "files": {
+        "README.md": "34c762a29d9832cc41878ad6fa1f2d90a3f69675e8603cbe7aa35beb872474e7",
+        "config.json": "e8520f535adb1c077fb39843de623931e92d55421420ab8fc16e689729128950",
+        "generation_config.json": "81f06422302b9f4666f20c6f20f43b904e38ccce9326a208f82ff97c2c9699e5",
+        "model.safetensors": "46117e137924e021230fc6d5d2f4c9cb29be827fd69018bb52f734573773f368",
+        "source.spm": "e3fd0f2a618eaf9d0216d869b5904af7af2db87d2c561745f4cc21e363be4a75",
+        "special_tokens_map.json": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
+        "target.spm": "c157a6b3846478cfbf2b1e2f652e6b62b6f0e9c667fda108ba8bf0ff67d75317",
+        "tokenizer_config.json": "2a7a35fb5cb081e4ef3fd0a27a4bfca4c25050caa75e6363ddb017867fe7ac81",
+        "vocab.json": "aec76f234028f99a5074d2d77f75a4a7c88735cef6ad39ce6a86ad52b5add3b0"
+      },
+      "hf_repo": "Helsinki-NLP/opus-tatoeba-en-ja",
+      "license": "Apache-2.0",
+      "reviewed_remote_code": {},
+      "revision": "3a282648cb991174f3c423e376aff3a13e5edaaf"
+    }
+  }
+}
