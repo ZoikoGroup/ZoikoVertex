@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { X, Search, Loader2, ImageIcon, CheckCircle2, Play, Images } from "lucide-react";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 
 interface LibraryAsset {
   id: string;
@@ -26,9 +27,10 @@ interface MediaVaultPickerProps {
 export default function MediaVaultPicker({
   onSelect, onSelectPack, onClose,
   typeFilter = "image",
-  title = "Choose from Media Vault",
+  title,
   hint,
 }: MediaVaultPickerProps) {
+  const tm = useTranslations("widgets");
   const [assets,   setAssets]   = useState<LibraryAsset[]>([]);
   const [loading,  setLoading]  = useState(true);
   const [search,   setSearch]   = useState("");
@@ -75,11 +77,11 @@ export default function MediaVaultPicker({
   }
 
   const confirmLabel = isPack && onSelectPack
-    ? `Use as Carousel (${packCount} images)`
-    : isVideo ? "Use This Video"
-    : "Use This Image";
+    ? tm("vaultUseAsCarousel", { count: String(packCount) })
+    : isVideo ? tm("vaultUseThisVideo")
+    : tm("vaultUseThisImage");
 
-  const emptyLabel = typeFilter === "video" ? "videos" : typeFilter === "image" ? "images or packs" : "assets";
+  const emptyLabel = typeFilter === "video" ? tm("vaultEmptyVideos") : typeFilter === "image" ? tm("vaultEmptyImagesOrPacks") : tm("vaultEmptyAssets");
 
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -89,7 +91,7 @@ export default function MediaVaultPicker({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div>
-            <h2 className="font-bold text-foreground text-sm">{title}</h2>
+            <h2 className="font-bold text-foreground text-sm">{title ?? tm("vaultDefaultTitle")}</h2>
             {hint && <p className="text-[11px] text-foreground-muted mt-0.5">{hint}</p>}
           </div>
           <button onClick={onClose} className="p-1.5 text-foreground-muted hover:text-white hover:bg-surface-hover rounded-lg transition-colors">
@@ -104,7 +106,7 @@ export default function MediaVaultPicker({
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search media…"
+              placeholder={tm("vaultSearchPlaceholder")}
               className="w-full bg-surface border border-border rounded-xl pl-9 pr-4 py-2 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-white/30 transition-all"
             />
           </div>
@@ -119,8 +121,8 @@ export default function MediaVaultPicker({
           ) : assets.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 gap-2">
               <ImageIcon className="w-8 h-8 text-foreground-muted" />
-              <p className="text-xs text-foreground-muted">{search ? "No results for that search" : `No ${emptyLabel} in your Media Vault yet`}</p>
-              <p className="text-[11px] text-foreground-muted">{search ? "Try a different keyword" : "Upload assets to the Media Vault — they will appear here automatically"}</p>
+              <p className="text-xs text-foreground-muted">{search ? tm("vaultNoResults") : emptyLabel}</p>
+              <p className="text-[11px] text-foreground-muted">{search ? tm("vaultTryDifferent") : tm("vaultUploadHint")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
@@ -161,7 +163,7 @@ export default function MediaVaultPicker({
 
                     {/* Video badge */}
                     {assetVideo && !assetPack && (
-                      <div className="absolute bottom-1 left-1 bg-black/70 rounded px-1 py-0.5 text-[9px] text-white font-bold">VIDEO</div>
+                      <div className="absolute bottom-1 left-1 bg-black/70 rounded px-1 py-0.5 text-[9px] text-white font-bold">{tm("vaultVideoBadge")}</div>
                     )}
 
                     {isSelected && (
@@ -186,7 +188,7 @@ export default function MediaVaultPicker({
         <div className="flex gap-3 px-5 py-4 border-t border-border shrink-0">
           <button onClick={onClose}
             className="flex-1 py-2 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-sm font-semibold rounded-xl transition-all">
-            Cancel
+            {tm("vaultCancel")}
           </button>
           <button onClick={handleConfirm} disabled={!selected}
             className="flex-1 py-2 bg-white hover:bg-zinc-100 disabled:opacity-40 text-zinc-900 text-sm font-bold rounded-xl transition-all">

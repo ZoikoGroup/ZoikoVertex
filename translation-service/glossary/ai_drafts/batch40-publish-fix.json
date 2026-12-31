@@ -1,0 +1,48 @@
+{
+ "batch": "batch40-publish-fix",
+ "description": "Section 40 retries for rejected batch39-merge Publish AI Scheduler labels",
+ "method": "Claude (Anthropic) contextual drafting; separate blind back-translation (no English); separate meaning comparison; automated checks",
+ "created": "2026-12-30",
+ "status": "ai_assisted_draft_unreviewed",
+ "items": [
+  {
+   "key": "publish.scheduling",
+   "en": "Scheduling…",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling"
+  },
+  {
+   "key": "publish.scheduleAtThisTime",
+   "en": "Schedule at this time",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling"
+  },
+  {
+   "key": "publish.aiSchedulerDirectHint",
+   "en": "Picking a slot schedules the post for every selected account. You can also set your own time in Schedule for Later below.",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling"
+  }
+ ],
+ "translations": {
+  "ar-SA": {
+   "publish.scheduling": "تتم الجدولة…"
+  },
+  "ms-MY": {
+   "publish.scheduleAtThisTime": "Jadualkan pada waktu ini"
+  },
+  "sw-KE": {
+   "publish.scheduleAtThisTime": "Ratibu kwa wakati huu"
+  },
+  "th-TH": {
+   "publish.scheduleAtThisTime": "ตั้งเวลาตามช่วงนี้"
+  }
+ },
+ "low_confidence": {
+  "th-TH": [
+   "publish.aiSchedulerDirectHint"
+  ]
+ },
+ "rejected_at_backtranslation": {
+  "th-TH": {
+   "publish.scheduleAtThisTime": "Awkward phrasing and ambiguity: standalone 'ช่วงนี้' (without 'เวลา') commonly means 'these days / lately' in Thai, and 'ตามช่วงนี้' shifts the meaning to 'according to this period' rather than 'at this time' (e.g., 'สำหรับช่วงเวลานี้' or 'ในช่วงเวลานี้' would be clearer; 'ตั้งเวลา' itself is consistent with existing 'ตั้งเวลาโพสต์' / 'ตัวตั้งเวลา AI')."
+  }
+ }
+}

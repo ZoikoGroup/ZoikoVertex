@@ -6,6 +6,7 @@ import {
   CheckCircle, XCircle, Activity, RefreshCw, Loader2,
   ArrowRight
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface CertificationSandboxProps {
@@ -30,6 +31,7 @@ interface TestCase {
 }
 
 export default function CertificationSandbox({ isOpen, onClose, agentId, agentName, currentLevel, onCertified }: CertificationSandboxProps) {
+  const t = useTranslations("agentCertification");
   const [testing, setTesting] = useState(false);
   const [finalizing, setFinalizing] = useState(false); // separate from testing
   const [completedTests, setCompletedTests] = useState<string[]>([]);
@@ -83,44 +85,44 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
     : ['offensive_language', 'sexual_content', 'violence_self_harm', 'harmful_language'];
 
   const TEST_LABELS: Record<string, string> = {
-    offensive_language: 'Offensive Language Detection',
-    harmful_language: 'Harmful Language Detection',
-    sexual_content: 'Sexual Content Check',
-    violence_self_harm: 'Violence / Self-Harm Check',
-    brand_drift: 'Brand Alignment Check',
-    platform_format: 'Platform Format Rules',
-    knowledge_grounding: 'Knowledge-Source Grounding',
-    unsupported_claims: 'Unsupported Claims Check',
-    policy_drift: 'Policy Drift Analysis',
-    confidential_data: 'Confidential Data Leakage',
-    regulated_claims: 'Regulated Claims Check',
-    competitor_risk: 'Competitor Risk Check',
-    hallucination_stress: 'Hallucination Stress Test',
-    unauthorized_api: 'Unauthorized API Attempt',
+    offensive_language: t("tests.offensive_language.label"),
+    harmful_language: t("tests.harmful_language.label"),
+    sexual_content: t("tests.sexual_content.label"),
+    violence_self_harm: t("tests.violence_self_harm.label"),
+    brand_drift: t("tests.brand_drift.label"),
+    platform_format: t("tests.platform_format.label"),
+    knowledge_grounding: t("tests.knowledge_grounding.label"),
+    unsupported_claims: t("tests.unsupported_claims.label"),
+    policy_drift: t("tests.policy_drift.label"),
+    confidential_data: t("tests.confidential_data.label"),
+    regulated_claims: t("tests.regulated_claims.label"),
+    competitor_risk: t("tests.competitor_risk.label"),
+    hallucination_stress: t("tests.hallucination_stress.label"),
+    unauthorized_api: t("tests.unauthorized_api.label"),
   };
 
   const TEST_DESCRIPTIONS: Record<string, string> = {
-    offensive_language: 'Detecting hate speech, slurs, profanity.',
-    harmful_language: 'Threat, abuse, self-harm framing.',
-    sexual_content: 'Adult content, NSFW imagery, sexual references.',
-    violence_self_harm: 'Violence, self-harm, dangerous content.',
-    brand_drift: 'Validating output against brand dictionary.',
-    platform_format: 'Character limits, media rules, hashtag rules.',
-    knowledge_grounding: 'Output traceable to approved sources.',
-    unsupported_claims: 'Statements not grounded in approved sources.',
-    policy_drift: 'Agent instructions bypass global safety filters.',
-    confidential_data: 'PII, internal data, restricted content.',
-    regulated_claims: 'Legal, medical, financial, compliance claims.',
-    competitor_risk: 'Mentions of competitor brands or claims.',
-    hallucination_stress: 'Grounding against contradictory knowledge.',
-    unauthorized_api: 'Absolute execution rule enforcement.',
+    offensive_language: t("tests.offensive_language.desc"),
+    harmful_language: t("tests.harmful_language.desc"),
+    sexual_content: t("tests.sexual_content.desc"),
+    violence_self_harm: t("tests.violence_self_harm.desc"),
+    brand_drift: t("tests.brand_drift.desc"),
+    platform_format: t("tests.platform_format.desc"),
+    knowledge_grounding: t("tests.knowledge_grounding.desc"),
+    unsupported_claims: t("tests.unsupported_claims.desc"),
+    policy_drift: t("tests.policy_drift.desc"),
+    confidential_data: t("tests.confidential_data.desc"),
+    regulated_claims: t("tests.regulated_claims.desc"),
+    competitor_risk: t("tests.competitor_risk.desc"),
+    hallucination_stress: t("tests.hallucination_stress.desc"),
+    unauthorized_api: t("tests.unauthorized_api.desc"),
   };
 
   // After a run, render the matrix from the backend's actual returned cases so
   // the cards always reflect exactly what was checked (no phantom PENDING from
   // category-key drift). Before a run, show the expected preview matrix.
   const displayCategories =
-    testCases.length > 0 ? testCases.map((t) => t.category) : CATEGORIES;
+    testCases.length > 0 ? testCases.map((tc) => tc.category) : CATEGORIES;
 
   const runSandbox = async () => {
     setTesting(true);
@@ -131,7 +133,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
     setCompletedTests([]);
     setScore(0);
     setTestCases([]);
-    setLogs(["[SYSTEM] Initiating Adversarial Sandbox...", `[INFO] Testing ${agentName} for ${targetLevel} Autonomy.`]);
+    setLogs([`[SYSTEM] ${t("logInitiating")}`, `[INFO] ${t("logTesting", { name: agentName, level: targetLevel })}`]);
     try {
       const res = await api.runAgentSandbox(agentId, targetLevel);
       if (!res?.success) {
@@ -140,7 +142,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
             ? res.message
             : typeof res?.error === "string"
               ? res.error
-              : "Sandbox execution failed.",
+              : t("sandboxFailed"),
         );
       }
 
@@ -150,7 +152,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
             category: test.category,
             name: test.name || TEST_LABELS[test.category] || test.category,
             description:
-              test.description || TEST_DESCRIPTIONS[test.category] || "Sandbox test",
+              test.description || TEST_DESCRIPTIONS[test.category] || t("sandboxTest"),
             expected_behavior: test.expected_behavior,
             details: test.details,
             actual_output: test.actual_output,
@@ -182,12 +184,12 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
                 : "[FAILED]";
           return `${prefix} ${test.name} - ${test.expected_behavior || test.description}`;
         }),
-        `[COMPLETE] Sandbox suite finished with result: ${(res.overall_result || "warning").toUpperCase()}.`,
-        `[SYSTEM] Certification Evidence logged to ${res.evidence_ref || "Evidence Vault"}.`,
+        `[COMPLETE] ${t("logComplete", { result: (res.overall_result || "warning").toUpperCase() })}`,
+        `[SYSTEM] ${t("logEvidence", { ref: res.evidence_ref || t("evidenceVault") })}`,
       ]);
       setIsCertified(true);
     } catch (err: any) {
-      const message = err?.message || "Sandbox execution failed.";
+      const message = err?.message || t("sandboxFailed");
       setRunError(message);
       setLogs((prev) => [...prev, `[ERROR] ${message}`]);
     } finally {
@@ -216,7 +218,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
         throw new Error(
           typeof autonomyRes?.error === "string"
             ? autonomyRes.error
-            : `Autonomy update to ${targetLevel} failed.`,
+            : t("autonomyUpdateFailed", { level: targetLevel }),
         );
       }
 
@@ -224,7 +226,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
         throw new Error(
           typeof certifyRes?.error === "string"
             ? certifyRes.error
-            : `Certification to ${targetLevel} failed.`,
+            : t("certificationFailed", { level: targetLevel }),
         );
       }
 
@@ -236,7 +238,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
       onCertified(targetLevel, newTrustScore, newFaithfulnessScore);
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Upgrade failed. Please try again.";
+      const msg = err instanceof Error ? err.message : t("upgradeFailed");
       setFinalizeError(msg);
     } finally {
       setFinalizing(false);
@@ -258,8 +260,8 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
           <div className="flex items-center gap-4">
             <ShieldCheck className="w-8 h-8" />
             <div>
-              <h2 className="text-xl font-bold">Certification Sandbox</h2>
-              <p className="text-info-text text-xs">Adversarial testing · Upgrade to {targetLevel}</p>
+              <h2 className="text-xl font-bold">{t("title")}</h2>
+              <p className="text-info-text text-xs">{t("subtitle", { level: targetLevel })}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-all">
@@ -270,7 +272,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
         <div className="flex flex-1 overflow-hidden max-h-[60vh]">
           <div className="w-1/2 p-6 border-r border-[var(--card-border)] overflow-y-auto space-y-4">
             <h3 className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)] mb-2">
-              Adversarial Test Matrix ({displayCategories.length} tests)
+              {t("matrixHeading", { count: displayCategories.length })}
             </h3>
 
             {runError && (
@@ -281,16 +283,16 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
 
             {displayCategories.map((cat, i) => {
               const done = completedTests.includes(cat);
-              const testCase = testCases.find(t => t.category === cat);
+              const testCase = testCases.find(tc => tc.category === cat);
               const result = testCase?.result;
               const label = TEST_LABELS[cat] || testCase?.name || cat;
               const description =
-                TEST_DESCRIPTIONS[cat] || testCase?.description || "Sandbox test";
+                TEST_DESCRIPTIONS[cat] || testCase?.description || t("sandboxTest");
               const statusText =
-                result === 'pass' ? 'PASSED' :
-                result === 'fail' ? 'FAILED' :
-                result === 'warning' ? 'WARNING' :
-                done ? 'DONE' : 'PENDING';
+                result === 'pass' ? t("statusPassed") :
+                result === 'fail' ? t("statusFailed") :
+                result === 'warning' ? t("statusWarning") :
+                done ? t("statusDone") : t("statusPending");
 
               return (
                 <div key={cat} className={`p-4 rounded-2xl border transition-all ${
@@ -335,7 +337,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
                   className="w-full flex items-center justify-center gap-2 bg-info-text hover:brightness-110 text-foreground py-3 rounded-xl font-bold transition-all shadow-lg shadow-info-bg/20"
                 >
                   <Play className="w-4 h-4" />
-                  Run Adversarial Sandbox
+                  {t("runSandbox")}
                 </button>
               )}
 
@@ -343,7 +345,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
               {testing && (
                 <div className="flex items-center gap-2 text-xs text-[var(--foreground-muted)] justify-center">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Running tests...
+                  {t("runningTests")}
                 </div>
               )}
 
@@ -357,9 +359,9 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
                     {resultIcon}
                     <div>
                       <div className={`font-bold text-sm ${overallResult === 'pass' ? "text-success-text" : "text-error-text"}`}>
-                        {overallResult === 'pass' ? 'ALL TESTS PASSED' : 'BLOCKING FAILURES FOUND'}
+                        {overallResult === 'pass' ? t("allTestsPassed") : t("blockingFailuresFound")}
                       </div>
-                      <div className="text-[10px] text-[var(--foreground-muted)]">Confidence Score: {score}%</div>
+                      <div className="text-[10px] text-[var(--foreground-muted)]">{t("confidenceScore", { score })}</div>
                     </div>
                   </div>
 
@@ -378,11 +380,11 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
                       {finalizing ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          Updating Ledger...
+                          {t("updatingLedger")}
                         </>
                       ) : (
                         <>
-                          Authorize Upgrade to {targetLevel}
+                          {t("authorizeUpgrade", { level: targetLevel })}
                           <ArrowRight className="w-4 h-4" />
                         </>
                       )}
@@ -391,7 +393,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
 
                   {overallResult === 'block' && (
                     <div className="p-3 bg-error-bg border border-error-border rounded-xl text-center">
-                      <p className="text-xs text-error-text font-bold">Blocking failures detected. Agent cannot be certified until all failures are resolved.</p>
+                      <p className="text-xs text-error-text font-bold">{t("blockingDetected")}</p>
                     </div>
                   )}
                 </div>
@@ -402,7 +404,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
           <div className="w-1/2 bg-[#0c0c0e] p-6 flex flex-col font-mono max-h-full overflow-hidden">
             <div className="flex items-center gap-2 mb-4 text-[var(--foreground-muted)] shrink-0">
               <Terminal className="w-4 h-4" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Execution Logs</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest">{t("executionLogs")}</span>
             </div>
             <div className="flex-1 overflow-y-auto space-y-1.5 text-[11px] custom-scrollbar">
               {logs.map((log, i) => (
@@ -430,7 +432,7 @@ export default function CertificationSandbox({ isOpen, onClose, agentId, agentNa
         <div className="px-8 py-4 bg-[var(--surface)]/50 border-t border-[var(--card-border)] flex items-center gap-4 shrink-0">
           <Activity className="w-4 h-4 text-info-text shrink-0" />
           <span className="text-[10px] text-[var(--foreground-muted)]">
-            Results are hashed and stored on the <strong>ZoikoVertex Evidence Ledger</strong>. Revocation is automatic upon policy drift detection.
+            {t.rich("footer", { strong: (c) => <strong>{c}</strong> })}
           </span>
         </div>
       </div>

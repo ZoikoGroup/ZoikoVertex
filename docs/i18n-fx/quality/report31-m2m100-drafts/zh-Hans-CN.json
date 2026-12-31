@@ -1,0 +1,50 @@
+{
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "清新",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "这个系统",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {第#集} other {第#集}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "页面未找到",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "您正在寻找的页面不存在或可能已移动。",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "走到Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "转换到光模式",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "转换到黑暗模式",
+  "reason": null,
+  "previous": null
+ }
+}

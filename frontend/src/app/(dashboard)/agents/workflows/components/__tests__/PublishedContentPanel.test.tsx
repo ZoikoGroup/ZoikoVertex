@@ -2,6 +2,10 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { screen } from '@testing-library/dom';
 import PublishedContentPanel, { platformKey, type PublishedContentItem } from '../PublishedContentPanel';
+import { NextIntlClientProvider } from 'next-intl';
+import en from '../../../../../../../messages/en-US.json';
+
+const wrap = (ui: React.ReactNode) => <NextIntlClientProvider locale="en-US" messages={en}>{ui}</NextIntlClientProvider>;
 
 beforeAll(() => {
   // jsdom has no matchMedia; the Popover reads it for reduced-motion.
@@ -51,7 +55,7 @@ describe('PublishedContentPanel scheduled time', () => {
       scheduledTime: '2026-12-24T05:15:00.000Z',
       timezone: 'America/New_York',
     };
-    const { container } = render(<PublishedContentPanel data={[scheduled]} />);
+    const { container } = render(wrap(<PublishedContentPanel data={[scheduled]} />));
     expect(container.textContent?.replace(/\s/g, ' ')).toContain('New York (UTC-05:00) · 12/24/2026, 12:15:00 AM');
   });
 });
@@ -67,7 +71,7 @@ describe('PublishedContentPanel Knowledge Base proof', () => {
         kb_proof: { sources: ['medical which is a new cure'], risk_before: 74 },
       },
     };
-    render(<PublishedContentPanel data={[proven]} />);
+    render(wrap(<PublishedContentPanel data={[proven]} />));
     const note = screen.getByTestId('kb-proof');
     expect(note.textContent).toContain('Proven by Knowledge Base: medical which is a new cure');
     expect(note.textContent).toContain('Risk lowered 74% → 40% · human review required');
@@ -80,7 +84,7 @@ describe('PublishedContentPanel Knowledge Base proof', () => {
       ...post('no-kb', 'instagram', 'nefx is a best medicine for cancer'),
       check: { verdict: 'block', severity: 'high', risk: 74, flags: [claimFlag] },
     };
-    render(<PublishedContentPanel data={[unproven]} />);
+    render(wrap(<PublishedContentPanel data={[unproven]} />));
     expect(screen.queryByTestId('kb-proof')).toBeNull();
     expect(screen.getByText(claimFlag.text)).toBeTruthy();
     expect(screen.getByText('Blocked').parentElement?.textContent).toContain('74%');
@@ -99,14 +103,14 @@ describe('platformKey', () => {
 
 describe('PublishedContentPanel platform filter', () => {
   it('shows every post and the total by default', () => {
-    render(<PublishedContentPanel data={data} />);
+    render(wrap(<PublishedContentPanel data={data} />));
     expect(screen.getByText('5 items')).toBeDefined();
     expect(screen.getByText('thread one')).toBeDefined();
     expect(screen.getByText('yt video')).toBeDefined();
   });
 
   it('lists each platform with its post count and disables empty ones', () => {
-    render(<PublishedContentPanel data={data} />);
+    render(wrap(<PublishedContentPanel data={data} />));
     openMenu();
     const threads = screen.getByRole('menuitemradio', { name: /threads/i });
     expect(threads.textContent).toContain('2');
@@ -115,7 +119,7 @@ describe('PublishedContentPanel platform filter', () => {
   });
 
   it('filters to the chosen platform and can reset to all', () => {
-    render(<PublishedContentPanel data={data} />);
+    render(wrap(<PublishedContentPanel data={data} />));
     openMenu();
     fireEvent.click(screen.getByRole('menuitemradio', { name: /threads/i }));
     expect(screen.getByText('2 of 5 items')).toBeDefined();
@@ -135,10 +139,10 @@ describe('PublishedContentPanel platform filter', () => {
   });
 
   it('offers a way back when the chosen platform has no posts left', () => {
-    const { rerender } = render(<PublishedContentPanel data={data} />);
+    const { rerender } = render(wrap(<PublishedContentPanel data={data} />));
     openMenu();
     fireEvent.click(screen.getByRole('menuitemradio', { name: /youtube/i }));
-    rerender(<PublishedContentPanel data={data.filter((p) => p.platform !== 'youtube')} />);
+    rerender(wrap(<PublishedContentPanel data={data.filter((p) => p.platform !== 'youtube')} />));
     expect(screen.getByText(/no youtube posts yet/i)).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: /show all platforms/i }));
     expect(screen.getByText('4 items')).toBeDefined();

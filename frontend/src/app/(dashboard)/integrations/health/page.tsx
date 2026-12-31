@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 import {
   RefreshCw, CheckCircle2, AlertCircle, XCircle,
   Activity, Link2, Zap, Clock, AlertTriangle, Webhook,
@@ -143,20 +144,22 @@ function AccountAvatar({ account, meta, broken, onBroken }: {
   );
 }
 
-function timeAgo(iso: string) {
+type HealthT = ReturnType<typeof useTranslations>;
+
+function timeAgo(iso: string, t: HealthT) {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1)  return "just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1)  return t("justNow");
+  if (m < 60) return t("minutesAgo", { m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return t("hoursAgo", { h });
+  return t("daysAgo", { d: Math.floor(h / 24) });
 }
 
 function scoreColor(s: number) {
-  if (s >= 90) return { text: "text-success-text", stroke: "#10b981", ring: "border-success-border/30", label: "Healthy" };
-  if (s >= 70) return { text: "text-warning-text",   stroke: "#f59e0b", ring: "border-warning-border/30",   label: "Degraded" };
-  return             { text: "text-error-text",     stroke: "#f43f5e", ring: "border-error-border/30",     label: "Critical" };
+  if (s >= 90) return { text: "text-success-text", stroke: "#10b981", ring: "border-success-border/30", label: "Healthy", labelKey: "scoreHealthy" };
+  if (s >= 70) return { text: "text-warning-text",   stroke: "#f59e0b", ring: "border-warning-border/30",   label: "Degraded", labelKey: "scoreDegraded" };
+  return             { text: "text-error-text",     stroke: "#f43f5e", ring: "border-error-border/30",     label: "Critical", labelKey: "scoreCritical" };
 }
 
 function successRate(stat: PlatformStat) {
@@ -181,6 +184,7 @@ function StatCard({ icon, label, value, sub, accent }: {
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
 export default function HealthPage() {
+  const t = useTranslations("integHealth");
   const [data, setData]           = useState<HealthData | null>(null);
   const [loading, setLoading]     = useState(true);
   const [error, setError]         = useState<string | null>(null);
@@ -196,10 +200,10 @@ export default function HealthPage() {
         setData(res.data);
         setRefreshed(new Date());
       } else {
-        setError("Failed to load health data.");
+        setError(t("loadFailed"));
       }
     } catch (e: any) {
-      setError(e.message || "Failed to load health data.");
+      setError(e.message || t("loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -220,7 +224,7 @@ export default function HealthPage() {
       <div className="flex flex-col items-center justify-center h-64 gap-3">
         <AlertCircle className="w-8 h-8 text-error-text" />
         <p className="text-sm text-[var(--foreground-muted)]">{error}</p>
-        <button onClick={fetchHealth} className="text-xs text-[var(--foreground-muted)] underline">Retry</button>
+        <button onClick={fetchHealth} className="text-xs text-[var(--foreground-muted)] underline">{t("retry")}</button>
       </div>
     );
   }
@@ -251,9 +255,9 @@ export default function HealthPage() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-[var(--foreground)]">Integration Health</h1>
+          <h1 className="text-lg font-bold text-[var(--foreground)]">{t("title")}</h1>
           <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
-            Last 7 days · {refreshed ? `Refreshed ${timeAgo(refreshed.toISOString())}` : ""}
+            {t("last7DaysPrefix")} · {refreshed ? t("refreshedAgo", { ago: timeAgo(refreshed.toISOString(), t) }) : ""}
           </p>
         </div>
         <button
@@ -262,7 +266,7 @@ export default function HealthPage() {
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-lg transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -285,15 +289,15 @@ export default function HealthPage() {
             </span>
           </div>
           <div>
-            <p className="text-xs text-[var(--foreground-muted)]">Health Score</p>
-            <p className={`text-sm font-bold ${sc.text}`}>{sc.label}</p>
+            <p className="text-xs text-[var(--foreground-muted)]">{t("healthScore")}</p>
+            <p className={`text-sm font-bold ${sc.text}`}>{t(sc.labelKey)}</p>
           </div>
         </div>
 
-        <StatCard icon={<Link2 className="w-4 h-4" />}        label="Connected"  value={data.stats.total_accounts} sub="accounts"      />
-        <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label="Published"  value={data.stats.published}      sub="last 7 days"   accent="text-success-text" />
-        <StatCard icon={<XCircle className="w-4 h-4" />}      label="Failed"     value={data.stats.failed}         sub="last 7 days"   accent={data.stats.failed > 0 ? "text-error-text" : undefined} />
-        <StatCard icon={<Webhook className="w-4 h-4" />}      label="Webhooks"   value={wh.active_count}           sub={wh.delivery_total > 0 ? `${wh.health_pct}% delivery rate` : "no deliveries"} accent={wh.health_pct < 80 ? "text-warning-text" : undefined} />
+        <StatCard icon={<Link2 className="w-4 h-4" />}        label={t("statConnected")}  value={data.stats.total_accounts} sub={t("statAccounts")}      />
+        <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label={t("statPublished")}  value={data.stats.published}      sub={t("last7Days")}   accent="text-success-text" />
+        <StatCard icon={<XCircle className="w-4 h-4" />}      label={t("statFailed")}     value={data.stats.failed}         sub={t("last7Days")}   accent={data.stats.failed > 0 ? "text-error-text" : undefined} />
+        <StatCard icon={<Webhook className="w-4 h-4" />}      label={t("statWebhooks")}   value={wh.active_count}           sub={wh.delivery_total > 0 ? t("deliveryRate", { pct: wh.health_pct }) : t("noDeliveries")} accent={wh.health_pct < 80 ? "text-warning-text" : undefined} />
       </div>
 
       {/* ── Connected Accounts + Platform Breakdown ── */}
@@ -303,15 +307,15 @@ export default function HealthPage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-center gap-2">
             <Activity className="w-4 h-4 text-[var(--foreground-muted)]" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Connected Accounts</h2>
-            <span className="ml-auto text-[11px] text-[var(--foreground-muted)]">{data.stats.total_accounts} active</span>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("connectedAccounts")}</h2>
+            <span className="ml-auto text-[11px] text-[var(--foreground-muted)]">{t("activeCount", { count: String(data.stats.total_accounts) })}</span>
           </div>
 
           {data.accounts.length === 0 ? (
             <div className="px-5 py-12 flex flex-col items-center gap-2 text-center">
               <Link2 className="w-6 h-6 text-[var(--foreground-muted)] opacity-40" />
-              <p className="text-sm text-[var(--foreground-muted)]">No accounts connected</p>
-              <p className="text-xs text-[var(--foreground-muted)] opacity-60">Connect social accounts from Platform Accounts</p>
+              <p className="text-sm text-[var(--foreground-muted)]">{t("noAccountsConnected")}</p>
+              <p className="text-xs text-[var(--foreground-muted)] opacity-60">{t("connectFromPlatformAccounts")}</p>
             </div>
           ) : (
             <div className="divide-y divide-[var(--border)]">
@@ -348,7 +352,7 @@ export default function HealthPage() {
 
                     <div className="flex items-center gap-1 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-success-text" />
-                      <span className="text-[11px] text-success-text font-medium">Live</span>
+                      <span className="text-[11px] text-success-text font-medium">{t("live")}</span>
                     </div>
                   </div>
                 );
@@ -361,15 +365,15 @@ export default function HealthPage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-center gap-2">
             <Zap className="w-4 h-4 text-[var(--foreground-muted)]" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Platform Breakdown</h2>
-            <span className="text-[11px] text-[var(--foreground-muted)] ml-auto">last 7 days</span>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("platformBreakdown")}</h2>
+            <span className="text-[11px] text-[var(--foreground-muted)] ml-auto">{t("last7Days")}</span>
           </div>
 
           {platforms.length === 0 ? (
             <div className="px-5 py-12 flex flex-col items-center gap-2 text-center">
               <Link2 className="w-6 h-6 text-[var(--foreground-muted)] opacity-40" />
-              <p className="text-sm text-[var(--foreground-muted)]">No accounts connected</p>
-              <p className="text-xs text-[var(--foreground-muted)] opacity-60">Connect social accounts to see platform stats</p>
+              <p className="text-sm text-[var(--foreground-muted)]">{t("noAccountsConnected")}</p>
+              <p className="text-xs text-[var(--foreground-muted)] opacity-60">{t("connectToSeeStats")}</p>
             </div>
           ) : (
             <div className="divide-y divide-[var(--border)]">
@@ -389,18 +393,18 @@ export default function HealthPage() {
                         </div>
                         <div>
                           <span className="text-sm font-medium text-[var(--foreground)]">{meta.label}</span>
-                          <p className="text-[10px] text-[var(--foreground-muted)]">{accountCount} account{accountCount !== 1 ? 's' : ''} connected</p>
+                          <p className="text-[10px] text-[var(--foreground-muted)]">{t("accountsConnected", { count: accountCount })}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 text-[11px]">
                         {hasActivity ? (
                           <>
-                            <span className="text-success-text font-semibold">{stat.published} ok</span>
-                            {stat.failed > 0    && <span className="text-error-text font-semibold">{stat.failed} failed</span>}
-                            {stat.scheduled > 0 && <span className="text-[var(--foreground-muted)]">{stat.scheduled} pending</span>}
+                            <span className="text-success-text font-semibold">{t("okCount", { count: String(stat.published) })}</span>
+                            {stat.failed > 0    && <span className="text-error-text font-semibold">{t("failedCount", { count: String(stat.failed) })}</span>}
+                            {stat.scheduled > 0 && <span className="text-[var(--foreground-muted)]">{t("pendingCount", { count: String(stat.scheduled) })}</span>}
                           </>
                         ) : (
-                          <span className="text-[var(--foreground-muted)] italic">no posts yet</span>
+                          <span className="text-[var(--foreground-muted)] italic">{t("noPostsYet")}</span>
                         )}
                       </div>
                     </div>
@@ -417,7 +421,7 @@ export default function HealthPage() {
                       />
                     </div>
                     <p className="text-[10px] text-[var(--foreground-muted)] mt-1 text-right">
-                      {hasActivity ? `${rate}% success rate` : 'No activity in last 7 days'}
+                      {hasActivity ? t("successRate", { rate }) : t("noActivity")}
                     </p>
                   </div>
                 );
@@ -432,14 +436,14 @@ export default function HealthPage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-center gap-2">
             <Webhook className="w-4 h-4 text-[var(--foreground-muted)]" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Active Webhooks</h2>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("activeWebhooks")}</h2>
             <span className="ml-auto flex items-center gap-2 text-[11px]">
               {wh.delivery_total > 0 && (
                 <span className={wh.health_pct >= 90 ? "text-success-text font-semibold" : "text-warning-text font-semibold"}>
-                  {wh.health_pct}% delivery rate
+                  {t("deliveryRate", { pct: wh.health_pct })}
                 </span>
               )}
-              <span className="text-[var(--foreground-muted)]">{wh.delivery_total} deliveries / 7d</span>
+              <span className="text-[var(--foreground-muted)]">{t("deliveries7d", { count: String(wh.delivery_total) })}</span>
             </span>
           </div>
           <div className="divide-y divide-[var(--border)]">
@@ -451,10 +455,10 @@ export default function HealthPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   {ep.failure_count > 0 && (
-                    <span className="text-[11px] text-warning-text font-semibold">{ep.failure_count} failures</span>
+                    <span className="text-[11px] text-warning-text font-semibold">{t("failuresCount", { count: ep.failure_count })}</span>
                   )}
                   {ep.last_triggered_at && (
-                    <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(ep.last_triggered_at)}</span>
+                    <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(ep.last_triggered_at, t)}</span>
                   )}
                   <div className="flex gap-1 flex-wrap">
                     {ep.events.slice(0, 3).map((ev) => (
@@ -480,7 +484,7 @@ export default function HealthPage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-warning-text" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Failed Jobs</h2>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("failedJobs")}</h2>
             <span className="ml-auto px-2 py-0.5 bg-error-text/10 border border-error-border/20 text-error-text text-[10px] font-bold rounded-full">
               {data.failed_jobs.length}
             </span>
@@ -498,19 +502,19 @@ export default function HealthPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-[var(--foreground)] truncate">
-                      {job.post?.content?.slice(0, 80) || "Unknown post"}
+                      {job.post?.content?.slice(0, 80) || t("unknownPost")}
                       {(job.post?.content?.length ?? 0) > 80 ? "…" : ""}
                     </p>
                     <div className="flex items-center gap-3 mt-0.5">
                       <span className="text-[11px] text-[var(--foreground-muted)]">{meta.label}</span>
                       {job.retry_count > 0 && (
-                        <span className="text-[11px] text-warning-text">{job.retry_count} retries</span>
+                        <span className="text-[11px] text-warning-text">{t("retriesCount", { count: job.retry_count })}</span>
                       )}
-                      <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(job.created_at)}</span>
+                      <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(job.created_at, t)}</span>
                     </div>
                   </div>
                   <span className="flex items-center gap-1 px-2 py-0.5 bg-error-text/10 border border-error-border/20 text-error-text text-[10px] font-bold rounded-full shrink-0">
-                    <XCircle className="w-3 h-3" /> Failed
+                    <XCircle className="w-3 h-3" /> {t("failedBadge")}
                   </span>
                 </div>
               );
@@ -524,8 +528,8 @@ export default function HealthPage() {
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--border)] flex items-center gap-2">
             <Clock className="w-4 h-4 text-[var(--foreground-muted)]" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Error Log</h2>
-            <span className="text-[11px] text-[var(--foreground-muted)] ml-auto">last 7 days</span>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t("errorLog")}</h2>
+            <span className="text-[11px] text-[var(--foreground-muted)] ml-auto">{t("last7Days")}</span>
           </div>
           <div className="divide-y divide-[var(--border)]">
             {data.recent_errors.map((log, i) => (
@@ -537,7 +541,7 @@ export default function HealthPage() {
                     <span className="text-[10px] px-1.5 py-0.5 bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] rounded font-mono">
                       {log.service}
                     </span>
-                    <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(log.created_at)}</span>
+                    <span className="text-[11px] text-[var(--foreground-muted)]">{timeAgo(log.created_at, t)}</span>
                   </div>
                 </div>
               </div>
@@ -550,8 +554,8 @@ export default function HealthPage() {
       {data.failed_jobs.length === 0 && data.recent_errors.length === 0 && (
         <div className="bg-[var(--card)] border border-success-border/20 rounded-2xl p-8 flex flex-col items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-success-text" />
-          <p className="text-sm font-semibold text-[var(--foreground)]">All systems operational</p>
-          <p className="text-xs text-[var(--foreground-muted)]">No failed jobs or errors in the last 7 days.</p>
+          <p className="text-sm font-semibold text-[var(--foreground)]">{t("allOperational")}</p>
+          <p className="text-xs text-[var(--foreground-muted)]">{t("noFailures")}</p>
         </div>
       )}
 

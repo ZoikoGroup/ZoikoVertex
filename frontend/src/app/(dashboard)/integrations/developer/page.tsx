@@ -2,14 +2,16 @@
 
 import { Terminal, Key, Webhook, Activity } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function DeveloperConsolePage() {
   const router = useRouter();
+  const t = useTranslations("integDeveloper");
 
   const devOptions = [
-    { name: "API Management", desc: "Manage platform access keys and OAuth credentials.", icon: Key, status: "Active", href: "/integrations/api" },
-    { name: "Webhook Endpoints", desc: "Configure real-time event notifications for external systems.", icon: Webhook, status: "Configure", href: "/integrations/api?tab=webhooks" },
-    { name: "System Diagnostics", desc: "Check health of individual platform nodes and database clusters.", icon: Activity, status: "Online", href: "/integrations/health" },
+    { name: t("apiManagement"), desc: t("apiManagementDesc"), icon: Key, status: t("statusActive"), href: "/integrations/api" },
+    { name: t("webhookEndpoints"), desc: t("webhookEndpointsDesc"), icon: Webhook, status: t("statusConfigure"), href: "/integrations/api?tab=webhooks" },
+    { name: t("systemDiagnostics"), desc: t("systemDiagnosticsDesc"), icon: Activity, status: t("statusOnline"), href: "/integrations/health" },
   ];
 
   return (
@@ -19,8 +21,8 @@ export default function DeveloperConsolePage() {
           <Terminal className="w-6 h-6 text-info-text" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Developer Console</h1>
-          <p className="text-[#888] text-sm mt-1">Advanced platform management and technical integration tools.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+          <p className="text-[#888] text-sm mt-1">{t("subtitle")}</p>
         </div>
       </div>
 
@@ -50,9 +52,9 @@ export default function DeveloperConsolePage() {
         <div className="w-10 h-10 rounded-full bg-info-text/10 flex items-center justify-center mb-4">
           <Activity className="w-5 h-5 text-info-text animate-pulse" />
         </div>
-        <h4 className="text-foreground font-medium mb-2">Live System Health</h4>
-        <p className="text-[#888] text-sm max-w-lg mb-4">All core platform services are operational. Latency for Decision Engine is currently 124ms.</p>
-        <button className="text-xs font-bold text-info-text hover:text-white transition-colors uppercase tracking-widest">View Status Page &rarr;</button>
+        <h4 className="text-foreground font-medium mb-2">{t("liveSystemHealth")}</h4>
+        <p className="text-[#888] text-sm max-w-lg mb-4">{t("liveSystemHealthBody")}</p>
+        <button className="text-xs font-bold text-info-text hover:text-white transition-colors uppercase tracking-widest">{t("viewStatusPage")}</button>
       </div>
     </div>
   );

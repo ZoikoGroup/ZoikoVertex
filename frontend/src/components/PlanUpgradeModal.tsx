@@ -3,6 +3,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { X, Lock, ArrowRight, Zap } from "lucide-react";
 import { type Plan, type Feature, PLAN_DISPLAY, PLAN_BADGE_COLOR, FEATURE_MIN_PLAN, FEATURE_UPGRADE_REASON } from "@/lib/planFeatures";
 
@@ -11,40 +12,42 @@ interface Props {
   onClose: () => void;
 }
 
+// Values are i18n message keys in the "shell" namespace.
 const PLAN_PERKS: Record<Plan, string[]> = {
   FREE:       [],
   STARTER:    [],
   GROWTH:     [
-    "Full Campaigns & Content Studio",
-    "Publishing Hub — live cross-platform posting",
-    "Review Queue, Validation & Approvals",
-    "AI Agent Studio & Workflows",
-    "Inbox & Engagement management",
-    "Immutable Audit Trail",
-    "API & Webhooks (10 keys)",
+    "perkGrowthCampaignsStudio",
+    "perkGrowthPublishingHub",
+    "perkGrowthReviewValidation",
+    "perkGrowthAgentStudio",
+    "perkGrowthInbox",
+    "perkGrowthAuditTrail",
+    "perkGrowthApiWebhooks",
   ],
   SCALE:      [
-    "Everything in Vertex Growth, plus:",
-    "Forensic Hub & Evidence packaging",
-    "Crisis Console (standard mode)",
-    "Full Brand Standards Library",
-    "Legal Holds",
-    "Advanced multi-brand governance",
-    "Full API & Webhooks (50 keys)",
+    "perkScaleEverythingInGrowth",
+    "perkScaleForensicHub",
+    "perkScaleCrisisConsole",
+    "perkScaleBrandStandards",
+    "perkScaleLegalHolds",
+    "perkScaleMultiBrandGovernance",
+    "perkScaleApiWebhooks",
   ],
   ENTERPRISE: [
-    "Everything in Vertex Scale, plus:",
-    "Evidence Vault + full legal hold",
-    "Identity Ledger",
-    "SSO / SAML / SCIM",
-    "Three-key approval protocol",
-    "Custom governance architecture",
-    "Dedicated TAM & agreed SLA",
+    "perkEnterpriseEverythingInScale",
+    "perkEnterpriseEvidenceVault",
+    "perkEnterpriseIdentityLedger",
+    "perkEnterpriseSso",
+    "perkEnterpriseThreeKeyApproval",
+    "perkEnterpriseCustomGovernance",
+    "perkEnterpriseDedicatedTam",
   ],
 };
 
 export default function PlanUpgradeModal({ feature, onClose }: Props) {
   const router = useRouter();
+  const t = useTranslations("shell");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
@@ -78,9 +81,9 @@ export default function PlanUpgradeModal({ feature, onClose }: Props) {
               <Lock className="w-5 h-5 text-[var(--warning-text)]" />
             </div>
             <div>
-              <p className="text-foreground font-bold text-sm">Feature Locked</p>
+              <p className="text-foreground font-bold text-sm">{t("featureLocked")}</p>
               <p className={`text-xs font-semibold mt-0.5 border rounded-full px-2 py-0.5 inline-flex items-center ${badgeColor}`}>
-                Requires {requiredLabel}
+                {t("requiresPlan", { plan: requiredLabel })}
               </p>
             </div>
           </div>
@@ -99,14 +102,14 @@ export default function PlanUpgradeModal({ feature, onClose }: Props) {
           {perks.length > 0 && (
             <div className="p-4 bg-surface-hover border border-border/60 rounded-xl space-y-2.5">
               <p className="text-[11px] font-bold text-foreground-muted uppercase tracking-widest mb-3">
-                What you unlock
+                {t("whatYouUnlock")}
               </p>
               {perks.map((perk, i) => (
                 <div key={i} className="flex items-start gap-2">
                   <div className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
                     <Zap className="w-2.5 h-2.5 text-foreground" />
                   </div>
-                  <span className="text-xs text-foreground-muted">{perk}</span>
+                  <span className="text-xs text-foreground-muted">{t(perk)}</span>
                 </div>
               ))}
             </div>
@@ -119,14 +122,14 @@ export default function PlanUpgradeModal({ feature, onClose }: Props) {
             onClick={() => { router.push("/admin/billing"); onClose(); }}
             className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-zinc-100 text-black text-sm font-bold rounded-xl transition-all shadow-lg"
           >
-            View Plans & Upgrade
+            {t("viewPlansAndUpgrade")}
             <ArrowRight className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
             className="w-full py-2.5 text-sm text-foreground-muted hover:text-foreground-muted transition-colors"
           >
-            Maybe later
+            {t("maybeLater")}
           </button>
         </div>
 

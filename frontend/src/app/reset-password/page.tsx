@@ -6,8 +6,11 @@ import SplitAuthLayout, {
   CardTitle, ErrorBox, inputCls, labelCls, primaryCls, secondaryCls,
 } from "@/components/auth/SplitAuthLayout";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { localizeServerError } from "@/lib/i18nfx/serverErrors";
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("authReset");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -25,10 +28,10 @@ export default function ResetPasswordPage() {
         body: JSON.stringify({ email: email.trim() }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Could not send reset link. Please try again.");
+      if (!res.ok) throw new Error(localizeServerError(json.error) || t("sendLinkFailed"));
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message || "An error occurred");
+      setError(err.message || t("genericError"));
     } finally {
       setLoading(false);
     }
@@ -39,12 +42,12 @@ export default function ResetPasswordPage() {
       <div className="min-[68.75rem]:pt-[26px]">
         {!success ? (
           <>
-            <CardTitle title="Forgot your password?" subtitle="Enter your work email and we'll send you a secure reset link." />
+            <CardTitle title={t("title")} subtitle={t("subtitle")} />
             <ErrorBox message={error} />
 
             <form onSubmit={handleReset} className="mt-6 space-y-3">
               <div>
-                <label htmlFor="email" className={labelCls}>Work email</label>
+                <label htmlFor="email" className={labelCls}>{t("workEmailLabel")}</label>
                 <input
                   id="email"
                   type="email"
@@ -52,19 +55,19 @@ export default function ResetPasswordPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="sarah@company.com"
+                  placeholder={t("emailPlaceholder")}
                   className={inputCls}
                 />
               </div>
 
               <button type="submit" disabled={loading} className={primaryCls}>
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                Send reset link
+                {t("sendLink")}
               </button>
 
               <Link href="/login" className={secondaryCls}>
                 <ArrowLeft className="h-4 w-4" />
-                Back to sign in
+                {t("backToSignIn")}
               </Link>
             </form>
           </>
@@ -74,12 +77,12 @@ export default function ResetPasswordPage() {
               <Mail className="h-6 w-6 text-[#1d5fe0]" />
             </div>
             <CardTitle
-              title="Check your inbox"
-              subtitle={<>If an account exists for <span className="font-medium text-slate-900">{email}</span>,<br />you&apos;ll receive a reset link within a few minutes.</>}
+              title={t("checkInbox")}
+              subtitle={<>{t.rich("sentBody1", { email, em: (chunks) => <span className="font-medium text-slate-900">{chunks}</span> })}<br />{t("sentBody2")}</>}
             />
             <Link href="/login" className={`${secondaryCls} mt-6`}>
               <ArrowLeft className="h-4 w-4" />
-              Back to sign in
+              {t("backToSignIn")}
             </Link>
           </div>
         )}

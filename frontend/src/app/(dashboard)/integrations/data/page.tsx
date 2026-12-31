@@ -22,6 +22,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 
 interface DataConnector {
@@ -62,6 +63,7 @@ interface KnowledgeBase {
 }
 
 export default function DataPage() {
+  const t = useTranslations("integData");
   const [connectors, setConnectors] = useState<DataConnector[]>([]);
   const [selectedConnector, setSelectedConnector] = useState<DataConnector | null>(null);
   const [logs, setLogs] = useState<SyncLog[]>([]);
@@ -285,7 +287,7 @@ export default function DataPage() {
     }
   };
 
-  const activeBasesText = (kbId: string) => bases.find(b => b.id === kbId)?.name || 'Unknown Base';
+  const activeBasesText = (kbId: string) => bases.find(b => b.id === kbId)?.name || t("unknownBase");
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-24 px-4">
@@ -304,29 +306,29 @@ export default function DataPage() {
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div>
-                <h1 className="text-2xl font-semibold text-foreground tracking-tight">New Data Connection</h1>
-                <p className="text-foreground-muted text-sm mt-0.5">Connect a data source and choose where to save it — we&apos;ll handle the rest automatically.</p>
+                <h1 className="text-2xl font-semibold text-foreground tracking-tight">{t("newConnectionTitle")}</h1>
+                <p className="text-foreground-muted text-sm mt-0.5">{t("newConnectionSubtitle")}</p>
               </div>
             </div>
 
             {/* Mobile step indicator */}
-            <p className="md:hidden text-xs text-foreground-muted font-semibold">Step {wizardStep} of 3</p>
+            <p className="md:hidden text-xs text-foreground-muted font-semibold">{t("stepOf", { step: wizardStep })}</p>
 
             {/* Stepper Progress */}
             <div className="hidden md:flex items-center gap-6 text-xs font-semibold">
               <div className="flex items-center gap-2">
                 <span className={`w-6 h-6 flex items-center justify-center rounded-full ${wizardStep >= 1 ? 'bg-info-text text-foreground' : 'bg-surface-hover text-foreground-muted'}`}>1</span>
-                <span className={wizardStep >= 1 ? 'text-foreground' : 'text-foreground-muted'}>Choose Source</span>
+                <span className={wizardStep >= 1 ? 'text-foreground' : 'text-foreground-muted'}>{t("stepChooseSource")}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-zinc-650" />
               <div className="flex items-center gap-2">
                 <span className={`w-6 h-6 flex items-center justify-center rounded-full ${wizardStep >= 2 ? 'bg-info-text text-foreground' : 'bg-surface-hover text-foreground-muted'}`}>2</span>
-                <span className={wizardStep >= 2 ? 'text-foreground' : 'text-foreground-muted'}>Map Your Fields</span>
+                <span className={wizardStep >= 2 ? 'text-foreground' : 'text-foreground-muted'}>{t("stepMapFields")}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-zinc-650" />
               <div className="flex items-center gap-2">
                 <span className={`w-6 h-6 flex items-center justify-center rounded-full ${wizardStep >= 3 ? 'bg-info-text text-foreground' : 'bg-surface-hover text-foreground-muted'}`}>3</span>
-                <span className={wizardStep >= 3 ? 'text-foreground' : 'text-foreground-muted'}>Save Location & Schedule</span>
+                <span className={wizardStep >= 3 ? 'text-foreground' : 'text-foreground-muted'}>{t("stepSaveLocation")}</span>
               </div>
             </div>
           </div>
@@ -341,22 +343,22 @@ export default function DataPage() {
               {wizardStep === 1 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-base font-semibold text-foreground">Where is your data coming from?</h3>
-                    <p className="text-xs text-foreground-muted mt-1">Give it a name so you can recognize it later, then pick the type of source.</p>
+                    <h3 className="text-base font-semibold text-foreground">{t("step1Title")}</h3>
+                    <p className="text-xs text-foreground-muted mt-1">{t("step1Subtitle")}</p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Connection Name</label>
+                    <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("connectionName")}</label>
                     <input 
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Our Team Members, Product Catalog, Blog Articles"
+                      placeholder={t("connectionNamePlaceholder")}
                       className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground placeholder:text-foreground-muted outline-none focus:border-info-border text-sm transition-all"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Data Source Type</label>
+                    <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("dataSourceType")}</label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <button
                         type="button"
@@ -368,8 +370,8 @@ export default function DataPage() {
                         }`}
                       >
                         <Database className="w-5 h-5 text-info-text mb-2" />
-                        <span className="font-semibold text-xs text-foreground">Organization Database</span>
-                        <span className="text-[10px] text-foreground-muted mt-1">Read data stored in your team&apos;s workspace database.</span>
+                        <span className="font-semibold text-xs text-foreground">{t("orgDatabase")}</span>
+                        <span className="text-[10px] text-foreground-muted mt-1">{t("orgDatabaseDesc")}</span>
                       </button>
 
                       <button
@@ -382,34 +384,34 @@ export default function DataPage() {
                         }`}
                       >
                         <Globe className="w-5 h-5 text-success-text mb-2" />
-                        <span className="font-semibold text-xs text-foreground">External Web URL</span>
-                        <span className="text-[10px] text-foreground-muted mt-1">Pull live content from any public web address.</span>
+                        <span className="font-semibold text-xs text-foreground">{t("externalUrl")}</span>
+                        <span className="text-[10px] text-foreground-muted mt-1">{t("externalUrlDesc")}</span>
                       </button>
                     </div>
                   </div>
 
                   {type === 'SUPABASE_TABLE' ? (
                     <div className="space-y-1.5 animate-in fade-in duration-200">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Which data would you like to sync?</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("whichData")}</label>
                       <select 
                         value={tableName}
                         onChange={(e) => setTableName(e.target.value)}
                         className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground outline-none focus:border-info-border text-sm transition-all"
                       >
-                        <option value="users">Team Members</option>
-                        <option value="agents">AI Agents</option>
-                        <option value="media_library">Media Library</option>
-                        <option value="connected_accounts">Connected Accounts</option>
-                        <option value="evidence_packs">Evidence Packs</option>
+                        <option value="users">{t("tableUsers")}</option>
+                        <option value="agents">{t("tableAgents")}</option>
+                        <option value="media_library">{t("tableMediaLibrary")}</option>
+                        <option value="connected_accounts">{t("tableConnectedAccounts")}</option>
+                        <option value="evidence_packs">{t("tableEvidencePacks")}</option>
                       </select>
                       <div className="p-3 bg-card/45 border border-zinc-850 rounded-lg flex gap-2 text-foreground-muted text-[10px] leading-normal font-medium">
                         <Info className="w-4 h-4 text-info-text shrink-0" />
-                        Only your organization&apos;s data is accessible. Your data is always kept separate from other organizations.
+                        {t("orgDataNotice")}
                       </div>
                     </div>
                   ) : (
                     <div className="space-y-1.5 animate-in fade-in duration-200">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Web Address (URL)</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("webAddress")}</label>
                       <input 
                         value={apiUrl}
                         onChange={(e) => setApiUrl(e.target.value)}
@@ -425,44 +427,44 @@ export default function DataPage() {
               {wizardStep === 2 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-base font-semibold text-foreground">Which fields should we read?</h3>
-                    <p className="text-xs text-foreground-muted mt-1">Tell us which column or property name from your data source holds each piece of information.</p>
+                    <h3 className="text-base font-semibold text-foreground">{t("step2Title")}</h3>
+                    <p className="text-xs text-foreground-muted mt-1">{t("step2Subtitle")}</p>
                   </div>
 
                   <div className="p-4 bg-card/40 border border-zinc-850 rounded-lg flex gap-3 text-foreground-muted text-xs leading-normal">
                     <Info className="w-5 h-5 text-info-text shrink-0 mt-0.5" />
                     <div>
-                      For example, if your data has a column called &quot;product_name&quot;, enter that as your Title field. We&apos;ll use those values when saving entries.
+                      {t("step2Example")}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Title / Name Field</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("titleField")}</label>
                       <input 
                         value={titleKey}
                         onChange={(e) => setTitleKey(e.target.value)}
-                        placeholder="e.g. name, title, product_name"
+                        placeholder={t("titleFieldPlaceholder")}
                         className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground placeholder:text-foreground-muted outline-none focus:border-info-border text-xs"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Main Content / Description Field</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("contentField")}</label>
                       <input 
                         value={contentKey}
                         onChange={(e) => setContentKey(e.target.value)}
-                        placeholder="e.g. description, bio, body, email"
+                        placeholder={t("contentFieldPlaceholder")}
                         className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground placeholder:text-foreground-muted outline-none focus:border-info-border text-xs"
                       />
                     </div>
 
                     <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Website / Link Field (Optional)</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("urlField")}</label>
                       <input 
                         value={urlKey}
                         onChange={(e) => setUrlKey(e.target.value)}
-                        placeholder="e.g. website, url, source_link"
+                        placeholder={t("urlFieldPlaceholder")}
                         className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground placeholder:text-foreground-muted outline-none focus:border-info-border text-xs"
                       />
                     </div>
@@ -474,13 +476,13 @@ export default function DataPage() {
               {wizardStep === 3 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-base font-semibold text-foreground">Where should the data be saved?</h3>
-                    <p className="text-xs text-foreground-muted mt-1">Choose which Knowledge Base to add this data to, and how often it should automatically refresh.</p>
+                    <h3 className="text-base font-semibold text-foreground">{t("step3Title")}</h3>
+                    <p className="text-xs text-foreground-muted mt-1">{t("step3Subtitle")}</p>
                   </div>
 
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Save Data Into</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("saveDataInto")}</label>
                       {bases.length > 0 ? (
                         <select 
                           value={targetKb}
@@ -494,7 +496,7 @@ export default function DataPage() {
                       ) : (
                         <div className="p-4 bg-card/20 border border-dashed border-zinc-850 rounded-lg space-y-2.5">
                           <p className="text-foreground-muted text-xs font-semibold text-center">
-                            No knowledge bases yet — create one to save this connector&apos;s data into.
+                            {t("noKnowledgeBases")}
                           </p>
                           <div className="flex items-center gap-2">
                             <input
@@ -502,7 +504,7 @@ export default function DataPage() {
                               value={newKbName}
                               onChange={(e) => setNewKbName(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateKb(); } }}
-                              placeholder="Knowledge Base name"
+                              placeholder={t("kbNamePlaceholder")}
                               className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-foreground outline-none focus:border-info-border text-sm"
                             />
                             <button
@@ -512,7 +514,7 @@ export default function DataPage() {
                               className="px-4 py-2 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap"
                             >
                               {creatingKb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                              <span>Create</span>
+                              <span>{t("create")}</span>
                             </button>
                           </div>
                         </div>
@@ -520,15 +522,15 @@ export default function DataPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">Sync Frequency</label>
+                      <label className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider">{t("syncFrequency")}</label>
                       <select 
                         value={schedule}
                         onChange={(e) => setSchedule(e.target.value)}
                         className="w-full bg-card border border-border rounded-lg px-4 py-2.5 text-foreground outline-none focus:border-info-border text-sm"
                       >
-                        <option value="manual">Update manually</option>
-                        <option value="hourly">Every hour</option>
-                        <option value="daily">Once a day</option>
+                        <option value="manual">{t("scheduleManual")}</option>
+                        <option value="hourly">{t("scheduleHourly")}</option>
+                        <option value="daily">{t("scheduleDaily")}</option>
                       </select>
                     </div>
                   </div>
@@ -538,7 +540,7 @@ export default function DataPage() {
               {/* Validation hint — explains why "Finish & Save" is disabled */}
               {wizardStep === 3 && !targetKb && (
                 <p className="text-[11px] text-amber-500 font-medium pt-2">
-                  Select or create a Knowledge Base above to enable &ldquo;Finish &amp; Save&rdquo;.
+                  {t("finishHint")}
                 </p>
               )}
 
@@ -550,7 +552,7 @@ export default function DataPage() {
                     onClick={() => setWizardStep(wizardStep - 1)}
                     className="px-5 py-2.5 border border-border hover:border-border text-foreground-muted hover:text-foreground rounded-lg text-xs font-semibold transition-all"
                   >
-                    Go Back
+                    {t("goBack")}
                   </button>
                 ) : (
                   <div />
@@ -563,7 +565,7 @@ export default function DataPage() {
                     disabled={!name.trim() || (type === 'REST_API' && !apiUrl.trim())}
                     className="px-5 py-2.5 bg-info-text hover:bg-info-text disabled:opacity-50 text-foreground rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5"
                   >
-                    <span>Next</span>
+                    <span>{t("next")}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 ) : (
@@ -576,11 +578,11 @@ export default function DataPage() {
                     {creating ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Saving...</span>
+                        <span>{t("saving")}</span>
                       </>
                     ) : (
                       <>
-                        <span>Finish & Save</span>
+                        <span>{t("finishSave")}</span>
                       </>
                     )}
                   </button>
@@ -592,27 +594,27 @@ export default function DataPage() {
             <div className="lg:col-span-5 bg-surface/10 border border-border/80 rounded-xl p-6 space-y-6">
               <h3 className="text-xs font-bold text-foreground-muted uppercase tracking-widest flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-info-text" />
-                Preview
+                {t("preview")}
               </h3>
 
               <div className="space-y-5 text-xs text-foreground-muted">
-                <p className="leading-relaxed">This shows a quick summary of what will be synced and where.</p>
+                <p className="leading-relaxed">{t("previewIntro")}</p>
                 
                 {/* Visual Flow diagram */}
                 <div className="p-4 bg-card/40 border border-zinc-850 rounded-lg space-y-5">
                   
                   {/* Source Node */}
                   <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
-                    <span className="font-semibold text-foreground-muted">Source:</span>
+                    <span className="font-semibold text-foreground-muted">{t("sourceLabel")}</span>
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 bg-zinc-850 text-foreground-muted rounded text-[10px] font-medium">
                         {type === 'SUPABASE_TABLE' ? {
-                          'users': 'Team Members',
-                          'agents': 'AI Agents',
-                          'media_library': 'Media Library',
-                          'connected_accounts': 'Connected Accounts',
-                          'evidence_packs': 'Evidence Packs'
-                        }[tableName] || tableName : 'Web Link'}
+                          'users': t("tableUsers"),
+                          'agents': t("tableAgents"),
+                          'media_library': t("tableMediaLibrary"),
+                          'connected_accounts': t("tableConnectedAccounts"),
+                          'evidence_packs': t("tableEvidencePacks")
+                        }[tableName] || tableName : t("webLink")}
                       </span>
                     </div>
                   </div>
@@ -622,37 +624,37 @@ export default function DataPage() {
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-foreground-muted">{titleKey || 'undefined'}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-info-text" />
-                      <span className="text-foreground font-medium">Title</span>
+                      <span className="text-foreground font-medium">{t("mapTitle")}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-foreground-muted">{contentKey || 'undefined'}</span>
                       <ArrowRight className="w-3.5 h-3.5 text-info-text" />
-                      <span className="text-foreground font-medium">Content</span>
+                      <span className="text-foreground font-medium">{t("mapContent")}</span>
                     </div>
 
                     {urlKey && (
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-foreground-muted">{urlKey}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-info-text" />
-                        <span className="text-foreground font-medium">Reference Link</span>
+                        <span className="text-foreground font-medium">{t("mapReferenceLink")}</span>
                       </div>
                     )}
                   </div>
 
                   {/* Target Node */}
                   <div className="flex items-center justify-between border-t border-zinc-900 pt-3">
-                    <span className="font-semibold text-foreground-muted">Target:</span>
+                    <span className="font-semibold text-foreground-muted">{t("targetLabel")}</span>
                     <span className="text-info-text font-bold">
-                      {targetKb ? activeBasesText(targetKb) : 'Choose a destination'}
+                      {targetKb ? activeBasesText(targetKb) : t("chooseDestination")}
                     </span>
                   </div>
                 </div>
 
                 <div className="p-4 bg-surface/25 border border-zinc-850 rounded-lg space-y-2">
-                  <h4 className="font-bold text-foreground-muted text-xs">Duplicate protection enabled</h4>
+                  <h4 className="font-bold text-foreground-muted text-xs">{t("duplicateProtection")}</h4>
                   <p className="text-[10px] text-foreground-muted leading-normal">
-                    We automatically skip items already saved, so your data remains clean.
+                    {t("duplicateProtectionDesc")}
                   </p>
                 </div>
               </div>
@@ -666,15 +668,15 @@ export default function DataPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
             <div>
-              <h1 className="text-2xl font-semibold text-foreground tracking-tight">Data Connections</h1>
-              <p className="text-foreground-muted text-sm mt-1">Connect data sources to ensure your AI agents have up-to-date information.</p>
+              <h1 className="text-2xl font-semibold text-foreground tracking-tight">{t("pageTitle")}</h1>
+              <p className="text-foreground-muted text-sm mt-1">{t("pageSubtitle")}</p>
             </div>
             <button 
               onClick={() => setShowCreateWizard(true)}
               className="flex items-center justify-center gap-2 px-5 py-2.5 bg-info-text hover:bg-info-text text-foreground rounded-lg font-medium text-sm transition-all shadow-lg shadow-info-text/10 shrink-0"
             >
               <Plus className="w-4 h-4" />
-              Add Data Connection
+              {t("addConnection")}
             </button>
           </div>
 
@@ -685,8 +687,8 @@ export default function DataPage() {
                 <Database className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">Active Connections</p>
-              <h4 className="text-xl font-bold text-foreground mt-0.5">{connectors.length} connected</h4>
+                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">{t("activeConnections")}</p>
+              <h4 className="text-xl font-bold text-foreground mt-0.5">{t("connectedCount", { count: connectors.length })}</h4>
               </div>
             </div>
 
@@ -695,9 +697,9 @@ export default function DataPage() {
                 <Activity className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">Current Status</p>
+                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">{t("currentStatus")}</p>
                 <h4 className="text-xl font-bold text-foreground mt-0.5">
-                  {connectors.some(c => c.status === 'SYNCING') ? 'Syncing...' : 'Idle'}
+                  {connectors.some(c => c.status === 'SYNCING') ? t("syncing") : t("idle")}
                 </h4>
               </div>
             </div>
@@ -707,8 +709,8 @@ export default function DataPage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">Data Privacy</p>
-              <h4 className="text-xl font-bold text-foreground mt-0.5">Organization Isolated</h4>
+                <p className="text-xs text-foreground-muted font-semibold uppercase tracking-wider">{t("dataPrivacy")}</p>
+              <h4 className="text-xl font-bold text-foreground mt-0.5">{t("orgIsolated")}</h4>
               </div>
             </div>
           </div>
@@ -718,7 +720,7 @@ export default function DataPage() {
             
             {/* LEFT PANEL: Connectors (7 Columns) */}
             <div className="lg:col-span-7 space-y-4">
-              <h2 className="text-xs font-bold text-foreground-muted uppercase tracking-widest px-1">Your Connections</h2>
+              <h2 className="text-xs font-bold text-foreground-muted uppercase tracking-widest px-1">{t("yourConnections")}</h2>
 
               {connectors.length > 0 ? (
                 <div className="space-y-3">
@@ -746,7 +748,7 @@ export default function DataPage() {
                               <div className="flex items-center gap-2">
                                 <h3 className="font-semibold text-foreground text-sm">{conn.name}</h3>
                                 <span className="px-2 py-0.5 bg-surface-hover text-foreground-muted rounded text-[9px] font-bold uppercase tracking-wider">
-                                {conn.type === 'SUPABASE_TABLE' ? 'Database' : 'Web URL'}
+                                {conn.type === 'SUPABASE_TABLE' ? t("typeDatabase") : t("typeWebUrl")}
                                 </span>
                               </div>
                               
@@ -758,11 +760,11 @@ export default function DataPage() {
                               <div className="flex items-center gap-x-4 mt-2 text-[10px] text-foreground-muted font-medium">
                               <span className="flex items-center gap-1">
                                 <Cpu className="w-3.5 h-3.5" />
-                                Saves to: <span className="text-foreground-muted">{activeBasesText(conn.mapping_config.kb_id)}</span>
+                                {t("savesTo")} <span className="text-foreground-muted">{activeBasesText(conn.mapping_config.kb_id)}</span>
                               </span>
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" />
-                                Updates: <span className="text-foreground-muted capitalize">{conn.sync_schedule}</span>
+                                {t("updates")} <span className="text-foreground-muted capitalize">{conn.sync_schedule}</span>
                               </span>
                             </div>
                             </div>
@@ -773,7 +775,7 @@ export default function DataPage() {
                             {isSyncing ? (
                               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-info-text/15 text-info-text rounded-md text-xs font-semibold">
                                 <Loader2 className="w-3 h-3 animate-spin" />
-                                <span>Syncing...</span>
+                                <span>{t("syncing")}</span>
                               </div>
                             ) : (
                               <button
@@ -782,7 +784,7 @@ export default function DataPage() {
                                 className="px-3 py-1.5 bg-surface-hover hover:bg-surface-hover text-foreground rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50"
                               >
                                 <RefreshCw className="w-3 h-3" />
-                                <span>Sync</span>
+                                <span>{t("sync")}</span>
                               </button>
                             )}
 
@@ -811,14 +813,14 @@ export default function DataPage() {
                     <Database className="w-6 h-6" />
                   </div>
                   <div className="max-w-xs mx-auto space-y-1">
-                    <h3 className="text-sm font-semibold text-foreground">No data connections yet</h3>
-                    <p className="text-xs text-foreground-muted">Connect a data source so your AI agents always have fresh, relevant information to work with.</p>
+                    <h3 className="text-sm font-semibold text-foreground">{t("emptyTitle")}</h3>
+                    <p className="text-xs text-foreground-muted">{t("emptyBody")}</p>
                   </div>
                   <button
                     onClick={() => setShowCreateWizard(true)}
                     className="px-4 py-2 bg-info-text hover:bg-info-text text-foreground text-xs font-semibold rounded-md transition-all"
                   >
-                    Add First Connection
+                    {t("addFirstConnection")}
                   </button>
                 </div>
               )}
@@ -829,7 +831,7 @@ export default function DataPage() {
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-xs font-bold text-foreground-muted uppercase tracking-widest flex items-center gap-1.5">
                   <History className="w-4 h-4 text-foreground-muted" />
-                  Sync History
+                  {t("syncHistory")}
                 </h2>
                 {selectedConnector && (
                   <button 
@@ -849,13 +851,13 @@ export default function DataPage() {
                     {/* Selected Item header */}
                     <div className="border-b border-border pb-3 flex items-center justify-between">
                       <span className="text-sm font-medium text-foreground">{selectedConnector.name}</span>
-                      <span className="text-xs text-foreground-muted font-mono">ID: {selectedConnector.id.slice(0, 8)}</span>
+                      <span className="text-xs text-foreground-muted font-mono">{t("idLabel", { id: selectedConnector.id.slice(0, 8) })}</span>
                     </div>
 
                     {fetchingLogs ? (
                       <div className="flex-1 flex flex-col items-center justify-center gap-2 text-foreground-muted py-16">
                         <Loader2 className="w-5 h-5 animate-spin text-info-text" />
-                        <span className="text-xs font-medium">Updating...</span>
+                        <span className="text-xs font-medium">{t("updating")}</span>
                       </div>
                     ) : logs.length > 0 ? (
                       <div className="space-y-5">
@@ -864,7 +866,7 @@ export default function DataPage() {
                             
                             {/* Log card head */}
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-foreground-muted">SYNC #{logs.length - index}</span>
+                              <span className="text-xs font-bold text-foreground-muted">{t("syncNumber", { n: logs.length - index })}</span>
                               <span className="text-xs text-foreground-muted font-medium">
                                 {new Date(log.created_at).toLocaleString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })}
                               </span>
@@ -875,19 +877,19 @@ export default function DataPage() {
                                 {log.status === 'SUCCESS' ? (
                                   <span className="flex items-center gap-1 px-2 py-0.5 bg-success-text/10 text-success-text rounded text-[10px] font-bold uppercase">
                                     <CheckCircle2 className="w-3.5 h-3.5" />
-                                    Done
+                                    {t("statusDone")}
                                   </span>
                                 ) : (
                                   <span className="flex items-center gap-1 px-2 py-0.5 bg-error-text/10 text-error-text rounded text-[10px] font-bold uppercase">
                                     <AlertCircle className="w-3.5 h-3.5" />
-                                    Error
+                                    {t("statusError")}
                                   </span>
                                 )}
                               </div>
                               <span className="text-[10px] text-foreground-muted font-semibold">
                                 {log.status === 'SUCCESS' 
-                                  ? `${log.records_synced} items in ${log.duration_ms}ms`
-                                  : `Failed: ${log.error_message}`}
+                                  ? t("syncSummary", { count: String(log.records_synced), ms: String(log.duration_ms) })
+                                  : t("syncFailed", { error: String(log.error_message) })}
                               </span>
                             </div>
 
@@ -910,8 +912,8 @@ export default function DataPage() {
                       <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-foreground-muted gap-2 py-16">
                         <Clock className="w-8 h-8 text-foreground-muted" />
                         <div>
-                          <p className="font-semibold text-foreground-muted text-sm">No updates yet</p>
-                          <p className="text-xs text-foreground-muted mt-0.5">This connection hasn&apos;t run yet. Click &quot;Sync&quot; on the left to pull in data for the first time.</p>
+                          <p className="font-semibold text-foreground-muted text-sm">{t("noUpdates")}</p>
+                          <p className="text-xs text-foreground-muted mt-0.5">{t("noUpdatesBody")}</p>
                         </div>
                       </div>
                     )}
@@ -921,8 +923,8 @@ export default function DataPage() {
                   <div className="flex-grow flex flex-col items-center justify-center p-6 text-center text-foreground-muted gap-3 py-16">
                     <Clock className="w-8 h-8 text-foreground-muted" />
                     <div>
-                      <h3 className="font-semibold text-foreground-muted text-sm">Select a connection</h3>
-                      <p className="text-xs text-foreground-muted mt-0.5 font-medium">Click on any data connection on the left to see its sync history and activity details.</p>
+                      <h3 className="font-semibold text-foreground-muted text-sm">{t("selectConnection")}</h3>
+                      <p className="text-xs text-foreground-muted mt-0.5 font-medium">{t("selectConnectionBody")}</p>
                     </div>
                   </div>
                 )}
@@ -936,9 +938,9 @@ export default function DataPage() {
       <ConfirmActionModal
         open={deleteConnectorId !== null}
         variant="danger"
-        title="Delete Connector"
-        message="Are you sure you want to delete this integration connector? This will stop future automatic runs."
-        confirmLabel="Delete"
+        title={t("deleteTitle")}
+        message={t("deleteMessage")}
+        confirmLabel={t("deleteConfirm")}
         onConfirm={confirmDeleteConnector}
         onCancel={() => setDeleteConnectorId(null)}
       />

@@ -45,6 +45,28 @@ vi.mock('../shared/supabase', () => ({
 vi.mock('../services/evidenceVault.service', () => ({
   preserveEvidence: vi.fn().mockResolvedValue({ id: 'test-evidence-id-12345' }),
 }));
+// The agent calls an OpenAI-compatible LLM (Groq) whenever GROQ_API_KEY is set.
+// Tests must never reach the network or a paid API: pin a fake key and replace
+// the SDK with a deterministic stub that records what would have been sent.
+const llm = vi.hoisted(() => ({ calls: [] as any[], reply: 'Formatted output: Test Data Input' }));
+vi.mock('openai', () => ({
+  default: class FakeOpenAI {
+    baseURL: string;
+    constructor(opts: { baseURL?: string }) { this.baseURL = opts?.baseURL ?? ''; }
+    chat = {
+      completions: {
+        create: async (body: any) => {
+          llm.calls.push(body);
+          return { choices: [{ message: { content: llm.reply } }] };
+        },
+      },
+    };
+  },
+}));
+vi.mock('../config/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../config/env')>();
+  return { ...actual, env: { ...actual.env, GROQ_API_KEY: 'test-key-not-real' } };
+});
 const mockSupabaseNext = hoisted.next;
 const mockSupabaseClear = hoisted.clear;
 
@@ -55,6 +77,7 @@ describe('Prompt Governance Agent', () => {
   beforeEach(() => {
     mockSupabaseClear();
     vi.restoreAllMocks();
+    llm.calls.length = 0;
   });
 
   it('should successfully execute a low-risk prompt when fully compliant', async () => {
@@ -91,8 +114,10 @@ describe('Prompt Governance Agent', () => {
     mockSupabaseNext({ prompt_version_id: 'v-1' }); // active production deploy
     // 2. mock select prompt_version
     mockSupabaseNext(mockVersion);
-    // 3. mock preserveEvidence (inside prompt_execution)
-    mockSupabaseNext(mockEvidence);
+    // 3. agent_safety_policies lookup after generation: no active policies.
+    //    (preserveEvidence is module-mocked above and does not consume the queue.)
+    mockSupabaseNext([]);
+    void mockEvidence;
 
     const res = await PromptGovernanceAgent.enforce({
       workspace_id: 'wrk-1',
@@ -106,8 +131,8 @@ describe('Prompt Governance Agent', () => {
 
     expect(res.success).toBe(true);
     expect(res.outcome).toBe('ALLOW');
-    // Output may be a real LLM response or governed fallback — both are valid
-    expect(res.output).toBeTruthy();
+    expect(llm.calls).toHaveLength(1); // stubbed SDK, no network
+    expect(res.output).toBe(llm.reply);
     expect(typeof res.output).toBe('string');
     expect((res.output as string).length).toBeGreaterThan(5);
     expect(res.prompt_version_id).toBe('v-1');
@@ -587,7 +612,7 @@ describe('Prompt Governance Agent', () => {
     mockSupabaseNext(mockActiveDeploy);
     // version record query using isolated v-production-old
     mockSupabaseNext(mockVersionRecord);
-    mockSupabaseNext({ id: 'evi-draft-isolation' });
+    mockSupabaseNext([]); // agent_safety_policies: none active (preserveEvidence is module-mocked)
 
     const res = await PromptGovernanceAgent.enforce({
       workspace_id: 'wrk-1',

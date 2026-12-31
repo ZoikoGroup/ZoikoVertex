@@ -1,0 +1,50 @@
+{
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "Erfrischung",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "Das System",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# Spiele} other {# Spiele}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Seite nicht gefunden.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "Die Seite, die Sie suchen, existiert nicht oder hat sich bewegen können.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Gehen Sie zum Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Switch zum Lichtmodus",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Wechsel zum Dunkelmodus",
+  "reason": null,
+  "previous": null
+ }
+}

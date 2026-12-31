@@ -1,0 +1,605 @@
+{
+  "started": "2026-12-26T05:09:45.830Z",
+  "languages": {
+    "ar-SA": {
+      "/dashboard": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "الأداء الاجتماعي",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 12,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Campaigns",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "رؤى وعائد الاستثمار",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 8,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "30D Throughput"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "صندوق الوارد",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 8,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "الناشر الاجتماعي",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 9,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "Entertainment"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 9,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "PNG, JPG, or WebP — automatically resized to 256×256."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "مسودات الترجمة التحريرية",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "الوصول والتنظيم",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "الأدوار والوحدات",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 8,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "RAG optimization"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "وكيل ستوديو",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "عمليات الوكيل",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "مركز الحوكمة",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "تدقيق الجودة",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "مسار التدقيق",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 873,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "إعدادات مساحة العمل",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 8,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "الإخطارات",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": null,
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "مكتبة الوسائط المشتركة",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "مكتب التحقق",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 9,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner",
+          "AI Scan"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "قائمة انتظار المراجعة",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "واجهات برمجة التطبيقات و Webhooks",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "ar-SA",
+        "dir": "rtl",
+        "title": "المسودات",
+        "sidebarSample": [
+          "لوحة المعلومات",
+          "لوحة المعلومات",
+          "رصد الموارد",
+          "رصد الموارد"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 7,
+        "englishSample": [
+          "Media Vault",
+          "Campaigns",
+          "Agent Studio",
+          "Prompt Governance",
+          "Evidence Vault",
+          "Integration Health",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T05:11:58.598Z"
+}

@@ -132,7 +132,7 @@ describe('Permission escalation prevention', () => {
 
   it('requireOperationsAccess middleware exists at mount level', () => {
     const svr = getServerContent();
-    expect(svr).toContain("app.use('/api/v1/operations', authenticate, requireOperationsAccess)");
+    expect(svr).toContain("app.use('/api/v1/operations', authenticate, agentOpsGuard, requireOperationsAccess)");
   });
 
   it('all operations routes pass through authenticate middleware', () => {
@@ -337,11 +337,26 @@ describe('Auth middleware coverage', () => {
   });
 
   it('mount-level middleware registers before standard operations routes', () => {
-    const mountIdx = svr.indexOf("app.use('/api/v1/operations', authenticate, requireOperationsAccess)");
+    const mountIdx = svr.indexOf("app.use('/api/v1/operations', authenticate, agentOpsGuard, requireOperationsAccess)");
     const firstRouteIdx = svr.indexOf("app.get('/api/v1/operations/runs'");
     expect(mountIdx).toBeGreaterThan(-1);
     expect(firstRouteIdx).toBeGreaterThan(-1);
     expect(firstRouteIdx).toBeGreaterThan(mountIdx);
+  });
+
+  it('operations routes registered before the mount carry the mount guards themselves', () => {
+    // Express runs a route registered before app.use() without the mount middleware,
+    // so any such route must repeat agentOpsGuard + requireOperationsAccess inline.
+    const mountIdx = svr.indexOf("app.use('/api/v1/operations', authenticate, agentOpsGuard, requireOperationsAccess)");
+    const early = svr.slice(0, mountIdx).split('\n').filter((l) =>
+      /app\.(get|post|patch|delete|put)\('\/api\/v1\/operations\//.test(l),
+    );
+    expect(early.length).toBeGreaterThan(0); // telemetry + logs today
+    for (const l of early) {
+      expect(l).toContain('authenticate');
+      expect(l).toContain('agentOpsGuard');
+      expect(l).toContain('requireOperationsAccess');
+    }
   });
 
   it('no unauthenticated operations routes exist', () => {

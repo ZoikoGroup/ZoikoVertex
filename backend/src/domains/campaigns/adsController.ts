@@ -8,6 +8,9 @@ import { env } from '../../config/env';
 import { resolveAgencyAccount, resolveMetaAdAccountId, resolveMetaPageId } from './agencyAccountResolver';
 import { resolveCampaignMetaAccount } from './resolveCampaignMetaAccount';
 import { cached, invalidate } from '../../shared/ttlCache';
+import { nativeTotals } from '../fx/nativeTotals';
+import { fallbackCampaignSpend } from './spendAggregation';
+import { getCurrency } from '../fx/currencyCatalog';
 
 const META_GRAPH = 'https://graph.facebook.com/v21.0';
 
@@ -930,7 +933,9 @@ export const getCampaignInsights = async (req: AuthRequest, res: Response, next:
                 .from('campaigns')
                 .update({ spend_recorded: liveSnap.spend, updated_at: new Date().toISOString() })
                 .eq('id', campaignId),
-              // Also sync into campaign_boosts so listCampaigns can aggregate
+              // Also sync into the boost row(s) for this SAME Meta campaign so listCampaigns
+              // can aggregate. Boosts that are separate Meta campaigns keep their own figures
+              // (previously every boost row was overwritten with this campaign's total).
               supabaseAdmin
                 .from('campaign_boosts')
                 .update({
@@ -941,7 +946,8 @@ export const getCampaignInsights = async (req: AuthRequest, res: Response, next:
                   updated_at:     new Date().toISOString(),
                 })
                 .eq('campaign_id', campaignId)
-                .eq('workspace_id', workspaceId),
+                .eq('workspace_id', workspaceId)
+                .eq('meta_campaign_id', meta_campaign_id),
             ]);
           }
         }
@@ -952,11 +958,18 @@ export const getCampaignInsights = async (req: AuthRequest, res: Response, next:
 
     const { data: boostRows } = await supabaseAdmin
       .from('campaign_boosts')
-      .select('platform, status, objective, impressions, reach, clicks, spend_recorded')
+      .select('platform, status, objective, impressions, reach, clicks, spend_recorded, budget_currency, meta_campaign_id')
       .eq('campaign_id', campaignId)
       .eq('workspace_id', workspaceId);
 
     const blist = boostRows || [];
+
+    // Boost spend grouped by its own currency (never summed across currencies).
+    const campaignCurrency = (campaign.budget_currency || 'USD').toUpperCase();
+    const boostMoney = nativeTotals(blist, b => (b as any).budget_currency, {
+      spend_recorded: b => b.spend_recorded,
+    }, { defaultCurrency: campaignCurrency });
+    const boostCurrencyMismatch = boostMoney.currencies.some(c => c !== campaignCurrency);
 
     // Prefer Meta live data when available; otherwise sum from local boost rows
     const dbTotals = blist.reduce(
@@ -1004,9 +1017,13 @@ export const getCampaignInsights = async (req: AuthRequest, res: Response, next:
     }
 
     // When live Meta data is available, use it directly — don't add spend_recorded (it was written from the same Meta data)
-    const spendTotal   = metaLive ? (metaLive as any).spend : (totals.spend + parseFloat(String(campaign.spend_recorded || 0)));
+    // Fallback counts each Meta campaign once (see spendAggregation.ts).
+    const minorUnits   = getCurrency(campaignCurrency)?.exponent ?? 2;
+    const fallback     = metaLive ? null : fallbackCampaignSpend(campaign as any, blist as any, minorUnits);
+    const spendTotal   = metaLive ? (metaLive as any).spend : fallback!.spend;
     const budgetTotal  = parseFloat(String(campaign.budget_total || 0));
-    const utilization  = budgetTotal > 0 ? Math.round((spendTotal / budgetTotal) * 100) : null;
+    // Utilisation compares spend with budget, so it is only meaningful in one currency.
+    const utilization  = budgetTotal > 0 && !(boostCurrencyMismatch && !metaLive) ? Math.round((spendTotal / budgetTotal) * 100) : null;
 
     res.json({
       success: true,
@@ -1021,8 +1038,15 @@ export const getCampaignInsights = async (req: AuthRequest, res: Response, next:
         budget: {
           total:           budgetTotal  || null,
           currency:        campaign.budget_currency || 'USD',
-          spend:           Math.round(spendTotal * 100) / 100,
+          // Fallback: exact decimal rounded to the currency's minor units. Live: Meta's reported figure.
+          spend:           fallback ? fallback.spend : Math.round(spendTotal * 100) / 100,
+          ...(fallback ? { spend_decimal: fallback.spend_decimal } : {}),
+          // Boosts with no currency recorded were assumed to be in the campaign currency: say so.
+          ...(boostMoney.currency_defaulted ? { boost_currency_assumed: boostMoney.currency_defaulted } : {}),
           utilization_pct: utilization,
+          // Present only when boost spend is in a currency other than the campaign's;
+          // then `spend` above mixes currencies and must not be shown as one amount.
+          ...(boostCurrencyMismatch && !metaLive ? { mixed_currency: true, boost_spend_by_currency: boostMoney.by_currency } : {}),
         },
         by_platform:  Object.entries(platformMap).map(([platform, m]) => ({ platform, ...m })),
         by_status:    Object.entries(statusMap).map(([status, count]) => ({ status, count })),

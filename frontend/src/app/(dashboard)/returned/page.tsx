@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { useLocale, useTranslations } from "next-intl";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -57,16 +58,16 @@ interface ReviewNote {
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-function formatRelative(d?: string) {
+function formatRelative(t: ReturnType<typeof useTranslations>, d?: string, locale: string = "en-US") {
   if (!d) return "—";
   const diff = Date.now() - new Date(d).getTime();
   const h = Math.floor(diff / 3600000);
   const m = Math.floor(diff / 60000);
-  if (h > 24 * 7) return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  if (h > 24) return `${Math.floor(h / 24)}d ago`;
-  if (h > 0) return `${h}h ago`;
-  if (m > 0) return `${m}m ago`;
-  return "Just now";
+  if (h > 24 * 7) return new Date(d).toLocaleDateString(locale, { month: "short", day: "numeric" });
+  if (h > 24) return t("daysAgo", { n: Math.floor(h / 24) });
+  if (h > 0) return t("hoursAgo", { n: h });
+  if (m > 0) return t("minutesAgo", { n: m });
+  return t("justNow");
 }
 
 const RISK_CONFIG: Record<string, string> = {
@@ -100,6 +101,8 @@ function ReviewCard({
   item: ReviewQueueItem;
   onResubmit: (id: string) => Promise<void>;
 }) {
+  const t = useTranslations("returned");
+  const locale = useLocale();
   const [notes, setNotes] = useState<ReviewNote[]>([]);
   const [notesLoading, setNotesLoading] = useState(true);
   const [resubmitting, setResubmitting] = useState(false);
@@ -121,7 +124,7 @@ function ReviewCard({
       await onResubmit(item.id);
       setDone(true);
     } catch (e: any) {
-      setResubmitError(e?.message || e?.error || 'Resubmit failed. Please try again or contact support.');
+      setResubmitError(e?.message || e?.error || t("resubmitFailedContact"));
     } finally {
       setResubmitting(false);
     }
@@ -133,13 +136,13 @@ function ReviewCard({
   const caption = item.content_snapshot?.copy || "";
   const isPost = item.source_module === "publish" || item.item_type?.toLowerCase().includes("post");
   const editHref = isPost ? `/publish?review_item_id=${item.id}` : `/library/upload?review_item_id=${item.id}`;
-  const editLabel = isPost ? "Edit Post" : "Edit Media";
+  const editLabel = isPost ? t("editPost") : t("editMedia");
 
   if (done) {
     return (
       <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-sm">
         <CheckCircle2 className="w-4 h-4 shrink-0" />
-        <span><span className="font-medium">{item.title}</span> resubmitted — back in the review queue.</span>
+        <span>{t.rich("resubmittedReview", { title: item.title, b: (chunks) => <span className="font-medium">{chunks}</span> })}</span>
       </div>
     );
   }
@@ -164,7 +167,7 @@ function ReviewCard({
               </>
             )}
             <span className="text-[var(--border)]">·</span>
-            <span className="text-[10px] text-[var(--foreground-muted)]">{formatRelative(item.submitted_at)}</span>
+            <span className="text-[10px] text-[var(--foreground-muted)]">{formatRelative(t, item.submitted_at, locale)}</span>
           </div>
         </div>
 
@@ -177,13 +180,13 @@ function ReviewCard({
           >
             <div className="flex items-center gap-1.5">
               <MessageSquare className="w-3 h-3 text-orange-400 shrink-0" />
-              <span className="text-[10px] font-semibold text-orange-400 shrink-0">Notes:</span>
+              <span className="text-[10px] font-semibold text-orange-400 shrink-0">{t("notesLabel")}</span>
               {notesLoading ? (
                 <RefreshCcw className="w-2.5 h-2.5 animate-spin text-[var(--foreground-muted)]" />
               ) : notes.length > 0 ? (
                 <span className="text-[10px] text-[var(--foreground)] truncate max-w-[160px]">{notes[0].note_body}</span>
               ) : (
-                <span className="text-[10px] text-[var(--foreground-muted)] italic">No notes.</span>
+                <span className="text-[10px] text-[var(--foreground-muted)] italic">{t("noNotes")}</span>
               )}
             </div>
           </div>
@@ -194,7 +197,7 @@ function ReviewCard({
             style={{ maxWidth: hovered ? "300px" : "0px", opacity: hovered ? 1 : 0 }}
           >
             <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border uppercase tracking-wider whitespace-nowrap ${RISK_CONFIG[riskKey] || RISK_CONFIG.LOW}`}>{riskKey}</span>
-            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full border uppercase tracking-wider bg-orange-500/10 text-orange-400 border-orange-500/20 whitespace-nowrap">Returned</span>
+            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full border uppercase tracking-wider bg-orange-500/10 text-orange-400 border-orange-500/20 whitespace-nowrap">{t("returnedBadge")}</span>
           </div>
         </div>
       </div>
@@ -219,14 +222,14 @@ function ReviewCard({
                   );
                   if (type === "audio") return (
                     <div key={i} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shrink-0 w-[120px] flex flex-col justify-center gap-1">
-                      <span className="text-[10px] text-[var(--foreground-muted)] font-medium truncate">Audio {mediaUrls.length > 1 ? i + 1 : ""}</span>
+                      <span className="text-[10px] text-[var(--foreground-muted)] font-medium truncate">{t("audio", { n: mediaUrls.length > 1 ? i + 1 : "" })}</span>
                       <audio src={url} controls className="w-full h-7" />
                     </div>
                   );
                   return (
                     <div key={i} className="rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] shrink-0 w-[120px] h-[90px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt={`Media ${i + 1}`} className="w-full h-full object-cover"
+                      <img src={url} alt={t("mediaAlt", { n: i + 1 })} className="w-full h-full object-cover"
                         onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
                     </div>
                   );
@@ -234,11 +237,11 @@ function ReviewCard({
               </div>
             )}
             <div className="flex-1 min-w-0 flex flex-col gap-1 justify-start">
-              <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wider mb-0.5">Caption</p>
+              <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wider mb-0.5">{t("caption")}</p>
               {caption ? (
                 <p className="text-xs text-[var(--foreground)] leading-relaxed line-clamp-5 whitespace-pre-wrap">{caption}</p>
               ) : (
-                <p className="text-xs text-[var(--foreground-muted)] italic">No caption saved.</p>
+                <p className="text-xs text-[var(--foreground-muted)] italic">{t("noCaption")}</p>
               )}
             </div>
           </div>
@@ -247,20 +250,20 @@ function ReviewCard({
           <div className="px-3 py-2.5 bg-[var(--surface)]/60 flex flex-row gap-3 items-start min-w-0">
             <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
               <MessageSquare className="w-3.5 h-3.5 text-orange-400" />
-              <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-wider whitespace-nowrap">Reviewer Notes</p>
+              <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-wider whitespace-nowrap">{t("reviewerNotes")}</p>
             </div>
             <div className="flex-1 min-w-0">
               {notesLoading ? (
                 <div className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)]">
-                  <RefreshCcw className="w-3 h-3 animate-spin" /> Loading…
+                  <RefreshCcw className="w-3 h-3 animate-spin" /> {t("loading")}
                 </div>
               ) : notes.length === 0 ? (
-                <p className="text-xs text-[var(--foreground-muted)] italic">No revision notes left by reviewer.</p>
+                <p className="text-xs text-[var(--foreground-muted)] italic">{t("noRevisionNotes")}</p>
               ) : (
                 <div className="flex flex-col gap-1">
                   {notes.map(n => (
                     <p key={n.id} className="text-xs text-[var(--foreground)] bg-orange-500/5 border border-orange-500/10 rounded-lg px-2.5 py-1.5 leading-relaxed line-clamp-2">
-                      <span className="text-[var(--foreground-muted)] mr-1.5">{formatRelative(n.created_at)}</span>
+                      <span className="text-[var(--foreground-muted)] mr-1.5">{formatRelative(t, n.created_at, locale)}</span>
                       {n.note_body}
                     </p>
                   ))}
@@ -287,7 +290,7 @@ function ReviewCard({
         <button onClick={handleResubmit} disabled={resubmitting}
           className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors disabled:opacity-50">
           {resubmitting ? <RefreshCcw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
-          Submit for Review
+          {t("submitForReview")}
         </button>
       </div>
     </div>
@@ -303,6 +306,8 @@ function ApprovalCard({
   item: ApprovalItem;
   onResubmitApproval: (id: string) => Promise<void>;
 }) {
+  const t = useTranslations("returned");
+  const locale = useLocale();
   const platformKey = (item.platform || "").toLowerCase();
   const riskKey = (item.risk_level || "LOW").toUpperCase();
   const [resubmitting, setResubmitting] = useState(false);
@@ -351,7 +356,7 @@ function ApprovalCard({
   const editHref = isPost && item.source_entity_id
     ? `/publish?approval_source_id=${item.source_entity_id}&approval_item_id=${item.id}${feedback ? `&suggestion=${encodeURIComponent(feedback)}` : ""}`
     : undefined;
-  const editLabel = isPost ? "Edit Post" : "Edit Media";
+  const editLabel = isPost ? t("editPost") : t("editMedia");
 
   const handleResubmit = async () => {
     setResubmitting(true);
@@ -360,7 +365,7 @@ function ApprovalCard({
       await onResubmitApproval(item.id);
       setDone(true);
     } catch (e: any) {
-      setResubmitError(e?.message || e?.error || 'Resubmit failed.');
+      setResubmitError(e?.message || e?.error || t("resubmitFailed"));
     } finally {
       setResubmitting(false);
     }
@@ -370,7 +375,7 @@ function ApprovalCard({
     return (
       <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-sm">
         <CheckCircle2 className="w-4 h-4 shrink-0" />
-        <span><span className="font-medium">{item.title}</span> resubmitted — back in the approval queue.</span>
+        <span>{t.rich("resubmittedApproval", { title: item.title, b: (chunks) => <span className="font-medium">{chunks}</span> })}</span>
       </div>
     );
   }
@@ -401,7 +406,7 @@ function ApprovalCard({
               </>
             )}
             <span className="text-[var(--border)]">·</span>
-            <span className="text-[10px] text-[var(--foreground-muted)]">{formatRelative(item.last_activity || item.created_at)}</span>
+            <span className="text-[10px] text-[var(--foreground-muted)]">{formatRelative(t, item.last_activity || item.created_at, locale)}</span>
           </div>
         </div>
 
@@ -414,13 +419,13 @@ function ApprovalCard({
           >
             <div className="flex items-center gap-1.5">
               <MessageSquare className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="text-[10px] font-semibold text-amber-400 shrink-0">Feedback:</span>
+              <span className="text-[10px] font-semibold text-amber-400 shrink-0">{t("feedbackLabel")}</span>
               {feedbackLoading ? (
                 <RefreshCcw className="w-2.5 h-2.5 animate-spin text-[var(--foreground-muted)]" />
               ) : feedback ? (
                 <span className="text-[10px] text-[var(--foreground)] truncate max-w-[160px]">{feedback}</span>
               ) : (
-                <span className="text-[10px] text-[var(--foreground-muted)] italic">No feedback.</span>
+                <span className="text-[10px] text-[var(--foreground-muted)] italic">{t("noFeedback")}</span>
               )}
             </div>
           </div>
@@ -434,7 +439,7 @@ function ApprovalCard({
               {riskKey}
             </span>
             <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full border uppercase tracking-wider bg-amber-500/10 text-amber-400 border-amber-500/20 whitespace-nowrap">
-              Returned
+              {t("returnedBadge")}
             </span>
           </div>
         </div>
@@ -460,14 +465,14 @@ function ApprovalCard({
                   );
                   if (type === "audio") return (
                     <div key={i} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shrink-0 w-[120px] flex flex-col justify-center gap-1">
-                      <span className="text-[10px] text-[var(--foreground-muted)] font-medium truncate">Audio {postMediaUrls.length > 1 ? i + 1 : ""}</span>
+                      <span className="text-[10px] text-[var(--foreground-muted)] font-medium truncate">{t("audio", { n: postMediaUrls.length > 1 ? i + 1 : "" })}</span>
                       <audio src={url} controls className="w-full h-7" />
                     </div>
                   );
                   return (
                     <div key={i} className="rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--surface)] shrink-0 w-[120px] h-[90px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt={`Media ${i + 1}`} className="w-full h-full object-cover"
+                      <img src={url} alt={t("mediaAlt", { n: i + 1 })} className="w-full h-full object-cover"
                         onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
                     </div>
                   );
@@ -475,11 +480,11 @@ function ApprovalCard({
               </div>
             )}
             <div className="flex-1 min-w-0 flex flex-col gap-1 justify-start">
-              <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wider mb-0.5">Caption</p>
+              <p className="text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wider mb-0.5">{t("caption")}</p>
               {postText ? (
                 <p className="text-xs text-[var(--foreground)] leading-relaxed line-clamp-5 whitespace-pre-wrap">{postText}</p>
               ) : (
-                <p className="text-xs text-[var(--foreground-muted)] italic">No caption saved.</p>
+                <p className="text-xs text-[var(--foreground-muted)] italic">{t("noCaption")}</p>
               )}
             </div>
           </div>
@@ -488,17 +493,17 @@ function ApprovalCard({
           <div className="px-3 py-2.5 bg-[var(--surface)]/60 flex flex-row gap-3 items-start min-w-0">
             <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
               <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-              <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider whitespace-nowrap">Approver Feedback</p>
+              <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider whitespace-nowrap">{t("approverFeedback")}</p>
             </div>
             <div className="flex-1 min-w-0">
               {feedbackLoading ? (
                 <div className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)]">
-                  <RefreshCcw className="w-3 h-3 animate-spin" /> Loading…
+                  <RefreshCcw className="w-3 h-3 animate-spin" /> {t("loading")}
                 </div>
               ) : feedback ? (
                 <p className="text-xs text-[var(--foreground)] bg-amber-500/5 border border-amber-500/15 rounded-lg px-2.5 py-1.5 leading-relaxed line-clamp-3">{feedback}</p>
               ) : (
-                <p className="text-xs text-[var(--foreground-muted)] italic">No written feedback left by approver.</p>
+                <p className="text-xs text-[var(--foreground-muted)] italic">{t("noWrittenFeedback")}</p>
               )}
             </div>
           </div>
@@ -523,7 +528,7 @@ function ApprovalCard({
         <button onClick={handleResubmit} disabled={resubmitting}
           className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors disabled:opacity-50">
           {resubmitting ? <RefreshCcw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
-          Dismiss
+          {t("dismiss")}
         </button>
       </div>
     </div>
@@ -533,13 +538,14 @@ function ApprovalCard({
 // ── Empty State ────────────────────────────────────────────────────────────
 
 function EmptyState({ label }: { label: string }) {
+  const t = useTranslations("returned");
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
         <CheckCircle2 className="w-6 h-6 text-emerald-400" />
       </div>
-      <p className="text-sm font-medium text-[var(--foreground)]">All clear</p>
-      <p className="text-xs text-[var(--foreground-muted)] mt-1">No {label} at the moment.</p>
+      <p className="text-sm font-medium text-[var(--foreground)]">{t("allClear")}</p>
+      <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("emptyMessage", { label })}</p>
     </div>
   );
 }
@@ -549,6 +555,7 @@ function EmptyState({ label }: { label: string }) {
 type Tab = "review" | "approvals";
 
 export default function ReturnedItemsPage() {
+  const t = useTranslations("returned");
   const [tab, setTab] = useState<Tab>("review");
   const [reviewItems, setReviewItems] = useState<ReviewQueueItem[]>([]);
   const [approvalItems, setApprovalItems] = useState<ApprovalItem[]>([]);
@@ -573,15 +580,15 @@ export default function ReturnedItemsPage() {
           : (apRes.value.data?.items ?? []);
         setApprovalItems(items);
       } else {
-        const errMsg = apRes.status === "fulfilled" ? (apRes.value?.error || "Could not load items from Approval Console.") : "Failed to reach Approval Console.";
+        const errMsg = apRes.status === "fulfilled" ? (apRes.value?.error || t("loadApprovalFailed")) : t("reachApprovalFailed");
         setError(errMsg);
       }
     } catch (e: any) {
-      setError(e.message || "Failed to load returned items.");
+      setError(e.message || t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -589,21 +596,21 @@ export default function ReturnedItemsPage() {
 
   const handleResubmit = useCallback(async (id: string) => {
     const res = await api.post(`/api/v1/review-queue/items/${id}/action`, { action: "resubmit" });
-    if (!res.success) throw new Error(res.error || 'Resubmit failed');
+    if (!res.success) throw new Error(res.error || t("resubmitFailedShort"));
     setReviewItems(prev => prev.filter(i => i.id !== id));
-  }, []);
+  }, [t]);
 
   const handleResubmitApproval = useCallback(async (approvalId: string) => {
     const res = await api.post(`/api/v1/approvals-v2/items/${approvalId}/action`, { action: 'cancel' });
-    if (!res.success) throw new Error(res.error || 'Failed to dismiss item');
+    if (!res.success) throw new Error(res.error || t("dismissFailed"));
     setApprovalItems(prev => prev.filter(i => i.id !== approvalId));
-  }, []);
+  }, [t]);
 
   const totalReturned = reviewItems.length + approvalItems.length;
 
   const tabs: { id: Tab; label: string; count: number }[] = [
-    { id: "review", label: "From Review Queue", count: reviewItems.length },
-    { id: "approvals", label: "From Approval Console", count: approvalItems.length },
+    { id: "review", label: t("tabReview"), count: reviewItems.length },
+    { id: "approvals", label: t("tabApprovals"), count: approvalItems.length },
   ];
 
   return (
@@ -616,7 +623,7 @@ export default function ReturnedItemsPage() {
           </div>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-xl font-bold text-[var(--foreground)]">Returned Items</h1>
+              <h1 className="text-xl font-bold text-[var(--foreground)]">{t("title")}</h1>
               {totalReturned > 0 && (
                 <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
                   {totalReturned}
@@ -624,7 +631,7 @@ export default function ReturnedItemsPage() {
               )}
             </div>
             <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
-              Posts and media sent back from reviewers or approvers — review the feedback and resubmit.
+              {t("subtitle")}
             </p>
           </div>
         </div>
@@ -634,7 +641,7 @@ export default function ReturnedItemsPage() {
           className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)] transition-colors"
         >
           <RefreshCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -681,7 +688,7 @@ export default function ReturnedItemsPage() {
         </div>
       ) : tab === "review" ? (
         reviewItems.length === 0 ? (
-          <EmptyState label="items returned from review queue" />
+          <EmptyState label={t("emptyReview")} />
         ) : (
           <div className="space-y-3">
             {reviewItems.map(item => (
@@ -691,7 +698,7 @@ export default function ReturnedItemsPage() {
         )
       ) : (
         approvalItems.length === 0 ? (
-          <EmptyState label="items with changes requested" />
+          <EmptyState label={t("emptyApprovals")} />
         ) : (
           <div className="space-y-3">
             {approvalItems.map(item => (

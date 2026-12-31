@@ -1,0 +1,560 @@
+{
+  "started": "2026-12-26T04:47:52.289Z",
+  "languages": {
+    "tr-TR": {
+      "/dashboard": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Sosyal Performans",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Dashboard",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "İçgörüler & ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "30D Throughput"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Gelen Kutusu",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Sync",
+          "Platform",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Sosyal Yayıncı",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 10,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Entertainment",
+          "AI Studio",
+          "Instagram",
+          "Tweet"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "PNG, JPG, or WebP — automatically resized to 256×256."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Çeviri taslakları",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "No translation drafts yet. Use the Translator and choose “Save as draft”."
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Erişim ve Organizasyon",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Roller ve Birimler",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 9,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Build Control",
+          "Validator",
+          "Approver",
+          "Insights"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Agent Studio",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 7,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Agent Studio",
+          "Workspace Owner",
+          "Agent Studio",
+          "SMB Starter Agent"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Ajan İşlemleri",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Queued",
+          "Normal"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Yönetim Merkezi",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Kalite Denetimi",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Denetim Trail",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 801,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Çalışma Alanı Ayarları",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Plan",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Bildirimler",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Ortak Medya Kütüphanesi",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Alls"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Doğrulama Masası",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner",
+          "Vault",
+          "Vault"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "İnceleme Queue",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 8,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "API & Webhooks",
+          "Workspace Owner",
+          "API & Webhooks",
+          "Webhooks",
+          "Webhooks"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "tr-TR",
+        "dir": "ltr",
+        "title": "Taslaklar",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Kaynak İzleme",
+          "Kaynak İzleme"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "Agent Studio",
+          "API & Webhooks",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:50:23.289Z"
+}

@@ -62,7 +62,7 @@ describe('Operations route registration', () => {
   });
 
   it('registers mount-level requireOperationsAccess middleware', () => {
-    expect(src.includes("app.use('/api/v1/operations', authenticate, requireOperationsAccess)")).toBe(true);
+    expect(src.includes("app.use('/api/v1/operations', authenticate, agentOpsGuard, requireOperationsAccess)")).toBe(true);
   });
 
   it('registers static collection routes before parameterized routes', () => {

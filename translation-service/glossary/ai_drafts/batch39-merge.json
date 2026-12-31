@@ -1,0 +1,216 @@
+{
+ "batch": "batch39-merge",
+ "description": "Section 39 integration of origin/main 966729a6: 4 new Publish AI Scheduler labels across 24 catalogue locales",
+ "method": "Claude (Anthropic) contextual drafting with existing publish.* terminology; blind back-translation by a separate agent without the English; meaning comparison by a third agent (uncertain = rejected); automated checks",
+ "created": "2026-12-30",
+ "status": "ai_assisted_draft_unreviewed",
+ "items": [
+  {
+   "key": "publish.scheduling",
+   "en": "Scheduling…",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling button/hint"
+  },
+  {
+   "key": "publish.slotScheduled",
+   "en": "✓ Scheduled for this slot",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling button/hint"
+  },
+  {
+   "key": "publish.scheduleAtThisTime",
+   "en": "Schedule at this time",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling button/hint"
+  },
+  {
+   "key": "publish.aiSchedulerDirectHint",
+   "en": "Picking a slot schedules the post for every selected account. You can also set your own time in Schedule for Later below.",
+   "context": "frontend/src/app/(dashboard)/publish/page.tsx — AI Scheduler direct slot scheduling button/hint"
+  }
+ ],
+ "translations": {
+  "es-ES": {
+   "publish.scheduling": "Programando…",
+   "publish.slotScheduled": "✓ Programado para esta franja",
+   "publish.scheduleAtThisTime": "Programar a esta hora",
+   "publish.aiSchedulerDirectHint": "Al elegir una franja se programa la publicación para todas las cuentas seleccionadas. También puede configurar su propia hora en «Programa para más tarde» más abajo."
+  },
+  "fr-FR": {
+   "publish.scheduling": "Programmation…",
+   "publish.slotScheduled": "✓ Programmé sur ce créneau",
+   "publish.scheduleAtThisTime": "Programmer à cet horaire",
+   "publish.aiSchedulerDirectHint": "Choisir un créneau programme la publication pour chaque compte sélectionné. Vous pouvez également définir votre propre horaire dans « Horaire pour plus tard » ci-dessous."
+  },
+  "de-DE": {
+   "publish.scheduling": "Wird geplant…",
+   "publish.slotScheduled": "✓ Für dieses Zeitfenster geplant",
+   "publish.scheduleAtThisTime": "Zu diesem Zeitpunkt planen",
+   "publish.aiSchedulerDirectHint": "Wenn Sie ein Zeitfenster auswählen, wird der Beitrag für jedes ausgewählte Konto geplant. Sie können auch unten unter „Zeitplan für später“ eine eigene Uhrzeit festlegen."
+  },
+  "pt-BR": {
+   "publish.scheduling": "Agendando…",
+   "publish.slotScheduled": "✓ Agendado para este horário",
+   "publish.scheduleAtThisTime": "Agendar para este horário",
+   "publish.aiSchedulerDirectHint": "Ao escolher um horário, o post é agendado para todas as contas selecionadas. Você também pode definir seu próprio horário em “Agendar para mais tarde” abaixo."
+  },
+  "ar-SA": {
+   "publish.scheduling": "جارٍ الجدولة…",
+   "publish.slotScheduled": "✓ تمت الجدولة في هذا الموعد",
+   "publish.scheduleAtThisTime": "الجدولة في هذا الوقت",
+   "publish.aiSchedulerDirectHint": "يؤدي اختيار موعد إلى جدولة المنشور لكل حساب محدد. يمكنك أيضًا تحديد وقتك الخاص في «جدولة لوقت لاحق» أدناه."
+  },
+  "hi-IN": {
+   "publish.scheduling": "शेड्यूल हो रहा है…",
+   "publish.slotScheduled": "✓ इस स्लॉट के लिए शेड्यूल किया गया",
+   "publish.scheduleAtThisTime": "इस समय पर शेड्यूल करें",
+   "publish.aiSchedulerDirectHint": "किसी स्लॉट को चुनने से पोस्ट हर चयनित खाते के लिए शेड्यूल हो जाती है। आप नीचे “बाद के लिए अनुसूची” में अपना समय भी सेट कर सकते हैं।"
+  },
+  "ja-JP": {
+   "publish.scheduling": "スケジュール中…",
+   "publish.slotScheduled": "✓ この時間枠でスケジュール済み",
+   "publish.scheduleAtThisTime": "この時間でスケジュール",
+   "publish.aiSchedulerDirectHint": "時間枠を選択すると、選択したすべてのアカウントに投稿がスケジュールされます。下の「後でのスケジュール」から任意の時間を設定することもできます。"
+  },
+  "zh-Hans-CN": {
+   "publish.scheduling": "正在排期…",
+   "publish.slotScheduled": "✓ 已排期至此时段",
+   "publish.scheduleAtThisTime": "按此时间排期",
+   "publish.aiSchedulerDirectHint": "选择时段后，帖子将排期至所有已选账号。您也可以在下方的“后期计划”中自行设置时间。"
+  },
+  "pt-PT": {
+   "publish.scheduling": "A agendar…",
+   "publish.slotScheduled": "✓ Agendado para este horário",
+   "publish.scheduleAtThisTime": "Agendar para esta hora",
+   "publish.aiSchedulerDirectHint": "Ao escolher um horário, a publicação é agendada para todas as contas selecionadas. Também pode definir a sua própria hora em «Agenda para mais tarde» abaixo."
+  },
+  "it-IT": {
+   "publish.scheduling": "Programmazione…",
+   "publish.slotScheduled": "✓ Programmato per questa fascia",
+   "publish.scheduleAtThisTime": "Programma a quest'ora",
+   "publish.aiSchedulerDirectHint": "Scegliendo una fascia oraria, il post viene programmato per ogni account selezionato. Puoi anche impostare un orario personalizzato in «Programma per dopo» qui sotto."
+  },
+  "nl-NL": {
+   "publish.scheduling": "Inplannen…",
+   "publish.slotScheduled": "✓ Ingepland voor dit tijdslot",
+   "publish.scheduleAtThisTime": "Op dit tijdstip inplannen",
+   "publish.aiSchedulerDirectHint": "Als je een tijdslot kiest, wordt het bericht voor elk geselecteerd account ingepland. Je kunt hieronder ook je eigen tijd instellen bij “Schema voor later”."
+  },
+  "ko-KR": {
+   "publish.scheduling": "예약 중…",
+   "publish.slotScheduled": "✓ 이 시간대로 예약됨",
+   "publish.scheduleAtThisTime": "이 시간에 예약",
+   "publish.aiSchedulerDirectHint": "시간대를 선택하면 선택한 모든 계정에 게시물이 예약됩니다. 아래 ‘나중에 게시하도록 예약’에서 원하는 시간을 직접 설정할 수도 있습니다."
+  },
+  "zh-Hant-TW": {
+   "publish.scheduling": "排程中…",
+   "publish.slotScheduled": "✓ 已排程至此時段",
+   "publish.scheduleAtThisTime": "排定此時段",
+   "publish.aiSchedulerDirectHint": "選擇時段後，系統會將貼文排程至所有已選取的帳號。您也可以在下方「後期計劃」中自行設定時間。"
+  },
+  "sw-KE": {
+   "publish.scheduling": "Inaratibu…",
+   "publish.slotScheduled": "✓ Imeratibiwa kwa nafasi hii",
+   "publish.scheduleAtThisTime": "Ratibu muda huu",
+   "publish.aiSchedulerDirectHint": "Kuchagua nafasi huratibu chapisho kwa kila akaunti iliyochaguliwa. Unaweza pia kuweka muda wako mwenyewe katika “Ratibu kwa Baadaye” hapa chini."
+  },
+  "id-ID": {
+   "publish.scheduling": "Menjadwalkan…",
+   "publish.slotScheduled": "✓ Dijadwalkan untuk slot ini",
+   "publish.scheduleAtThisTime": "Jadwalkan pada waktu ini",
+   "publish.aiSchedulerDirectHint": "Memilih slot akan menjadwalkan postingan untuk setiap akun yang dipilih. Anda juga dapat mengatur waktu sendiri di “Jadwal untuk Nanti” di bawah."
+  },
+  "tr-TR": {
+   "publish.scheduling": "Planlanıyor…",
+   "publish.slotScheduled": "✓ Bu zaman dilimi için planlandı",
+   "publish.scheduleAtThisTime": "Bu saate planla",
+   "publish.aiSchedulerDirectHint": "Bir zaman dilimi seçtiğinizde gönderi, seçili tüm hesaplar için planlanır. Ayrıca aşağıda “Daha sonra için Zamanlama” bölümünden kendi saatinizi belirleyebilirsiniz."
+  },
+  "bn-BD": {
+   "publish.scheduling": "শিডিউল করা হচ্ছে…",
+   "publish.slotScheduled": "✓ এই স্লটের জন্য শিডিউল করা হয়েছে",
+   "publish.scheduleAtThisTime": "এই সময়ে শিডিউল করুন",
+   "publish.aiSchedulerDirectHint": "একটি স্লট নির্বাচন করলে নির্বাচিত প্রতিটি অ্যাকাউন্টের জন্য পোস্টটি শিডিউল হয়ে যাবে। আপনি নিচের “পরে প্রকাশের জন্য শিডিউল করুন” অংশে নিজের সময়ও নির্ধারণ করতে পারেন।"
+  },
+  "vi-VN": {
+   "publish.scheduling": "Đang lên lịch…",
+   "publish.slotScheduled": "✓ Đã lên lịch cho khung giờ này",
+   "publish.scheduleAtThisTime": "Lên lịch vào giờ này",
+   "publish.aiSchedulerDirectHint": "Khi chọn một khung giờ, bài đăng sẽ được lên lịch cho mọi tài khoản đã chọn. Bạn cũng có thể tự đặt thời gian trong “Lên lịch cho sau” bên dưới."
+  },
+  "th-TH": {
+   "publish.scheduling": "กำลังตั้งเวลา…",
+   "publish.slotScheduled": "✓ ตั้งเวลาสำหรับช่วงเวลานี้แล้ว",
+   "publish.scheduleAtThisTime": "ตั้งเวลาในเวลานี้",
+   "publish.aiSchedulerDirectHint": "การเลือกช่วงเวลาจะตั้งเวลาโพสต์ให้ทุกบัญชีที่เลือก คุณยังสามารถกำหนดเวลาเองได้ที่ “โปรแกรมสำหรับ Later” ด้านล่าง"
+  },
+  "pl-PL": {
+   "publish.scheduling": "Planowanie…",
+   "publish.slotScheduled": "✓ Zaplanowano na ten termin",
+   "publish.scheduleAtThisTime": "Zaplanuj na tę godzinę",
+   "publish.aiSchedulerDirectHint": "Wybranie terminu zaplanuje post dla każdego wybranego konta. Możesz też ustawić własną godzinę w sekcji „Harmonogram na później” poniżej."
+  },
+  "ru-RU": {
+   "publish.scheduling": "Планирование…",
+   "publish.slotScheduled": "✓ Запланировано на этот слот",
+   "publish.scheduleAtThisTime": "Запланировать на это время",
+   "publish.aiSchedulerDirectHint": "При выборе слота публикация планируется для всех выбранных аккаунтов. Вы также можете указать своё время в разделе «Расписание на потом» ниже."
+  },
+  "ms-MY": {
+   "publish.scheduling": "Menjadualkan…",
+   "publish.slotScheduled": "✓ Dijadualkan untuk slot ini",
+   "publish.scheduleAtThisTime": "Jadualkan pada masa ini",
+   "publish.aiSchedulerDirectHint": "Memilih slot akan menjadualkan hantaran untuk setiap akaun yang dipilih. Anda juga boleh tetapkan masa sendiri dalam “Jadualkan untuk Kemudian” di bawah."
+  },
+  "ur-PK": {
+   "publish.scheduling": "شیڈول ہو رہا ہے…",
+   "publish.slotScheduled": "✓ اس سلاٹ کے لیے شیڈول کر دیا گیا",
+   "publish.scheduleAtThisTime": "اس وقت پر شیڈول کریں",
+   "publish.aiSchedulerDirectHint": "کسی سلاٹ کو منتخب کرنے سے پوسٹ ہر منتخب شدہ اکاؤنٹ کے لیے شیڈول ہو جاتی ہے۔ آپ نیچے “بعد کے لئے شیڈول” میں اپنا وقت بھی مقرر کر سکتے ہیں۔"
+  },
+  "fil-PH": {
+   "publish.scheduling": "Iniiskedyul…",
+   "publish.slotScheduled": "✓ Naka-iskedyul para sa slot na ito",
+   "publish.scheduleAtThisTime": "I-iskedyul sa oras na ito",
+   "publish.aiSchedulerDirectHint": "Ang pagpili ng slot ay mag-iiskedyul ng post para sa bawat napiling account. Maaari mo ring itakda ang sarili mong oras sa “Isaayos sa Dakong Huli” sa ibaba."
+  }
+ },
+ "low_confidence": {
+  "es-ES": [],
+  "fr-FR": [],
+  "de-DE": [],
+  "pt-BR": [],
+  "ar-SA": [],
+  "hi-IN": [],
+  "ja-JP": [],
+  "zh-Hans-CN": [],
+  "pt-PT": [],
+  "it-IT": [],
+  "nl-NL": [],
+  "ko-KR": [],
+  "zh-Hant-TW": [],
+  "sw-KE": [],
+  "id-ID": [],
+  "tr-TR": [],
+  "bn-BD": [],
+  "vi-VN": [],
+  "th-TH": [],
+  "pl-PL": [],
+  "ru-RU": [],
+  "ms-MY": [],
+  "ur-PK": [],
+  "fil-PH": []
+ },
+ "rejected_at_backtranslation": {
+  "ar-SA": {
+   "publish.scheduling": "Gender agreement error: masculine active participle 'جارٍ' paired with feminine noun 'الجدولة' (use 'جارية الجدولة…' or 'تتم الجدولة…')."
+  },
+  "ms-MY": {
+   "publish.scheduleAtThisTime": "Ambiguous/wrong sense: 'pada masa ini' idiomatically means 'currently / at present' in Malay rather than 'at this [selected] time' ('pada waktu ini' is clearer)."
+  },
+  "sw-KE": {
+   "publish.scheduleAtThisTime": "uncertain: 'Ratibu muda huu' omits 'at' and 'muda' means duration/period, reading ambiguously as 'schedule this time/duration' rather than 'schedule at this time' ('Ratibu kwa wakati huu' may be clearer)."
+  },
+  "th-TH": {
+   "publish.aiSchedulerDirectHint": "Mixed language and mistranslated quoted label 'โปรแกรมสำหรับ Later' (leaves English 'Later' untranslated and uses 'โปรแกรม' = program/software instead of scheduling); English fallback is safer.",
+   "publish.scheduleAtThisTime": "Ambiguous/awkward: 'ในเวลานี้' idiomatically reads as 'at present / right now' and redundantly repeats 'เวลา' ('ตั้งเวลาในช่วงนี้' or 'ตั้งเวลาตามนี้' is clearer)."
+  }
+ }
+}

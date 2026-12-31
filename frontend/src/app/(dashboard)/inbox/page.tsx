@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import {
   Inbox, MessageSquare, MessageCircle, AtSign, Reply,
   Search, RefreshCcw, ChevronDown, Send, Sparkles,
@@ -14,6 +15,7 @@ import { api } from "@/lib/api";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 import Toast from "@/components/Toast";
+import TranslateButton from "@/components/tools/TranslateButton";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -100,17 +102,17 @@ interface InboxEscalation {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TABS = [
-  { key: "all",        label: "All" },
-  { key: "unread",     label: "Unread" },
-  { key: "assigned",   label: "Assigned" },
-  { key: "inprogress", label: "In Progress" },
-  { key: "escalation", label: "Escalated" },
-  { key: "resolved",   label: "Resolved" },
-  { key: "archived",   label: "Archived" },
+  { key: "all",        labelKey: "tabAll" },
+  { key: "unread",     labelKey: "tabUnread" },
+  { key: "assigned",   labelKey: "tabAssigned" },
+  { key: "inprogress", labelKey: "tabInProgress" },
+  { key: "escalation", labelKey: "tabEscalated" },
+  { key: "resolved",   labelKey: "tabResolved" },
+  { key: "archived",   labelKey: "tabArchived" },
 ];
 
 const PLATFORMS = [
-  { key: "",          label: "All" },
+  { key: "",          label: "" }, // display label comes from t("platformAll")
   { key: "INSTAGRAM", label: "Instagram" },
   { key: "FACEBOOK",  label: "Facebook" },
   { key: "THREADS",   label: "Threads" },
@@ -120,15 +122,38 @@ const PLATFORMS = [
 ];
 
 const AI_TONES = [
-  { key: "professional", label: "Professional" },
-  { key: "friendly",     label: "Friendly" },
-  { key: "apologetic",   label: "Apologetic" },
-  { key: "short",        label: "Short" },
-  { key: "formal",       label: "Formal" },
-  { key: "brand-safe",   label: "Brand-Safe" },
+  { key: "professional", labelKey: "toneProfessional" },
+  { key: "friendly",     labelKey: "toneFriendly" },
+  { key: "apologetic",   labelKey: "toneApologetic" },
+  { key: "short",        labelKey: "toneShort" },
+  { key: "formal",       labelKey: "toneFormal" },
+  { key: "brand-safe",   labelKey: "toneBrandSafe" },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+type InboxT = ReturnType<typeof useTranslations>;
+
+// Display labels for API status values (the raw value is still what is compared/sent).
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  UNREAD: "statusUnread", OPEN: "statusOpen", ASSIGNED: "statusAssigned",
+  IN_PROGRESS: "statusInProgress", ESCALATED: "statusEscalated",
+  PENDING_REVIEW: "statusPendingReview", RESOLVED: "statusResolved", ARCHIVED: "statusArchived",
+};
+
+function statusLabel(s: string, t: InboxT): string {
+  const k = STATUS_LABEL_KEYS[s];
+  return k ? t(k) : s.replace(/_/g, " ");
+}
+
+const RISK_LABEL_KEYS: Record<string, string> = {
+  LOW: "riskLow", MEDIUM: "riskMedium", HIGH: "riskHigh", CRITICAL: "riskCritical",
+};
+
+function riskLabel(r: string, t: InboxT): string {
+  const k = RISK_LABEL_KEYS[r];
+  return k ? t(k) : r;
+}
 
 function platformBadge(platform: string) {
   const map: Record<string, string> = { INSTAGRAM: "IG", TWITTER: "TW", LINKEDIN: "LI", FACEBOOK: "FB", THREADS: "TH", YOUTUBE: "YT" };
@@ -171,13 +196,13 @@ function riskColor(r: string): string {
   }
 }
 
-function timeAgo(d: string): string {
+function timeAgo(d: string, t: InboxT): string {
   const m = Math.floor((Date.now() - new Date(d).getTime()) / 60000);
-  if (m < 1)  return "now";
-  if (m < 60) return `${m}m`;
+  if (m < 1)  return t("timeNow");
+  if (m < 60) return t("timeMinutes", { count: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  return `${Math.floor(h / 24)}d`;
+  if (h < 24) return t("timeHours", { count: h });
+  return t("timeDays", { count: Math.floor(h / 24) });
 }
 
 function initials(n: string): string {
@@ -196,6 +221,7 @@ function MessageListItem({
   msg: InboxMessage; selected: boolean; checked: boolean;
   selectMode: boolean; onClick: () => void; onCheck: (e: React.MouseEvent) => void;
 }) {
+  const t = useTranslations("inbox");
   return (
     <div
       className={`w-full text-left px-3 py-2.5 border-b border-border transition-all duration-100 relative group ${
@@ -234,16 +260,16 @@ function MessageListItem({
                   <span className="text-[11px] text-foreground font-medium truncate">{msg.sender_name}</span>
                   {msg.status === "UNREAD" && <span className="w-1.5 h-1.5 rounded-full bg-info-text flex-shrink-0" />}
                 </div>
-                <span className="text-[9px] text-foreground-muted flex-shrink-0">{timeAgo(msg.received_at)}</span>
+                <span className="text-[9px] text-foreground-muted flex-shrink-0">{timeAgo(msg.received_at, t)}</span>
               </div>
               <p className="text-[11px] text-foreground-muted line-clamp-1 leading-relaxed mb-1">{msg.message_body}</p>
               <div className="flex items-center gap-1.5">
                 <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${statusColor(msg.status)}`}>
-                  {msg.status.replace(/_/g, " ")}
+                  {statusLabel(msg.status, t)}
                 </span>
-                <span className={`text-[9px] font-medium ${riskColor(msg.risk_level)}`}>{msg.risk_level}</span>
+                <span className={`text-[9px] font-medium ${riskColor(msg.risk_level)}`}>{riskLabel(msg.risk_level, t)}</span>
                 {msg.recipient_account_handle && (
-                  <span className="text-[9px] text-foreground/50 truncate ml-1 max-w-[80px]" title={`Your account: ${msg.recipient_account_name || msg.recipient_account_handle}`}>
+                  <span className="text-[9px] text-foreground/50 truncate ml-1 max-w-[80px]" title={t("yourAccountTitle", { account: msg.recipient_account_name || msg.recipient_account_handle })}>
                     → @{msg.recipient_account_handle}
                   </span>
                 )}
@@ -268,6 +294,7 @@ function DmBubble({ body, time, isMine, status, replyType, sending, retryCount, 
   status?: string; replyType?: string; sending?: boolean;
   retryCount?: number; onRetry?: () => void;
 }) {
+  const t = useTranslations("inbox");
   const failed = status === "failed";
   const maxed = (retryCount ?? 0) >= MAX_RETRIES;
   const isAutoSent = replyType === "auto_reply" && status === "sent";
@@ -276,7 +303,7 @@ function DmBubble({ body, time, isMine, status, replyType, sending, retryCount, 
     <div className={`flex ${isMine ? "justify-end" : "justify-start"} mb-3`}>
       <div className={`max-w-[72%] flex flex-col gap-1 ${isMine ? "items-end" : "items-start"}`}>
         {isAutoSent && (
-          <span className="text-[9px] text-success-text/50 px-1 mb-0.5">⚡ Auto-replied</span>
+          <span className="text-[9px] text-success-text/50 px-1 mb-0.5">{t("autoReplied")}</span>
         )}
         <div className={`px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.55] ${
           isMine
@@ -299,13 +326,13 @@ function DmBubble({ body, time, isMine, status, replyType, sending, retryCount, 
               {!maxed ? (
                 <button
                   onClick={onRetry}
-                  title={`Retry (${retryCount ?? 0}/${MAX_RETRIES})`}
+                  title={t("retryTitle", { count: retryCount ?? 0, max: MAX_RETRIES })}
                   className="text-foreground-muted hover:text-info-text transition-colors"
                 >
                   <RefreshCcw className="w-2.5 h-2.5" />
                 </button>
               ) : (
-                <span className="text-[9px] text-error-text/50">max retries</span>
+                <span className="text-[9px] text-error-text/50">{t("maxRetries")}</span>
               )}
             </>
           )}
@@ -327,6 +354,7 @@ function CommentItem({ body, author, time, isMine, sending, replyType, status, r
   isMine?: boolean; sending?: boolean; replyType?: string;
   status?: string; retryCount?: number; onRetry?: () => void;
 }) {
+  const t = useTranslations("inbox");
   const failed = status === "failed";
   const maxed = (retryCount ?? 0) >= MAX_RETRIES;
   const isAutoSent = replyType === "auto_reply" && status === "sent";
@@ -338,12 +366,12 @@ function CommentItem({ body, author, time, isMine, sending, replyType, status, r
           ? failed ? "bg-error-bg text-error-text" : isAutoSent ? "bg-success-bg text-success-text/70" : "bg-info-bg text-info-text"
           : "bg-surface text-foreground-muted"
       }`}>
-        {isMine ? "ME" : initials(author)}
+        {isMine ? t("meInitials") : initials(author)}
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
           <span className={`text-[11px] font-semibold ${isMine ? (failed ? "text-error-text/70" : isAutoSent ? "text-success-text/60" : "text-info-text") : "text-foreground"}`}>
-            {isMine ? (isAutoSent ? "⚡ Auto-reply" : "You") : author}
+            {isMine ? (isAutoSent ? t("autoReplyAuthor") : t("you")) : author}
           </span>
           <span className="text-[10px] text-foreground-muted">{time}</span>
           {isMine && replyType === "ai_draft" && <Sparkles className="w-2.5 h-2.5 text-info-text/70" />}
@@ -353,13 +381,13 @@ function CommentItem({ body, author, time, isMine, sending, replyType, status, r
               {!maxed ? (
                 <button
                   onClick={onRetry}
-                  title={`Retry (${retryCount ?? 0}/${MAX_RETRIES})`}
+                  title={t("retryTitle", { count: retryCount ?? 0, max: MAX_RETRIES })}
                   className="text-foreground-muted hover:text-info-text transition-colors"
                 >
                   <RefreshCcw className="w-2.5 h-2.5" />
                 </button>
               ) : (
-                <span className="text-[9px] text-error-text/50">max retries</span>
+                <span className="text-[9px] text-error-text/50">{t("maxRetries")}</span>
               )}
             </>
           )}
@@ -446,6 +474,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 };
 
 function PostContextCard({ msg, preview, loading }: { msg: InboxMessage; preview: PostPreview | null; loading: boolean }) {
+  const t = useTranslations("inbox");
   const platformLabel = PLATFORM_LABELS[msg.platform] ?? msg.platform;
   const isVideo = preview?.media_type === "VIDEO" || preview?.media_type === "REEL";
 
@@ -456,7 +485,7 @@ function PostContextCard({ msg, preview, loading }: { msg: InboxMessage; preview
           {platformBadge(msg.platform)}
         </span>
         <span className="text-[9px] text-foreground-muted uppercase tracking-[0.1em] font-medium">
-          Original {platformLabel} {isVideo ? "video" : "post"}
+          {isVideo ? t("originalVideo", { platform: platformLabel }) : t("originalPost", { platform: platformLabel })}
         </span>
         {preview?.post_url ? (
           <a
@@ -465,7 +494,7 @@ function PostContextCard({ msg, preview, loading }: { msg: InboxMessage; preview
             rel="noopener noreferrer"
             className="ml-auto flex items-center gap-1 text-[9px] text-info-text/60 hover:text-info-text transition-colors"
           >
-            View {isVideo ? "video" : "post"} <ExternalLink className="w-2.5 h-2.5" />
+            {isVideo ? t("viewVideo") : t("viewPost")} <ExternalLink className="w-2.5 h-2.5" />
           </a>
         ) : msg.original_post_id ? (
           <span className="ml-auto text-[9px] text-foreground-muted font-mono">
@@ -488,7 +517,7 @@ function PostContextCard({ msg, preview, loading }: { msg: InboxMessage; preview
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={preview.thumb || preview.image || ""}
-              alt="Post thumbnail"
+              alt={t("postThumbnailAlt")}
               className="w-14 h-10 rounded-md object-cover bg-surface"
               onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
@@ -517,7 +546,7 @@ function PostContextCard({ msg, preview, loading }: { msg: InboxMessage; preview
             <ImageIcon className="w-3.5 h-3.5 text-foreground/50" />
           </div>
           <div>
-            <p className="text-[11px] text-foreground-muted">Preview unavailable</p>
+            <p className="text-[11px] text-foreground-muted">{t("previewUnavailable")}</p>
             {msg.original_post_id && (
               <p className="text-[10px] text-foreground-muted font-mono mt-0.5">{msg.original_post_id.slice(-12)}</p>
             )}
@@ -543,6 +572,7 @@ function ComposeBar({
   onSend: () => void; onGenerateDraft: () => void;
   isComment: boolean; senderName: string; platform: string;
 }) {
+  const t = useTranslations("inbox");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -556,12 +586,12 @@ function ComposeBar({
       {lastSendStatus === "sent" && (
         <div className="flex items-center gap-1.5 mb-2 text-[11px] text-success-text/80">
           <CheckCircle2 className="w-3 h-3" />
-          Sent on {platform.charAt(0) + platform.slice(1).toLowerCase()}
+          {t("sentOn", { platform: platform.charAt(0) + platform.slice(1).toLowerCase() })}
         </div>
       )}
       {lastSendStatus === "draft" && (
         <div className="mb-2 text-[11px] text-warning-text/70">
-          Saved as draft{lastSendError ? ` — ${lastSendError}` : ""}
+          {lastSendError ? t("savedAsDraftWithError", { error: lastSendError }) : t("savedAsDraft")}
         </div>
       )}
 
@@ -571,7 +601,7 @@ function ComposeBar({
           value={replyBody}
           onChange={e => setReplyBody(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={commentMode ? "Reply to comment…" : `Message ${senderName}…`}
+          placeholder={commentMode ? t("replyToCommentPlaceholder") : t("messagePlaceholder", { name: senderName })}
           rows={2}
           className={`flex-1 text-[13px] text-foreground placeholder-foreground-muted px-3.5 py-2.5 outline-none resize-none leading-relaxed transition-colors ${
             commentMode
@@ -588,14 +618,14 @@ function ComposeBar({
                 onChange={e => setAiTone(e.target.value)}
                 className="bg-background border border-border rounded-lg text-[10px] text-foreground-muted px-2 py-1.5 pr-5 appearance-none outline-none"
               >
-                {AI_TONES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                {AI_TONES.map(tone => <option key={tone.key} value={tone.key}>{t(tone.labelKey)}</option>)}
               </select>
               <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 text-foreground-muted pointer-events-none" />
             </div>
             <button
               onClick={onGenerateDraft}
               disabled={generatingDraft}
-              title="AI draft"
+              title={t("aiDraftTitle")}
               className="p-1.5 rounded-lg text-info-text/60 bg-info-bg border border-info-border hover:brightness-110 hover:text-info-text transition-colors disabled:opacity-30"
             >
               {generatingDraft ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
@@ -605,7 +635,7 @@ function ComposeBar({
           <button
             onClick={onSend}
             disabled={sendingReply || !replyBody.trim()}
-            title="Send (⌘↵)"
+            title={t("sendTitle")}
             className={`flex items-center justify-center p-2 rounded-xl transition-colors disabled:opacity-25 disabled:cursor-not-allowed ${
               commentMode
                 ? "bg-surface hover:bg-surface border border-border text-foreground-muted hover:text-foreground"
@@ -616,7 +646,7 @@ function ComposeBar({
           </button>
         </div>
       </div>
-      <p className="text-[9px] text-foreground/50 mt-1.5">⌘↵ to send · {replyBody.length}/5000</p>
+      <p className="text-[9px] text-foreground/50 mt-1.5">{t("sendHint", { count: replyBody.length })}</p>
     </div>
   );
 }
@@ -624,6 +654,7 @@ function ComposeBar({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function InboxPage() {
+  const t = useTranslations("inbox");
   const { role, isSuperAdmin } = useRoleContext();
   const canManageInboxRules = isSuperAdmin || ['ADMIN','WORKSPACE_OWNER','GOVERNANCE_ADMIN'].includes(role ?? '');
   const [tab, setTab] = useState("all");
@@ -732,7 +763,7 @@ export default function InboxPage() {
       setEditingRule(null);
       setNewRuleName(""); setNewRuleKeywords(""); setNewRuleReply(""); setNewRuleCaseSensitive(false);
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to save rule", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorSaveRule"), type: 'error' });
     } finally {
       setSavingRule(false);
     }
@@ -772,12 +803,12 @@ export default function InboxPage() {
       setTotal(res.total ?? 0);
       setIsDemo(res.is_demo || false);
     } catch (e: unknown) {
-      if (pageNum === 1) { setMessages([]); setTotal(0); setError(e instanceof Error ? e.message : "Failed to load inbox"); }
+      if (pageNum === 1) { setMessages([]); setTotal(0); setError(e instanceof Error ? e.message : t("errorLoadInbox")); }
     } finally {
       if (pageNum === 1) setLoading(false);
       else setLoadingMore(false);
     }
-  }, [tab, platform, debouncedSearch]);
+  }, [tab, platform, debouncedSearch, t]);
 
   // Reset to page 1 whenever filters change
   useEffect(() => { setPage(1); fetchMessages(1); }, [fetchMessages]);
@@ -836,11 +867,11 @@ export default function InboxPage() {
     try {
       const res = await api.generateAiDraft(selectedId, aiTone);
       const draft = (typeof res.data?.draft === "string" && res.data.draft.trim()) ? res.data.draft : null;
-      if (!draft) throw new Error("AI returned an empty draft. Try a different tone.");
+      if (!draft) throw new Error(t("errorEmptyDraft"));
       setAiDraft(draft);
       setReplyBody(draft);
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to generate AI draft", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorGenerateDraft"), type: 'error' });
     } finally {
       setGeneratingDraft(false);
     }
@@ -952,7 +983,7 @@ export default function InboxPage() {
       const res = await api.getInboxMessage(selectedId);
       setDetail(res.data);
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to add note", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorAddNote"), type: 'error' });
     } finally {
       setSavingNote(false);
     }
@@ -969,7 +1000,7 @@ export default function InboxPage() {
       const res = await api.getInboxMessage(selectedId);
       setDetail(res.data);
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to escalate", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorEscalate"), type: 'error' });
     } finally {
       setEscalating(false);
     }
@@ -982,7 +1013,7 @@ export default function InboxPage() {
       setMessages(prev => prev.filter(m => m.id !== selectedId));
       setSelectedId(null); setDetail(null); setMobileView("list");
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to archive", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorArchive"), type: 'error' });
     }
   };
 
@@ -993,7 +1024,7 @@ export default function InboxPage() {
       setDetail(prev => prev ? { ...prev, status } : prev);
       setMessages(prev => prev.map(m => m.id === selectedId ? { ...m, status } : m));
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Failed to update status", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("errorUpdateStatus"), type: 'error' });
     }
   };
 
@@ -1008,12 +1039,12 @@ export default function InboxPage() {
       const visibleErrors: string[] = (res.errors || []).filter((e: string) =>
         !e.startsWith('[') // hide internal debug-prefixed lines
       );
-      setSyncResult({ synced: res.synced ?? 0, message: res.message || 'Sync complete', errors: visibleErrors });
+      setSyncResult({ synced: res.synced ?? 0, message: res.message || t("syncComplete"), errors: visibleErrors });
       if ((res.synced ?? 0) > 0) await fetchMessages();
       setLastSynced(new Date());
       setTimeout(() => setSyncResult(null), 6000);
     } catch (e: unknown) {
-      setSyncResult({ synced: 0, message: e instanceof Error ? e.message : "Sync failed" });
+      setSyncResult({ synced: 0, message: e instanceof Error ? e.message : t("syncFailed") });
       setTimeout(() => setSyncResult(null), 4000);
     } finally {
       setSyncing(false);
@@ -1060,7 +1091,7 @@ export default function InboxPage() {
       setCheckedIds(new Set());
       setSelectMode(false);
     } catch (e: unknown) {
-      setToast({ message: e instanceof Error ? e.message : "Delete failed", type: 'error' });
+      setToast({ message: e instanceof Error ? e.message : t("deleteFailed"), type: 'error' });
     } finally {
       setDeleting(false);
     }
@@ -1080,16 +1111,16 @@ export default function InboxPage() {
             <Inbox className="w-3.5 h-3.5 text-info-text/80" />
           </div>
           <div className="flex items-baseline gap-2">
-            <h1 className="text-[13px] font-semibold text-foreground tracking-tight">Inbox</h1>
+            <h1 className="text-[13px] font-semibold text-foreground tracking-tight">{t("title")}</h1>
             <span className="text-[10px] text-foreground-muted">
-              {loading ? "…" : `${total} message${total !== 1 ? "s" : ""}${isDemo ? " · demo" : ""}`}
+              {loading ? "…" : (isDemo ? t("messageCountDemo", { count: total }) : t("messageCount", { count: total }))}
             </span>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {isDemo && (
             <span className="text-[9px] text-warning-text/60 bg-warning-bg border border-warning-border px-2 py-1 rounded-full tracking-wide uppercase">
-              Demo
+              {t("demoBadge")}
             </span>
           )}
           {syncResult && (
@@ -1114,14 +1145,14 @@ export default function InboxPage() {
               className="flex items-center gap-1.5 text-[11px] text-foreground-muted hover:text-foreground-muted bg-surface-hover hover:bg-surface-hover border border-border px-2.5 py-1.5 rounded-lg transition-colors"
             >
               <RefreshCcw className="w-3 h-3" />
-              Reload
+              {t("reload")}
             </button>
           ) : (
             <div className="flex items-center gap-2">
               {lastSynced && !syncing && (
                 <span className="flex items-center gap-1 text-[10px] text-green-500/70">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                  Live · {timeAgo(lastSynced.toISOString())} ago
+                  {t("liveAgo", { time: timeAgo(lastSynced.toISOString(), t) })}
                 </span>
               )}
               <button
@@ -1129,14 +1160,14 @@ export default function InboxPage() {
                 className="flex items-center gap-1.5 text-[11px] text-info-text/60 hover:text-info-text bg-info-bg hover:brightness-110 border border-info-border px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-30"
               >
                 {syncing ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCcw className="w-3 h-3" />}
-                {syncing ? "Syncing…" : "Sync"}
+                {syncing ? t("syncing") : t("sync")}
               </button>
             </div>
           )}
           <button
             onClick={openSettings}
             className="flex items-center justify-center w-7 h-7 text-foreground-muted hover:text-foreground/70 bg-surface-hover hover:bg-surface-hover border border-border rounded-lg transition-colors"
-            title="Inbox Settings"
+            title={t("inboxSettings")}
           >
             <Settings className="w-3.5 h-3.5" />
           </button>
@@ -1155,29 +1186,29 @@ export default function InboxPage() {
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search…"
+                  placeholder={t("searchPlaceholder")}
                   className="bg-transparent text-[11px] text-foreground placeholder-foreground-muted outline-none flex-1 w-0"
                 />
               </div>
             </div>
 
             <div className="px-2 py-2 border-b border-border">
-              <p className="text-[8px] uppercase tracking-[0.14em] text-foreground/50 px-1.5 mb-1.5 font-medium">Status</p>
-              {TABS.map(t => (
+              <p className="text-[8px] uppercase tracking-[0.14em] text-foreground/50 px-1.5 mb-1.5 font-medium">{t("filterStatus")}</p>
+              {TABS.map(tb => (
                 <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
+                  key={tb.key}
+                  onClick={() => setTab(tb.key)}
                   className={`w-full text-left text-[11px] px-2 py-1.5 rounded-md transition-colors ${
-                    tab === t.key ? "text-foreground bg-surface" : "text-foreground-muted hover:text-foreground-muted hover:bg-surface-hover"
+                    tab === tb.key ? "text-foreground bg-surface" : "text-foreground-muted hover:text-foreground-muted hover:bg-surface-hover"
                   }`}
                 >
-                  {t.label}
+                  {t(tb.labelKey)}
                 </button>
               ))}
             </div>
 
             <div className="px-2 py-2">
-              <p className="text-[8px] uppercase tracking-[0.14em] text-foreground/50 px-1.5 mb-1.5 font-medium">Platform</p>
+              <p className="text-[8px] uppercase tracking-[0.14em] text-foreground/50 px-1.5 mb-1.5 font-medium">{t("filterPlatform")}</p>
               {PLATFORMS.map(p => (
                 <button
                   key={p.key}
@@ -1191,7 +1222,7 @@ export default function InboxPage() {
                       {platformBadge(p.key)}
                     </span>
                   )}
-                  {p.label}
+                  {p.key ? p.label : t("platformAll")}
                 </button>
               ))}
             </div>
@@ -1204,21 +1235,21 @@ export default function InboxPage() {
             <button
               onClick={() => setFiltersOpen(v => !v)}
               className="p-1 rounded-md text-foreground/50 hover:text-foreground-muted hover:bg-surface-hover transition-colors flex-shrink-0"
-              title={filtersOpen ? "Hide filters" : "Show filters"}
+              title={filtersOpen ? t("hideFilters") : t("showFilters")}
             >
               {filtersOpen ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
             </button>
 
             {checkedIds.size > 0 ? (
               <>
-                <span className="text-[9px] text-error-text/80 font-medium">{checkedIds.size} selected</span>
+                <span className="text-[9px] text-error-text/80 font-medium">{t("selectedCount", { count: checkedIds.size })}</span>
                 <button
                   onClick={handleDeleteSelected}
                   disabled={deleting}
                   className="ml-auto flex items-center gap-1 text-[9px] text-error-text/70 hover:text-error-text bg-error-bg hover:brightness-110 border border-error-border px-2 py-1 rounded-md transition-colors disabled:opacity-40"
                 >
                   {deleting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
-                  {deleting ? "Deleting…" : "Delete"}
+                  {deleting ? t("deleting") : t("delete")}
                 </button>
                 <button
                   onClick={() => { setCheckedIds(new Set()); setSelectMode(false); }}
@@ -1229,14 +1260,14 @@ export default function InboxPage() {
               </>
             ) : (
               <>
-                <span className="text-[9px] text-foreground/50 font-medium uppercase tracking-[0.14em]">Messages</span>
+                <span className="text-[9px] text-foreground/50 font-medium uppercase tracking-[0.14em]">{t("messagesHeading")}</span>
                 {!loading && total > 0 && (
                   <span className="text-[9px] text-foreground/50 tabular-nums">{total}</span>
                 )}
                 {!loading && messages.length > 0 && (
                   <button
                     onClick={() => setSelectMode(v => !v)}
-                    title="Select messages"
+                    title={t("selectMessages")}
                     className={`ml-auto p-1 rounded transition-colors ${selectMode ? "text-info-text" : "text-foreground/50 hover:text-foreground-muted"}`}
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
@@ -1255,12 +1286,12 @@ export default function InboxPage() {
               <div className="flex flex-col items-center justify-center h-full gap-2 px-4 text-center">
                 <XCircle className="w-4 h-4 text-error-text/40" />
                 <span className="text-[11px] text-foreground-muted">{error}</span>
-                <button onClick={() => fetchMessages(1)} className="text-[11px] text-info-text/60 hover:text-info-text">Retry</button>
+                <button onClick={() => fetchMessages(1)} className="text-[11px] text-info-text/60 hover:text-info-text">{t("retry")}</button>
               </div>
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full gap-2 px-4 text-center">
                 <Inbox className="w-5 h-5 text-foreground-muted" />
-                <span className="text-[11px] text-foreground-muted">No messages</span>
+                <span className="text-[11px] text-foreground-muted">{t("noMessages")}</span>
               </div>
             ) : (
               <>
@@ -1282,7 +1313,7 @@ export default function InboxPage() {
                     className="w-full py-2.5 text-[10px] text-foreground-muted hover:text-foreground-muted border-t border-border flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {loadingMore ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                    {loadingMore ? "Loading…" : `${total - messages.length} more`}
+                    {loadingMore ? t("loading") : t("moreCount", { count: total - messages.length })}
                   </button>
                 )}
               </>
@@ -1298,7 +1329,7 @@ export default function InboxPage() {
               <div className="w-10 h-10 rounded-2xl bg-surface-hover border border-border flex items-center justify-center">
                 <MessageSquare className="w-4 h-4 text-foreground-muted" />
               </div>
-              <p className="text-[11px] text-foreground/50">Select a message to view the conversation</p>
+              <p className="text-[11px] text-foreground/50">{t("selectMessagePrompt")}</p>
             </div>
           ) : detailLoading ? (
             <ChatSkeleton />
@@ -1314,7 +1345,7 @@ export default function InboxPage() {
                   <button
                     onClick={() => setMobileView("list")}
                     className="p-1 text-foreground-muted hover:text-foreground flex-shrink-0 md:hidden"
-                    title="Back to messages"
+                    title={t("backToMessages")}
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -1333,19 +1364,19 @@ export default function InboxPage() {
                         {platformBadge(detail.platform)}
                       </span>
                       <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${statusColor(detail.status)}`}>
-                        {detail.status.replace(/_/g, " ")}
+                        {statusLabel(detail.status, t)}
                       </span>
                       {commentMode && (
                         <span className="flex items-center gap-1 text-[9px] text-foreground-muted">
-                          <MessageCircle className="w-2.5 h-2.5" /> Comment
+                          <MessageCircle className="w-2.5 h-2.5" /> {t("comment")}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                      <span className={`text-[10px] font-medium ${riskColor(detail.risk_level)}`}>{detail.risk_level}</span>
-                      <span className="text-[10px] text-foreground/50">{timeAgo(detail.received_at)}</span>
+                      <span className={`text-[10px] font-medium ${riskColor(detail.risk_level)}`}>{riskLabel(detail.risk_level, t)}</span>
+                      <span className="text-[10px] text-foreground/50">{timeAgo(detail.received_at, t)}</span>
                       {detail.recipient_account_handle && (
-                        <span className="text-[10px] text-foreground/50" title="Your connected account">
+                        <span className="text-[10px] text-foreground/50" title={t("yourConnectedAccount")}>
                           → <span className="text-foreground-muted">{detail.recipient_account_name || detail.recipient_account_handle}</span>
                           <span className="text-foreground/50 ml-0.5">(@{detail.recipient_account_handle})</span>
                         </span>
@@ -1359,7 +1390,7 @@ export default function InboxPage() {
                     <button
                       onClick={() => setShowEscalate(true)}
                       className="p-1.5 rounded-lg text-error-text/40 hover:text-error-text/80 hover:brightness-110 border border-transparent hover:border-error-border transition-colors"
-                      title="Escalate"
+                      title={t("escalate")}
                     >
                       <ShieldAlert className="w-3.5 h-3.5" />
                     </button>
@@ -1368,7 +1399,7 @@ export default function InboxPage() {
                     <button
                       onClick={() => handleStatusChange("RESOLVED")}
                       className="p-1.5 rounded-lg text-success-text/40 hover:text-success-text/80 hover:brightness-110 border border-transparent hover:border-success-border transition-colors"
-                      title="Resolve"
+                      title={t("resolve")}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </button>
@@ -1377,7 +1408,7 @@ export default function InboxPage() {
                     <button
                       onClick={handleArchive}
                       className="p-1.5 rounded-lg text-foreground/50 hover:text-foreground-muted hover:bg-surface-hover transition-colors"
-                      title="Archive"
+                      title={t("archive")}
                     >
                       <Archive className="w-3.5 h-3.5" />
                     </button>
@@ -1385,7 +1416,7 @@ export default function InboxPage() {
                   <button
                     onClick={() => { setSelectedId(null); setDetail(null); setMobileView("list"); }}
                     className="p-1.5 rounded-lg text-foreground/50 hover:text-foreground-muted hover:bg-surface-hover transition-colors"
-                    title="Close"
+                    title={t("close")}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1396,20 +1427,20 @@ export default function InboxPage() {
               <div className={`border-b px-4 flex-shrink-0 ${commentMode ? "border-border bg-background" : "border-border"}`}>
                 <div className="flex gap-5">
                   {[
-                    { key: "compose", label: commentMode ? "Thread" : "Chat",  icon: commentMode ? <MessageCircle className="w-3 h-3" /> : <MessageSquare className="w-3 h-3" /> },
-                    { key: "notes",   label: "Notes",  icon: <StickyNote className="w-3 h-3" /> },
-                    { key: "audit",   label: "Audit",  icon: <History className="w-3 h-3" /> },
-                  ].map(t => (
+                    { key: "compose", label: commentMode ? t("tabThread") : t("tabChat"),  icon: commentMode ? <MessageCircle className="w-3 h-3" /> : <MessageSquare className="w-3 h-3" /> },
+                    { key: "notes",   label: t("tabNotes"),  icon: <StickyNote className="w-3 h-3" /> },
+                    { key: "audit",   label: t("tabAudit"),  icon: <History className="w-3 h-3" /> },
+                  ].map(rt => (
                     <button
-                      key={t.key}
-                      onClick={() => setReplyTab(t.key as typeof replyTab)}
+                      key={rt.key}
+                      onClick={() => setReplyTab(rt.key as typeof replyTab)}
                       className={`flex items-center gap-1.5 text-[11px] py-2.5 border-b-2 transition-colors ${
-                        replyTab === t.key
+                        replyTab === rt.key
                           ? "text-foreground border-info-border"
                           : "text-foreground-muted border-transparent hover:text-foreground-muted"
                       }`}
                     >
-                      {t.icon} {t.label}
+                      {rt.icon} {rt.label}
                     </button>
                   ))}
                 </div>
@@ -1441,12 +1472,12 @@ export default function InboxPage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {detail.escalation.is_auto_escalated && (
                               <span className="text-[9px] font-semibold uppercase tracking-wider bg-warning-bg text-warning-text border border-warning-border px-1.5 py-0.5 rounded-full">
-                                Auto-escalated
+                                {t("autoEscalated")}
                               </span>
                             )}
                             <p className={`text-[11px] font-medium ${detail.escalation.review_status === "RESOLVED" ? "text-success-text/70" : "text-error-text/70"}`}>
                               {detail.escalation.review_status === "RESOLVED"
-                                ? `Resolved${detail.escalation.decision ? ` · ${detail.escalation.decision}` : ""}`
+                                ? (detail.escalation.decision ? t("resolvedWithDecision", { decision: detail.escalation.decision }) : t("resolved"))
                                 : detail.escalation.escalation_reason
                               }
                             </p>
@@ -1454,8 +1485,8 @@ export default function InboxPage() {
                           {detail.escalation.review_status === "RESOLVED" ? (
                             <p className="text-[10px] text-foreground-muted mt-0.5">
                               {detail.escalation.resolved_by_name
-                                ? `Resolved by ${detail.escalation.resolved_by_name}`
-                                : "Resolved"
+                                ? t("resolvedBy", { name: detail.escalation.resolved_by_name })
+                                : t("resolved")
                               }
                               {detail.escalation.decision_note && (
                                 <span className="text-foreground-muted"> — {detail.escalation.decision_note}</span>
@@ -1463,9 +1494,9 @@ export default function InboxPage() {
                             </p>
                           ) : (
                             <p className="text-[10px] text-foreground-muted mt-0.5">
-                              {detail.escalation.risk_category !== "AUTO_DETECTED" ? detail.escalation.risk_category : detail.escalation.risk_level} · Awaiting review
+                              {t("awaitingReview", { category: detail.escalation.risk_category !== "AUTO_DETECTED" ? detail.escalation.risk_category : riskLabel(detail.escalation.risk_level, t) })}
                               {detail.escalation.assigned_reviewer_name && (
-                                <span className="text-foreground-muted"> · Assigned to {detail.escalation.assigned_reviewer_name}</span>
+                                <span className="text-foreground-muted"> {t("assignedTo", { name: detail.escalation.assigned_reviewer_name })}</span>
                               )}
                             </p>
                           )}
@@ -1475,19 +1506,21 @@ export default function InboxPage() {
                   )}
 
                   <div className={`flex-1 overflow-y-auto px-4 py-3 ${commentMode ? "space-y-3" : ""}`}>
+                    {/* i18n: renders nothing unless translation is enabled */}
+                    <div className="flex justify-end"><TranslateButton text={detail.message_body || ""} /></div>
 
                     {commentMode ? (
                       <>
                         <CommentItem
                           body={detail.message_body}
                           author={detail.sender_name}
-                          time={timeAgo(detail.received_at)}
+                          time={timeAgo(detail.received_at, t)}
                         />
                         {(detail.replies?.length ?? 0) > 0 && (
                           <div className="flex items-center gap-2 pl-8">
                             <div className="flex-1 border-t border-border" />
                             <span className="text-[9px] text-foreground-muted">
-                              {detail.replies!.length} {detail.replies!.length === 1 ? "reply" : "replies"}
+                              {t("replyCount", { count: detail.replies!.length })}
                             </span>
                             <div className="flex-1 border-t border-border" />
                           </div>
@@ -1496,8 +1529,8 @@ export default function InboxPage() {
                           <CommentItem
                             key={r.id}
                             body={r.reply_body}
-                            author="You"
-                            time={timeAgo(r.created_at)}
+                            author={t("you")}
+                            time={timeAgo(r.created_at, t)}
                             isMine
                             sending={r.status === "sending"}
                             replyType={r.reply_type}
@@ -1511,14 +1544,14 @@ export default function InboxPage() {
                       <>
                         <DmBubble
                           body={detail.message_body}
-                          time={timeAgo(detail.received_at)}
+                          time={timeAgo(detail.received_at, t)}
                           isMine={false}
                         />
                         {detail.replies?.map(r => (
                           <DmBubble
                             key={r.id}
                             body={r.reply_body}
-                            time={timeAgo(r.created_at)}
+                            time={timeAgo(r.created_at, t)}
                             isMine={true}
                             status={r.status}
                             replyType={r.reply_type}
@@ -1533,7 +1566,7 @@ export default function InboxPage() {
                     {detail.is_demo && (
                       <div className="flex justify-center mt-3">
                         <span className="text-[9px] text-warning-text/40 border border-warning-border px-3 py-1 rounded-full">
-                          Demo — Upgrade to Growth for real messages
+                          {t("demoUpgradeBanner")}
                         </span>
                       </div>
                     )}
@@ -1544,7 +1577,7 @@ export default function InboxPage() {
                   {detail.status === "ESCALATED" ? (
                     <div className="border-t border-border px-4 py-3 flex items-center gap-2 text-[11px] flex-shrink-0">
                       <Shield className="w-3 h-3 text-error-text/40 flex-shrink-0" />
-                      <span className="text-foreground-muted">Reply locked — awaiting escalation review</span>
+                      <span className="text-foreground-muted">{t("replyLocked")}</span>
                       {detail.escalation?.assigned_reviewer_name && (
                         <span className="ml-auto text-[10px] text-foreground/50">
                           → {detail.escalation.assigned_reviewer_name}
@@ -1556,8 +1589,8 @@ export default function InboxPage() {
                       <CheckCircle2 className="w-3 h-3 text-success-text/50 flex-shrink-0" />
                       <span className="text-foreground-muted">
                         {detail.escalation.resolved_by_name
-                          ? `Resolved by ${detail.escalation.resolved_by_name}`
-                          : "Escalation resolved"
+                          ? t("resolvedBy", { name: detail.escalation.resolved_by_name })
+                          : t("escalationResolved")
                         }
                         {detail.escalation.decision && (
                           <span className="text-foreground-muted"> · {detail.escalation.decision}</span>
@@ -1567,14 +1600,14 @@ export default function InboxPage() {
                   ) : isDemo ? (
                     <div className="border-t border-border px-4 py-3 flex items-center gap-2 text-[11px] text-foreground-muted flex-shrink-0">
                       <ArrowUpRight className="w-3 h-3 text-warning-text/40" />
-                      Upgrade to Growth to reply
+                      {t("upgradeToReply")}
                     </div>
                   ) : detail.platform === "LINKEDIN" && detail.message_type === "DM" ? (
                     <div className="border-t border-border px-4 py-3 flex items-start gap-2 text-[11px] flex-shrink-0">
                       <span className="text-[16px] leading-none mt-0.5">🔒</span>
                       <div>
-                        <p className="text-foreground font-medium">LinkedIn DMs not available via API</p>
-                        <p className="text-foreground-muted mt-0.5">LinkedIn restricts Messaging API access to approved partner apps. Open LinkedIn to reply directly.</p>
+                        <p className="text-foreground font-medium">{t("linkedinDmUnavailableTitle")}</p>
+                        <p className="text-foreground-muted mt-0.5">{t("linkedinDmUnavailableBody")}</p>
                       </div>
                     </div>
                   ) : (
@@ -1604,10 +1637,10 @@ export default function InboxPage() {
                     {detail.notes?.length ? detail.notes.map(n => (
                       <div key={n.id} className="bg-warning-bg border border-warning-border rounded-lg px-3 py-2.5">
                         <p className="text-[12px] text-foreground/70 leading-relaxed">{n.note_body}</p>
-                        <p className="text-[10px] text-foreground/50 mt-1">{timeAgo(n.created_at)}</p>
+                        <p className="text-[10px] text-foreground/50 mt-1">{timeAgo(n.created_at, t)}</p>
                       </div>
                     )) : (
-                      <p className="text-[11px] text-foreground/50 text-center py-8">No notes yet</p>
+                      <p className="text-[11px] text-foreground/50 text-center py-8">{t("noNotes")}</p>
                     )}
                   </div>
                   {!isDemo && (
@@ -1615,7 +1648,7 @@ export default function InboxPage() {
                       <textarea
                         value={noteBody}
                         onChange={e => setNoteBody(e.target.value)}
-                        placeholder="Internal note…"
+                        placeholder={t("internalNotePlaceholder")}
                         rows={2}
                         className="flex-1 bg-background border border-border rounded-xl text-[12px] text-foreground placeholder-foreground-muted px-3 py-2 outline-none resize-none focus:border-warning-border transition-colors leading-relaxed"
                       />
@@ -1642,11 +1675,11 @@ export default function InboxPage() {
                         {(entry.previous_value || entry.new_value) && (
                           <p className="text-[10px] text-foreground-muted mt-0.5">{entry.previous_value} → {entry.new_value}</p>
                         )}
-                        <p className="text-[10px] text-foreground/50 mt-0.5">{timeAgo(entry.performed_at)}</p>
+                        <p className="text-[10px] text-foreground/50 mt-0.5">{timeAgo(entry.performed_at, t)}</p>
                       </div>
                     </div>
                   )) : (
-                    <p className="text-[11px] text-foreground/50 text-center py-8">No audit trail yet</p>
+                    <p className="text-[11px] text-foreground/50 text-center py-8">{t("noAuditTrail")}</p>
                   )}
                 </div>
               )}
@@ -1662,7 +1695,7 @@ export default function InboxPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-error-text/60" />
-                <h3 className="text-[13px] font-semibold text-foreground">Escalate</h3>
+                <h3 className="text-[13px] font-semibold text-foreground">{t("escalate")}</h3>
               </div>
               <button onClick={() => setShowEscalate(false)} className="text-foreground/50 hover:text-foreground/70 transition-colors">
                 <X className="w-4 h-4" />
@@ -1670,26 +1703,26 @@ export default function InboxPage() {
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-[9px] text-foreground-muted mb-1.5 block uppercase tracking-[0.12em]">Category</label>
+                <label className="text-[9px] text-foreground-muted mb-1.5 block uppercase tracking-[0.12em]">{t("categoryLabel")}</label>
                 <select
                   value={escalateCategory}
                   onChange={e => setEscalateCategory(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg text-[12px] text-foreground px-3 py-2 outline-none"
                 >
-                  <option value="SENSITIVE_CONTENT">Sensitive Content</option>
-                  <option value="LEGAL_RISK">Legal Risk</option>
-                  <option value="BRAND_SAFETY">Brand Safety</option>
-                  <option value="HARASSMENT">Harassment</option>
-                  <option value="CRISIS_MANAGEMENT">Crisis Management</option>
-                  <option value="COMPLIANCE">Compliance</option>
+                  <option value="SENSITIVE_CONTENT">{t("categorySensitiveContent")}</option>
+                  <option value="LEGAL_RISK">{t("categoryLegalRisk")}</option>
+                  <option value="BRAND_SAFETY">{t("categoryBrandSafety")}</option>
+                  <option value="HARASSMENT">{t("categoryHarassment")}</option>
+                  <option value="CRISIS_MANAGEMENT">{t("categoryCrisisManagement")}</option>
+                  <option value="COMPLIANCE">{t("categoryCompliance")}</option>
                 </select>
               </div>
               <div>
-                <label className="text-[9px] text-foreground-muted mb-1.5 block uppercase tracking-[0.12em]">Reason</label>
+                <label className="text-[9px] text-foreground-muted mb-1.5 block uppercase tracking-[0.12em]">{t("reasonLabel")}</label>
                 <textarea
                   value={escalateReason}
                   onChange={e => setEscalateReason(e.target.value)}
-                  placeholder="Describe the escalation reason…"
+                  placeholder={t("escalationReasonPlaceholder")}
                   rows={3}
                   className="w-full bg-background border border-border rounded-lg text-[12px] text-foreground placeholder-foreground-muted px-3 py-2.5 outline-none resize-none"
                 />
@@ -1699,7 +1732,7 @@ export default function InboxPage() {
                   onClick={() => setShowEscalate(false)}
                   className="text-[11px] text-foreground-muted hover:text-foreground/70 px-3 py-1.5 rounded-lg border border-border hover:bg-surface-hover transition-colors"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   onClick={handleEscalate}
@@ -1707,7 +1740,7 @@ export default function InboxPage() {
                   className="flex items-center gap-1.5 text-[11px] text-foreground bg-error-text/80 hover:brightness-110 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-30"
                 >
                   {escalating ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldAlert className="w-3 h-3" />}
-                  {escalating ? "Escalating…" : "Escalate"}
+                  {escalating ? t("escalating") : t("escalate")}
                 </button>
               </div>
             </div>
@@ -1730,7 +1763,7 @@ export default function InboxPage() {
                   <div className="w-6 h-6 rounded-md bg-info-bg flex items-center justify-center">
                     <Settings className="w-3.5 h-3.5 text-info-text/70" />
                   </div>
-                  <h3 className="text-[13px] font-semibold text-foreground tracking-tight">Inbox Settings</h3>
+                  <h3 className="text-[13px] font-semibold text-foreground tracking-tight">{t("inboxSettings")}</h3>
                 </div>
                 <button
                   onClick={() => setShowSettings(false)}
@@ -1744,17 +1777,17 @@ export default function InboxPage() {
 
                 {/* ── Risk Classification ─────────────────────────────────── */}
                 <section>
-                  <p className="text-[9px] text-foreground-muted uppercase tracking-[0.14em] font-medium mb-2.5">Risk Classification</p>
+                  <p className="text-[9px] text-foreground-muted uppercase tracking-[0.14em] font-medium mb-2.5">{t("riskClassification")}</p>
                   <div className="bg-surface border border-border rounded-lg overflow-hidden">
                     <div className="divide-y divide-border">
                       {[
-                        { level: "CRITICAL", color: "text-error-text",     bg: "bg-error-bg",     desc: "Threats, extreme abuse, slurs — 10 languages" },
-                        { level: "HIGH",     color: "text-warning-text",  bg: "bg-warning-bg",  desc: "Legal threats, chargeback, fraud claims" },
-                        { level: "MEDIUM",   color: "text-warning-text",  bg: "bg-warning-bg",  desc: "Strong complaints and frustration" },
-                        { level: "LOW",      color: "text-success-text", bg: "bg-success-bg", desc: "General inquiries and positive messages" },
+                        { level: "CRITICAL", color: "text-error-text",     bg: "bg-error-bg",     desc: t("riskDescCritical") },
+                        { level: "HIGH",     color: "text-warning-text",  bg: "bg-warning-bg",  desc: t("riskDescHigh") },
+                        { level: "MEDIUM",   color: "text-warning-text",  bg: "bg-warning-bg",  desc: t("riskDescMedium") },
+                        { level: "LOW",      color: "text-success-text", bg: "bg-success-bg", desc: t("riskDescLow") },
                       ].map(({ level, color, bg, desc }) => (
                         <div key={level} className="flex items-center gap-3 px-3.5 py-2.5">
-                          <span className={`text-[10px] font-bold ${color} ${bg} px-2 py-0.5 rounded w-[68px] text-center flex-shrink-0`}>{level}</span>
+                          <span className={`text-[10px] font-bold ${color} ${bg} px-2 py-0.5 rounded w-[68px] text-center flex-shrink-0`}>{riskLabel(level, t)}</span>
                           <span className="text-[11px] text-foreground-muted">{desc}</span>
                         </div>
                       ))}
@@ -1765,32 +1798,32 @@ export default function InboxPage() {
                 {/* ── Auto-Reply Rules ────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center justify-between mb-1">
-                    <p className="text-[9px] text-foreground-muted uppercase tracking-[0.14em] font-medium">Smart Auto-Reply</p>
-                    <span className="text-[9px] text-foreground/50">{autoReplyRules.length} rule{autoReplyRules.length !== 1 ? "s" : ""}</span>
+                    <p className="text-[9px] text-foreground-muted uppercase tracking-[0.14em] font-medium">{t("smartAutoReply")}</p>
+                    <span className="text-[9px] text-foreground/50">{t("ruleCount", { count: autoReplyRules.length })}</span>
                   </div>
-                  <p className="text-[10px] text-foreground-muted mb-3">When a new message matches a keyword, a draft reply is auto-created for one-click sending.</p>
+                  <p className="text-[10px] text-foreground-muted mb-3">{t("autoReplyDescription")}</p>
 
                   {/* Form */}
                   <div className="bg-surface border border-border rounded-lg p-3.5 mb-3 space-y-2.5">
-                    <p className="text-[10px] text-foreground-muted font-medium">{editingRule ? "Edit rule" : "Add new rule"}</p>
+                    <p className="text-[10px] text-foreground-muted font-medium">{editingRule ? t("editRule") : t("addNewRule")}</p>
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em] mb-1 block">Rule name</label>
+                        <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em] mb-1 block">{t("ruleNameLabel")}</label>
                         <input
                           value={newRuleName}
                           onChange={e => setNewRuleName(e.target.value)}
-                          placeholder="e.g. Greeting reply"
+                          placeholder={t("ruleNamePlaceholder")}
                           className="w-full bg-background border border-border rounded-lg text-[11px] text-foreground placeholder-foreground-muted px-2.5 py-1.5 outline-none focus:border-border transition-colors"
                         />
                       </div>
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em]">Keywords <span className="normal-case">(comma-sep.)</span></label>
+                          <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em]">{t("keywordsLabel")} <span className="normal-case">{t("keywordsHint")}</span></label>
                           <button
                             type="button"
                             onClick={() => setNewRuleCaseSensitive(v => !v)}
                             className="flex items-center gap-1.5 group"
-                            title="Toggle case-sensitive matching"
+                            title={t("toggleCaseSensitive")}
                           >
                             <span className={`text-[9px] font-mono font-bold transition-colors ${newRuleCaseSensitive ? "text-info-text" : "text-foreground-muted group-hover:text-foreground-muted"}`}>Aa</span>
                             <div className={`relative w-7 h-4 rounded-full transition-colors duration-200 ${newRuleCaseSensitive ? "bg-info-text" : "bg-surface"}`}>
@@ -1801,17 +1834,17 @@ export default function InboxPage() {
                         <input
                           value={newRuleKeywords}
                           onChange={e => setNewRuleKeywords(e.target.value)}
-                          placeholder="hello, hi, hey"
+                          placeholder={t("keywordsPlaceholder")}
                           className="w-full bg-background border border-border rounded-lg text-[11px] text-foreground placeholder-foreground-muted px-2.5 py-1.5 outline-none focus:border-border transition-colors"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em] mb-1 block">Auto-reply message</label>
+                      <label className="text-[9px] text-foreground-muted uppercase tracking-[0.1em] mb-1 block">{t("autoReplyMessageLabel")}</label>
                       <textarea
                         value={newRuleReply}
                         onChange={e => setNewRuleReply(e.target.value)}
-                        placeholder="Thank you for contacting us! We'll get back to you shortly."
+                        placeholder={t("autoReplyMessagePlaceholder")}
                         rows={2}
                         className="w-full bg-background border border-border rounded-lg text-[11px] text-foreground placeholder-foreground-muted px-2.5 py-2 outline-none resize-none focus:border-border transition-colors"
                       />
@@ -1822,17 +1855,17 @@ export default function InboxPage() {
                           onClick={() => { setEditingRule(null); setNewRuleName(""); setNewRuleKeywords(""); setNewRuleReply(""); setNewRuleCaseSensitive(false); }}
                           className="text-[11px] text-foreground-muted hover:text-foreground/60 px-3 py-1.5 rounded-lg border border-border hover:bg-surface-hover transition-colors"
                         >
-                          Cancel
+                          {t("cancel")}
                         </button>
                       )}
                       <button
                         onClick={handleSaveRule}
                         disabled={savingRule || !newRuleKeywords.trim() || !newRuleReply.trim() || !canManageInboxRules}
-                        title={!canManageInboxRules ? "Only Admins can manage auto-reply rules" : undefined}
+                        title={!canManageInboxRules ? t("onlyAdminsManageRules") : undefined}
                         className="flex items-center gap-1.5 text-[11px] text-foreground bg-info-text/70 hover:brightness-110 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-30"
                       >
                         {savingRule ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-                        {editingRule ? "Save Changes" : "Add Rule"}
+                        {editingRule ? t("saveChanges") : t("addRule")}
                       </button>
                     </div>
                   </div>
@@ -1841,12 +1874,12 @@ export default function InboxPage() {
                   {rulesLoading ? (
                     <div className="flex items-center gap-2 py-5 justify-center">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-foreground-muted" />
-                      <span className="text-[11px] text-foreground-muted">Loading rules…</span>
+                      <span className="text-[11px] text-foreground-muted">{t("loadingRules")}</span>
                     </div>
                   ) : autoReplyRules.length === 0 ? (
                     <div className="border border-dashed border-border rounded-lg py-6 text-center">
-                      <p className="text-[11px] text-foreground/50">No auto-reply rules yet.</p>
-                      <p className="text-[10px] text-foreground-muted mt-0.5">Add a rule above to get started.</p>
+                      <p className="text-[11px] text-foreground/50">{t("noAutoReplyRules")}</p>
+                      <p className="text-[10px] text-foreground-muted mt-0.5">{t("addRuleToStart")}</p>
                     </div>
                   ) : (
                     <div className="space-y-1.5">
@@ -1864,7 +1897,7 @@ export default function InboxPage() {
                               <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                                 <p className="text-[11px] text-foreground font-medium truncate">{rule.rule_name}</p>
                                 {rule.is_active && (
-                                  <span className="text-[8px] text-success-text/60 bg-success-bg border border-success-border px-1.5 py-0.5 rounded-full flex-shrink-0">active</span>
+                                  <span className="text-[8px] text-success-text/60 bg-success-bg border border-success-border px-1.5 py-0.5 rounded-full flex-shrink-0">{t("ruleActive")}</span>
                                 )}
                                 {rule.is_case_sensitive && (
                                   <span className="text-[8px] text-info-text/60 bg-info-bg border border-info-border px-1.5 py-0.5 rounded-full flex-shrink-0 font-mono">Aa</span>
@@ -1882,7 +1915,7 @@ export default function InboxPage() {
                                 onClick={() => handleToggleRule(rule)}
                                 disabled={!canManageInboxRules}
                                 className="p-1 rounded-md hover:bg-surface-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                title={rule.is_active ? "Disable" : "Enable"}
+                                title={rule.is_active ? t("disable") : t("enable")}
                               >
                                 {rule.is_active
                                   ? <ToggleRight className="w-4 h-4 text-info-text" />
@@ -1920,9 +1953,9 @@ export default function InboxPage() {
         <ConfirmActionModal
           open={!!deleteRuleConfirm}
           variant="danger"
-          title="Delete Auto-Reply Rule"
-          message="Delete this auto-reply rule?"
-          confirmLabel="Delete"
+          title={t("deleteRuleTitle")}
+          message={t("deleteRuleMessage")}
+          confirmLabel={t("delete")}
           onConfirm={async () => {
             const { id } = deleteRuleConfirm;
             setDeleteRuleConfirm(null);
@@ -1939,9 +1972,9 @@ export default function InboxPage() {
         <ConfirmActionModal
           open={showDeleteSelectedConfirm}
           variant="danger"
-          title="Delete Messages"
-          message={`Delete ${checkedIds.size} message${checkedIds.size > 1 ? "s" : ""} from inbox? This cannot be undone.`}
-          confirmLabel="Delete"
+          title={t("deleteMessagesTitle")}
+          message={t("deleteMessagesMessage", { count: checkedIds.size })}
+          confirmLabel={t("delete")}
           loading={deleting}
           onConfirm={executeDeleteSelected}
           onCancel={() => setShowDeleteSelectedConfirm(false)}

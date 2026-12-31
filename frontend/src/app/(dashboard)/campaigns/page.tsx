@@ -16,6 +16,10 @@ import dynamic from "next/dynamic";
 // so the Campaigns page itself downloads and renders faster.
 const CampaignCreatorModal = dynamic(() => import("@/components/campaigns/CampaignCreatorModal"), { ssr: false });
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
+import Money from "@/components/i18n/Money";
+import DisplayCurrencyNote from "@/components/i18n/DisplayCurrencyNote";
 
 // Currency symbol for a campaign's money figures — Meta reports budget, spend, CPC and
 // CPM in the ad account's currency, saved on the campaign as budget_currency.
@@ -87,22 +91,22 @@ interface Stats {
 
 const SIDEBAR_NAV = [
   {
-    section: "AD CAMPAIGNS",
+    section: "navSectionAdCampaigns",
     items: [
-      { id: "drafts",        label: "Drafts"                },
-      { id: "ad-campaigns",  label: "Facebook ad campaigns" },
+      { id: "drafts",        label: "navDrafts"             },
+      { id: "ad-campaigns",  label: "navFacebookAdCampaigns" },
     ],
   },
   {
-    section: "PIXEL CONNECTOR",
+    section: "navSectionPixelConnector",
     items: [
-      { id: "pixels", label: "Meta Pixels" },
+      { id: "pixels", label: "navMetaPixels" },
     ],
   },
 ];
 
-const fmtDate = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "--";
+const fmtDate = (d?: string | null, locale: string = "en-US") =>
+  d ? new Date(d).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "--";
 
 // Account Selector
 
@@ -121,6 +125,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
   const [removing,    setRemoving]    = React.useState<string | null>(null);
   const [confirmRm,   setConfirmRm]   = React.useState<string | null>(null);
   const ref = React.useRef<HTMLDivElement>(null);
+  const t = useTranslations("campaigns");
 
   React.useEffect(() => {
     const h = (e: MouseEvent) => {
@@ -140,8 +145,8 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
     try {
       const r = await api.post(`/api/v1/campaigns/meta/accounts/${accountId}/fetch-ad-accounts`, {});
       if (r.success) setAdAccounts(r.data?.ad_accounts || []);
-      else { setAdErr(r.error || "Failed to load ad accounts from Meta"); setLinkingFor(null); }
-    } catch { setAdErr("Could not reach Meta — check token"); setLinkingFor(null); }
+      else { setAdErr(r.error || t("errLoadAdAccounts")); setLinkingFor(null); }
+    } catch { setAdErr(t("errReachMeta")); setLinkingFor(null); }
     finally { setLoadingAd(false); }
   };
 
@@ -172,7 +177,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
         {selected ? (
           <><div className="w-1.5 h-1.5 rounded-full bg-success-text shrink-0" /><span className="text-foreground font-medium">{selected.account_name}</span></>
         ) : (
-          <span className="text-foreground-muted">Select account</span>
+          <span className="text-foreground-muted">{t("selectAccount")}</span>
         )}
         <ChevronDown className="w-3.5 h-3.5 text-foreground-muted" />
       </button>
@@ -180,13 +185,13 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
       {open && (
         <div className="absolute left-0 top-full mt-1 z-50 bg-card border border-border rounded-xl shadow-2xl overflow-hidden" style={{ width: 340, maxWidth: "calc(100vw - 2rem)" }}>
           <p className="px-4 py-2.5 text-[10px] font-bold text-foreground-muted uppercase tracking-widest border-b border-border">
-            Connected Meta accounts
+            {t("connectedMetaAccounts")}
           </p>
 
           {accounts.length === 0 ? (
             <div className="px-4 py-6 text-center space-y-2">
-              <p className="text-sm text-foreground-muted">No Facebook accounts connected.</p>
-              <a href="/accounts" className="text-xs text-info-text hover:text-info-text underline">Connect an account →</a>
+              <p className="text-sm text-foreground-muted">{t("noFacebookAccounts")}</p>
+              <a href="/accounts" className="text-xs text-info-text hover:text-info-text underline">{t("connectAnAccount")}</a>
             </div>
           ) : accounts.map(a => {
             const isSelected  = selectedId === a.id;
@@ -211,7 +216,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                       type="button"
                       onClick={e => { e.stopPropagation(); setSettingsFor(showSettings ? null : a.id); setConfirmRm(null); setAdAccounts([]); setLinkingFor(null); }}
                       className={`p-1.5 rounded-lg transition-colors ${showSettings ? "bg-surface-hover text-foreground" : "text-foreground-muted hover:text-foreground-muted hover:bg-surface-hover"}`}
-                      title="Account settings">
+                      title={t("accountSettings")}>
                       <Settings className="w-3.5 h-3.5" />
                     </button>
                     {/* Use button — only if has ad account and not selected */}
@@ -220,7 +225,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                         type="button"
                         onClick={() => { onSelect(a.id); setOpen(false); }}
                         className="text-[11px] px-2.5 py-1 bg-white hover:bg-zinc-100 text-zinc-900 rounded-lg font-semibold transition-colors">
-                        Use
+                        {t("use")}
                       </button>
                     )}
                   </div>
@@ -239,7 +244,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                       disabled={loadingAd && linkingFor === a.id}
                       className="flex items-center gap-1 text-[11px] text-info-text hover:text-info-text transition-colors">
                       {loadingAd && linkingFor === a.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Link2 className="w-3 h-3" />}
-                      Link ad account
+                      {t("linkAdAccount")}
                     </button>
                   )}
 
@@ -250,21 +255,21 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                   <div className="mx-3 mb-3 bg-surface border border-border rounded-xl overflow-hidden">
                     {/* Account details */}
                     <div className="px-4 py-3 space-y-2 border-b border-border">
-                      <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest">Account details</p>
+                      <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest">{t("accountDetails")}</p>
                       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-                        <span className="text-foreground-muted">Name</span>
+                        <span className="text-foreground-muted">{t("detailName")}</span>
                         <span className="text-foreground truncate">{a.account_name}</span>
-                        <span className="text-foreground-muted">Handle</span>
+                        <span className="text-foreground-muted">{t("detailHandle")}</span>
                         <span className="text-foreground">@{a.account_handle}</span>
-                        <span className="text-foreground-muted">Platform</span>
+                        <span className="text-foreground-muted">{t("detailPlatform")}</span>
                         <span className="text-foreground capitalize">{a.platform}</span>
-                        <span className="text-foreground-muted">Ad Account</span>
+                        <span className="text-foreground-muted">{t("detailAdAccount")}</span>
                         <span className={a.has_ad_account ? "text-success-text" : "text-foreground-muted"}>
-                          {a.ad_account_id || "Not linked"}
+                          {a.ad_account_id || t("notLinked")}
                         </span>
-                        <span className="text-foreground-muted">Token</span>
+                        <span className="text-foreground-muted">{t("detailToken")}</span>
                         <span className={a.has_token ? "text-success-text" : "text-error-text"}>
-                          {a.has_token ? "Active" : "Expired"}
+                          {a.has_token ? t("tokenActive") : t("tokenExpired")}
                         </span>
                       </div>
                     </div>
@@ -279,14 +284,14 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                         {loadingAd && linkingFor === a.id
                           ? <Loader2 className="w-3.5 h-3.5 animate-spin text-foreground-muted" />
                           : <Link2 className="w-3.5 h-3.5 text-foreground-muted" />}
-                        {a.has_ad_account ? "Change ad account" : "Link ad account"}
+                        {a.has_ad_account ? t("changeAdAccount") : t("linkAdAccount")}
                       </button>
 
                       {/* Ad account picker — inside settings panel */}
                       {linkingFor === a.id && adAccounts.length > 0 && (
                         <div className="mx-0 mt-1 border border-border rounded-xl overflow-hidden divide-y divide-border/60">
                           <p className="px-3 py-1.5 text-[9px] font-bold text-foreground-muted uppercase tracking-widest bg-card">
-                            Select ad account
+                            {t("selectAdAccount")}
                           </p>
                           {adAccounts.map(ad => (
                             <button key={ad.id} type="button"
@@ -296,13 +301,13 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                                 <p className="text-xs font-semibold text-foreground truncate">{ad.name}</p>
                                 <p className="text-[10px] text-foreground-muted">{ad.id} · {ad.currency}</p>
                               </div>
-                              <span className="text-[10px] text-foreground-muted shrink-0 ml-2">${ad.amount_spent}</span>
+                              <span className="text-[10px] text-foreground-muted shrink-0 ml-2"><Money value={ad.amount_spent} currency={ad.currency} compact fallback={<>${ad.amount_spent}</>} /></span>
                             </button>
                           ))}
                           <button type="button"
                             onClick={() => { setLinkingFor(null); setAdAccounts([]); }}
                             className="w-full px-3 py-2 text-[11px] text-foreground-muted hover:text-foreground-muted text-left transition-colors">
-                            Cancel
+                            {t("cancel")}
                           </button>
                         </div>
                       )}
@@ -313,22 +318,22 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                       <a href="/accounts" target="_blank"
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs text-foreground-muted hover:text-foreground hover:bg-surface-hover rounded-lg transition-colors">
                         <Settings className="w-3.5 h-3.5 text-foreground-muted" />
-                        Manage in Platform Accounts
+                        {t("manageInPlatformAccounts")}
                       </a>
 
                       {/* Remove / confirm remove */}
                       {confirmRm === a.id ? (
                         <div className="flex items-center gap-2 px-3 py-2">
-                          <span className="text-[11px] text-foreground-muted flex-1">Remove this account?</span>
+                          <span className="text-[11px] text-foreground-muted flex-1">{t("removeThisAccount")}</span>
                           <button type="button"
                             onClick={() => removeAccount(a.id)}
                             disabled={removing === a.id}
                             className="px-2.5 py-1 bg-error-text/20 hover:bg-error-text/30 text-error-text text-[11px] font-semibold rounded-lg transition-colors">
-                            {removing === a.id ? "Removing…" : "Yes, remove"}
+                            {removing === a.id ? t("removing") : t("yesRemove")}
                           </button>
                           <button type="button" onClick={() => setConfirmRm(null)}
                             className="px-2.5 py-1 bg-surface-hover text-foreground-muted text-[11px] rounded-lg transition-colors">
-                            Cancel
+                            {t("cancel")}
                           </button>
                         </div>
                       ) : (
@@ -336,7 +341,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
                           onClick={() => setConfirmRm(a.id)}
                           className="w-full flex items-center gap-2 px-3 py-2 text-xs text-error-text hover:text-error-text hover:bg-error-text/10 rounded-lg transition-colors text-left">
                           <Trash2 className="w-3.5 h-3.5" />
-                          Remove account
+                          {t("removeAccount")}
                         </button>
                       )}
                     </div>
@@ -347,7 +352,7 @@ function AccountSelector({ accounts, selectedId, onSelect, onReload }: {
           })}
 
           <a href="/accounts" className="flex items-center gap-2 px-4 py-2.5 text-xs text-foreground-muted hover:text-foreground-muted transition-colors border-t border-border">
-            <Settings className="w-3 h-3" /> Manage accounts
+            <Settings className="w-3 h-3" /> {t("manageAccounts")}
           </a>
         </div>
       )}
@@ -378,24 +383,24 @@ interface PixelStats {
   meta_error?: string;
 }
 
-function timeAgo(v: string | null): string {
-  if (!v) return "Never";
+function timeAgo(v: string | null, t: (key: string, values?: Record<string, string | number>) => string): string {
+  if (!v) return t("timeNever");
   const ms = /^\d+$/.test(v) ? parseInt(v) * 1000 : new Date(v).getTime();
   const d  = Date.now() - ms;
-  if (d < 60_000)    return "Just now";
-  if (d < 3_600_000)  return `${Math.floor(d / 60_000)}m ago`;
-  if (d < 86_400_000) return `${Math.floor(d / 3_600_000)}h ago`;
-  return `${Math.floor(d / 86_400_000)}d ago`;
+  if (d < 60_000)    return t("timeJustNow");
+  if (d < 3_600_000)  return t("timeMinutesAgo", { n: String(Math.floor(d / 60_000)) });
+  if (d < 86_400_000) return t("timeHoursAgo", { n: String(Math.floor(d / 3_600_000)) });
+  return t("timeDaysAgo", { n: String(Math.floor(d / 86_400_000)) });
 }
 
-function formatDate(v: string | number | null): string {
+function formatDate(v: string | number | null, locale: string = "en-US"): string {
   if (!v) return "";
   const ms = typeof v === "number" ? v * 1000 : /^\d+$/.test(String(v)) ? parseInt(String(v)) * 1000 : new Date(v).getTime();
-  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(ms).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-function metaEventLabel(event: string): string {
-  if (!event || event === 'Unknown') return 'Other';
+function metaEventLabel(event: string, otherLabel = 'Other'): string {
+  if (!event || event === 'Unknown') return otherLabel;
   // Split camelCase → "Page View", "Add To Cart", etc.
   return event.replace(/([A-Z])/g, ' $1').trim();
 }
@@ -411,6 +416,21 @@ function pixelStatus(lf: string | null, events24h: number | undefined) {
   if (days < 30) return { label: "Issues found", icon: "warn"  as const };
   return              { label: "Inactive",        icon: "dot"   as const };
 }
+
+// Display keys for pixelStatus() labels — the labels themselves stay as internal values.
+const PIXEL_STATUS_KEYS: Record<string, string> = {
+  "Active": "pixelStatusActive",
+  "Waiting for activity": "pixelStatusWaiting",
+  "Issues found": "pixelStatusIssues",
+  "Inactive": "pixelStatusInactive",
+};
+
+// Display keys for campaign status values; unknown values fall back to the formatted raw value.
+const CAMPAIGN_STATUS_KEYS: Record<string, string> = {
+  DRAFT: "statusDraft", ACTIVE: "statusActive", PAUSED: "statusPaused", COMPLETED: "statusCompleted",
+  CANCELLED: "statusCancelled", APPROVED: "statusApproved", SCHEDULED: "statusScheduled",
+  PAUSING: "statusPausing", RESUMING: "statusResuming",
+};
 
 function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: string) => void }) {
   const [pixels,       setPixels]       = useState<MetaPixelItem[]>([]);
@@ -442,6 +462,8 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
   const [deleteModal,  setDeleteModal]  = useState<{ id: string; name: string } | null>(null);
   const [deleting,     setDeleting]     = useState(false);
   const [deleteResult, setDeleteResult] = useState<{ needs_events_manager?: boolean; events_manager_url?: string; error?: string } | null>(null);
+  const t = useTranslations("campaigns");
+  const lf = useLocaleFormat();
 
   const load = useCallback(async () => {
     setLoading(true); setApiError(null);
@@ -452,9 +474,9 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
       setAdAcctId(r.data?.ad_account_id || null);
       if (r.data?.error) setApiError(r.data.error);
 
-    } catch { setApiError("Failed to load pixels. Check your Meta account connection."); }
+    } catch { setApiError(t("errLoadPixels")); }
     finally  { setLoading(false); }
-  }, []);
+  }, [t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -483,11 +505,11 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
     setCreating(true); setCreateErr(null);
     try {
       const r = await api.post("/api/v1/campaigns/meta/pixels", { name: createName.trim() });
-      if (!r.success) throw new Error(r.error || "Failed");
+      if (!r.success) throw new Error(r.error || t("errFailed"));
       if (r.data) setPixels(p => [r.data, ...p]);
       setShowCreate(false);
       setCreateName("");
-    } catch (e: any) { setCreateErr(e?.response?.data?.error || e?.message || "Failed to create pixel"); }
+    } catch (e: any) { setCreateErr(e?.response?.data?.error || e?.message || t("errCreatePixel")); }
     finally { setCreating(false); }
   };
 
@@ -523,7 +545,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
       const body = e?.response?.data || {};
       setDeleteResult(body.needs_events_manager
         ? body
-        : { error: body.error || "Failed to delete pixel." });
+        : { error: body.error || t("errDeletePixel") });
     } finally { setDeleting(false); }
   };
 
@@ -536,26 +558,26 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
       <div className="flex items-start gap-3 p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl text-sm text-blue-300">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
         <span>
-          <span className="font-semibold text-blue-200">Conversions API (CAPI)</span>
-          {" — "}For server-side event accuracy past ad blockers and iOS privacy.{" "}
+          <span className="font-semibold text-blue-200">{t("capiBannerTitle")}</span>
+          {" — "}{t("capiBannerBody")}{" "}
           <a href="https://business.facebook.com/business/help/2041148702652490" target="_blank" rel="noopener noreferrer"
-            className="underline hover:text-blue-200">Set up in Events Manager →</a>
+            className="underline hover:text-blue-200">{t("setUpInEventsManager")}</a>
         </span>
       </div>
 
       {/* Header */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-foreground-muted">
-          Pixels linked to your Meta ad account.{" "}
-          <a href={evUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">View in Events Manager →</a>
+          {t("pixelsLinkedIntro")}{" "}
+          <a href={evUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">{t("viewInEventsManager")}</a>
         </p>
         <div className="flex items-center gap-2">
-          <button onClick={load} className="p-1.5 rounded-lg border border-border hover:bg-surface text-foreground-muted" title="Refresh">
+          <button onClick={load} className="p-1.5 rounded-lg border border-border hover:bg-surface text-foreground-muted" title={t("refresh")}>
             <RefreshCw className="w-4 h-4" />
           </button>
           <button onClick={() => { setShowCreate(true); setCreateErr(null); setCreateName(""); }}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors">
-            <Plus className="w-4 h-4" />Create Pixel
+            <Plus className="w-4 h-4" />{t("createPixel")}
           </button>
         </div>
       </div>
@@ -571,7 +593,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
         <div className="min-w-[580px]">
         {loading ? (
           <div className="flex items-center justify-center py-16 gap-3 text-foreground-muted">
-            <RefreshCw className="w-5 h-5 animate-spin" /><span className="text-sm">Loading pixels…</span>
+            <RefreshCw className="w-5 h-5 animate-spin" /><span className="text-sm">{t("loadingPixels")}</span>
           </div>
         ) : pixels.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
@@ -579,12 +601,12 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
               <Zap className="w-6 h-6 text-blue-400" />
             </div>
             <div>
-              <p className="font-semibold text-foreground">No pixels yet</p>
-              <p className="text-sm text-foreground-muted mt-1">Create your first Meta Pixel to track conversions.</p>
+              <p className="font-semibold text-foreground">{t("noPixelsYet")}</p>
+              <p className="text-sm text-foreground-muted mt-1">{t("noPixelsYetHint")}</p>
             </div>
             <button onClick={() => setShowCreate(true)}
               className="flex items-center gap-2 px-4 py-2 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-medium rounded-xl">
-              <Plus className="w-4 h-4" />Create Pixel
+              <Plus className="w-4 h-4" />{t("createPixel")}
             </button>
           </div>
         ) : (
@@ -592,10 +614,10 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
             {/* Table header */}
             <div className="grid grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-3 px-5 py-3 border-b border-border bg-background/40 rounded-t-2xl text-[11px] font-semibold uppercase tracking-widest text-foreground-muted">
               <span className="w-4" />
-              <span>Meta Pixel</span>
-              <span>Last Active</span>
-              <span>Events (24h)</span>
-              <span>Status</span>
+              <span>{t("colMetaPixel")}</span>
+              <span>{t("colLastActive")}</span>
+              <span>{t("colEvents24h")}</span>
+              <span>{t("colStatus")}</span>
               <span className="w-8" />
             </div>
 
@@ -627,35 +649,35 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                           />
                           <button onClick={() => commitRename(px.id)} disabled={renaming}
                             className="text-xs px-2 py-1 bg-white text-zinc-900 rounded-lg font-medium disabled:opacity-50">
-                            {renaming ? "…" : "Save"}
+                            {renaming ? "…" : t("save")}
                           </button>
-                          <button onClick={() => setRenamingId(null)} className="text-xs text-foreground-muted hover:text-foreground">Cancel</button>
+                          <button onClick={() => setRenamingId(null)} className="text-xs text-foreground-muted hover:text-foreground">{t("cancel")}</button>
                         </div>
                       ) : (
                         <>
                           <div className="flex items-center gap-2">
                             <p className="font-medium text-foreground text-sm">{px.name}</p>
                             {px.is_unavailable && (
-                              <span className="px-1.5 py-0.5 bg-error-text/15 text-error-text text-[10px] font-bold rounded uppercase tracking-wide">Unavailable</span>
+                              <span className="px-1.5 py-0.5 bg-error-text/15 text-error-text text-[10px] font-bold rounded uppercase tracking-wide">{t("unavailable")}</span>
                             )}
                           </div>
-                          <p className="text-xs text-foreground-muted mt-0.5">ID {px.id}</p>
+                          <p className="text-xs text-foreground-muted mt-0.5">{t("idLabel", { id: px.id })}</p>
                         </>
                       )}
                     </div>
 
                     {/* Last active */}
                     <div className="flex items-center gap-1.5 text-sm text-foreground-muted">
-                      <Clock className="w-3.5 h-3.5 shrink-0" />{timeAgo(px.last_fired_time)}
+                      <Clock className="w-3.5 h-3.5 shrink-0" />{timeAgo(px.last_fired_time, t)}
                     </div>
 
                     {/* Events 24h */}
                     <div className="text-sm">
                       {stLoad ? (
-                        <span className="text-foreground-muted text-xs">Loading…</span>
+                        <span className="text-foreground-muted text-xs">{t("loading")}</span>
                       ) : stats ? (
                         <span className={stats.events_24h > 0 ? "text-foreground font-medium" : "text-foreground-muted"}>
-                          {stats.events_24h > 0 ? stats.events_24h.toLocaleString() : "—"}
+                          {stats.events_24h > 0 ? lf.number(stats.events_24h) : "—"}
                         </span>
                       ) : (
                         <span className="text-foreground-muted">—</span>
@@ -668,7 +690,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                       {st.icon === "warn"  && <AlertCircle  className="w-3.5 h-3.5 text-warning-text shrink-0"   />}
                       {st.icon === "dot"   && <div className="w-3 h-3 rounded-full border-2 border-border shrink-0" />}
                       <span className={st.icon === "check" ? "text-success-text" : st.icon === "warn" ? "text-warning-text" : "text-foreground-muted"}>
-                        {st.label}
+                        {PIXEL_STATUS_KEYS[st.label] ? t(PIXEL_STATUS_KEYS[st.label]) : st.label}
                       </span>
                     </div>
 
@@ -677,9 +699,9 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                       <button
                         onClick={() => { setShowSetup({ id: px.id, name: px.name, code: px.code, view: "OPTIONS" }); }}
                         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground-muted hover:text-foreground hover:bg-white/5 border border-border/50 transition-colors"
-                        title="Install options"
+                        title={t("installOptions")}
                       >
-                        <Code className="w-3.5 h-3.5" />Install
+                        <Code className="w-3.5 h-3.5" />{t("install")}
                       </button>
                       <button onClick={() => setOpenMenu(openMenu === px.id ? null : px.id)}
                         className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-white/5">
@@ -692,11 +714,11 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                             <a href={`https://business.facebook.com/events_manager2/list/pixel/${px.id}/overview`}
                               target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenu(null)}
                               className="flex items-center gap-2.5 px-4 py-3 text-sm text-foreground hover:bg-white/5">
-                              <ExternalLink className="w-4 h-4 text-foreground-muted" />Go to Events Manager
+                              <ExternalLink className="w-4 h-4 text-foreground-muted" />{t("goToEventsManager")}
                             </a>
                             <button onClick={() => { setShowSetup({ id: px.id, name: px.name, code: px.code }); setOpenMenu(null); }}
                               className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-foreground hover:bg-white/5 border-t border-border">
-                              <Code className="w-4 h-4 text-foreground-muted" />View Setup Code
+                              <Code className="w-4 h-4 text-foreground-muted" />{t("viewSetupCode")}
                             </button>
                             <button
                               onClick={async () => {
@@ -712,28 +734,28 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                                 } catch { /* key stays null */ }
                               }}
                               className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-foreground hover:bg-white/5 border-t border-border">
-                              <Zap className="w-4 h-4 text-foreground-muted" />Set Up Conversions API
+                              <Zap className="w-4 h-4 text-foreground-muted" />{t("setUpConversionsApi")}
                             </button>
                             {st.label === "Active" ? (
                               <button
                                 onClick={() => { setOpenMenu(null); onUseInCampaign(px.id, px.name); }}
                                 className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-foreground hover:bg-white/5 border-t border-border text-left">
-                                <Zap className="w-4 h-4 text-foreground-muted" />Use in Campaign
+                                <Zap className="w-4 h-4 text-foreground-muted" />{t("useInCampaign")}
                               </button>
                             ) : (
-                              <div title="Verify pixel to use in campaign"
+                              <div title={t("verifyPixelToUse")}
                                 className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-foreground-muted cursor-not-allowed border-t border-border opacity-50 bg-surface-hover/50">
-                                <Zap className="w-4 h-4 text-foreground-muted" />Use in Campaign (Unverified)
+                                <Zap className="w-4 h-4 text-foreground-muted" />{t("useInCampaignUnverified")}
                               </div>
                             )}
                             <button onClick={() => startRename(px)}
                               className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-foreground hover:bg-white/5 border-t border-border">
-                              <Edit3 className="w-4 h-4 text-foreground-muted" />Rename
+                              <Edit3 className="w-4 h-4 text-foreground-muted" />{t("rename")}
                             </button>
                             <button
                               onClick={() => { setDeleteModal({ id: px.id, name: px.name }); setDeleteResult(null); setOpenMenu(null); }}
                               className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-error-text hover:bg-error-text/10 border-t border-border">
-                              <Trash2 className="w-4 h-4" />Delete Pixel
+                              <Trash2 className="w-4 h-4" />{t("deletePixel")}
                             </button>
                           </div>
                         </>
@@ -746,13 +768,13 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                     <div className="px-5 pb-5 pt-1 bg-background/30 border-t border-border/50">
                       {stLoad && !stats ? (
                         <div className="flex items-center gap-2 py-4 text-sm text-foreground-muted">
-                          <RefreshCw className="w-4 h-4 animate-spin" />Loading stats…
+                          <RefreshCw className="w-4 h-4 animate-spin" />{t("loadingStats")}
                         </div>
                       ) : !stats || stats.meta_error ? (
                         <p className="text-sm text-foreground-muted py-3">
-                          {stats?.meta_error || "Stats unavailable. You may need full ad account access to view pixel analytics."}
+                          {stats?.meta_error || t("statsUnavailable")}
                           {" "}<a href={`https://business.facebook.com/events_manager2/list/pixel/${px.id}/overview`}
-                            target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">View in Events Manager →</a>
+                            target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">{t("viewInEventsManager")}</a>
                         </p>
                       ) : (() => {
                         const total7d  = stats.by_event.reduce((s, e) => s + e.count, 0);
@@ -767,7 +789,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                             <div>
                               <div className="flex items-center justify-between text-xs mb-0.5">
                                 <span className="text-foreground-muted truncate max-w-[60%]" title={label}>{label}</span>
-                                <span className="text-foreground font-medium shrink-0 ml-2">{count.toLocaleString()} <span className="text-foreground-muted font-normal">({pct}%)</span></span>
+                                <span className="text-foreground font-medium shrink-0 ml-2">{lf.number(count)} <span className="text-foreground-muted font-normal">({pct}%)</span></span>
                               </div>
                               <div className="h-1 bg-border rounded-full overflow-hidden">
                                 <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
@@ -786,9 +808,9 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                             {/* KPI row */}
                             <div className="grid grid-cols-3 gap-3">
                               {[
-                                { label: "Events (7 days)", value: total7d.toLocaleString() },
-                                { label: "Events (24h)",    value: stats.events_24h.toLocaleString() },
-                                { label: "Top Event",       value: stats.by_event[0] ? metaEventLabel(stats.by_event[0].event) : "—" },
+                                { label: t("kpiEvents7d"), value: lf.number(total7d) },
+                                { label: t("kpiEvents24h"),    value: lf.number(stats.events_24h) },
+                                { label: t("kpiTopEvent"),       value: stats.by_event[0] ? metaEventLabel(stats.by_event[0].event, t("eventOther")) : "—" },
                               ].map(k => (
                                 <div key={k.label} className="bg-surface-raised/60 rounded-xl p-3 text-center">
                                   <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-1">{k.label}</p>
@@ -806,10 +828,10 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                               }`}>
                                 <span className={`w-1.5 h-1.5 rounded-full inline-block ${hasCapi ? "bg-success-text" : "bg-zinc-500"}`} />
                                 {px.capi_enabled && !hasMetaDataset
-                                  ? "ZoikoVertex CAPI Active"
+                                  ? t("capiZoikoActive")
                                   : hasMetaDataset
-                                  ? `CAPI Connected · ${(px.connected_datasets || []).map(d => d.name).join(", ")}`
-                                  : "No Conversions API"}
+                                  ? t("capiConnected", { names: (px.connected_datasets || []).map(d => d.name).join(", ") })
+                                  : t("noConversionsApi")}
                               </span>
                               <button
                                 onClick={async () => {
@@ -826,11 +848,11 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                                 className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#1877F2]/40 bg-[#1877F2]/10 text-[#1877F2] hover:bg-[#1877F2]/20 transition-colors"
                               >
                                 <Zap className="w-3 h-3" />
-                                {hasCapi ? "View CAPI" : "Set Up CAPI"}
+                                {hasCapi ? t("viewCapi") : t("setUpCapi")}
                               </button>
                               {autoMatch.length > 0 && (
                                 <span className="flex items-center gap-1 text-[11px] text-foreground-muted px-2.5 py-1 rounded-full border border-border bg-surface-hover">
-                                  <span className="font-semibold text-foreground-muted">Auto-match:</span>
+                                  <span className="font-semibold text-foreground-muted">{t("autoMatch")}</span>
                                   {autoMatch.slice(0, 4).map((f: string) => (
                                     <span key={f} className="px-1.5 py-0.5 bg-surface rounded text-[10px]">{f.replace(/_/g, " ")}</span>
                                   ))}
@@ -841,16 +863,16 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
 
                             {/* Daily trend bar chart — use px heights (% fails on auto-height flex parents) */}
                             <div>
-                              <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Daily Trend (7 Days)</p>
+                              <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("dailyTrend7d")}</p>
                               {stats.by_day.length === 0 ? (
-                                <p className="text-xs text-foreground-muted">No data.</p>
+                                <p className="text-xs text-foreground-muted">{t("noData")}</p>
                               ) : (
                                 <div className="flex items-end gap-1">
                                   {stats.by_day.map((d, i) => {
                                     const label  = typeof d.date === "string" ? d.date.substring(5) : String(d.date || "");
                                     const barPx  = d.count > 0 ? Math.max(Math.round((d.count / dayMax) * 52), 5) : 2;
                                     return (
-                                      <div key={i} className="flex-1 flex flex-col items-center gap-0.5 group" title={`${d.date}: ${d.count.toLocaleString()} events`}>
+                                      <div key={i} className="flex-1 flex flex-col items-center gap-0.5 group" title={t("dayEventsTitle", { date: String(d.date), count: lf.number(d.count) })}>
                                         <div className="w-full bg-[#1877F2]/60 rounded-sm hover:bg-[#1877F2]/80 transition-colors"
                                           style={{ height: `${barPx}px` }} />
                                         <span className="text-[8px] text-foreground-muted leading-none">{label}</span>
@@ -864,22 +886,22 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                             {/* Event Types + Device Types */}
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Event Types</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("eventTypes")}</p>
                                 {stats.by_event.length === 0 ? (
-                                  <p className="text-xs text-foreground-muted">No events.</p>
+                                  <p className="text-xs text-foreground-muted">{t("noEvents")}</p>
                                 ) : (
                                   <div className="space-y-2">
                                     {stats.by_event.slice(0, 8).map((ev, evIdx) => (
-                                      <BarRow key={`${ev.event}-${evIdx}`} label={metaEventLabel(ev.event)} count={ev.count} total={total7d || 1} color="bg-blue-500/70" />
+                                      <BarRow key={`${ev.event}-${evIdx}`} label={metaEventLabel(ev.event, t("eventOther"))} count={ev.count} total={total7d || 1} color="bg-blue-500/70" />
                                     ))}
                                   </div>
                                 )}
                               </div>
 
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Device Types</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("deviceTypes")}</p>
                                 {(!stats.by_device || stats.by_device.length === 0) ? (
-                                  <p className="text-xs text-foreground-muted">No device data.</p>
+                                  <p className="text-xs text-foreground-muted">{t("noDeviceData")}</p>
                                 ) : (
                                   <div className="space-y-2">
                                     {stats.by_device.slice(0, 6).map((dv, dvIdx) => (
@@ -896,7 +918,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
 
                                 {(stats.by_url?.length ?? 0) > 0 && (
                                   <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Top Pages</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("topPages")}</p>
                                     <div className="space-y-2">
                                       {(stats.by_url || []).slice(0, 6).map((u, ui) => {
                                         let display = u.url;
@@ -916,7 +938,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
 
                                 {(stats.by_country?.length ?? 0) > 0 && (
                                   <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Geography</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("geography")}</p>
                                     <div className="space-y-2">
                                       {(stats.by_country || []).slice(0, 6).map((c, ci) => (
                                         <BarRow key={`cntry-${ci}`} label={c.country} count={c.count} total={cntTotal} color="bg-amber-500/70" />
@@ -930,15 +952,15 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                             {/* Event Match Quality */}
                             {(stats.event_quality?.length ?? 0) > 0 && (
                               <div className="pt-1 border-t border-border/50">
-                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Event Match Quality</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("eventMatchQuality")}</p>
                                 <div className="space-y-2">
                                   {(stats.event_quality || []).slice(0, 5).map((eq, eqIdx) => {
                                     const score = Number(eq.score);
                                     const color  = score >= 7 ? "bg-success-text/70" : score >= 4 ? "bg-warning-text/70" : "bg-error-text/70";
-                                    const label  = score >= 7 ? "Excellent" : score >= 4 ? "Fair" : "Poor";
+                                    const label  = score >= 7 ? t("emqExcellent") : score >= 4 ? t("emqFair") : t("emqPoor");
                                     return (
                                       <div key={`emq-${eqIdx}`} className="flex items-center justify-between text-xs">
-                                        <span className="text-foreground-muted">{metaEventLabel(eq.event)}</span>
+                                        <span className="text-foreground-muted">{metaEventLabel(eq.event, t("eventOther"))}</span>
                                         <div className="flex items-center gap-2">
                                           {eq.match_keys?.length > 0 && (
                                             <span className="text-[9px] text-foreground-muted">{eq.match_keys.slice(0, 3).join(", ")}</span>
@@ -954,7 +976,7 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                                     );
                                   })}
                                 </div>
-                                <p className="text-[9px] text-foreground-muted mt-2">Score 0–10 · Measures how well Meta can match pixel events to users</p>
+                                <p className="text-[9px] text-foreground-muted mt-2">{t("emqScoreHint")}</p>
                               </div>
                             )}
 
@@ -976,12 +998,12 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={() => setShowCreate(false)}>
           <div className="bg-surface border border-border rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div>
-              <h3 className="text-base font-bold text-foreground">Create Meta Pixel</h3>
-              <p className="text-xs text-foreground-muted mt-1">A new pixel will be created in your Meta ad account and ready to install on your website.</p>
+              <h3 className="text-base font-bold text-foreground">{t("createMetaPixel")}</h3>
+              <p className="text-xs text-foreground-muted mt-1">{t("createMetaPixelHint")}</p>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-1.5">Pixel Name</label>
-              <input className={inp} placeholder="My Website Pixel" value={createName}
+              <label className="block text-[11px] font-semibold uppercase tracking-widest text-foreground-muted mb-1.5">{t("pixelName")}</label>
+              <input className={inp} placeholder={t("pixelNamePlaceholder")} value={createName}
                 onChange={e => setCreateName(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") handleCreate(); }}
                 autoFocus />
@@ -992,10 +1014,10 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
               </div>
             )}
             <div className="flex justify-end gap-2 pt-1">
-              <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-foreground-muted hover:text-foreground border border-border rounded-xl">Cancel</button>
+              <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-foreground-muted hover:text-foreground border border-border rounded-xl">{t("cancel")}</button>
               <button onClick={handleCreate} disabled={creating || !createName.trim()}
                 className="px-4 py-2 text-sm font-semibold bg-[#1877F2] hover:bg-blue-500 text-white rounded-xl disabled:opacity-50 transition-colors">
-                {creating ? "Creating…" : "Create Pixel"}
+                {creating ? t("creating") : t("createPixel")}
               </button>
             </div>
           </div>
@@ -1011,24 +1033,24 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                 <div className="flex items-start gap-3">
                   <AlertCircle className="w-5 h-5 text-warning-text shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-foreground text-sm">Cannot delete via API</p>
+                    <p className="font-semibold text-foreground text-sm">{t("cannotDeleteViaApi")}</p>
                     <p className="text-xs text-foreground-muted mt-1">
-                      This pixel cannot be deleted through the API. Please delete it directly in Meta Events Manager.
+                      {t("cannotDeleteViaApiHint")}
                     </p>
                   </div>
                 </div>
                 <a href={deleteResult.events_manager_url} target="_blank" rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-colors">
-                  Open Events Manager <ExternalLink className="w-3.5 h-3.5" />
+                  {t("openEventsManager")} <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <button onClick={() => setDeleteModal(null)} className="w-full py-2 text-sm text-foreground-muted hover:text-foreground">Close</button>
+                <button onClick={() => setDeleteModal(null)} className="w-full py-2 text-sm text-foreground-muted hover:text-foreground">{t("close")}</button>
               </>
             ) : (
               <>
                 <div>
-                  <h3 className="text-base font-bold text-foreground">Delete pixel?</h3>
+                  <h3 className="text-base font-bold text-foreground">{t("deletePixelTitle")}</h3>
                   <p className="text-sm text-foreground-muted mt-1">
-                    <span className="font-medium text-foreground">{deleteModal.name}</span> will be permanently deleted from Meta. Campaigns using this pixel will lose conversion tracking.
+                    {t.rich("deletePixelBody", { name: deleteModal.name, b: (c) => <span className="font-medium text-foreground">{c}</span> })}
                   </p>
                 </div>
                 {deleteResult?.error && (
@@ -1038,10 +1060,10 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                 )}
                 <div className="flex justify-end gap-2">
                   <button onClick={() => setDeleteModal(null)} disabled={deleting}
-                    className="px-4 py-2 text-sm text-foreground-muted border border-border rounded-xl hover:text-foreground">Cancel</button>
+                    className="px-4 py-2 text-sm text-foreground-muted border border-border rounded-xl hover:text-foreground">{t("cancel")}</button>
                   <button onClick={confirmDelete} disabled={deleting}
                     className="px-4 py-2 text-sm font-semibold bg-error-text hover:bg-error-text text-white rounded-xl disabled:opacity-50 transition-colors">
-                    {deleting ? "Deleting…" : "Delete Pixel"}
+                    {deleting ? t("deleting") : t("deletePixel")}
                   </button>
                 </div>
               </>
@@ -1058,10 +1080,10 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
               <>
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <button onClick={() => setShowSetup({ ...showSetup, view: "OPTIONS" })} className="text-xs text-blue-400 hover:underline mb-1 inline-block">&larr; Back to options</button>
-                    <h3 className="text-base font-bold text-foreground">Server-Side Conversions API (CAPI)</h3>
+                    <button onClick={() => setShowSetup({ ...showSetup, view: "OPTIONS" })} className="text-xs text-blue-400 hover:underline mb-1 inline-block">{t("backToOptions")}</button>
+                    <h3 className="text-base font-bold text-foreground">{t("capiModalTitle")}</h3>
                     <p className="text-xs text-foreground-muted mt-1">
-                      Pixel: <span className="font-mono">{showSetup.name}</span>
+                      {t("pixelPrefix")}<span className="font-mono">{showSetup.name}</span>
                       <span className="ml-2 px-1.5 py-0.5 bg-surface-hover rounded text-[10px] font-mono">{showSetup.id}</span>
                     </p>
                   </div>
@@ -1071,30 +1093,30 @@ function PixelsPanel({ onUseInCampaign }: { onUseInCampaign: (id: string, name: 
                 <div className="space-y-4">
                   {/* Step 1: Integration Key */}
                   <div className="bg-background/50 border border-border rounded-xl p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-3">Step 1 — Your Integration Key</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-3">{t("capiStep1")}</p>
                     {!showSetup.capiKey ? (
-                      <div className="flex items-center gap-2 text-xs text-foreground-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Generating key…</div>
+                      <div className="flex items-center gap-2 text-xs text-foreground-muted"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {t("generatingKey")}</div>
                     ) : (
                       <>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 font-mono text-[11px] bg-surface-hover rounded-lg px-3 py-2 border border-border overflow-x-auto whitespace-nowrap">
                             {capiKeyVisible ? showSetup.capiKey : "•".repeat(Math.min(showSetup.capiKey.length, 52))}
                           </div>
-                          <button onClick={() => setCapiKeyVisible(v => !v)} title={capiKeyVisible ? "Hide" : "Show"} className="p-2 rounded-lg hover:bg-surface-hover border border-border transition-colors">
+                          <button onClick={() => setCapiKeyVisible(v => !v)} title={capiKeyVisible ? t("hide") : t("show")} className="p-2 rounded-lg hover:bg-surface-hover border border-border transition-colors">
                             <Eye className="w-3.5 h-3.5 text-foreground-muted" />
                           </button>
                           <button onClick={() => { if (showSetup.capiKey) navigator.clipboard.writeText(showSetup.capiKey); }} className="px-3 py-2 text-xs font-semibold bg-[#1877F2] hover:bg-blue-500 text-white rounded-lg transition-colors">
-                            Copy
+                            {t("copy")}
                           </button>
                         </div>
-                        <p className="text-[10px] text-foreground-muted mt-2">Keep this secret. Use it as the <code className="bg-surface-hover px-1 rounded">Authorization: Bearer</code> token when sending events.</p>
+                        <p className="text-[10px] text-foreground-muted mt-2">{t.rich("capiKeySecretHint", { code: (c) => <code className="bg-surface-hover px-1 rounded">{c}</code> })}</p>
                       </>
                     )}
                   </div>
 
                   {/* Step 2: Code Snippet */}
                   <div className="bg-background/50 border border-border rounded-xl p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-3">Step 2 — Track Events from Your Server</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-3">{t("capiStep2")}</p>
                     <div className="flex gap-1 mb-3">
                       {(["js", "node", "curl"] as const).map(tab => (
                         <button key={tab} onClick={() => setCapiSnipTab(tab)} className={`px-3 py-1 text-[11px] font-semibold rounded-lg transition-colors ${capiSnipTab === tab ? "bg-[#1877F2] text-white" : "bg-surface-hover text-foreground-muted hover:text-foreground"}`}>
@@ -1207,15 +1229,15 @@ app.post('/checkout/complete', async (req, res) => {
                           setTimeout(() => setCapiSnipCopied(false), 2000);
                         });
                       }} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-zinc-100 text-zinc-900 rounded-lg transition-colors">
-                        {capiSnipCopied ? <><CheckCircle2 className="w-3 h-3 text-green-600" />Copied!</> : "Copy Snippet"}
+                        {capiSnipCopied ? <><CheckCircle2 className="w-3 h-3 text-green-600" />{t("copied")}</> : t("copySnippet")}
                       </button>
                     </div>
                   </div>
 
                   {/* Step 3: Deduplication */}
                   <div className="bg-background/50 border border-border rounded-xl p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">Step 3 — Deduplicate with Browser Pixel</p>
-                    <p className="text-xs text-foreground-muted mb-2">Pass the same <code className="bg-surface-hover px-1 rounded">event_id</code> to <em>both</em> the browser pixel and CAPI. Meta automatically deduplicates the pair so you don&apos;t count the same event twice.</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted mb-2">{t("capiStep3")}</p>
+                    <p className="text-xs text-foreground-muted mb-2">{t.rich("capiDedupHint", { code: (c) => <code className="bg-surface-hover px-1 rounded">{c}</code>, em: (c) => <em>{c}</em> })}</p>
                     <pre className="bg-background border border-border rounded-xl text-[10px] font-mono text-amber-400 overflow-x-auto p-3 whitespace-pre">{`// In the browser, pass the same event_id you sent to CAPI:
 fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID });`}</pre>
                   </div>
@@ -1223,23 +1245,23 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                   {/* Step 4: Test */}
                   <div className="bg-background/50 border border-border rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted">Step 4 — Verify Connection</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-foreground-muted">{t("capiStep4")}</p>
                       <a
                         href={`https://business.facebook.com/events_manager2/list/pixel/${showSetup.id}/test_events`}
                         target="_blank" rel="noopener noreferrer"
                         className="flex items-center gap-1 text-[11px] text-[#1877F2] hover:underline">
-                        Open Events Manager Test Events <ExternalLink className="w-3 h-3" />
+                        {t("openTestEvents")} <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
                     <p className="text-xs text-foreground-muted mb-3">
-                      Get your <span className="font-semibold text-foreground">Test Event Code</span> from Events Manager → TestPixel → Test Events tab, paste it below, then click Send.
+                      {t.rich("capiTestHint", { b: (c) => <span className="font-semibold text-foreground">{c}</span> })}
                     </p>
                     <div className="flex items-center gap-2 mb-3">
                       <input
                         type="text"
                         value={capiTestCode}
                         onChange={e => setCapiTestCode(e.target.value)}
-                        placeholder="TEST12345 (from Events Manager)"
+                        placeholder={t("testCodePlaceholder")}
                         className="flex-1 bg-surface-hover border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-[#1877F2]/60"
                       />
                       <button
@@ -1254,29 +1276,29 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                             if (r?.success !== false) {
                               setCapiTestResult({ success: true, events_received: r?.data?.events_received ?? 1 });
                             } else {
-                              setCapiTestResult({ success: false, error: r?.error || "Meta rejected the event" });
+                              setCapiTestResult({ success: false, error: r?.error || t("errMetaRejected") });
                             }
                           } catch {
-                            setCapiTestResult({ success: false, error: "Request failed — check backend connection" });
+                            setCapiTestResult({ success: false, error: t("errRequestBackend") });
                           } finally {
                             setTestingCapi(false);
                           }
                         }}
                         className="flex items-center gap-2 px-4 py-2 bg-[#1877F2] hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap">
                         {testingCapi && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                        Send Test Event
+                        {t("sendTestEvent")}
                       </button>
                     </div>
                     {capiTestResult && (
                       <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold ${capiTestResult.success ? "bg-success-text/10 text-success-text" : "bg-error-text/10 text-error-text"}`}>
                         {capiTestResult.success
-                          ? <><CheckCircle2 className="w-3.5 h-3.5 shrink-0" />{capiTestResult.events_received} event received by Meta — check your Test Events tab to confirm</>
+                          ? <><CheckCircle2 className="w-3.5 h-3.5 shrink-0" />{t("capiTestReceived", { count: String(capiTestResult.events_received) })}</>
                           : <><AlertCircle className="w-3.5 h-3.5 shrink-0" />{capiTestResult.error}</>
                         }
                       </div>
                     )}
                     {!capiTestCode && (
-                      <p className="text-[10px] text-foreground-muted mt-2">Leave the code blank to send directly to production data (no real-time preview in Events Manager).</p>
+                      <p className="text-[10px] text-foreground-muted mt-2">{t("capiTestBlankHint")}</p>
                     )}
                   </div>
                 </div>
@@ -1284,11 +1306,11 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
             ) : showSetup.view !== "CODE" ? (
               <>
                 <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-xl font-bold text-foreground">Connect website activity using pixel</h3>
+                  <h3 className="text-xl font-bold text-foreground">{t("connectWebsiteActivity")}</h3>
                   <button onClick={() => setShowSetup(null)} className="p-1 hover:bg-white/10 rounded-lg"><X className="w-5 h-5 text-foreground-muted" /></button>
                 </div>
                 <p className="text-sm text-foreground-muted mb-6">
-                  Select the best method for adding the pixel code to your site based on how the website was built, what kind of access you have to the code and your technical support.
+                  {t("connectWebsiteActivityHint")}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1297,14 +1319,14 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                     <div className="w-10 h-10 rounded-lg bg-surface-hover border border-border flex items-center justify-center mb-4">
                       <Code className="w-5 h-5 text-foreground-muted" />
                     </div>
-                    <h4 className="font-bold text-foreground mb-2">Manually add pixel code</h4>
+                    <h4 className="font-bold text-foreground mb-2">{t("optManualTitle")}</h4>
                     <p className="text-sm text-foreground-muted mb-6 flex-1">
-                      Follow guided installation instructions or email the code to your developer to paste into the website.
+                      {t("optManualBody")}
                     </p>
                     <div>
                       <button onClick={() => setShowSetup({ ...showSetup, view: "CODE" })}
                         className="px-5 py-2 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors">
-                        Install Code Manually
+                        {t("installCodeManually")}
                       </button>
                     </div>
                   </div>
@@ -1314,14 +1336,14 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                     <div className="w-10 h-10 rounded-lg bg-surface-hover border border-border flex items-center justify-center mb-4">
                       <Blocks className="w-5 h-5 text-foreground-muted" />
                     </div>
-                    <h4 className="font-bold text-foreground mb-2">Use partner integration</h4>
+                    <h4 className="font-bold text-foreground mb-2">{t("optPartnerTitle")}</h4>
                     <p className="text-sm text-foreground-muted mb-6 flex-1">
-                      Check if your website is eligible for integration with a supported partner such as Shopify, WordPress, and more.
+                      {t("optPartnerBody")}
                     </p>
                     <div>
                       <a href={`https://business.facebook.com/events_manager2/list/pixel/${showSetup.id}/settings`} target="_blank" rel="noopener noreferrer"
                         className="inline-block px-5 py-2 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors">
-                        Check for Partner
+                        {t("checkForPartner")}
                       </a>
                     </div>
                   </div>
@@ -1331,9 +1353,9 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                     <div className="w-10 h-10 rounded-lg bg-[#1877F2]/20 border border-[#1877F2]/30 flex items-center justify-center mb-4">
                       <Zap className="w-5 h-5 text-[#1877F2]" />
                     </div>
-                    <h4 className="font-bold text-foreground mb-2">Server-Side Events (CAPI)</h4>
+                    <h4 className="font-bold text-foreground mb-2">{t("optCapiTitle")}</h4>
                     <p className="text-sm text-foreground-muted mb-6 flex-1">
-                      Track events from your server — bypasses ad blockers and iOS privacy restrictions. Better attribution and match quality.
+                      {t("optCapiBody")}
                     </p>
                     <div>
                       <button
@@ -1349,7 +1371,7 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                           } catch { /* key stays null */ }
                         }}
                         className="px-5 py-2 bg-[#1877F2] hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors">
-                        Set Up CAPI
+                        {t("setUpCapi")}
                       </button>
                     </div>
                   </div>
@@ -1358,7 +1380,7 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                 <div className="flex justify-between items-center mt-6 pt-4 border-t border-border">
                   <a href={`mailto:?subject=Install Meta Pixel Code&body=Please install this Meta Pixel Base Code on our website:%0A%0A<!-- Meta Pixel Code -->%0A<script>%0A!function(f,b,e,v,n,t,s)%0A{if(f.fbq)return;n=f.fbq=function(){n.callMethod?%0An.callMethod.apply(n,arguments):n.queue.push(arguments)};%0Aif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';%0An.queue=[];t=b.createElement(e);t.async=!0;%0At.src=v;s=b.getElementsByTagName(e)[0];%0As.parentNode.insertBefore(t,s)}(window, document,'script',%0A'https://connect.facebook.net/en_US/fbevents.js');%0Afbq('init', '${showSetup.id}');%0Afbq('track', 'PageView');%0A</script>%0A<noscript><img height="1" width="1" style="display:none"%0Asrc="https://www.facebook.com/tr?id=${showSetup.id}&ev=PageView&noscript=1"%0A/></noscript>%0A<!-- End Meta Pixel Code -->`} 
                      className="text-sm font-medium text-foreground hover:text-foreground transition-colors">
-                    Email Instructions
+                    {t("emailInstructions")}
                   </a>
                   <button 
                     onClick={async () => {
@@ -1370,14 +1392,14 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                           const px = pixels.find(p => p.id === showSetup.id);
                           const st = pixelStatus(px?.last_fired_time || null, r.data.events_24h);
                           if (st.label === "Active") {
-                            alert("Pixel verified successfully! It is now Active.");
+                            alert(t("alertPixelVerified"));
                             setShowSetup(null);
                           } else {
-                            alert("Not active yet. Please wait for sometime until we receive activity.");
+                            alert(t("alertNotActiveYet"));
                           }
                         }
                       } catch {
-                        alert("Failed to verify. Please try again.");
+                        alert(t("alertVerifyFailed"));
                       } finally {
                         setStatsLoading(s => ({ ...s, [showSetup.id]: false }));
                       }
@@ -1385,7 +1407,7 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
                     disabled={statsLoading[showSetup.id]}
                     className="flex items-center gap-2 px-5 py-2 bg-white hover:bg-zinc-100 disabled:opacity-50 text-zinc-900 text-sm font-semibold rounded-lg transition-colors">
                     {statsLoading[showSetup.id] && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Verify
+                    {t("verify")}
                   </button>
                 </div>
               </>
@@ -1393,13 +1415,13 @@ fbq('track', 'Purchase', { value: 99.99, currency: 'USD' }, { eventID: ORDER_ID 
               <>
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <button onClick={() => setShowSetup({ ...showSetup, view: "OPTIONS" })} className="text-xs text-blue-400 hover:underline mb-1 inline-block">&larr; Back to options</button>
-                    <h3 className="text-base font-bold text-foreground">Pixel Base Code</h3>
+                    <button onClick={() => setShowSetup({ ...showSetup, view: "OPTIONS" })} className="text-xs text-blue-400 hover:underline mb-1 inline-block">{t("backToOptions")}</button>
+                    <h3 className="text-base font-bold text-foreground">{t("pixelBaseCode")}</h3>
                     <p className="text-xs text-foreground-muted mt-1">
-                      Pixel: <span className="font-mono text-foreground-muted">{showSetup.name}</span>
+                      {t("pixelPrefix")}<span className="font-mono text-foreground-muted">{showSetup.name}</span>
                       <span className="ml-2 px-1.5 py-0.5 bg-surface-hover rounded text-[10px] font-mono">{showSetup.id}</span>
                     </p>
-                    <p className="text-sm text-foreground-muted mt-2">Paste this code just above the <code className="bg-white/10 px-1 py-0.5 rounded">&lt;/head&gt;</code> tag on your website.</p>
+                    <p className="text-sm text-foreground-muted mt-2">{t.rich("pasteAboveHead", { code: () => <code className="bg-white/10 px-1 py-0.5 rounded">&lt;/head&gt;</code> })}</p>
                   </div>
                   <button onClick={() => setShowSetup(null)} className="p-1 hover:bg-white/10 rounded-lg"><X className="w-4 h-4 text-foreground-muted" /></button>
                 </div>
@@ -1429,12 +1451,12 @@ src="https://www.facebook.com/tr?id=${showSetup.id}&ev=PageView&noscript=1"
               {showSetup.code && (
                 <div className="flex items-center gap-1.5 mt-1.5">
                   <CheckCircle2 className="w-3 h-3 text-success-text" />
-                  <p className="text-[10px] text-success-text">Code retrieved live from Meta</p>
+                  <p className="text-[10px] text-success-text">{t("codeRetrievedLive")}</p>
                 </div>
               )}
             </div>
             <div className="flex justify-between items-center pt-3">
-              <p className="text-[10px] text-foreground-muted">Add this to every page you want to track.</p>
+              <p className="text-[10px] text-foreground-muted">{t("addToEveryPage")}</p>
               <button onClick={() => {
                 const code = showSetup.code || (`<!-- Meta Pixel Code -->
 <script>
@@ -1458,7 +1480,7 @@ src="https://www.facebook.com/tr?id=${showSetup.id}&ev=PageView&noscript=1"
                   setTimeout(() => setCodeCopied(false), 2500);
                 });
               }} className="flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-semibold rounded-xl transition-colors">
-                {codeCopied ? <><CheckCircle2 className="w-3.5 h-3.5 text-green-600" />Copied!</> : "Copy Code"}
+                {codeCopied ? <><CheckCircle2 className="w-3.5 h-3.5 text-green-600" />{t("copied")}</> : t("copyCode")}
               </button>
             </div>
           </>
@@ -1475,6 +1497,8 @@ src="https://www.facebook.com/tr?id=${showSetup.id}&ev=PageView&noscript=1"
 
 export default function CampaignsPage() {
   const router = useRouter();
+  const t = useTranslations("campaigns");
+  const lf = useLocaleFormat();
   const { role, isSuperAdmin } = useRoleContext();
   const canCreate = isSuperAdmin || ["ADMIN","WORKSPACE_OWNER","CAMPAIGN_MANAGER","CREATOR"].includes(role ?? "");
   // Editing a campaign that is live on Meta uses the same roles the backend allows to write to Meta.
@@ -1526,7 +1550,7 @@ export default function CampaignsPage() {
           else if (accs[0]) setSelAccount(accs[0].id);
         }
       }
-    } catch { setError("Failed to load"); }
+    } catch { setError(t("errLoad")); }
     finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterUnitId]);
@@ -1583,7 +1607,7 @@ export default function CampaignsPage() {
         setCampaigns(prev => prev.map(x => x.id === c.id ? { ...x, status: r.data.status } : x));
       }
     } else {
-      setError(r.error || `Failed to ${pausing ? "pause" : "resume"} campaign`);
+      setError(r.error || (pausing ? t("errPauseCampaign") : t("errResumeCampaign")));
       // Revert and reload to get real status from server
       setCampaigns(prev => prev.map(x => x.id === c.id ? { ...x, status: originalStatus } : x));
       load();
@@ -1618,11 +1642,11 @@ export default function CampaignsPage() {
       <aside className={`hidden md:flex shrink-0 border-r border-border/60 flex-col transition-all duration-200 ${sidebarOpen ? "w-48" : "w-10"}`}>
         {/* Toggle button row */}
         <div className={`flex items-center h-12 border-b border-border/60 px-2 ${sidebarOpen ? "justify-between" : "justify-center"}`}>
-          {sidebarOpen && <span className="text-sm font-bold text-foreground pl-1">Advertise</span>}
+          {sidebarOpen && <span className="text-sm font-bold text-foreground pl-1">{t("advertise")}</span>}
           <button
             onClick={() => setSidebarOpen(o => !o)}
             className="p-1.5 text-foreground-muted hover:text-foreground-muted hover:bg-surface-hover rounded-md transition-colors"
-            title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+            title={sidebarOpen ? t("collapseSidebar") : t("expandSidebar")}
           >
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${sidebarOpen ? "rotate-90" : "-rotate-90"}`} />
           </button>
@@ -1633,7 +1657,7 @@ export default function CampaignsPage() {
           <nav className="flex-1 py-3">
             {SIDEBAR_NAV.map(({ section, items }) => (
               <div key={section} className="mb-4">
-                <p className="px-3 mb-1 text-[9px] font-bold text-foreground-muted uppercase tracking-widest">{section}</p>
+                <p className="px-3 mb-1 text-[9px] font-bold text-foreground-muted uppercase tracking-widest">{t(section)}</p>
                 {items.map(({ id, label }) => (
                   <button key={id} onClick={() => handleTabSelect(id)}
                     className={`w-full text-left flex items-center px-3 py-1.5 text-xs transition-colors ${
@@ -1641,7 +1665,7 @@ export default function CampaignsPage() {
                         ? "bg-white/5 text-foreground border-r-2 border-white font-semibold"
                         : "text-foreground-muted hover:bg-surface hover:text-foreground"
                     }`}>
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
@@ -1659,7 +1683,7 @@ export default function CampaignsPage() {
           />
           <div className="fixed inset-y-0 left-0 z-50 w-56 bg-card border-r border-border flex flex-col md:hidden">
             <div className="flex items-center justify-between h-12 border-b border-border/60 px-3">
-              <span className="text-sm font-bold text-foreground">Advertise</span>
+              <span className="text-sm font-bold text-foreground">{t("advertise")}</span>
               <button
                 onClick={() => setMobileNavOpen(false)}
                 className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-surface-hover rounded-md transition-colors"
@@ -1670,7 +1694,7 @@ export default function CampaignsPage() {
             <nav className="flex-1 py-3 overflow-y-auto">
               {SIDEBAR_NAV.map(({ section, items }) => (
                 <div key={section} className="mb-4">
-                  <p className="px-3 mb-1 text-[9px] font-bold text-foreground-muted uppercase tracking-widest">{section}</p>
+                  <p className="px-3 mb-1 text-[9px] font-bold text-foreground-muted uppercase tracking-widest">{t(section)}</p>
                   {items.map(({ id, label }) => (
                     <button key={id} onClick={() => handleTabSelect(id)}
                       className={`w-full text-left flex items-center px-3 py-2.5 text-sm transition-colors ${
@@ -1678,7 +1702,7 @@ export default function CampaignsPage() {
                           ? "bg-white/5 text-foreground border-r-2 border-white font-semibold"
                           : "text-foreground-muted hover:bg-surface hover:text-foreground"
                       }`}>
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -1698,7 +1722,7 @@ export default function CampaignsPage() {
             <button
               onClick={() => setMobileNavOpen(true)}
               className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-surface-hover rounded-md transition-colors md:hidden"
-              title="Navigation"
+              title={t("navigation")}
             >
               <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
             </button>
@@ -1718,7 +1742,7 @@ export default function CampaignsPage() {
               </div>
             )}
             <h3 className="text-sm font-bold text-foreground">
-              {tab === "drafts" ? "Drafts" : tab === "pixels" ? "Meta Pixels" : "All ad campaigns"}
+              {tab === "drafts" ? t("navDrafts") : tab === "pixels" ? t("navMetaPixels") : t("allAdCampaigns")}
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1728,7 +1752,7 @@ export default function CampaignsPage() {
             {tab !== "pixels" && (
               <select value={filterUnitId} onChange={e => setFilterUnitId(e.target.value)}
                 className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none">
-                <option value="">All units</option>
+                <option value="">{t("allUnits")}</option>
                 {businessUnits.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
@@ -1747,7 +1771,7 @@ export default function CampaignsPage() {
                 }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
-                {compareMode ? "Exit compare" : "Compare"}
+                {compareMode ? t("exitCompare") : t("compare")}
               </button>
             )}
             {/* Bulk Assign Pixel */}
@@ -1767,19 +1791,21 @@ export default function CampaignsPage() {
                 className="flex items-center gap-1.5 px-3 py-2 border text-xs font-semibold rounded-lg transition-colors bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20"
               >
                 <Zap className="w-3.5 h-3.5" />
-                Assign Pixel ({compareIds.size})
+                {t("assignPixelCount", { count: String(compareIds.size) })}
               </button>
             )}
             {canCreate && tab !== "pixels" && (
               <button onClick={() => setShowCreator(true)}
                 className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-semibold rounded-lg transition-colors shadow-sm">
-                <Plus className="w-4 h-4" />Create ad campaign
+                <Plus className="w-4 h-4" />{t("createAdCampaign")}
               </button>
             )}
           </div>
         </div>
 
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden px-4 sm:px-6 pt-4 gap-3">
+
+        <DisplayCurrencyNote />
 
         {/* Error */}
         {error && (
@@ -1804,13 +1830,13 @@ export default function CampaignsPage() {
         {tab !== "pixels" && accounts.length === 0 && !loading && (
           <div className="py-16 text-center">
             <ImageIcon className="w-12 h-12 text-foreground-muted mx-auto mb-4" />
-            <p className="text-foreground font-bold text-lg mb-2">Connect your Meta account</p>
+            <p className="text-foreground font-bold text-lg mb-2">{t("connectMetaAccount")}</p>
             <p className="text-foreground-muted text-sm mb-6 max-w-sm mx-auto">
-              Connect your Facebook Business account to run ads directly from your own ad account.
+              {t("connectMetaAccountHint")}
             </p>
             <a href="/accounts"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-semibold rounded-lg transition-colors">
-              <Plus className="w-4 h-4" />Connect Facebook Account
+              <Plus className="w-4 h-4" />{t("connectFacebookAccount")}
             </a>
           </div>
         )}
@@ -1819,7 +1845,7 @@ export default function CampaignsPage() {
         {tab !== "pixels" && accounts.length > 0 && !hasAdAcc && !loading && (
           <div className="flex items-start gap-3 text-sm text-warning-text py-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>No ad account linked yet. Click the account selector above then &quot;Link ad account&quot; to connect your Meta Ad Account.</span>
+            <span>{t("noAdAccountLinked")}</span>
           </div>
         )}
 
@@ -1845,13 +1871,13 @@ export default function CampaignsPage() {
 
                   {/* 90-day notice */}
                   <p className="text-xs text-foreground-muted mb-4">
-                    Ad campaigns will be <span className="font-semibold text-foreground-muted">permanently deleted</span> from your drafts after 90 days.
+                    {t.rich("draftsRetentionNotice", { b: (c) => <span className="font-semibold text-foreground-muted">{c}</span> })}
                   </p>
 
                   {drafts.length === 0 ? (
                     <div className="py-20 text-center">
-                      <p className="text-foreground-muted font-semibold mb-1">No drafts</p>
-                      <p className="text-foreground-muted text-sm">Start creating a campaign to see it here.</p>
+                      <p className="text-foreground-muted font-semibold mb-1">{t("noDrafts")}</p>
+                      <p className="text-foreground-muted text-sm">{t("noDraftsHint")}</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -1863,7 +1889,7 @@ export default function CampaignsPage() {
                           }`}>
                           {/* No media box */}
                           <div className="w-24 shrink-0 bg-surface-hover flex items-center justify-center text-foreground-muted text-xs">
-                            No media
+                            {t("noMedia")}
                           </div>
                           {/* Info */}
                           <div className="flex-1 p-4">
@@ -1876,26 +1902,26 @@ export default function CampaignsPage() {
                                   <p className="text-sm font-bold text-foreground">{c.name}</p>
                                 </div>
                                 <p className="text-xs text-foreground-muted">
-                                  {c.objective?.charAt(0) + c.objective?.slice(1).toLowerCase().replace(/_/g," ")} · No ads · {c.budget_daily ? `${cur(c.budget_currency)}${c.budget_daily}/day` : c.budget_total ? `${cur(c.budget_currency)}${c.budget_total} total` : "No budget set"}
+                                  {c.objective?.charAt(0) + c.objective?.slice(1).toLowerCase().replace(/_/g," ")} · {t("noAds")} · {c.budget_daily ? <><Money value={c.budget_daily} currency={c.budget_currency} fallback={`${cur(c.budget_currency)}${c.budget_daily}`} />{t("perDaySuffix")}</> : c.budget_total ? <><Money value={c.budget_total} currency={c.budget_currency} fallback={`${cur(c.budget_currency)}${c.budget_total}`} />{t("totalSuffix")}</> : t("noBudgetSet")}
                                 </p>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <button type="button"
                                   onClick={e => { e.stopPropagation(); setEditCampaignId(c.id); setShowCreator(true); }}
                                   className="px-3 py-1.5 text-xs font-semibold border border-border hover:border-border text-foreground-muted hover:text-foreground rounded-lg transition-colors">
-                                  Edit
+                                  {t("edit")}
                                 </button>
                                 <button type="button"
                                   onClick={e => { e.stopPropagation(); deleteCampaign(c.id); setSelectedDraft(null); }}
                                   className="px-3 py-1.5 text-xs font-semibold border border-border hover:border-error-border/50 text-foreground-muted hover:text-error-text rounded-lg transition-colors">
-                                  Delete
+                                  {t("delete")}
                                 </button>
                               </div>
                             </div>
                             <div className="flex items-center gap-3 mt-2">
-                              <span className="text-[10px] px-2 py-0.5 bg-surface-hover text-foreground-muted border border-border rounded font-semibold">Ad draft</span>
+                              <span className="text-[10px] px-2 py-0.5 bg-surface-hover text-foreground-muted border border-border rounded font-semibold">{t("adDraft")}</span>
                               <p className="text-[11px] text-foreground-muted">
-                                Created at {new Date(c.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} · {new Date(c.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                                {t("createdAt", { time: lf.time(c.created_at, { hour: "2-digit", minute: "2-digit" }, "en-US"), date: lf.date(c.created_at, { month: "short", day: "numeric", year: "numeric" }, "en-US") })}
                               </p>
                             </div>
                           </div>
@@ -1913,7 +1939,7 @@ export default function CampaignsPage() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <p className="text-sm font-bold text-foreground">{selectedDraft.name}</p>
-                    <p className="text-[11px] text-foreground-muted mt-0.5">Created by you</p>
+                    <p className="text-[11px] text-foreground-muted mt-0.5">{t("createdByYou")}</p>
                   </div>
                   <button type="button" onClick={() => setSelectedDraft(null)} className="text-foreground-muted hover:text-foreground-muted transition-colors">
                     <X className="w-4 h-4" />
@@ -1922,9 +1948,9 @@ export default function CampaignsPage() {
                 <div className="flex gap-2 mb-4">
                   <button type="button"
                     onClick={() => { setEditCampaignId(selectedDraft.id); setShowCreator(true); }}
-                    className="flex-1 py-1.5 text-xs font-semibold border border-border hover:border-border text-foreground-muted rounded-lg transition-colors">Edit</button>
+                    className="flex-1 py-1.5 text-xs font-semibold border border-border hover:border-border text-foreground-muted rounded-lg transition-colors">{t("edit")}</button>
                   <button type="button" onClick={() => deleteCampaign(selectedDraft.id)}
-                    className="flex-1 py-1.5 text-xs font-semibold border border-border hover:border-error-border/50 text-foreground-muted hover:text-error-text rounded-lg transition-colors">Delete</button>
+                    className="flex-1 py-1.5 text-xs font-semibold border border-border hover:border-error-border/50 text-foreground-muted hover:text-error-text rounded-lg transition-colors">{t("delete")}</button>
                 </div>
 
                 {/* Mini ad preview */}
@@ -1935,35 +1961,35 @@ export default function CampaignsPage() {
                         {accounts[0]?.account_name?.charAt(0) || "P"}
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold text-zinc-900">{accounts[0]?.account_name || "Your Page"}</p>
-                        <p className="text-[9px] text-foreground-muted">Sponsored · 🌐</p>
+                        <p className="text-[11px] font-bold text-zinc-900">{accounts[0]?.account_name || t("yourPage")}</p>
+                        <p className="text-[9px] text-foreground-muted">{t("sponsored")}</p>
                       </div>
                     </div>
                     <span className="text-foreground-muted text-sm">···</span>
                   </div>
                   <div className="w-full h-16 bg-zinc-100 flex items-center justify-center">
-                    <p className="text-[10px] text-foreground-muted">No media</p>
+                    <p className="text-[10px] text-foreground-muted">{t("noMedia")}</p>
                   </div>
                   <div className="px-3 py-2 flex items-center justify-between">
                     <p className="text-[10px] text-foreground-muted uppercase truncate max-w-[120px]">
                       {(() => { const u = (selectedDraft as any).creative?.landing_page_url || (selectedDraft as any).boost_settings?.landing_url || ""; try { return u ? new URL(u).hostname || "—" : "—"; } catch { return u || "—"; } })()}
                     </p>
                     <button className="text-[10px] font-bold text-zinc-800 border border-zinc-300 px-2 py-0.5 rounded">
-                      {(selectedDraft as any).creative?.cta || "Learn More"}
+                      {(selectedDraft as any).creative?.cta || t("learnMore")}
                     </button>
                   </div>
                   <div className="flex items-center gap-3 px-3 py-2 border-t border-zinc-100 text-[11px] text-foreground-muted">
-                    <span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span>
+                    <span>{t("previewLike")}</span><span>{t("previewComment")}</span><span>{t("previewShare")}</span>
                   </div>
                 </div>
 
                 {/* Campaign details */}
                 <div className="space-y-3">
                   {[
-                    { label: "Ad account", value: accounts[0]?.account_name || "—" },
-                    { label: "Objective",  value: selectedDraft.objective?.charAt(0) + selectedDraft.objective?.slice(1).toLowerCase().replace(/_/g," ") },
-                    { label: "Audience",   value: (() => { const t = (selectedDraft as any).targeting; if (!t) return "All audiences"; const parts = [t.age_min && t.age_max ? `Age ${t.age_min}–${t.age_max}` : null, t.gender && t.gender !== "ALL" ? t.gender : null, (t.geography as any[])?.[0] ? (typeof (t.geography as any[])[0] === "object" ? (t.geography as any[])[0].display_name || (t.geography as any[])[0].key : (t.geography as any[])[0]) : null].filter(Boolean); return parts.length ? parts.join(", ") : "All audiences"; })() },
-                    { label: "Budget",     value: selectedDraft.budget_daily ? `${cur(selectedDraft.budget_currency)}${selectedDraft.budget_daily}/day` : selectedDraft.budget_total ? `${cur(selectedDraft.budget_currency)}${selectedDraft.budget_total} total` : "Not set" },
+                    { label: t("draftAdAccount"), value: accounts[0]?.account_name || "—" },
+                    { label: t("draftObjective"),  value: selectedDraft.objective?.charAt(0) + selectedDraft.objective?.slice(1).toLowerCase().replace(/_/g," ") },
+                    { label: t("draftAudience"),   value: (() => { const tg = (selectedDraft as any).targeting; if (!tg) return t("allAudiences"); const parts = [tg.age_min && tg.age_max ? t("ageRange", { min: String(tg.age_min), max: String(tg.age_max) }) : null, tg.gender && tg.gender !== "ALL" ? tg.gender : null, (tg.geography as any[])?.[0] ? (typeof (tg.geography as any[])[0] === "object" ? (tg.geography as any[])[0].display_name || (tg.geography as any[])[0].key : (tg.geography as any[])[0]) : null].filter(Boolean); return parts.length ? parts.join(", ") : t("allAudiences"); })() },
+                    { label: t("draftBudget"),     value: selectedDraft.budget_daily ? <><Money value={selectedDraft.budget_daily} currency={selectedDraft.budget_currency} fallback={`${cur(selectedDraft.budget_currency)}${selectedDraft.budget_daily}`} />{t("perDaySuffix")}</> : selectedDraft.budget_total ? <><Money value={selectedDraft.budget_total} currency={selectedDraft.budget_currency} fallback={`${cur(selectedDraft.budget_currency)}${selectedDraft.budget_total}`} />{t("totalSuffix")}</> : t("notSet") },
                   ].map(({ label, value }) => (
                     <div key={label}>
                       <p className="text-xs font-bold text-foreground-muted">{label}</p>
@@ -1982,17 +2008,17 @@ export default function CampaignsPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-24 gap-3">
               <Loader2 className="w-7 h-7 animate-spin text-blue-400" />
-              <p className="text-foreground-muted text-sm">Loading campaigns...</p>
+              <p className="text-foreground-muted text-sm">{t("loadingCampaigns")}</p>
             </div>
           ) : rows.length === 0 ? (
             <div className="py-24 flex flex-col items-center text-center">
               <TrendingUp className="w-10 h-10 text-foreground-muted mb-4" />
-              <p className="text-foreground-muted font-semibold mb-1">No campaigns yet</p>
-              <p className="text-foreground-muted text-sm mb-5">Create your first campaign to start running ads.</p>
+              <p className="text-foreground-muted font-semibold mb-1">{t("noCampaignsYet")}</p>
+              <p className="text-foreground-muted text-sm mb-5">{t("noCampaignsYetHint")}</p>
               {canCreate && (
                 <button onClick={() => setShowCreator(true)}
                   className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-semibold rounded-lg">
-                  <Plus className="w-4 h-4" />Create ad campaign
+                  <Plus className="w-4 h-4" />{t("createAdCampaign")}
                 </button>
               )}
             </div>
@@ -2003,31 +2029,31 @@ export default function CampaignsPage() {
                   <tr className="border-b border-border">
                     {compareMode && (
                       <th className="px-4 py-3 w-[44px] text-[10px] font-bold text-foreground-muted uppercase tracking-widest">
-                        <span title="Select up to 4 campaigns to compare"><TrendingUp className="w-3 h-3" /></span>
+                        <span title={t("compareSelectHint")}><TrendingUp className="w-3 h-3" /></span>
                       </th>
                     )}
                     {[
-                      ["CAMPAIGN NAME", "min-w-[220px] text-left"],
-                      ["STATUS",        "w-[140px] text-left"],
-                      ["START DATE",    "w-[140px] text-left"],
-                      ["END DATE",      "w-[140px] text-left"],
-                      ["MAIN RESULT",   "w-[110px] text-right"],
-                      ["COST/RESULT",   "w-[110px] text-right"],
-                      ["BUDGET",        "w-[100px] text-right"],
-                      ["AMOUNT SPENT",  "w-[120px] text-right"],
-                      ["CPM",           "w-[80px]  text-right"],
-                      ["CPC",           "w-[80px]  text-right"],
-                      ["CTR",           "w-[70px]  text-right"],
-                      ["FREQ",          "w-[70px]  text-right"],
-                      ["ROAS",          "w-[80px]  text-right"],
-                      ["CPP",           "w-[80px]  text-right"],
-                      ["REACH",         "w-[90px]  text-right"],
-                      ["IMPRESSIONS",   "w-[110px] text-right"],
-                      ["CLICKS",        "w-[80px]  text-right"],
+                      ["colCampaignName", "min-w-[220px] text-left"],
+                      ["colStatusUpper",        "w-[140px] text-left"],
+                      ["colStartDate",    "w-[140px] text-left"],
+                      ["colEndDate",      "w-[140px] text-left"],
+                      ["colMainResult",   "w-[110px] text-right"],
+                      ["colCostPerResult",   "w-[110px] text-right"],
+                      ["colBudget",        "w-[100px] text-right"],
+                      ["colAmountSpent",  "w-[120px] text-right"],
+                      ["colCpm",           "w-[80px]  text-right"],
+                      ["colCpc",           "w-[80px]  text-right"],
+                      ["colCtr",           "w-[70px]  text-right"],
+                      ["colFreq",          "w-[70px]  text-right"],
+                      ["colRoas",          "w-[80px]  text-right"],
+                      ["colCpp",           "w-[80px]  text-right"],
+                      ["colReach",         "w-[90px]  text-right"],
+                      ["colImpressions",   "w-[110px] text-right"],
+                      ["colClicks",        "w-[80px]  text-right"],
                       ["",              "w-[120px] text-right"],
                     ].map(([h, cls]) => (
                       <th key={h} className={`px-4 py-3 text-[10px] font-bold text-foreground-muted uppercase tracking-widest whitespace-nowrap ${cls}`}>
-                        {h}
+                        {h ? t(h) : h}
                       </th>
                     ))}
                   </tr>
@@ -2102,50 +2128,51 @@ export default function CampaignsPage() {
                               c.status === "DRAFT"  ? "text-foreground-muted" :
                                                       "text-foreground-muted"
                             }`}>
-                              {c.status === "PAUSING"   ? "Pausing..." :
-                               c.status === "SCHEDULED" ? "Scheduled" :
+                              {c.status === "PAUSING"   ? t("statusPausingEllipsis") :
+                               c.status === "SCHEDULED" ? t("statusScheduled") :
+                               CAMPAIGN_STATUS_KEYS[c.status] ? t(CAMPAIGN_STATUS_KEYS[c.status]) :
                                c.status.charAt(0) + c.status.slice(1).toLowerCase().replace(/_/g, " ")}
                             </span>
                           </div>
                           {c.status === "COMPLETED" && (
-                            <p className="text-[10px] text-foreground-muted mt-1 ml-0">Completed</p>
+                            <p className="text-[10px] text-foreground-muted mt-1 ml-0">{t("statusCompleted")}</p>
                           )}
                         </td>
 
                         {/* Dates */}
                         <td className="px-4 py-4 w-[140px]">
-                          <p className="text-xs text-foreground-muted">{c.start_at ? new Date(c.start_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "--"}</p>
-                          {c.start_at && <p className="text-[10px] text-foreground-muted">{new Date(c.start_at).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}</p>}
+                          <p className="text-xs text-foreground-muted">{c.start_at ? lf.date(c.start_at, {month:"short",day:"numeric",year:"numeric"}, "en-US") : "--"}</p>
+                          {c.start_at && <p className="text-[10px] text-foreground-muted">{lf.time(c.start_at, {hour:"2-digit",minute:"2-digit",timeZoneName:"short"}, "en-US")}</p>}
                         </td>
                         <td className="px-4 py-4 w-[140px]">
-                          <p className="text-xs text-foreground-muted">{c.end_at ? new Date(c.end_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "--"}</p>
-                          {c.end_at && <p className="text-[10px] text-foreground-muted">{new Date(c.end_at).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}</p>}
+                          <p className="text-xs text-foreground-muted">{c.end_at ? lf.date(c.end_at, {month:"short",day:"numeric",year:"numeric"}, "en-US") : "--"}</p>
+                          {c.end_at && <p className="text-[10px] text-foreground-muted">{lf.time(c.end_at, {hour:"2-digit",minute:"2-digit",timeZoneName:"short"}, "en-US")}</p>}
                         </td>
 
                         {/* Main result */}
                         <td className="px-4 py-4 w-[110px] text-right">
                           {c.impressions ? (
-                            <><p className="text-sm font-semibold text-foreground">{c.impressions.toLocaleString()}</p>
-                            <p className="text-[10px] text-foreground-muted">Impressions</p></>
+                            <><p className="text-sm font-semibold text-foreground">{lf.number(c.impressions)}</p>
+                            <p className="text-[10px] text-foreground-muted">{t("impressions")}</p></>
                           ) : <p className="text-foreground-muted text-xs">--</p>}
                         </td>
 
                         {/* Cost per result */}
                         <td className="px-4 py-4 w-[110px] text-right">
                           {costPerResult ? (
-                            <><p className="text-sm text-foreground">${costPerResult}</p>
-                            <p className="text-[10px] text-foreground-muted">per result</p></>
+                            <><p className="text-sm text-foreground"><Money value={costPerResult} currency={c.budget_currency} compact fallback={<>${costPerResult}</>} /></p>
+                            <p className="text-[10px] text-foreground-muted">{t("perResult")}</p></>
                           ) : <p className="text-foreground-muted text-xs">--</p>}
                         </td>
 
                         {/* Budget */}
                         <td className="px-4 py-4 w-[100px] text-right">
                           {c.budget_daily ? (
-                            <><p className="text-sm text-foreground">{c.budget_currency || "USD"} {c.budget_daily.toLocaleString()}</p>
-                            <p className="text-[10px] text-foreground-muted">/day</p></>
+                            <><p className="text-sm text-foreground"><Money value={c.budget_daily} currency={c.budget_currency} compact fallback={<>{c.budget_currency || "USD"} {c.budget_daily.toLocaleString()}</>} /></p>
+                            <p className="text-[10px] text-foreground-muted">{t("perDaySuffix")}</p></>
                           ) : c.budget_total ? (
-                            <><p className="text-sm text-foreground">{c.budget_currency || "USD"} {c.budget_total.toLocaleString()}</p>
-                            <p className="text-[10px] text-foreground-muted">total</p></>
+                            <><p className="text-sm text-foreground"><Money value={c.budget_total} currency={c.budget_currency} compact fallback={<>{c.budget_currency || "USD"} {c.budget_total.toLocaleString()}</>} /></p>
+                            <p className="text-[10px] text-foreground-muted">{t("totalLower")}</p></>
                           ) : <p className="text-foreground-muted text-xs">--</p>}
                         </td>
 
@@ -2153,10 +2180,10 @@ export default function CampaignsPage() {
                         <td className="px-4 py-4 w-[120px] text-right">
                           {c.spend_recorded != null && c.spend_recorded > 0 ? (
                             <>
-                              <p className="text-sm text-foreground">${c.spend_recorded.toLocaleString()}</p>
+                              <p className="text-sm text-foreground"><Money value={c.spend_recorded} currency={c.budget_currency} compact fallback={<>${c.spend_recorded.toLocaleString()}</>} /></p>
                               {spendPct != null && (
                                 <p className={`text-[10px] ${spendPct >= 90 ? "text-warning-text" : "text-foreground-muted"}`}>
-                                  {spendPct}% of budget
+                                  {t("pctOfBudget", { pct: String(spendPct) })}
                                 </p>
                               )}
                             </>
@@ -2165,12 +2192,12 @@ export default function CampaignsPage() {
 
                         {/* CPM */}
                         <td className="px-4 py-4 w-[80px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.cpm ? `${cur(c.budget_currency)}${c.cpm.toFixed(2)}` : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.cpm ? <Money value={c.cpm} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${c.cpm.toFixed(2)}`} /> : "--"}</p>
                         </td>
 
                         {/* CPC */}
                         <td className="px-4 py-4 w-[80px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.cpc ? `${cur(c.budget_currency)}${c.cpc.toFixed(2)}` : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.cpc ? <Money value={c.cpc} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${c.cpc.toFixed(2)}`} /> : "--"}</p>
                         </td>
 
                         {/* CTR */}
@@ -2180,7 +2207,7 @@ export default function CampaignsPage() {
 
                         {/* FREQ */}
                         <td className="px-4 py-4 w-[70px] text-right">
-                          <p className="text-xs text-foreground-muted" title="Avg times one person saw this ad">
+                          <p className="text-xs text-foreground-muted" title={t("freqTitle")}>
                             {c.frequency != null ? c.frequency.toFixed(2) : "--"}
                           </p>
                         </td>
@@ -2189,41 +2216,41 @@ export default function CampaignsPage() {
                         <td className="px-4 py-4 w-[80px] text-right">
                           {c.roas != null
                             ? <p className="text-xs text-foreground font-medium">{c.roas.toFixed(2)}x</p>
-                            : <p className="text-xs text-foreground-muted" title="Requires purchase conversion tracking">N/A</p>}
+                            : <p className="text-xs text-foreground-muted" title={t("requiresPurchaseTracking")}>{t("notAvailable")}</p>}
                         </td>
 
                         {/* CPP */}
                         <td className="px-4 py-4 w-[80px] text-right">
                           {c.cpp != null
-                            ? <><p className="text-xs text-foreground font-medium">${c.cpp.toFixed(2)}</p><p className="text-[10px] text-foreground-muted">per purchase</p></>
-                            : <p className="text-xs text-foreground-muted" title="Requires purchase conversion tracking">N/A</p>}
+                            ? <><p className="text-xs text-foreground font-medium"><Money value={c.cpp} currency={c.budget_currency} compact fallback={<>${c.cpp.toFixed(2)}</>} /></p><p className="text-[10px] text-foreground-muted">{t("perPurchase")}</p></>
+                            : <p className="text-xs text-foreground-muted" title={t("requiresPurchaseTracking")}>{t("notAvailable")}</p>}
                         </td>
 
                         {/* Reach */}
                         <td className="px-4 py-4 w-[90px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.reach ? c.reach.toLocaleString() : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.reach ? lf.number(c.reach) : "--"}</p>
                         </td>
 
                         {/* Impressions */}
                         <td className="px-4 py-4 w-[110px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.impressions ? c.impressions.toLocaleString() : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.impressions ? lf.number(c.impressions) : "--"}</p>
                         </td>
 
                         {/* Clicks */}
                         <td className="px-4 py-4 w-[80px] text-right">
-                          <p className="text-xs text-foreground-muted">{c.clicks ? c.clicks.toLocaleString() : "--"}</p>
+                          <p className="text-xs text-foreground-muted">{c.clicks ? lf.number(c.clicks) : "--"}</p>
                         </td>
 
                         {/* Inline actions */}
                         <td className="px-2 py-4 w-[120px] text-right">
                           <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Link href={`/campaigns/${c.id}`} title="Check details"
+                            <Link href={`/campaigns/${c.id}`} title={t("checkDetails")}
                               className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-hover transition-colors">
                               <Eye className="w-4 h-4" />
                             </Link>
                             {(c.meta_campaign_id ? canEditLive : canCreate) && (
                               <button onClick={e => { e.stopPropagation(); setEditCampaignId(c.id); setShowCreator(true); }}
-                                title={c.meta_campaign_id ? "Edit campaign (changes are saved to Meta)" : "Edit campaign"}
+                                title={c.meta_campaign_id ? t("editCampaignLive") : t("editCampaign")}
                                 className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-hover transition-colors">
                                 <Edit3 className="w-4 h-4" />
                               </button>
@@ -2236,13 +2263,13 @@ export default function CampaignsPage() {
                                 ? `https://www.facebook.com/adsmanager/manage/campaigns?act=${boost.ad_account_id ?? ''}&selected_campaign_ids=${boost.meta_campaign_id}`
                                 : 'https://business.facebook.com/adsmanager/manage/campaigns';
                               return (
-                                <a href={fbUrl} target="_blank" rel="noopener noreferrer" title="View on Facebook"
+                                <a href={fbUrl} target="_blank" rel="noopener noreferrer" title={t("viewOnFacebook")}
                                   className="p-1.5 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-hover transition-colors">
                                   <ExternalLink className="w-4 h-4" />
                                 </a>
                               );
                             })()}
-                            <button onClick={e => { e.stopPropagation(); deleteCampaign(c.id); }} title="Delete campaign"
+                            <button onClick={e => { e.stopPropagation(); deleteCampaign(c.id); }} title={t("deleteCampaign")}
                               className="p-1.5 rounded-lg text-foreground-muted hover:text-error-text hover:bg-error-text/10 transition-colors">
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -2260,39 +2287,39 @@ export default function CampaignsPage() {
           {/* ── Comparison Panel ── */}
           {compareMode && compareIds.size >= 2 && (() => {
             const compared = campaigns.filter(c => compareIds.has(c.id));
-            const metrics: Array<{ key: keyof Campaign; label: string; fmt: (v: unknown, c: Campaign) => string }> = [
-              { key: "impressions",    label: "Impressions",    fmt: v => v ? Number(v).toLocaleString() : "--" },
-              { key: "reach",          label: "Reach",          fmt: v => v ? Number(v).toLocaleString() : "--" },
-              { key: "clicks",         label: "Clicks",         fmt: v => v ? Number(v).toLocaleString() : "--" },
-              { key: "ctr",            label: "CTR",            fmt: v => v ? `${Number(v).toFixed(2)}%` : "--" },
-              { key: "cpc",            label: "CPC",            fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
-              { key: "cpm",            label: "CPM",            fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
-              { key: "spend_recorded", label: "Amount Spent",   fmt: (v, c) => v != null ? `${cur(c.budget_currency)}${Number(v).toFixed(2)}` : "--" },
-              { key: "budget_total",   label: "Total Budget",   fmt: (v, c) => v ? `${cur(c.budget_currency)}${Number(v).toLocaleString()}` : "--" },
+            const metrics: Array<{ key: keyof Campaign; label: string; fmt: (v: unknown, c: Campaign) => React.ReactNode }> = [
+              { key: "impressions",    label: t("impressions"),    fmt: v => v ? lf.number(Number(v)) : "--" },
+              { key: "reach",          label: t("metricReach"),          fmt: v => v ? lf.number(Number(v)) : "--" },
+              { key: "clicks",         label: t("metricClicks"),         fmt: v => v ? lf.number(Number(v)) : "--" },
+              { key: "ctr",            label: t("metricCtr"),            fmt: v => v ? `${Number(v).toFixed(2)}%` : "--" },
+              { key: "cpc",            label: t("metricCpc"),            fmt: (v, c) => v ? <Money value={Number(v)} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${Number(v).toFixed(2)}`} /> : "--" },
+              { key: "cpm",            label: t("metricCpm"),            fmt: (v, c) => v ? <Money value={Number(v)} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${Number(v).toFixed(2)}`} /> : "--" },
+              { key: "spend_recorded", label: t("metricAmountSpent"),   fmt: (v, c) => v != null ? <Money value={Number(v)} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${Number(v).toFixed(2)}`} /> : "--" },
+              { key: "budget_total",   label: t("metricTotalBudget"),   fmt: (v, c) => v ? <Money value={Number(v)} currency={c.budget_currency} compact fallback={`${cur(c.budget_currency)}${Number(v).toLocaleString()}`} /> : "--" },
             ];
             return (
               <div className="shrink-0 border-t border-border bg-card pt-4 pb-2 mt-2">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-xs font-bold text-foreground-muted uppercase tracking-widest flex items-center gap-2">
                     <TrendingUp className="w-3.5 h-3.5" />
-                    Comparing {compared.length} campaigns
+                    {t("comparingCampaigns", { count: String(compared.length) })}
                   </p>
                   <button
                     onClick={() => setCompareIds(new Set())}
                     className="text-[11px] text-foreground-muted hover:text-foreground underline"
                   >
-                    Clear selection
+                    {t("clearSelection")}
                   </button>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs" style={{ minWidth: compared.length * 220 + 160 }}>
                     <thead>
                       <tr className="border-b border-border/60">
-                        <th className="px-4 py-2 text-left text-[10px] font-bold text-foreground-muted uppercase tracking-widest w-40">Metric</th>
+                        <th className="px-4 py-2 text-left text-[10px] font-bold text-foreground-muted uppercase tracking-widest w-40">{t("metric")}</th>
                         {compared.map(c => (
                           <th key={c.id} className="px-4 py-2 text-right text-[10px] font-bold text-foreground-muted uppercase tracking-widest min-w-[160px]">
                             <span className="truncate block max-w-[200px] ml-auto" title={c.name}>{c.name}</span>
-                            <span className="font-normal normal-case text-[10px]">{c.status.charAt(0) + c.status.slice(1).toLowerCase()}</span>
+                            <span className="font-normal normal-case text-[10px]">{CAMPAIGN_STATUS_KEYS[c.status] ? t(CAMPAIGN_STATUS_KEYS[c.status]) : c.status.charAt(0) + c.status.slice(1).toLowerCase()}</span>
                           </th>
                         ))}
                       </tr>
@@ -2344,9 +2371,9 @@ export default function CampaignsPage() {
     <ConfirmActionModal
       open={!!deleteCampaignId}
       variant="danger"
-      title="Delete campaign?"
-      message="This will permanently delete this campaign."
-      confirmLabel="Delete"
+      title={t("deleteCampaignTitle")}
+      message={t("deleteCampaignMessage")}
+      confirmLabel={t("delete")}
       onConfirm={confirmDeleteCampaign}
       onCancel={() => setDeleteCampaignId(null)}
     />
@@ -2357,8 +2384,8 @@ export default function CampaignsPage() {
           <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <div>
-                <h3 className="text-base font-bold text-foreground">Assign Pixel to Campaigns</h3>
-                <p className="text-xs text-foreground-muted mt-0.5">{compareIds.size} campaign{compareIds.size !== 1 ? "s" : ""} selected</p>
+                <h3 className="text-base font-bold text-foreground">{t("assignPixelToCampaigns")}</h3>
+                <p className="text-xs text-foreground-muted mt-0.5">{t("campaignsSelected", { count: compareIds.size })}</p>
               </div>
               <button onClick={() => setBulkPixelOpen(false)} className="p-1.5 text-foreground-muted hover:text-white hover:bg-surface-hover rounded-lg transition-colors">
                 <X className="w-4 h-4" />
@@ -2366,13 +2393,13 @@ export default function CampaignsPage() {
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <p className="text-xs font-semibold text-foreground-muted mb-1.5">Select a Meta Pixel</p>
+                <p className="text-xs font-semibold text-foreground-muted mb-1.5">{t("selectMetaPixel")}</p>
                 <div className="relative">
                   <input
                     type="text"
                     value={bulkPixelSearch}
                     onChange={e => setBulkPixelSearch(e.target.value)}
-                    placeholder="Search or paste Pixel ID\u2026"
+                    placeholder={t("searchPixelPlaceholder")}
                     className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-white/30"
                     autoFocus
                   />
@@ -2382,13 +2409,13 @@ export default function CampaignsPage() {
                 {bulkPxLoading ? (
                   <div className="flex items-center justify-center gap-2 py-8 text-sm text-foreground-muted">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Loading pixels\u2026
+                    {t("loadingPixelsBulk")}
                   </div>
                 ) : bulkPixels.length === 0 && bulkPixelSearch.length === 0 ? (
                   <div className="px-4 py-8 text-center text-sm text-foreground-muted">
-                    No pixels found.{" "}
+                    {t("noPixelsFound")}{" "}
                     <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-                      Create one in Events Manager
+                      {t("createOneInEventsManager")}
                     </a>
                   </div>
                 ) : (
@@ -2414,7 +2441,7 @@ export default function CampaignsPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-foreground truncate">{px.name}</p>
-                        <p className="text-[11px] text-foreground-muted">ID {px.id}</p>
+                        <p className="text-[11px] text-foreground-muted">{t("idLabel", { id: px.id })}</p>
                       </div>
                     </button>
                   ))
@@ -2431,7 +2458,7 @@ export default function CampaignsPage() {
               <div className="flex justify-end gap-2 pt-1">
                 <button onClick={() => setBulkPixelOpen(false)} disabled={bulkApplying}
                   className="px-4 py-2 text-sm text-foreground-muted hover:text-foreground border border-border rounded-xl transition-colors">
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   onClick={async () => {
@@ -2444,13 +2471,13 @@ export default function CampaignsPage() {
                         tracking_pixel_id: bulkPixelId,
                       });
                       if (r.success) {
-                        setBulkResult({ ok: true, text: "Pixel assigned to " + (r.data?.updated_count ?? compareIds.size) + " campaign" + ((r.data?.updated_count ?? compareIds.size) !== 1 ? "s." : ".") });
+                        setBulkResult({ ok: true, text: t("pixelAssignedTo", { count: Number(r.data?.updated_count ?? compareIds.size) }) });
                         setTimeout(() => { load(); }, 500);
                       } else {
-                        setBulkResult({ ok: false, text: r.error || "Failed to assign pixel" });
+                        setBulkResult({ ok: false, text: r.error || t("errAssignPixel") });
                       }
                     } catch {
-                      setBulkResult({ ok: false, text: "Request failed. Check your connection." });
+                      setBulkResult({ ok: false, text: t("errRequestConnection") });
                     } finally {
                       setBulkApplying(false);
                     }
@@ -2458,7 +2485,7 @@ export default function CampaignsPage() {
                   disabled={!bulkPixelId || bulkApplying}
                   className="flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
                   {bulkApplying && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {bulkApplying ? "Assigning\u2026" : "Assign to " + compareIds.size + " campaign" + (compareIds.size !== 1 ? "s" : "")}
+                  {bulkApplying ? t("assigning") : t("assignToCampaigns", { count: compareIds.size })}
                 </button>
               </div>
             </div>

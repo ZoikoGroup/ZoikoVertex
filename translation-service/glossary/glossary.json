@@ -1,0 +1,2509 @@
+{
+  "_about": "Zoiko Vertex terminology glossary (source of truth). Used by scripts/draft_ui_catalog.py (do-not-translate masking), scripts/audit_ui_catalogs.py and scripts/glossary_report.py (consistency). Per-locale renderings are NOT written here by hand: they are harvested from the catalogues by glossary_report.py and stay unreviewed until a qualified reviewer approves them. Created 2026-12-26. Report 31 adds context_senses (context-aware drafting), 12 domains, and provenance/review_status on every term.",
+  "do_not_translate": {
+    "product_names": {
+      "note": "Brand, product and subscription-plan names: always kept verbatim in every language.",
+      "terms": [
+        "ZoikoVertex",
+        "Zoiko Vertex",
+        "Vertex Starter",
+        "Vertex Growth",
+        "Vertex Scale",
+        "Vertex Enterprise",
+        "Zoiko"
+      ]
+    },
+    "third_party_names": {
+      "note": "Platform, provider and device names (trademarks): kept verbatim.",
+      "terms": [
+        "Facebook",
+        "Instagram",
+        "Meta",
+        "LinkedIn",
+        "TikTok",
+        "YouTube",
+        "Google",
+        "WhatsApp",
+        "Messenger",
+        "Stripe",
+        "Frankfurter",
+        "ECB",
+        "OPUS",
+        "iPhone",
+        "iPad",
+        "iPod",
+        "Android",
+        "Slack",
+        "Shopify",
+        "WordPress",
+        "Twitter",
+        "Threads",
+        "Pinterest",
+        "Reels"
+      ]
+    },
+    "acronyms": {
+      "note": "Technical, metric, protocol and regulation acronyms: kept in Latin capitals in every language (industry practice in localized SaaS UIs). A reviewer may add a local expansion in a tooltip; the acronym itself stays.",
+      "terms": [
+        "AI",
+        "API",
+        "APIs",
+        "ID",
+        "IDs",
+        "URL",
+        "URLs",
+        "UTM",
+        "SLA",
+        "SLAs",
+        "KB",
+        "MB",
+        "GB",
+        "EU",
+        "CAPI",
+        "CSV",
+        "PDF",
+        "JSON",
+        "HTTP",
+        "HTTPS",
+        "REST",
+        "SDK",
+        "SMS",
+        "CRM",
+        "CMS",
+        "SSO",
+        "SAML",
+        "SCIM",
+        "MFA",
+        "OAuth",
+        "SOC",
+        "GDPR",
+        "CCPA",
+        "PII",
+        "HITL",
+        "RAG",
+        "PDI",
+        "DRI",
+        "TAM",
+        "KPI",
+        "KPIs",
+        "ROI",
+        "ROAS",
+        "CTR",
+        "CPM",
+        "CPC",
+        "CPP",
+        "EMQ",
+        "DM",
+        "DMs",
+        "APAC",
+        "EST",
+        "PST",
+        "UTC",
+        "ISO",
+        "ZV"
+      ]
+    },
+    "ai_terms": {
+      "note": "AI vocabulary used as a loanword in UI copy across the supported languages. 'Prompt' is always the AI sense in this product (95 en-US strings); models otherwise render it as 'quick/prompt (adj.)'. Kept in English until a reviewer supplies an approved local form (e.g. a transliteration).",
+      "terms": [
+        "Prompt",
+        "Prompts",
+        "prompt",
+        "prompts"
+      ]
+    }
+  },
+  "terms": [
+    {
+      "term": "Dashboard",
+      "module": "Dashboard and Analytics",
+      "type": "ui_label",
+      "domain": "Analytics and reporting",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Analytics",
+      "module": "Dashboard and Analytics",
+      "type": "ui_label",
+      "domain": "Analytics and reporting",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Campaign",
+      "module": "Campaigns and Publishing",
+      "type": "ui_label",
+      "forms": [
+        "Campaign",
+        "Campaigns"
+      ],
+      "domain": "Campaign management",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Publishing",
+      "module": "Campaigns and Publishing",
+      "type": "ui_label",
+      "forms": [
+        "Publishing",
+        "Publish"
+      ],
+      "domain": "Campaign management",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Engagement",
+      "module": "Campaigns and Publishing",
+      "type": "ui_label",
+      "note": "Social-media engagement (likes, comments, shares), never the betrothal or employment sense.",
+      "domain": "Campaign management",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Draft",
+      "module": "Campaigns and Publishing",
+      "type": "ui_label",
+      "forms": [
+        "Draft",
+        "Drafts"
+      ],
+      "domain": "Campaign management",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Agent Studio",
+      "module": "Agent Studio",
+      "type": "module_name",
+      "product_decision": "May be kept as an English feature name; Product to decide.",
+      "domain": "AI and agents",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Agent",
+      "module": "Agent Studio",
+      "type": "ui_label",
+      "forms": [
+        "Agent",
+        "Agents"
+      ],
+      "domain": "AI and agents",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Prompt Governance",
+      "module": "Prompt Governance",
+      "type": "module_name",
+      "note": "'Prompt' is do-not-translate; 'Governance' is translated.",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Governance",
+      "module": "Prompt Governance",
+      "type": "ui_label",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Approval Console",
+      "module": "Approval Console and Approval Rules",
+      "type": "module_name",
+      "domain": "Approval workflows",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Approval Rules",
+      "module": "Approval Console and Approval Rules",
+      "type": "module_name",
+      "domain": "Approval workflows",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Approval",
+      "module": "Approval Console and Approval Rules",
+      "type": "ui_label",
+      "forms": [
+        "Approval",
+        "Approvals"
+      ],
+      "domain": "Approval workflows",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Authority Layer",
+      "module": "Authority and Accountability Layers",
+      "type": "module_name",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Accountability Layer",
+      "module": "Authority and Accountability Layers",
+      "type": "module_name",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Control Layers",
+      "module": "Authority and Accountability Layers",
+      "type": "module_name",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Review Queue",
+      "module": "Review Queue",
+      "type": "module_name",
+      "domain": "Approval workflows",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Audit Trail",
+      "module": "Audit Trail and Evidence Vault",
+      "type": "module_name",
+      "domain": "Audit and compliance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Evidence Vault",
+      "module": "Audit Trail and Evidence Vault",
+      "type": "module_name",
+      "domain": "Audit and compliance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Evidence",
+      "module": "Audit Trail and Evidence Vault",
+      "type": "legal",
+      "domain": "Audit and compliance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Audit",
+      "module": "Audit Trail and Evidence Vault",
+      "type": "legal",
+      "domain": "Audit and compliance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Forensic Hub",
+      "module": "Forensic Hub",
+      "type": "module_name",
+      "domain": "Audit and compliance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Users",
+      "module": "Users, Roles and Access",
+      "type": "ui_label",
+      "forms": [
+        "User",
+        "Users"
+      ],
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Roles",
+      "module": "Users, Roles and Access",
+      "type": "ui_label",
+      "forms": [
+        "Role",
+        "Roles"
+      ],
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Access",
+      "module": "Users, Roles and Access",
+      "type": "ui_label",
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Workspace",
+      "module": "Users, Roles and Access",
+      "type": "ui_label",
+      "forms": [
+        "Workspace",
+        "Workspaces"
+      ],
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Billing",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Usage",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Invoice",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "forms": [
+        "Invoice",
+        "Invoices"
+      ],
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Wallet",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Budget",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "forms": [
+        "Budget",
+        "Budgets"
+      ],
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Refund",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "forms": [
+        "Refund",
+        "Refunds"
+      ],
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Tax",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Exchange rate",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "forms": [
+        "Exchange rate",
+        "Exchange rates"
+      ],
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Currency",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Subscription",
+      "module": "Billing and Usage",
+      "type": "financial",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Webhooks",
+      "module": "API and Webhooks",
+      "type": "ui_label",
+      "forms": [
+        "Webhook",
+        "Webhooks"
+      ],
+      "domain": "API and integrations",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Integration Health",
+      "module": "Integration Health",
+      "type": "module_name",
+      "domain": "API and integrations",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Integrations",
+      "module": "Integration Health",
+      "type": "ui_label",
+      "forms": [
+        "Integration",
+        "Integrations"
+      ],
+      "domain": "API and integrations",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Support",
+      "module": "Support and Documentation",
+      "type": "ui_label",
+      "domain": "Notifications and operational controls",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Documentation",
+      "module": "Support and Documentation",
+      "type": "ui_label",
+      "forms": [
+        "Documentation",
+        "Docs"
+      ],
+      "domain": "Notifications and operational controls",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Privacy",
+      "module": "Users, Roles and Access",
+      "type": "legal",
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Consent",
+      "module": "Users, Roles and Access",
+      "type": "legal",
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Retention",
+      "module": "Users, Roles and Access",
+      "type": "legal",
+      "domain": "Roles and permissions",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Compliance",
+      "module": "Prompt Governance",
+      "type": "legal",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Post",
+      "module": "Publishing",
+      "type": "ui_label",
+      "sense": "social-media post (noun) and 'Post' (verb, publish) are different senses; check per key",
+      "added": "2026-12-27",
+      "domain": "Social media publishing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Check",
+      "module": "Governance",
+      "type": "ui_label",
+      "sense": "verification check (noun) - not a bank cheque, not 'chess check'",
+      "added": "2026-12-27",
+      "domain": "Security and governance",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Trigger",
+      "module": "Agents and Workflows",
+      "type": "ui_label",
+      "sense": "automation trigger - not a gun trigger or detonator",
+      "added": "2026-12-27",
+      "domain": "AI and agents",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Kill switch",
+      "module": "Agents and Workflows",
+      "type": "ui_label",
+      "sense": "emergency stop for agents",
+      "added": "2026-12-27",
+      "domain": "AI and agents",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Card",
+      "module": "Billing",
+      "type": "ui_label",
+      "sense": "payment card - not a playing card or letter",
+      "added": "2026-12-27",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Free trial",
+      "module": "Billing",
+      "type": "ui_label",
+      "sense": "trial period of a subscription - not a court trial",
+      "added": "2026-12-27",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Charge",
+      "module": "Billing",
+      "type": "ui_label",
+      "sense": "billing charge / charged to a card - not battery charging or loading",
+      "added": "2026-12-27",
+      "domain": "Finance and billing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Approve",
+      "module": "Approval",
+      "type": "ui_label",
+      "sense": "verb (button)",
+      "added": "2026-12-27",
+      "domain": "Approval workflows",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Lookalike audience",
+      "module": "Campaigns",
+      "type": "ui_label",
+      "sense": "Meta product term",
+      "added": "2026-12-27",
+      "domain": "Marketing and advertising",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Endpoint",
+      "module": "Integrations",
+      "type": "ui_label",
+      "sense": "API endpoint - not a full stop",
+      "added": "2026-12-27",
+      "domain": "API and integrations",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Shares",
+      "module": "Engagement",
+      "type": "ui_label",
+      "sense": "social-media shares - not company stock or 'actions'",
+      "added": "2026-12-27",
+      "domain": "Marketing and advertising",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Live",
+      "module": "Publishing",
+      "type": "ui_label",
+      "sense": "live / published state - not livestream (except 'Live video')",
+      "added": "2026-12-27",
+      "domain": "Social media publishing",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Workflow",
+      "module": "AI and agents",
+      "type": "ui_label",
+      "domain": "AI and agents",
+      "added": "2026-12-27",
+      "forms": [
+        "Workflow",
+        "Workflows"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Model",
+      "module": "AI and agents",
+      "type": "ui_label",
+      "domain": "AI and agents",
+      "added": "2026-12-27",
+      "forms": [
+        "Model",
+        "Models"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Knowledge base",
+      "module": "AI and agents",
+      "type": "ui_label",
+      "domain": "AI and agents",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Autonomy",
+      "module": "AI and agents",
+      "type": "ui_label",
+      "domain": "AI and agents",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Audience",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "forms": [
+        "Audience",
+        "Audiences"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Ad account",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "forms": [
+        "Ad account",
+        "Ad accounts"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Creative",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "forms": [
+        "Creative",
+        "Creatives"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Conversion",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "forms": [
+        "Conversion",
+        "Conversions"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Impressions",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Reach",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Lead",
+      "module": "Marketing and advertising",
+      "type": "ui_label",
+      "domain": "Marketing and advertising",
+      "added": "2026-12-27",
+      "forms": [
+        "Lead",
+        "Leads"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Objective",
+      "module": "Campaign management",
+      "type": "ui_label",
+      "domain": "Campaign management",
+      "added": "2026-12-27",
+      "forms": [
+        "Objective",
+        "Objectives"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Schedule",
+      "module": "Campaign management",
+      "type": "ui_label",
+      "domain": "Campaign management",
+      "added": "2026-12-27",
+      "forms": [
+        "Schedule",
+        "Scheduled"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Publish",
+      "module": "Social media publishing",
+      "type": "ui_label",
+      "domain": "Social media publishing",
+      "added": "2026-12-27",
+      "forms": [
+        "Publish",
+        "Published"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Calendar",
+      "module": "Social media publishing",
+      "type": "ui_label",
+      "domain": "Social media publishing",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Caption",
+      "module": "Social media publishing",
+      "type": "ui_label",
+      "domain": "Social media publishing",
+      "added": "2026-12-27",
+      "forms": [
+        "Caption",
+        "Captions"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Report",
+      "module": "Analytics and reporting",
+      "type": "ui_label",
+      "domain": "Analytics and reporting",
+      "added": "2026-12-27",
+      "forms": [
+        "Report",
+        "Reports"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Metric",
+      "module": "Analytics and reporting",
+      "type": "ui_label",
+      "domain": "Analytics and reporting",
+      "added": "2026-12-27",
+      "forms": [
+        "Metric",
+        "Metrics"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Payment method",
+      "module": "Finance and billing",
+      "type": "ui_label",
+      "domain": "Finance and billing",
+      "added": "2026-12-27",
+      "forms": [
+        "Payment method",
+        "Payment methods"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Plan",
+      "module": "Finance and billing",
+      "type": "ui_label",
+      "domain": "Finance and billing",
+      "added": "2026-12-27",
+      "forms": [
+        "Plan",
+        "Plans"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Policy",
+      "module": "Security and governance",
+      "type": "ui_label",
+      "domain": "Security and governance",
+      "added": "2026-12-27",
+      "forms": [
+        "Policy",
+        "Policies"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Risk",
+      "module": "Security and governance",
+      "type": "ui_label",
+      "domain": "Security and governance",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Drift",
+      "module": "Security and governance",
+      "type": "ui_label",
+      "domain": "Security and governance",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Incident",
+      "module": "Security and governance",
+      "type": "ui_label",
+      "domain": "Security and governance",
+      "added": "2026-12-27",
+      "forms": [
+        "Incident",
+        "Incidents"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Permission",
+      "module": "Roles and permissions",
+      "type": "ui_label",
+      "domain": "Roles and permissions",
+      "added": "2026-12-27",
+      "forms": [
+        "Permission",
+        "Permissions"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Owner",
+      "module": "Roles and permissions",
+      "type": "ui_label",
+      "domain": "Roles and permissions",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Reviewer",
+      "module": "Roles and permissions",
+      "type": "ui_label",
+      "domain": "Roles and permissions",
+      "added": "2026-12-27",
+      "forms": [
+        "Reviewer",
+        "Reviewers"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Member",
+      "module": "Roles and permissions",
+      "type": "ui_label",
+      "domain": "Roles and permissions",
+      "added": "2026-12-27",
+      "forms": [
+        "Member",
+        "Members"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Reject",
+      "module": "Approval workflows",
+      "type": "ui_label",
+      "domain": "Approval workflows",
+      "added": "2026-12-27",
+      "forms": [
+        "Reject",
+        "Rejected"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Escalate",
+      "module": "Approval workflows",
+      "type": "ui_label",
+      "domain": "Approval workflows",
+      "added": "2026-12-27",
+      "forms": [
+        "Escalate",
+        "Escalated"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Audit log",
+      "module": "Audit and compliance",
+      "type": "ui_label",
+      "domain": "Audit and compliance",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Integration",
+      "module": "API and integrations",
+      "type": "ui_label",
+      "domain": "API and integrations",
+      "added": "2026-12-27",
+      "forms": [
+        "Integration",
+        "Integrations"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Token",
+      "module": "API and integrations",
+      "type": "ui_label",
+      "domain": "API and integrations",
+      "added": "2026-12-27",
+      "forms": [
+        "Token",
+        "Tokens"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Rate limit",
+      "module": "API and integrations",
+      "type": "ui_label",
+      "domain": "API and integrations",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Notification",
+      "module": "Notifications and operational controls",
+      "type": "ui_label",
+      "domain": "Notifications and operational controls",
+      "added": "2026-12-27",
+      "forms": [
+        "Notification",
+        "Notifications"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Alert",
+      "module": "Notifications and operational controls",
+      "type": "ui_label",
+      "domain": "Notifications and operational controls",
+      "added": "2026-12-27",
+      "forms": [
+        "Alert",
+        "Alerts"
+      ],
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    },
+    {
+      "term": "Status",
+      "module": "Notifications and operational controls",
+      "type": "ui_label",
+      "domain": "Notifications and operational controls",
+      "added": "2026-12-27",
+      "provenance": "English term list maintained in this repo; per-locale renderings harvested by scripts/glossary_report.py from machine drafts",
+      "review_status": "per-locale renderings unreviewed"
+    }
+  ],
+  "forbidden_renderings": {
+    "_about": "Renderings known to carry the WRONG sense of a term in this product. An output containing one, for a source containing the term, is withheld. Each entry states the actual meaning of the rejected word (a dictionary fact), not a replacement translation.",
+    "entries": [
+      {
+        "term": "Engagement",
+        "lang": "hi",
+        "rendering": "सगाई",
+        "actual_meaning": "betrothal (marriage engagement)"
+      },
+      {
+        "term": "Prompt",
+        "lang": "hi",
+        "rendering": "शीघ्र",
+        "actual_meaning": "quick / prompt (adjective)"
+      },
+      {
+        "term": "Docs",
+        "lang": "hi",
+        "rendering": "डॉट्स",
+        "actual_meaning": "dots"
+      },
+      {
+        "term": "Threads",
+        "lang": "de",
+        "rendering": "Gewinde",
+        "actual_meaning": "screw threads"
+      },
+      {
+        "term": "Forensic",
+        "lang": "hi",
+        "rendering": "प्रमाणपत्र",
+        "actual_meaning": "certificate"
+      },
+      {
+        "term": "Throughput",
+        "lang": "hi",
+        "rendering": "म्यूट",
+        "actual_meaning": "mute"
+      },
+      {
+        "term": "live",
+        "lang": "hi",
+        "rendering": "जीवित",
+        "actual_meaning": "alive / living (not 'real-time')"
+      },
+      {
+        "term": "amount",
+        "lang": "hi",
+        "rendering": "मात्रा",
+        "actual_meaning": "quantity / measure (not a sum of money; financial text needs the money sense)"
+      },
+      {
+        "term": "live",
+        "lang": "ar",
+        "rendering": "يعيش",
+        "actual_meaning": "lives (is alive), not 'real-time'"
+      },
+      {
+        "term": "rate",
+        "lang": "de",
+        "rendering": "Steuersatz",
+        "actual_meaning": "tax rate",
+        "unless_source_contains": "tax"
+      },
+      {
+        "term": "amount",
+        "lang": "ja",
+        "rendering": "原価",
+        "actual_meaning": "cost price"
+      },
+      {
+        "term": "Engagement",
+        "lang": "zh",
+        "rendering": "订婚",
+        "actual_meaning": "betrothal (marriage engagement)"
+      },
+      {
+        "term": "amount",
+        "lang": "uk",
+        "rendering": "речовини",
+        "actual_meaning": "(amount of) substance, a chemistry term"
+      },
+      {
+        "term": "Subscription",
+        "lang": "ja",
+        "rendering": "購読者",
+        "actual_meaning": "subscribers (people), not a subscription"
+      },
+      {
+        "term": "prompt",
+        "lang": "he",
+        "rendering": "דחף",
+        "actual_meaning": "urge / impulse"
+      },
+      {
+        "term": "trial",
+        "lang": "zh",
+        "rendering": "审判|審判",
+        "pattern": "审判|審判",
+        "actual_meaning": "court trial (judicial)",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ja",
+        "rendering": "裁判",
+        "pattern": "裁判",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "es",
+        "rendering": "\\bjuicios?\\b",
+        "pattern": "\\bjuicios?\\b",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "fr",
+        "rendering": "\\bproc[eè]s\\b",
+        "pattern": "\\bproc[eè]s\\b",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "pt",
+        "rendering": "\\bjulgamentos?\\b",
+        "pattern": "\\bjulgamentos?\\b",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "it",
+        "rendering": "\\bprocess[oi]\\b",
+        "pattern": "\\bprocess[oi]\\b",
+        "actual_meaning": "court trial / legal proceedings",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "de",
+        "rendering": "\\bProzess(e|es)?\\b",
+        "pattern": "\\bProzess(e|es)?\\b",
+        "actual_meaning": "court case / process",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "nl",
+        "rendering": "\\brechtszaak\\b",
+        "pattern": "\\brechtszaak\\b",
+        "actual_meaning": "court case",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "tr",
+        "rendering": "\\bduruşma|\\bdava\\b",
+        "pattern": "\\bduruşma|\\bdava\\b",
+        "actual_meaning": "court hearing / lawsuit",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "id",
+        "rendering": "\\bpersidangan\\b|\\bpengadilan\\b",
+        "pattern": "\\bpersidangan\\b|\\bpengadilan\\b",
+        "actual_meaning": "court hearing",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ru",
+        "rendering": "\\bсуд\\w*",
+        "pattern": "\\bсуд\\w*",
+        "actual_meaning": "court",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ar",
+        "rendering": "محاكم",
+        "pattern": "محاكم",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "hi",
+        "rendering": "मुकदम|मुक़दम",
+        "pattern": "मुकदम|मुक़दम",
+        "actual_meaning": "lawsuit",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ko",
+        "rendering": "재판",
+        "pattern": "재판",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "vi",
+        "rendering": "phiên tòa|xét xử",
+        "pattern": "phiên tòa|xét xử",
+        "actual_meaning": "court hearing",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "th",
+        "rendering": "พิจารณาคดี",
+        "pattern": "พิจารณาคดี",
+        "actual_meaning": "court hearing",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ms",
+        "rendering": "\\bperbicaraan\\b",
+        "pattern": "\\bperbicaraan\\b",
+        "actual_meaning": "court hearing",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "bn",
+        "rendering": "বিচার",
+        "pattern": "বিচার",
+        "actual_meaning": "judgement / court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "ur",
+        "rendering": "مقدم",
+        "pattern": "مقدم",
+        "actual_meaning": "lawsuit",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "trial",
+        "lang": "fil",
+        "rendering": "paglilitis",
+        "pattern": "paglilitis",
+        "actual_meaning": "court trial",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btrials?\\b"
+      },
+      {
+        "term": "card",
+        "lang": "zh",
+        "rendering": "(?<!品)牌",
+        "pattern": "(?<!品)牌",
+        "actual_meaning": "playing card / tile",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcards?\\b"
+      },
+      {
+        "term": "card",
+        "lang": "ja",
+        "rendering": "トランプ|札",
+        "pattern": "トランプ|札",
+        "actual_meaning": "playing card / tag",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcards?\\b"
+      },
+      {
+        "term": "card",
+        "lang": "es",
+        "rendering": "\\bcartas?\\b",
+        "pattern": "\\bcartas?\\b",
+        "actual_meaning": "letter / playing card",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcards?\\b"
+      },
+      {
+        "term": "card",
+        "lang": "pt",
+        "rendering": "\\bcartas?\\b",
+        "pattern": "\\bcartas?\\b",
+        "actual_meaning": "letter / playing card",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcards?\\b"
+      },
+      {
+        "term": "charged",
+        "lang": "zh",
+        "rendering": "充电|充電",
+        "pattern": "充电|充電",
+        "actual_meaning": "battery charging",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "ja",
+        "rendering": "充電",
+        "pattern": "充電",
+        "actual_meaning": "battery charging",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "pt",
+        "rendering": "\\bcarregad[oa]s?\\b",
+        "pattern": "\\bcarregad[oa]s?\\b",
+        "actual_meaning": "loaded / battery charged",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "it",
+        "rendering": "\\bcaricat[oaie]\\b",
+        "pattern": "\\bcaricat[oaie]\\b",
+        "actual_meaning": "loaded",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "de",
+        "rendering": "\\bgeladen\\b|\\baufgeladen\\b",
+        "pattern": "\\bgeladen\\b|\\baufgeladen\\b",
+        "actual_meaning": "loaded / battery charged",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "nl",
+        "rendering": "\\b(?:op)?geladen\\b",
+        "pattern": "\\b(?:op)?geladen\\b",
+        "actual_meaning": "loaded / battery charged",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "ru",
+        "rendering": "\\bзаряж\\w*|\\bзаряд\\w*",
+        "pattern": "\\bзаряж\\w*|\\bзаряд\\w*",
+        "actual_meaning": "battery charge",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "tr",
+        "rendering": "\\bşarj\\w*",
+        "pattern": "\\bşarj\\w*",
+        "actual_meaning": "battery charge",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "charged",
+        "lang": "ko",
+        "rendering": "충전",
+        "pattern": "충전",
+        "actual_meaning": "battery charging / top-up",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\bcharged\\b|\\bcharges?\\b(?!\\s+(?:of|to)\\b)"
+      },
+      {
+        "term": "trigger",
+        "lang": "zh",
+        "rendering": "扳机|扳機|引爆",
+        "pattern": "扳机|扳機|引爆",
+        "actual_meaning": "gun trigger / detonator",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "ja",
+        "rendering": "引き金",
+        "pattern": "引き金",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "es",
+        "rendering": "\\bgatillos?\\b",
+        "pattern": "\\bgatillos?\\b",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "fr",
+        "rendering": "g[aâ]chettes?",
+        "pattern": "g[aâ]chettes?",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "it",
+        "rendering": "\\bgrillett[oi]\\b",
+        "pattern": "\\bgrillett[oi]\\b",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "de",
+        "rendering": "\\bAbz[uü]ge?\\b",
+        "pattern": "\\bAbz[uü]ge?\\b",
+        "actual_meaning": "gun trigger / deduction",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "nl",
+        "rendering": "\\btrekkers?\\b",
+        "pattern": "\\btrekkers?\\b",
+        "actual_meaning": "gun trigger / tractor",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "ru",
+        "rendering": "\\bкур(ок|ка)\\b|спусков",
+        "pattern": "\\bкур(ок|ка)\\b|спусков",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "trigger",
+        "lang": "tr",
+        "rendering": "\\btetik\\b",
+        "pattern": "\\btetik\\b",
+        "actual_meaning": "gun trigger",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\btriggers?\\b|\\btriggered\\b"
+      },
+      {
+        "term": "lookalike",
+        "lang": "zh",
+        "rendering": "貌似|外观相像|外觀相像|外表相似",
+        "pattern": "貌似|外观相像|外觀相像|外表相似",
+        "actual_meaning": "resembling in appearance (not Meta's 'Lookalike Audience')",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "look-?alike"
+      },
+      {
+        "term": "Route to",
+        "lang": "zh",
+        "rendering": "道路|之路",
+        "pattern": "道路|之路",
+        "actual_meaning": "road / path (not 'send to')",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "term_pattern": "\\broute\\b"
+      },
+      {
+        "term": "publish",
+        "lang": "zh",
+        "rendering": "出版",
+        "pattern": "出版",
+        "actual_meaning": "book/print publishing (social posts: 发布/發布)",
+        "term_pattern": "\\bpublish",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "social",
+        "lang": "zh",
+        "rendering": "社会(?!化)|社會(?!化)",
+        "pattern": "社会(?!化)|社會(?!化)",
+        "actual_meaning": "society (social media: 社交/社群)",
+        "term_pattern": "\\bsocial\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "live chat",
+        "lang": "zh",
+        "rendering": "直播",
+        "pattern": "直播",
+        "actual_meaning": "livestream",
+        "term_pattern": "\\blive chat\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "results",
+        "lang": "zh",
+        "rendering": "成果",
+        "pattern": "成果",
+        "actual_meaning": "achievements / accomplishments",
+        "term_pattern": "\\bresults?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "endpoint",
+        "lang": "pt",
+        "rendering": "\\bpontos? finai?s?\\b",
+        "pattern": "\\bpontos? finai?s?\\b",
+        "actual_meaning": "full stop (punctuation)",
+        "term_pattern": "\\bendpoints?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "endpoint",
+        "lang": "es",
+        "rendering": "\\bpuntos? finale?s?\\b",
+        "pattern": "\\bpuntos? finale?s?\\b",
+        "actual_meaning": "full stop (punctuation)",
+        "term_pattern": "\\bendpoints?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "endpoint",
+        "lang": "fr",
+        "rendering": "\\bpoints? finaux?\\b|\\bpoint final\\b",
+        "pattern": "\\bpoints? finaux?\\b|\\bpoint final\\b",
+        "actual_meaning": "full stop (punctuation)",
+        "term_pattern": "\\bendpoints?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "endpoint",
+        "lang": "it",
+        "rendering": "\\bpunt[oi] final[ei]\\b",
+        "pattern": "\\bpunt[oi] final[ei]\\b",
+        "actual_meaning": "full stop (punctuation)",
+        "term_pattern": "\\bendpoints?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "shares",
+        "lang": "pt",
+        "rendering": "\\bações\\b",
+        "pattern": "\\bações\\b",
+        "actual_meaning": "actions / company stock (social 'shares': partilhas/compartilhamentos)",
+        "term_pattern": "\\bshares\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "ad copy",
+        "lang": "zh",
+        "rendering": "副本",
+        "pattern": "副本",
+        "actual_meaning": "duplicate / replica (advertising copy: 文案)",
+        "term_pattern": "\\bad copy\\b|\\bcopy ?writ",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "backup (person)",
+        "lang": "zh",
+        "rendering": "备份|備份",
+        "pattern": "备份|備份",
+        "actual_meaning": "data backup (a backup owner/DRI is 备援/代理人)",
+        "term_pattern": "\\bbackup (?:DRI|owner|approver|reviewer)\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "shares",
+        "lang": "zh",
+        "rendering": "股",
+        "pattern": "股",
+        "actual_meaning": "company shares / stock (social shares: 分享/转发)",
+        "term_pattern": "\\bshares\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "triage",
+        "lang": "bn",
+        "rendering": "ট্রায়াল",
+        "pattern": "ট্রায়াল",
+        "actual_meaning": "trial (not triage)",
+        "term_pattern": "\\btriag",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "agent",
+        "lang": "ja",
+        "rendering": "捜査官",
+        "pattern": "捜査官",
+        "actual_meaning": "investigator / police agent (AI agent: エージェント)",
+        "term_pattern": "\\bagents?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "assets",
+        "lang": "ja",
+        "rendering": "資金",
+        "pattern": "資金",
+        "actual_meaning": "funds / capital (media assets: アセット / 素材)",
+        "term_pattern": "\\bassets?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "ago",
+        "lang": "ja",
+        "rendering": "昔",
+        "pattern": "昔",
+        "actual_meaning": "long ago, in the old days (relative time: 前)",
+        "term_pattern": "\\bago\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "agent",
+        "lang": "zh",
+        "rendering": "代理商",
+        "pattern": "代理商",
+        "actual_meaning": "sales agency / distributor (AI agent: 智能体 / 代理)",
+        "term_pattern": "\\bagents?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "channels",
+        "lang": "zh",
+        "rendering": "声道|聲道",
+        "pattern": "声道|聲道",
+        "actual_meaning": "audio channel (publishing channels: 渠道 / 頻道)",
+        "term_pattern": "\\bchannels?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "live",
+        "lang": "zh",
+        "rendering": "现场|現場",
+        "pattern": "现场|現場",
+        "actual_meaning": "on-site / at the scene (live status: 已上线 / 直播 in context)",
+        "term_pattern": "\\blive\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "sign in",
+        "lang": "zh",
+        "rendering": "签署|簽署",
+        "pattern": "签署|簽署",
+        "actual_meaning": "sign a document (sign in: 登录 / 登入)",
+        "term_pattern": "\\bsign(?:ing)?[ -]?(?:in|up)\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "source",
+        "lang": "zh",
+        "rendering": "源码|源碼",
+        "pattern": "源码|源碼",
+        "actual_meaning": "source code",
+        "term_pattern": "\\bsources?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30",
+        "unless_source_contains": "code"
+      },
+      {
+        "term": "landscape",
+        "lang": "pl",
+        "rendering": "krajobraz",
+        "pattern": "krajobraz",
+        "actual_meaning": "scenery (orientation: poziomy)",
+        "term_pattern": "\\blandscape\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "landscape",
+        "lang": "de",
+        "rendering": "Landschaft",
+        "pattern": "Landschaft",
+        "actual_meaning": "scenery (orientation: Querformat)",
+        "term_pattern": "\\blandscape\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "portrait",
+        "lang": "de",
+        "rendering": "Porträt",
+        "pattern": "Porträt",
+        "actual_meaning": "a portrait picture (orientation: Hochformat)",
+        "term_pattern": "\\bportrait\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "workspace",
+        "lang": "de",
+        "rendering": "Arbeitsplätze|Arbeitsplatz\b",
+        "pattern": "Arbeitsplätze|Arbeitsplatz\b",
+        "actual_meaning": "job / physical workplace (software workspace: Arbeitsbereich)",
+        "term_pattern": "\\bworkspaces?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "policy",
+        "lang": "de",
+        "rendering": "Politisch",
+        "pattern": "Politisch",
+        "actual_meaning": "political (policy: Richtlinie)",
+        "term_pattern": "\\bpolic(?:y|ies)\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "Gen Z",
+        "lang": "ar",
+        "rendering": "الجنرال",
+        "pattern": "الجنرال",
+        "actual_meaning": "the general (military rank)",
+        "term_pattern": "\\bGen Z\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "creator",
+        "lang": "vi",
+        "rendering": "Đấng",
+        "pattern": "Đấng",
+        "actual_meaning": "the Creator (God); content creator: nhà sáng tạo",
+        "term_pattern": "\\bcreators?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "post",
+        "lang": "ru",
+        "rendering": "должност",
+        "pattern": "должност",
+        "actual_meaning": "a job position (social post: публикация / пост)",
+        "term_pattern": "\\bposts?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "holds",
+        "lang": "ru",
+        "rendering": "холдинг",
+        "pattern": "холдинг",
+        "actual_meaning": "holding company (a hold: удержание / приостановка)",
+        "term_pattern": "\\bholds?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "assurance",
+        "lang": "ru",
+        "rendering": "страхован",
+        "pattern": "страхован",
+        "actual_meaning": "insurance (assurance: гарантия / подтверждение)",
+        "term_pattern": "\\bassurance\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "feed",
+        "lang": "tr",
+        "rendering": "beslem",
+        "pattern": "beslem",
+        "actual_meaning": "feeding / nourishment (social feed: akış)",
+        "term_pattern": "\\bfeeds?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "execution",
+        "lang": "nl",
+        "rendering": "executie",
+        "pattern": "executie",
+        "actual_meaning": "enforcement / execution (killing) (run: uitvoering)",
+        "term_pattern": "\\bexecution\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "pricing",
+        "lang": "id",
+        "rendering": "menilai",
+        "pattern": "menilai",
+        "actual_meaning": "to assess / evaluate (pricing: harga)",
+        "term_pattern": "\\bpricing\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "lead",
+        "lang": "it",
+        "rendering": "piomb",
+        "pattern": "piomb",
+        "actual_meaning": "the metal lead (sales lead: lead / contatto)",
+        "term_pattern": "\\bleads?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "assets",
+        "lang": "hi",
+        "rendering": "संपत्ति",
+        "pattern": "(?<!परि)संपत्ति",
+        "actual_meaning": "property / wealth (media assets: एसेट; the formal term परिसंपत्ति is not flagged)",
+        "term_pattern": "\\b(?:media |creative |brand )?assets?\\b",
+        "added": "2026-12-27",
+        "source": "local review §30"
+      },
+      {
+        "term": "Feed",
+        "lang": "ko",
+        "pattern": "식사",
+        "actual_meaning": "meal",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "ms",
+        "pattern": "[Mm]akanan",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "fil",
+        "pattern": "[Pp]agkain",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "sw",
+        "pattern": "chakula",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "th",
+        "pattern": "อาหาร",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "ur",
+        "pattern": "کھانا",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "bn",
+        "pattern": "খাদ্য",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "pl",
+        "pattern": "\\b[Kk]arm[aeyi]\\b",
+        "actual_meaning": "animal feed",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Feed",
+        "lang": "vi",
+        "pattern": "[Tt]hức ăn",
+        "actual_meaning": "food",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bfeeds?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "ko",
+        "pattern": "창조주",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "fil",
+        "pattern": "[Mm]aylalang",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "sw",
+        "pattern": "[Mm]uumba",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "ru",
+        "pattern": "[Тт]ворц|[Тт]ворец",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "pl",
+        "pattern": "Stwórc",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Creator",
+        "lang": "bn",
+        "pattern": "সৃষ্টিকর্তা",
+        "actual_meaning": "the divine Creator (God), not a content creator",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bcreators?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "ko",
+        "pattern": "철도",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "ms",
+        "pattern": "[Kk]eretapi",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "ru",
+        "pattern": "[Жж]елезн|рейк",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "vi",
+        "pattern": "đường sắt",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "pl",
+        "pattern": "\\bkolej",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "bn",
+        "pattern": "রেল",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Rail",
+        "lang": "th",
+        "pattern": "รถไฟ",
+        "actual_meaning": "railway / physical rail, not a UI side rail",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\brails?\\b"
+      },
+      {
+        "term": "Draft",
+        "lang": "ko",
+        "pattern": "프로젝트",
+        "actual_meaning": "project, not a content draft",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bdrafts?\\b",
+        "unless_source_contains": "project"
+      },
+      {
+        "term": "Draft",
+        "lang": "ru",
+        "pattern": "[Пп]роект",
+        "actual_meaning": "project, not a content draft",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bdrafts?\\b",
+        "unless_source_contains": "project"
+      },
+      {
+        "term": "Draft",
+        "lang": "pl",
+        "pattern": "[Pp]rojekt",
+        "actual_meaning": "project, not a content draft",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bdrafts?\\b",
+        "unless_source_contains": "project"
+      },
+      {
+        "term": "Draft",
+        "lang": "vi",
+        "pattern": "[Dd]ự án",
+        "actual_meaning": "project, not a content draft",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bdrafts?\\b",
+        "unless_source_contains": "project"
+      },
+      {
+        "term": "Draft",
+        "lang": "th",
+        "pattern": "โครงการ",
+        "actual_meaning": "project, not a content draft",
+        "added": "2026-12-27 (report 31 blind benchmark review)",
+        "term_pattern": "\\bdrafts?\\b",
+        "unless_source_contains": "project"
+      },
+      {
+        "term": "Webhook",
+        "lang": "hi",
+        "rendering": "जालक",
+        "actual_meaning": "net / lattice / mesh (a dictionary word, not an HTTP callback)",
+        "added": "2026-12-28 (report §33)"
+      }
+    ]
+  },
+  "context_senses": {
+    "_about": "Context-aware drafting (report section 31). When a key's English text is exactly an ambiguous short label and the key/namespace selects the sense, the MT model receives an explicit English rendering (mt_source) instead of the bare word. The English UI text never changes; the dry-run report keeps both 'source' and 'mt_source' so reviewers see what was translated. Matching is case-insensitive on the whole string, ignoring trailing punctuation. Optional ns_regex limits a rule to namespaces.",
+    "rules": [
+      {
+        "id": "env-production",
+        "term": "Production",
+        "sense": "deployment environment, not manufacturing",
+        "source_regex": "production",
+        "mt_source": "Production environment",
+        "key_regex": "(?i)(env|stage|deploy|environment)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "env-staging",
+        "term": "Staging",
+        "sense": "deployment environment",
+        "source_regex": "staging",
+        "mt_source": "Staging environment",
+        "key_regex": "(?i)(env|stage|deploy|environment)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "sev-critical",
+        "term": "Critical",
+        "sense": "severity level, not 'criticising'",
+        "source_regex": "critical",
+        "mt_source": "Critical severity",
+        "key_regex": "(?i)(sev|severity|priority|risk|level)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "audit-actor",
+        "term": "Actor",
+        "sense": "the user or system that performed an action in an audit log, not a film actor",
+        "source_regex": "actors?",
+        "mt_source": "Performed by",
+        "key_regex": "(?i)(actor)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "mkt-leads",
+        "term": "Leads",
+        "sense": "potential customers (sales leads), not metal",
+        "source_regex": "leads",
+        "mt_source": "Sales leads",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "mkt-lead",
+        "term": "Lead",
+        "sense": "potential customer (sales lead), not metal",
+        "source_regex": "lead",
+        "mt_source": "Sales lead",
+        "key_regex": "(?i)(lead|conv|objective|opt|metric|form)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "pub-posts",
+        "term": "Posts",
+        "sense": "social media posts, not job positions or mail",
+        "source_regex": "posts",
+        "mt_source": "Social media posts",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "pub-post-noun",
+        "term": "Post",
+        "sense": "a social media post (noun)",
+        "source_regex": "post",
+        "mt_source": "Social media post",
+        "key_regex": "(?i)(col|label|type|noun|title|post$)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "ai-agents",
+        "term": "Agents",
+        "sense": "AI software agents, not spies or sales agents",
+        "source_regex": "agents",
+        "mt_source": "AI agents",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "ai-agent",
+        "term": "Agent",
+        "sense": "an AI software agent, not a spy or sales agent",
+        "source_regex": "agent",
+        "mt_source": "AI agent",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "auto-triggers",
+        "term": "Triggers",
+        "sense": "automation events, not weapon parts",
+        "source_regex": "triggers",
+        "mt_source": "Automation triggers",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "auto-trigger",
+        "term": "Trigger",
+        "sense": "an automation event, not a weapon part",
+        "source_regex": "trigger",
+        "mt_source": "Automation trigger",
+        "key_regex": "(?i)(col|label|type|title|trigger$)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "bill-free-trial",
+        "term": "Free trial",
+        "sense": "a trial subscription period, not a court trial",
+        "source_regex": "free trial",
+        "mt_source": "Free trial period",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "bill-card",
+        "term": "Card",
+        "sense": "a payment card",
+        "source_regex": "card",
+        "mt_source": "Payment card",
+        "key_regex": "(?i)(bill|pay|card|method)",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "ops-kill-switch",
+        "term": "Kill switch",
+        "sense": "emergency operational shutdown control",
+        "source_regex": "kill switch",
+        "mt_source": "Emergency stop switch",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "mkt-campaigns",
+        "term": "Campaigns",
+        "sense": "marketing campaigns, not military or political campaigns",
+        "source_regex": "campaigns",
+        "mt_source": "Marketing campaigns",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "mkt-campaign",
+        "term": "Campaign",
+        "sense": "a marketing campaign",
+        "source_regex": "campaign",
+        "mt_source": "Marketing campaign",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "soc-engagement",
+        "term": "Engagement",
+        "sense": "social media interaction, not betrothal or commitment",
+        "source_regex": "engagement",
+        "mt_source": "Social media engagement",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "web-traffic",
+        "term": "Traffic",
+        "sense": "website visitors, not road traffic",
+        "source_regex": "traffic",
+        "mt_source": "Website traffic",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "soc-shares",
+        "term": "Shares",
+        "sense": "times content was shared on social media, not stock shares",
+        "source_regex": "shares",
+        "mt_source": "Social media shares",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "data-export",
+        "term": "Export",
+        "sense": "export data to a file, not international trade",
+        "source_regex": "export",
+        "mt_source": "Export data",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "ops-hold",
+        "term": "Hold",
+        "sense": "pause an item (put on hold)",
+        "source_regex": "hold",
+        "mt_source": "Put on hold",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27",
+        "ns_regex": "^(agentOps|agentWorkflows|agentQueue|reviewQueue|agentWorkflowPanels)$"
+      },
+      {
+        "id": "evid-legal-hold",
+        "term": "Hold",
+        "sense": "legal hold: preserving evidence for litigation or audit",
+        "source_regex": "hold",
+        "mt_source": "Legal hold",
+        "ns_regex": "^(govEvidence|evid\\w*|govForensic|evidForensic\\w*)$",
+        "provenance": "report 31: govEvidence.hold is a legal hold (tabHolds = 'Legal Holds')",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "soc-feed",
+        "term": "Feed",
+        "sense": "a social media feed, not feeding",
+        "source_regex": "feed",
+        "mt_source": "Social media feed",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "mkt-channels",
+        "term": "Channels",
+        "sense": "marketing/communication channels, not audio channels or waterways",
+        "source_regex": "channels",
+        "mt_source": "Marketing channels",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "gov-policy",
+        "term": "Policy",
+        "sense": "a governance rule, not politics",
+        "source_regex": "polic(y|ies)",
+        "mt_source": "Governance policy",
+        "note": "plural handled by the same rule; mt_source stays singular",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      },
+      {
+        "id": "ops-escalate",
+        "term": "Escalate",
+        "sense": "send to a higher authority for decision, not scale",
+        "source_regex": "escalate",
+        "mt_source": "Escalate for review",
+        "provenance": "report 31: recurring wrong-sense errors in local review samples (30.6, 30.14)",
+        "review_status": "unreviewed (local, non-native)",
+        "added": "2026-12-27"
+      }
+    ]
+  }
+}

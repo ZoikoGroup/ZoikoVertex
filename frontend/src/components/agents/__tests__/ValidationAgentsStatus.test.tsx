@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
+import { renderWithIntl as render } from '../../../test-utils/intl';
 import { screen } from '@testing-library/dom';
 
 vi.mock('@/lib/api', () => ({ api: { get: vi.fn() } }));

@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 import { MediaPreview } from "@/components/MediaPreview";
 import AiImageModal from "@/components/library/AiImageModal";
+import { useTranslations } from "next-intl";
 
 /** AI-generated images are stored under library/ai/ (see backend aiImageController). */
 const isAiGenerated = (url?: string) => !!url && url.includes("/library/ai/");
@@ -37,6 +38,7 @@ interface LibraryAsset {
 }
 
 export default function MediaLibraryPage() {
+  const t = useTranslations("libraryPage");
   const router = useRouter();
   const [assets, setAssets] = useState<LibraryAsset[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,7 +103,7 @@ export default function MediaLibraryPage() {
       setAssets(Array.isArray(data) ? data : []);
     } catch (err: any) {
       console.error("Failed to fetch library", err);
-      setError('Failed to load library. Please try again.');
+      setError(t('loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -175,7 +177,7 @@ export default function MediaLibraryPage() {
     try {
       const r = await api.post('/api/v1/library/bulk-delete', { ids });
       if (!r.success) {
-        setError(r.error || 'Failed to delete the selected assets. Please try again.');
+        setError(r.error || t('bulkDeleteFailed'));
         return;
       }
       const deletedIds: string[] = Array.isArray(r.deleted_ids) ? r.deleted_ids : ids;
@@ -183,9 +185,11 @@ export default function MediaLibraryPage() {
       setAssets((prev) => prev.filter((a) => !gone.has(a.id)));
       setSelectedIds((prev) => new Set([...prev].filter((id) => !gone.has(id))));
       const skipped = ids.length - deletedIds.length;
-      setNotice(`Deleted ${deletedIds.length} asset${deletedIds.length !== 1 ? 's' : ''}${skipped > 0 ? ` — ${skipped} could not be deleted` : ''}.`);
+      setNotice(skipped > 0
+        ? t('bulkDeletedSkipped', { count: deletedIds.length, skipped })
+        : t('bulkDeleted', { count: deletedIds.length }));
     } catch {
-      setError('Failed to delete the selected assets. Please try again.');
+      setError(t('bulkDeleteFailed'));
     } finally {
       setBulkDeleting(false);
       setConfirmBulkDelete(false);
@@ -198,7 +202,7 @@ export default function MediaLibraryPage() {
       await api.delete(`/api/v1/library/${deleteAsset.id}`);
       setAssets(prev => prev.filter(a => a.id !== deleteAsset.id));
     } catch (err: any) {
-      setError('Failed to delete asset. Please try again.');
+      setError(t('deleteFailed'));
     }
     finally { setDeleteAsset(null); }
   };
@@ -207,8 +211,8 @@ export default function MediaLibraryPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[var(--foreground)] mb-2">Common Media Library</h1>
-          <p className="text-[var(--foreground-muted)]">Browse and pick assets uploaded by Creators to start publishing.</p>
+          <h1 className="text-3xl font-bold text-[var(--foreground)] mb-2">{t('title')}</h1>
+          <p className="text-[var(--foreground-muted)]">{t('subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -217,14 +221,14 @@ export default function MediaLibraryPage() {
           className="bg-info-text/15 hover:bg-info-text/25 border border-info-border/40 text-[var(--foreground)] px-6 py-3 rounded-2xl font-medium transition-all flex items-center gap-2"
         >
           <Sparkles className="w-5 h-5 text-info-text" />
-          Generate with AI
+          {t("generateWithAi")}
         </button>
         <button
           onClick={() => router.push('/library/upload')}
           className="bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] px-6 py-3 rounded-2xl font-medium transition-all flex items-center gap-2"
         >
           <ImageIcon className="w-5 h-5" />
-          Add New Media
+          {t('addNewMedia')}
         </button>
         </div>
       </div>
@@ -244,7 +248,7 @@ export default function MediaLibraryPage() {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--foreground-muted)]" />
           <input
             type="text"
-            placeholder="Search by title or creator..."
+            placeholder={t('searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl py-4 pl-12 pr-4 text-[var(--foreground)] focus:ring-2 focus:ring-info-text transition-all outline-none"
@@ -252,14 +256,14 @@ export default function MediaLibraryPage() {
         </div>
 
         <div className="flex bg-[var(--card)] border border-[var(--border)] rounded-2xl p-1">
-          {['all', 'image', 'video'].map((t) => (
+          {['all', 'image', 'video'].map((type) => (
             <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`px-6 py-3 rounded-xl text-sm font-medium transition-all ${filter === t ? 'bg-info-text text-foreground shadow-lg shadow-info-text/20' : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+              key={type}
+              onClick={() => setFilter(type)}
+              className={`px-6 py-3 rounded-xl text-sm font-medium transition-all ${filter === type ? 'bg-info-text text-foreground shadow-lg shadow-info-text/20' : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                 }`}
             >
-              {t.charAt(0).toUpperCase() + t.slice(1)}s
+              {t(`filter.${type}`)}
             </button>
           ))}
         </div>
@@ -270,14 +274,14 @@ export default function MediaLibraryPage() {
         <div className="mb-6 p-4 rounded-2xl bg-error-text/10 border border-error-border/20 text-error-text text-sm font-medium flex items-center gap-3">
           <span>⚠</span>
           <span>{error}</span>
-          <button onClick={fetchLibrary} className="ml-auto text-error-text hover:text-white underline text-xs">Retry</button>
+          <button onClick={fetchLibrary} className="ml-auto text-error-text hover:text-white underline text-xs">{t('retry')}</button>
         </div>
       )}
 
       {notice && (
         <div className="mb-6 p-4 rounded-2xl bg-success-text/10 border border-success-border/20 text-success-text text-sm font-medium flex items-center gap-3">
           <span>{notice}</span>
-          <button onClick={() => setNotice(null)} className="ml-auto text-success-text hover:opacity-80" aria-label="Dismiss"><X className="w-4 h-4" /></button>
+          <button onClick={() => setNotice(null)} className="ml-auto text-success-text hover:opacity-80" aria-label={t('dismiss')}><X className="w-4 h-4" /></button>
         </div>
       )}
 
@@ -292,11 +296,11 @@ export default function MediaLibraryPage() {
               // "Partly selected" exists only as a DOM property; set it on every render.
               ref={(el) => { if (el) el.indeterminate = someSelected; }}
               onChange={toggleSelectAll}
-              aria-label="Select all assets"
+              aria-label={t('selectAllAria')}
               className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
             />
-            <span className="text-sm font-semibold text-[var(--foreground)]">Select all ({deletableIds.length})</span>
-            <span className="text-xs text-[var(--foreground-muted)]">{visibleSelectedIds.length} selected</span>
+            <span className="text-sm font-semibold text-[var(--foreground)]">{t('selectAll', { count: deletableIds.length })}</span>
+            <span className="text-xs text-[var(--foreground-muted)]">{t('selectedCount', { count: visibleSelectedIds.length })}</span>
           </label>
           <div className="flex items-center gap-2">
             <button
@@ -304,7 +308,7 @@ export default function MediaLibraryPage() {
               onClick={() => setSelectedIds(new Set())}
               className="px-3 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-lg transition-colors"
             >
-              Clear selection
+              {t('clearSelection')}
             </button>
             <button
               type="button"
@@ -313,7 +317,7 @@ export default function MediaLibraryPage() {
               className="flex items-center gap-2 px-3 py-1.5 bg-error-text/10 border border-error-border/30 text-error-text text-xs font-bold rounded-lg hover:bg-error-text/20 transition-all disabled:opacity-50"
             >
               {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-              Delete selected ({visibleSelectedIds.length})
+              {t('deleteSelected', { count: visibleSelectedIds.length })}
             </button>
           </div>
         </div>
@@ -323,7 +327,7 @@ export default function MediaLibraryPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">
           <Loader2 className="w-12 h-12 text-info-text animate-spin" />
-          <p className="text-[var(--foreground-muted)]">Loading your library...</p>
+          <p className="text-[var(--foreground-muted)]">{t('loading')}</p>
         </div>
       ) : assets.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -338,14 +342,14 @@ export default function MediaLibraryPage() {
                   className={`absolute top-3 left-3 z-20 flex items-center justify-center w-8 h-8 rounded-xl bg-black/60 backdrop-blur-sm cursor-pointer transition-opacity ${
                     selectedIds.has(asset.id) || selecting ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
                   }`}
-                  title={selectedIds.has(asset.id) ? 'Deselect asset' : 'Select asset'}
+                  title={selectedIds.has(asset.id) ? t('deselectAsset') : t('selectAsset')}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <input
                     type="checkbox"
                     checked={selectedIds.has(asset.id)}
                     onChange={() => toggleSelect(asset.id)}
-                    aria-label={`Select ${asset.title}`}
+                    aria-label={t('selectAssetAria', { title: asset.title })}
                     className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
                   />
                 </label>
@@ -374,7 +378,7 @@ export default function MediaLibraryPage() {
                       )}
                       {isAiGenerated(primary) && (
                         <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 z-10">
-                          <Sparkles className="w-3 h-3" /> AI-generated
+                          <Sparkles className="w-3 h-3" /> {t("aiGeneratedBadge")}
                         </div>
                       )}
                       {allUrls.length > 1 && (
@@ -390,7 +394,7 @@ export default function MediaLibraryPage() {
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDeleteAsset(asset.id, asset.title); }}
                           className="absolute top-3 right-3 p-2 bg-error-text/10 hover:bg-error-text text-error-text hover:text-white rounded-xl backdrop-blur-md border border-error-border/20 transition-all opacity-0 group-hover:opacity-100 z-10"
-                          title="Delete Asset"
+                          title={t('deleteAssetTitle')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -406,7 +410,7 @@ export default function MediaLibraryPage() {
                     className="w-full bg-black/60 backdrop-blur-sm text-white border border-white/20 py-2.5 rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-black/80 hover:border-white/40 transition-all transform translate-y-4 group-hover:translate-y-0 duration-300"
                   >
                     <Eye className="w-4 h-4" />
-                    Preview
+                    {t('preview')}
                   </button>
                   {userRole !== 'VIEWER' && (
                     <button
@@ -415,8 +419,8 @@ export default function MediaLibraryPage() {
                     >
                       <Send className="w-4 h-4" />
                       {['ADMIN', 'MANAGER', 'WORKSPACE_OWNER', 'CAMPAIGN_MANAGER', 'PUBLISHER'].includes(userRole ?? '')
-                        ? 'Pick & Publish'
-                        : 'Use in Post'}
+                        ? t('pickPublish')
+                        : t('useInPost')}
                     </button>
                   )}
                 </div>
@@ -428,7 +432,7 @@ export default function MediaLibraryPage() {
                 <div className="flex items-center justify-between text-xs text-[var(--foreground-muted)]">
                   <div className="flex items-center gap-1">
                     <User className="w-3 h-3" />
-                    <span className="truncate max-w-[100px]">{asset.uploader?.full_name || 'Unknown'}</span>
+                    <span className="truncate max-w-[100px]">{asset.uploader?.full_name || t('unknown')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
@@ -444,8 +448,8 @@ export default function MediaLibraryPage() {
           <div className="w-20 h-20 bg-[var(--card)] rounded-3xl flex items-center justify-center mx-auto mb-6">
             <Filter className="text-[var(--foreground-muted)] w-10 h-10" />
           </div>
-          <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">No assets found</h3>
-          <p className="text-[var(--foreground-muted)] max-w-sm mx-auto">Try adjusting your search or ask Creators to upload new content.</p>
+          <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">{t('emptyTitle')}</h3>
+          <p className="text-[var(--foreground-muted)] max-w-sm mx-auto">{t('emptyBody')}</p>
         </div>
       )}
       {/* Preview Modal */}
@@ -471,7 +475,7 @@ export default function MediaLibraryPage() {
                   <MediaPreview
                     key={currentSrc}
                     src={currentSrc}
-                    alt={`${previewAsset.title} ${previewIndex + 1} of ${total}`}
+                    alt={t('previewAlt', { title: previewAsset.title, index: previewIndex + 1, total })}
                     type={previewAsset.file_type === 'video' ? 'video' : 'image'}
                     className="max-w-full max-h-[65vh] w-full"
                     fit="contain"
@@ -520,7 +524,7 @@ export default function MediaLibraryPage() {
               <div className="flex-1 min-w-0 pr-4">
                 <h2 className="text-xl font-bold truncate">{previewAsset.title}</h2>
                 <p className="text-xs text-[#888] mt-1.5 truncate">
-                  {previewAsset.file_type.toUpperCase()} • {(previewAsset.urls?.length ?? 1) > 1 ? `${previewAsset.urls.length} images` : ''} Uploaded by {previewAsset.uploader?.full_name || 'Unknown'}
+                  {previewAsset.file_type.toUpperCase()} • {(previewAsset.urls?.length ?? 1) > 1 ? t('packImages', { count: previewAsset.urls.length }) : ''} {t('uploadedBy', { name: previewAsset.uploader?.full_name || t('unknown') })}
                 </p>
                 {previewAsset.description && (
                   <p className="text-sm text-[#ccc] mt-3 whitespace-pre-wrap break-words max-h-32 overflow-y-auto">{previewAsset.description}</p>
@@ -531,7 +535,7 @@ export default function MediaLibraryPage() {
                   onClick={() => handleUseAsset(previewAsset)}
                   className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/20 whitespace-nowrap"
                 >
-                  <Send className="w-4 h-4" /> Pick & Publish
+                  <Send className="w-4 h-4" /> {t('pickPublish')}
                 </button>
               )}
             </div>
@@ -543,18 +547,18 @@ export default function MediaLibraryPage() {
       <ConfirmActionModal
         open={!!deleteAsset}
         variant="danger"
-        title="Delete asset?"
-        message={deleteAsset ? `Are you sure you want to delete "${deleteAsset.title}"? This cannot be undone.` : ""}
-        confirmLabel="Delete"
+        title={t('deleteConfirmTitle')}
+        message={deleteAsset ? t('deleteConfirmMessage', { title: deleteAsset.title }) : ""}
+        confirmLabel={t('delete')}
         onConfirm={confirmDeleteAsset}
         onCancel={() => setDeleteAsset(null)}
       />
       <ConfirmActionModal
         open={confirmBulkDelete}
         variant="danger"
-        title={`Delete ${visibleSelectedIds.length} asset${visibleSelectedIds.length !== 1 ? 's' : ''}?`}
-        message="The selected media and their files will be permanently deleted. This cannot be undone."
-        confirmLabel={`Delete ${visibleSelectedIds.length}`}
+        title={t('bulkConfirmTitle', { count: visibleSelectedIds.length })}
+        message={t('bulkConfirmMessage')}
+        confirmLabel={t('bulkConfirmLabel', { count: visibleSelectedIds.length })}
         loading={bulkDeleting}
         onConfirm={confirmBulkDeleteAssets}
         onCancel={() => setConfirmBulkDelete(false)}

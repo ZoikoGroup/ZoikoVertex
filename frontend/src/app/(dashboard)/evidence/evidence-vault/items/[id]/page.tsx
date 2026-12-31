@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
 import ActorDisplay from "@/components/evidence/ActorDisplay";
 import { Lock, ChevronLeft } from "lucide-react";
 
@@ -23,8 +24,8 @@ interface EvidenceItemDetail {
   contains_ai_output: boolean;
 }
 
-function fmt(ts: string) {
-  try { return new Date(ts).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+function fmt(ts: string, locale: string = "en-US") {
+  try { return new Date(ts).toLocaleString(locale, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
   catch { return "—"; }
 }
 
@@ -37,6 +38,8 @@ const STATE_COLOR: Record<string, string> = {
 };
 
 export default function EvidenceItemDetailPage() {
+  const t = useTranslations("evidVaultItem");
+  const locale = useLocale();
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
@@ -48,7 +51,7 @@ export default function EvidenceItemDetailPage() {
     try {
       const res = await api.get(`/api/evidence-vault/items/${id}`);
       if (res.success) setItem(res.data);
-      else setError(res.error || "Not found");
+      else setError(res.error || t("notFound"));
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }, [id]);
@@ -60,15 +63,15 @@ export default function EvidenceItemDetailPage() {
     [item?.retention_until]
   );
 
-  if (loading) return <div className="p-8 text-foreground-muted text-sm">Loading evidence…</div>;
+  if (loading) return <div className="p-8 text-foreground-muted text-sm">{t("loadingEvidence")}</div>;
   if (error) return <div className="p-8 text-red-400">{error}</div>;
-  if (!item) return <div className="p-8 text-foreground-muted">Item not found</div>;
+  if (!item) return <div className="p-8 text-foreground-muted">{t("itemNotFound")}</div>;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
       <button onClick={() => router.push("/evidence/evidence-vault")}
         className="flex items-center gap-1 text-xs text-foreground-muted hover:text-foreground mb-4">
-        <ChevronLeft className="w-3.5 h-3.5" /> Back to Evidence Vault
+        <ChevronLeft className="w-3.5 h-3.5" /> {t("backToVault")}
       </button>
 
       {/* Header */}
@@ -81,11 +84,11 @@ export default function EvidenceItemDetailPage() {
               </span>
               {item.legal_hold && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs text-red-400 bg-red-500/10 border border-red-500/20">
-                  <Lock className="w-3 h-3" /> Legal Hold
+                  <Lock className="w-3 h-3" /> {t("legalHold")}
                 </span>
               )}
             </div>
-            <h1 className="text-lg font-bold text-foreground">{item.evidence_type?.replace(/_/g, " ") || "Evidence item"}</h1>
+            <h1 className="text-lg font-bold text-foreground">{item.evidence_type?.replace(/_/g, " ") || t("evidenceItem")}</h1>
           </div>
         </div>
       </div>
@@ -93,19 +96,19 @@ export default function EvidenceItemDetailPage() {
       {/* Details */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="bg-surface border border-border rounded-xl p-4">
-          <span className="text-[10px] text-foreground-muted uppercase">Source</span>
+          <span className="text-[10px] text-foreground-muted uppercase">{t("source")}</span>
           <p className="text-sm text-foreground mt-1">{item.source_type?.replace(/_/g, " ") || "—"}</p>
         </div>
         <div className="bg-surface border border-border rounded-xl p-4">
-          <span className="text-[10px] text-foreground-muted uppercase">When preserved</span>
-          <p className="text-sm text-foreground mt-1">{fmt(item.created_at)}</p>
+          <span className="text-[10px] text-foreground-muted uppercase">{t("whenPreserved")}</span>
+          <p className="text-sm text-foreground mt-1">{fmt(item.created_at, locale)}</p>
         </div>
         <div className="bg-surface border border-border rounded-xl p-4">
-          <span className="text-[10px] text-foreground-muted uppercase">Retained until</span>
-          <p className="text-sm text-foreground mt-1">{item.retention_until ? fmt(item.retention_until) : item.retention_class?.replace(/_/g, " ") || "—"}</p>
+          <span className="text-[10px] text-foreground-muted uppercase">{t("retainedUntil")}</span>
+          <p className="text-sm text-foreground mt-1">{item.retention_until ? fmt(item.retention_until, locale) : item.retention_class?.replace(/_/g, " ") || "—"}</p>
         </div>
         <div className="bg-surface border border-border rounded-xl p-4">
-          <span className="text-[10px] text-foreground-muted uppercase">Preserved by</span>
+          <span className="text-[10px] text-foreground-muted uppercase">{t("preservedBy")}</span>
           <div className="mt-1">
             {item.preserved_by_actor_id
               ? <ActorDisplay id={item.preserved_by_actor_id} />
@@ -117,11 +120,11 @@ export default function EvidenceItemDetailPage() {
 
       {/* Why Preserved */}
       <div className="bg-surface border border-border rounded-xl p-5 mb-4">
-        <span className="text-[10px] text-foreground-muted uppercase">Why this was preserved</span>
-        <p className="text-sm text-foreground mt-2 leading-relaxed">{item.preservation_reason || "No reason recorded."}</p>
+        <span className="text-[10px] text-foreground-muted uppercase">{t("whyPreserved")}</span>
+        <p className="text-sm text-foreground mt-2 leading-relaxed">{item.preservation_reason || t("noReason")}</p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs text-foreground-muted">
-          {item.contains_pii && <span className="px-2 py-0.5 bg-surface-hover rounded">Contains personal data</span>}
-          {item.contains_ai_output && <span className="px-2 py-0.5 bg-surface-hover rounded">AI-generated content</span>}
+          {item.contains_pii && <span className="px-2 py-0.5 bg-surface-hover rounded">{t("containsPii")}</span>}
+          {item.contains_ai_output && <span className="px-2 py-0.5 bg-surface-hover rounded">{t("aiContent")}</span>}
         </div>
       </div>
     </div>

@@ -1,0 +1,268 @@
+{
+ "inbox.autoReplied": {
+  "source": "⚡ Auto-replied",
+  "output": "Kazi ya kujitolea",
+  "reason": null,
+  "previous": null
+ },
+ "inbox.aiDraftTitle": {
+  "source": "AI draft",
+  "output": "Mpango wa AI",
+  "reason": null,
+  "previous": null
+ },
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "Kuanzisha",
+  "reason": null,
+  "previous": null
+ },
+ "shell.crumbIntegrationHealth": {
+  "source": "Integration Health",
+  "output": "Ushirikiano wa Afya",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusActive": {
+  "source": "Active",
+  "output": "Mkakati wa",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusArchived": {
+  "source": "Archived",
+  "output": "Kazi ya",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusDraft": {
+  "source": "Draft",
+  "output": "Mpango wa",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.status": {
+  "source": "Status",
+  "output": "hali ya",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.colEvidenceId": {
+  "source": "Evidence ID",
+  "output": "Maonyesho ya ID",
+  "reason": null,
+  "previous": null
+ },
+ "accountsPage.startConnectionFailed": {
+  "source": "Could not start the connection. Please reload the page and try again.",
+  "output": "Hatuwezi kuanza kuunganisha. tafadhali kurusha ukurasa na kujaribu tena.",
+  "reason": null,
+  "previous": null
+ },
+ "linkedinPage.noPagesBody": {
+  "source": "Connect a LinkedIn Company Page in Accounts to use Community Management. You need the Community Management API access from LinkedIn.",
+  "output": "Kuunganisha ukurasa wa kampuni ya LinkedIn katika akaunti kwa kutumia Utawala wa jamii. Unahitaji Utawala wa jamii ya API kutoka LinkedIn.",
+  "reason": null,
+  "previous": null
+ },
+ "evidForensicCase.outcome": {
+  "source": "Outcome…",
+  "output": "Matokeo ya...",
+  "reason": null,
+  "previous": null
+ },
+ "superAdminTickets.emptyInboxTitle": {
+  "source": "Inbox is empty",
+  "output": "Kodi ya kuingia ni ya kutosha",
+  "reason": null,
+  "previous": null
+ },
+ "adminSettings.organizationStatus": {
+  "source": "Organization Status",
+  "output": "hali ya shirika",
+  "reason": null,
+  "previous": null
+ },
+ "validation.stageAiScanDesc": {
+  "source": "Keyword detection + image analysis",
+  "output": "Utafiti wa maneno + uchambuzi wa picha",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "Mfumo huu",
+  "reason": null,
+  "previous": null
+ },
+ "reviewQueue.sendToCreator": {
+  "source": "Send to Creator",
+  "output": "Kuwasilisha kwa Muumba",
+  "reason": null,
+  "previous": null
+ },
+ "draftsPage.noContentYet": {
+  "source": "No content yet",
+  "output": "Hakuna maudhui ya sasa",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCKED": {
+  "source": "Blocked",
+  "output": "ya Bloked",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCK": {
+  "source": "Block",
+  "output": "Blogu ya",
+  "reason": null,
+  "previous": null
+ },
+ "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+  "source": "Corrective Action Open",
+  "output": "Mchakato wa kurejesha wazi",
+  "reason": null,
+  "previous": null
+ },
+ "govForensic.realtimeFeed": {
+  "source": "Real-time Feed",
+  "output": "chakula kwa wakati halisi",
+  "reason": null,
+  "previous": null
+ },
+ "govSignals.filterRail": {
+  "source": "Filter Rail",
+  "output": "Filters ya Rail",
+  "reason": null,
+  "previous": null
+ },
+ "agentCertification.statusDone": {
+  "source": "DONE",
+  "output": "YA DONE",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.QUEUED": {
+  "source": "Queued",
+  "output": "Mwisho wa",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.RESTRICTED": {
+  "source": "Restricted",
+  "output": "Mipango ya",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.errorRejectFailed": {
+  "source": "Reject failed",
+  "output": "Mwisho wa kukataa",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.statusDraft": {
+  "source": "Draft",
+  "output": "Mpango wa",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.noAuditEntries": {
+  "source": "No audit entries available yet.",
+  "output": "Hakuna orodha ya usajili bado inapatikana.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.checkRiskMissing": {
+  "source": "Set a risk tier.",
+  "output": "Kuweka kiwango cha hatari.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.rejFailedTest": {
+  "source": "Failed Test",
+  "output": "Utafiti wa kushindwa",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.notYetChecked": {
+  "source": "Not yet checked",
+  "output": "Hakuna kuangalia kwa sasa",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.possibility": {
+  "source": "Possibility {id} — {label}",
+  "output": "Uwezo wa {id} — {label}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflowPanels.timeHoursAgo": {
+  "source": "{h}h ago",
+  "output": "Siku ya {h}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMedium": {
+  "source": "Medium",
+  "output": "ya Medium",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMediumDesc": {
+  "source": "Tier 2 — owner + brand reviewer",
+  "output": "Mtaalam 2 — mwenyeji + mtaalam wa brand",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskCritical": {
+  "source": "Critical",
+  "output": "Hatua ya Hatua",
+  "reason": null,
+  "previous": null,
+  "mt_source": "Critical severity",
+  "context_rule": "sev-critical"
+ },
+ "agentWorkflows.riskCriticalDesc": {
+  "source": "Tier 4 — three-key approval, executive sign-off",
+  "output": "Tier 4 — msimamo wa nyenzo tatu, msimamo wa kutekeleza",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {Mchezo wa #} other {Mashindano ya #}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Tovuti haijulikani.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "Tovuti ambayo unatafuta haijawahi kutokea au inaweza kuwa imeshuka.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Kuingia kwenye Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Mchakato kwa njia ya mwanga",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Mchakato kwa modi ya dhahabu",
+  "reason": null,
+  "previous": null
+ }
+}

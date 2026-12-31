@@ -1,0 +1,55 @@
+{
+  "generated_at": "20261224T103915Z",
+  "host": "local dev (macOS arm64, CPU)",
+  "beam": "4",
+  "note": "Automatic metrics only. Not a release gate on their own; human review and COMET pending.",
+  "dataset_license": "FLORES-200 (NLLB Team, Meta AI), CC-BY-SA-4.0; the few sample sentences below are under that license.",
+  "results": [
+    {
+      "pair": "en->fr",
+      "model_id": "opus-mt-tc-big-en-fr",
+      "license": "CC-BY-4.0",
+      "revision": "6e062862ced6f5622a589ab2aadc2a1d4978db78",
+      "dataset": "FLORES-200 devtest (first 200)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "RUN",
+      "n": 200,
+      "device": "cpu",
+      "bleu": 51.36,
+      "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+      "chrf_pp": 70.22,
+      "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.5.1",
+      "latency_ms_per_sentence_mean": 1178.9,
+      "latency_ms_per_sentence_p95": 2061.8,
+      "wall_seconds": 235.9,
+      "samples": [
+        {
+          "src": "\"We now have 4-month-old mice that are non-diabetic that used to be diabetic,\" he added.",
+          "ref": "« Nous avons à présent des souris de 4 mois qui ne sont pas diabétiques alors qu'elles l'étaient auparavant », a-t-il ajouté.",
+          "hyp": "\"Nous avons maintenant des souris de 4 mois qui ne sont pas diabétiques et qui étaient diabétiques\", a-t-il ajouté."
+        },
+        {
+          "src": "Dr. Ehud Ur, professor of medicine at Dalhousie University in Halifax, Nova Scotia and chair of the clinical and scientific division of the Canadian Diabetes Association cautioned that the research is still in its early days.",
+          "ref": "Le Dr Ehud Ur, professeur de médecine à l'Université Dalhousie de Halifax (Nouvelle-Écosse) et président de la division clinique et scientifique de l'Association canadienne du diabète, a averti que la recherche en était encore à ses débuts.",
+          "hyp": "Le Dr Ehud Ur, professeur de médecine à l'Université Dalhousie à Halifax, en Nouvelle-Écosse, et président de la division clinique et scientifique de l'Association canadienne du diabète, a averti que la recherche en est encore à ses débuts."
+        },
+        {
+          "src": "Like some other experts, he is skeptical about whether diabetes can be cured, noting that these findings have no relevance to people who already have Type 1 diabetes.",
+          "ref": "À l'instar d'autres experts, il se montre sceptique quant à la possibilité de guérir le diabète, faisant remarquer que ces résultats ne sont pas applicables aux personnes qui souffrent déjà de diabète de type 1.",
+          "hyp": "Comme d'autres experts, il est sceptique quant à savoir si le diabète peut être guéri, notant que ces résultats n'ont aucune pertinence pour les personnes qui ont déjà le diabète de type 1."
+        },
+        {
+          "src": "On Monday, Sara Danius, permanent secretary of the Nobel Committee for Literature at the Swedish Academy, publicly announced during a radio program on Sveriges Radio in Sweden the committee, unable to reach Bob Dylan directly about winning the 2016 Nobel Prize in Literature, had abandoned its efforts to reach him.",
+          "ref": "Lundi, lors d'une émission de radio sur Sveriges Radio, en Suède, Sara Danius, secrétaire permanente du Comité Nobel de Littérature de l'Académie Suédoise, a annoncé publiquement que le comité, incapable de joindre directement Bob Dylan au sujet du prix Nobel de littérature 2016, avait renoncé à le contacter.",
+          "hyp": "Lundi, Sara Danius, secrétaire permanente du Comité Nobel de littérature de l'Académie suédoise, a annoncé publiquement lors d'une émission de radio sur Sveriges Radio en Suède que le comité, incapable de contacter directement Bob Dylan pour remporter le prix Nobel de littérature 2016, avait abandonné ses efforts pour le rejoindre."
+        },
+        {
+          "src": "Danius said, \"Right now we are doing nothing. I have called and sent emails to his closest collaborator and received very friendly replies. For now, that is certainly enough.\"",
+          "ref": "Danius a déclaré : « En ce moment, nous ne faisons rien. J'ai appelé et envoyé des courriels à son plus proche collaborateur et j'ai reçu des réponses très amicales. Pour l'instant, c'est certainement suffisant. »",
+          "hyp": "Danius a déclaré: \"En ce moment, nous ne faisons rien. J'ai appelé et envoyé des courriels à son plus proche collaborateur et reçu des réponses très amicales. Pour l'instant, c'est certainement suffisant.\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+ "inbox.autoReplied": {
+  "source": "⚡ Auto-replied",
+  "output": "Автомобильно повторяется",
+  "reason": null,
+  "previous": null
+ },
+ "inbox.aiDraftTitle": {
+  "source": "AI draft",
+  "output": "AI Протокол",
+  "reason": null,
+  "previous": null
+ },
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "освещение",
+  "reason": null,
+  "previous": null
+ },
+ "shell.crumbIntegrationHealth": {
+  "source": "Integration Health",
+  "output": "Интеграция в здоровье",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusActive": {
+  "source": "Active",
+  "output": "Активный",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusArchived": {
+  "source": "Archived",
+  "output": "Архив",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusDraft": {
+  "source": "Draft",
+  "output": "Проект",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.status": {
+  "source": "Status",
+  "output": "Статус",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.colEvidenceId": {
+  "source": "Evidence ID",
+  "output": "Доказательства ID",
+  "reason": null,
+  "previous": null
+ },
+ "accountsPage.startConnectionFailed": {
+  "source": "Could not start the connection. Please reload the page and try again.",
+  "output": "Вы не можете запустить ссылку. пожалуйста, перезагрузите страницу и попробуйте снова.",
+  "reason": null,
+  "previous": null
+ },
+ "linkedinPage.noPagesBody": {
+  "source": "Connect a LinkedIn Company Page in Accounts to use Community Management. You need the Community Management API access from LinkedIn.",
+  "output": "Подключите страницу компании LinkedIn в счетах, чтобы использовать управление сообществом. Вам нужен доступ к управлению сообществом API с LinkedIn.",
+  "reason": null,
+  "previous": null
+ },
+ "evidForensicCase.outcome": {
+  "source": "Outcome…",
+  "output": "Результат...",
+  "reason": null,
+  "previous": null
+ },
+ "superAdminTickets.emptyInboxTitle": {
+  "source": "Inbox is empty",
+  "output": "Входная коробка пустая",
+  "reason": null,
+  "previous": null
+ },
+ "adminSettings.organizationStatus": {
+  "source": "Organization Status",
+  "output": "Организационный статус",
+  "reason": null,
+  "previous": null
+ },
+ "validation.stageAiScanDesc": {
+  "source": "Keyword detection + image analysis",
+  "output": "Открытие ключевых слов + анализ изображения",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "↓ Система",
+  "reason": null,
+  "previous": null
+ },
+ "reviewQueue.sendToCreator": {
+  "source": "Send to Creator",
+  "output": "Отправить к Творцу",
+  "reason": null,
+  "previous": null
+ },
+ "draftsPage.noContentYet": {
+  "source": "No content yet",
+  "output": "Нет контента еще",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCKED": {
+  "source": "Blocked",
+  "output": "Блокирован",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCK": {
+  "source": "Block",
+  "output": "Блок",
+  "reason": null,
+  "previous": null
+ },
+ "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+  "source": "Corrective Action Open",
+  "output": "Коррективные действия открыты",
+  "reason": null,
+  "previous": null
+ },
+ "govForensic.realtimeFeed": {
+  "source": "Real-time Feed",
+  "output": "Реальное время Feed",
+  "reason": null,
+  "previous": null
+ },
+ "govSignals.filterRail": {
+  "source": "Filter Rail",
+  "output": "Фильтр железнодорожного",
+  "reason": null,
+  "previous": null
+ },
+ "agentCertification.statusDone": {
+  "source": "DONE",
+  "output": "ДОНО",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.QUEUED": {
+  "source": "Queued",
+  "output": "КВУД",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.RESTRICTED": {
+  "source": "Restricted",
+  "output": "Ограниченный",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.errorRejectFailed": {
+  "source": "Reject failed",
+  "output": "Отклонение провалилось",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.statusDraft": {
+  "source": "Draft",
+  "output": "Проект",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.noAuditEntries": {
+  "source": "No audit entries available yet.",
+  "output": "До сих пор никаких аудиторских записей нет.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.checkRiskMissing": {
+  "source": "Set a risk tier.",
+  "output": "Определите уровень риска.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.rejFailedTest": {
+  "source": "Failed Test",
+  "output": "Неудачный тест",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.notYetChecked": {
+  "source": "Not yet checked",
+  "output": "До сих пор не проверен",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.possibility": {
+  "source": "Possibility {id} — {label}",
+  "output": "Возможность {id} — {label}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflowPanels.timeHoursAgo": {
+  "source": "{h}h ago",
+  "output": "{h} год назад",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMedium": {
+  "source": "Medium",
+  "output": "Средний",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMediumDesc": {
+  "source": "Tier 2 — owner + brand reviewer",
+  "output": "Tier 2 — собственник + бренд рецензент",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskCritical": {
+  "source": "Critical",
+  "output": "Критическая тяжесть",
+  "reason": null,
+  "previous": null,
+  "mt_source": "Critical severity",
+  "context_rule": "sev-critical"
+ },
+ "agentWorkflows.riskCriticalDesc": {
+  "source": "Tier 4 — three-key approval, executive sign-off",
+  "output": "ТИЕР 4 — ТРИ-КЛЮЧНЫЙ ОГОВОР, ЭКСПЕКТИВНЫЙ СИН-ОФ",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# матч} other {# матч}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Страница не найдена.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "Страница, которую вы ищете, не существует или может быть перемещена.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Перейти на Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Переключатель в световой режим",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Переключение в темный режим",
+  "reason": null,
+  "previous": null
+ }
+}

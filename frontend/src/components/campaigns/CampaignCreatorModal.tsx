@@ -8,9 +8,11 @@ import {
   Monitor, Smartphone, Globe as InstaIcon, Images,
   Globe2, Heart, MessageCircle, Send, Bookmark, ThumbsUp, ArrowRight
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
 import { supabase } from "@/lib/supabase";
-import { mediaSizeError } from "@/lib/uploadLimits";
+import { useMediaSizeError } from "@/lib/i18nfx/useMediaSizeError";
 import MediaVaultPicker from "@/components/MediaVaultPicker";
 
 // —— Types ——————————————————————————————————————————————————————
@@ -44,65 +46,66 @@ interface AdData {
 
 // —— Constants —————————————————————————————————————————————————
 
+// Display text lives in the "campaignCreator" messages; labelKey / descKey are message keys.
 const OBJECTIVES = [
-  { value: "TRAFFIC",     label: "Traffic",     desc: "Drive visitors to your website or marketing landing pages." },
-  { value: "ENGAGEMENT",  label: "Engagement",  desc: "Get more likes, comments, and shares." },
-  { value: "AWARENESS",   label: "Awareness",   desc: "Get more people to notice and remember your brand." },
-  { value: "LEAD_GENERATION", label: "Leads",   desc: "Collect leads for your business or brand." },
-  { value: "CONVERSIONS", label: "Sales",       desc: "Find people who are likely to buy your product or service." },
+  { value: "TRAFFIC",     labelKey: "objTraffic",     descKey: "objTrafficDesc" },
+  { value: "ENGAGEMENT",  labelKey: "objEngagement",  descKey: "objEngagementDesc" },
+  { value: "AWARENESS",   labelKey: "objAwareness",   descKey: "objAwarenessDesc" },
+  { value: "LEAD_GENERATION", labelKey: "objLeads",   descKey: "objLeadsDesc" },
+  { value: "CONVERSIONS", labelKey: "objSales",       descKey: "objSalesDesc" },
 ];
 
-interface OptimizeOption { value: string; label: string; desc: string; }
+interface OptimizeOption { value: string; labelKey: string; descKey: string; }
 
 const OPTIMIZE_OPTIONS: Record<string, OptimizeOption[]> = {
   TRAFFIC: [
-    { value: "LANDING_PAGE_VIEWS", label: "Landing page views", desc: "Deliver your ads to people who are more likely to click on your ad's link and load the website." },
-    { value: "LINK_CLICKS",        label: "Link clicks",        desc: "Deliver your ads to people who are more likely to click on them." },
-    { value: "REACH",              label: "Daily unique reach", desc: "Deliver your ads to people up to once a day." },
+    { value: "LANDING_PAGE_VIEWS", labelKey: "optLandingPageViews", descKey: "optDescLandingPageViews" },
+    { value: "LINK_CLICKS",        labelKey: "optLinkClicks",       descKey: "optDescLinkClicks" },
+    { value: "REACH",              labelKey: "optDailyReach",       descKey: "optDescDailyReach" },
   ],
   ENGAGEMENT: [
-    { value: "POST_ENGAGEMENT", label: "Post engagement",  desc: "Deliver your ads to people most likely to engage with your post." },
-    { value: "REACH",           label: "Daily unique reach", desc: "Deliver your ads to people up to once a day." },
+    { value: "POST_ENGAGEMENT", labelKey: "postEngagement", descKey: "optDescPostEngagement" },
+    { value: "REACH",           labelKey: "optDailyReach",  descKey: "optDescDailyReach" },
   ],
   ENGAGEMENT_WEBSITE: [
-    { value: "OFFSITE_CONVERSIONS", label: "Conversions",        desc: "Deliver your ads to the right people so you can get the most website conversions." },
-    { value: "LANDING_PAGE_VIEWS",  label: "Landing page views", desc: "Deliver your ads to people who are more likely to click on your ad's link and load the website or Instant Experience." },
-    { value: "LINK_CLICKS",         label: "Link clicks",        desc: "Deliver your ads to people who are more likely to click on them." },
-    { value: "REACH",               label: "Daily unique reach", desc: "Deliver your ads to people up to once a day." },
+    { value: "OFFSITE_CONVERSIONS", labelKey: "optConversions",      descKey: "optDescConversions" },
+    { value: "LANDING_PAGE_VIEWS",  labelKey: "optLandingPageViews", descKey: "optDescLandingPageViewsIx" },
+    { value: "LINK_CLICKS",         labelKey: "optLinkClicks",       descKey: "optDescLinkClicks" },
+    { value: "REACH",               labelKey: "optDailyReach",       descKey: "optDescDailyReach" },
   ],
   ENGAGEMENT_VIDEO: [
-    { value: "THRUPLAY",              label: "ThruPlay",                        desc: "For videos shorter than 15 seconds, the social network will deliver your ads to people who are mostly likely to watch them to the end. For longer videos, the social network will deliver your ads to people mostly likely to play the video for at least 15 seconds." },
-    { value: "TWO_SECOND_VIDEO_VIEWS", label: "2-second continuous video views", desc: "The social network will deliver your ads to people who are likely to watch your video for two seconds or more. Most 2-second continuous video views have at least 50% of the video pixels on screen." },
+    { value: "THRUPLAY",               labelKey: "optThruPlay",        descKey: "optDescThruPlay" },
+    { value: "TWO_SECOND_VIDEO_VIEWS", labelKey: "optTwoSecondViews",  descKey: "optDescTwoSecondViews" },
   ],
   AWARENESS: [
-    { value: "REACH",          label: "Reach",          desc: "We'll serve your ads to the maximum number of people." },
-    { value: "AD_RECALL_LIFT", label: "Ad recall lift", desc: "The social network will deliver your ads to people who are most likely to remember your ads." },
+    { value: "REACH",          labelKey: "optReach",        descKey: "optDescReach" },
+    { value: "AD_RECALL_LIFT", labelKey: "optAdRecallLift", descKey: "optDescAdRecallLift" },
   ],
   LEAD_GENERATION: [
-    { value: "LEAD_GENERATION", label: "Maximize the number of leads",            desc: "Meta will show your ads to the people most likely to share their contact info with you." },
-    { value: "QUALITY_LEAD",    label: "Maximize the number of conversion leads", desc: "Meta will show your ads to the people most likely to convert after sharing their contact info with you." },
+    { value: "LEAD_GENERATION", labelKey: "optMaxLeads",           descKey: "optDescLeads" },
+    { value: "QUALITY_LEAD",    labelKey: "optMaxConversionLeads", descKey: "optDescQualityLeads" },
   ],
   LEAD_GENERATION_WEBSITE: [
-    { value: "OFFSITE_CONVERSIONS", label: "Conversions",        desc: "The social network will deliver your ads to the right people so you can get the most website conversions." },
-    { value: "LANDING_PAGE_VIEWS",  label: "Landing page views", desc: "The social network will deliver your ads to people who are more likely to click on your ad's link and load the website or Instant Experience." },
-    { value: "LINK_CLICKS",         label: "Link clicks",        desc: "The social network will deliver your ads to people who are more likely to click on them." },
-    { value: "REACH",               label: "Daily unique reach", desc: "The social network will deliver your ads to people up to once a day." },
+    { value: "OFFSITE_CONVERSIONS", labelKey: "optConversions",      descKey: "optDescConversionsSn" },
+    { value: "LANDING_PAGE_VIEWS",  labelKey: "optLandingPageViews", descKey: "optDescLandingPageViewsSn" },
+    { value: "LINK_CLICKS",         labelKey: "optLinkClicks",       descKey: "optDescLinkClicksSn" },
+    { value: "REACH",               labelKey: "optDailyReach",       descKey: "optDescDailyReachSn" },
   ],
   CONVERSIONS: [
-    { value: "OFFSITE_CONVERSIONS", label: "Conversions",        desc: "Deliver your ads to the right people so you can get the most website conversions." },
-    { value: "LANDING_PAGE_VIEWS",  label: "Landing page views", desc: "The social network will deliver your ads to people who are more likely to click on your ad's link and load the website or Instant Experience." },
-    { value: "LINK_CLICKS",         label: "Link clicks",        desc: "The social network will deliver your ads to people who are more likely to click on them." },
-    { value: "REACH",               label: "Daily unique reach", desc: "The social network will deliver your ads to people up to once a day." },
+    { value: "OFFSITE_CONVERSIONS", labelKey: "optConversions",      descKey: "optDescConversions" },
+    { value: "LANDING_PAGE_VIEWS",  labelKey: "optLandingPageViews", descKey: "optDescLandingPageViewsSn" },
+    { value: "LINK_CLICKS",         labelKey: "optLinkClicks",       descKey: "optDescLinkClicksSn" },
+    { value: "REACH",               labelKey: "optDailyReach",       descKey: "optDescDailyReachSn" },
   ],
   CONVERSIONS_MESSAGE: [
-    { value: "CONVERSATIONS", label: "Conversations", desc: "Meta will show your ads to people most likely to have a conversation with your business." },
+    { value: "CONVERSATIONS", labelKey: "optConversations", descKey: "optDescConversations" },
   ],
 };
 
 // —— Placement definitions —————————————————————————————————————
 
 interface Placement {
-  id: string; label: string; platform: string;
+  id: string; labelKey: string; platform: string;
   device: "all" | "mobile" | "desktop"; // which device types support this
   unavailableFor?: string[];
 }
@@ -114,23 +117,23 @@ interface Placement {
 // ENGAGEMENT_WEBSITE  = Engagement > On your website
 
 const ALL_PLACEMENTS: Placement[] = [
-  { id: "facebook_news_feed",        label: "Facebook News Feed",                               platform: "Facebook",         device: "all" },
-  { id: "instagram_feed",            label: "Instagram Feed",                                   platform: "Instagram",        device: "all" },
-  { id: "facebook_marketplace",      label: "Facebook Marketplace",                             platform: "Facebook",         device: "mobile",  unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD"] },
+  { id: "facebook_news_feed",        labelKey: "plFacebookNewsFeed",                               platform: "Facebook",         device: "all" },
+  { id: "instagram_feed",            labelKey: "plInstagramFeed",                                   platform: "Instagram",        device: "all" },
+  { id: "facebook_marketplace",      labelKey: "plFacebookMarketplace",                             platform: "Facebook",         device: "mobile",  unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD"] },
   // facebook_video_feeds removed — deprecated in Meta API v17+
-  { id: "facebook_right_column",     label: "Facebook Right Column",                            platform: "Facebook",         device: "desktop", unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD","AWARENESS"] },
-  { id: "instagram_explore",         label: "Instagram Explore",                                platform: "Instagram",        device: "mobile",  unavailableFor: ["TRAFFIC"] },
-  { id: "messenger_inbox",           label: "Messenger Inbox",                                  platform: "Messenger",        device: "all",     unavailableFor: ["ENGAGEMENT_POST_AD","AWARENESS"] },
-  { id: "instagram_stories",         label: "Instagram Stories",                                platform: "Instagram",        device: "all",     unavailableFor: ["ENGAGEMENT_POST_AD"] },
-  { id: "facebook_stories",          label: "Facebook Stories",                                 platform: "Facebook",         device: "mobile",  unavailableFor: ["ENGAGEMENT_POST_AD"] },
-  { id: "messenger_stories",         label: "Messenger Stories",                                platform: "Messenger",        device: "mobile",  unavailableFor: ["ENGAGEMENT_POST_AD"] },
-  { id: "facebook_instream_videos",  label: "Facebook In-Stream Videos",                        platform: "Facebook",         device: "all" },
-  { id: "facebook_search",           label: "Facebook Search Results",                          platform: "Facebook",         device: "all" },
-  { id: "audience_network_native",   label: "Audience Network Native, Banner and Interstitial", platform: "Audience Network", device: "mobile" },
-  { id: "audience_network_rewarded", label: "Audience Network Rewarded Videos",                 platform: "Audience Network", device: "mobile",  unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD","AWARENESS"] },
-  { id: "audience_network_instream", label: "Audience Network In-Stream Videos",                platform: "Audience Network", device: "mobile",  unavailableFor: ["TRAFFIC"] },
-  { id: "facebook_reels",            label: "Facebook Reels",                                   platform: "Facebook",         device: "mobile" },
-  { id: "instagram_reels",           label: "Instagram Reels",                                  platform: "Instagram",        device: "mobile" },
+  { id: "facebook_right_column",     labelKey: "plFacebookRightColumn",                            platform: "Facebook",         device: "desktop", unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD","AWARENESS"] },
+  { id: "instagram_explore",         labelKey: "plInstagramExplore",                                platform: "Instagram",        device: "mobile",  unavailableFor: ["TRAFFIC"] },
+  { id: "messenger_inbox",           labelKey: "plMessengerInbox",                                  platform: "Messenger",        device: "all",     unavailableFor: ["ENGAGEMENT_POST_AD","AWARENESS"] },
+  { id: "instagram_stories",         labelKey: "plInstagramStories",                                platform: "Instagram",        device: "all",     unavailableFor: ["ENGAGEMENT_POST_AD"] },
+  { id: "facebook_stories",          labelKey: "plFacebookStories",                                 platform: "Facebook",         device: "mobile",  unavailableFor: ["ENGAGEMENT_POST_AD"] },
+  { id: "messenger_stories",         labelKey: "plMessengerStories",                                platform: "Messenger",        device: "mobile",  unavailableFor: ["ENGAGEMENT_POST_AD"] },
+  { id: "facebook_instream_videos",  labelKey: "plFacebookInstreamVideos",                        platform: "Facebook",         device: "all" },
+  { id: "facebook_search",           labelKey: "plFacebookSearch",                              platform: "Facebook",         device: "all" },
+  { id: "audience_network_native",   labelKey: "plAudienceNetworkNative",                       platform: "Audience Network", device: "mobile" },
+  { id: "audience_network_rewarded", labelKey: "plAudienceNetworkRewarded",                     platform: "Audience Network", device: "mobile",  unavailableFor: ["TRAFFIC","ENGAGEMENT_POST_AD","AWARENESS"] },
+  { id: "audience_network_instream", labelKey: "plAudienceNetworkInstream",                     platform: "Audience Network", device: "mobile",  unavailableFor: ["TRAFFIC"] },
+  { id: "facebook_reels",            labelKey: "plFacebookReels",                                   platform: "Facebook",         device: "mobile" },
+  { id: "instagram_reels",           labelKey: "plInstagramReels",                                  platform: "Instagram",        device: "mobile" },
 ];
 
 const CTA_OPTIONS = [
@@ -139,11 +142,18 @@ const CTA_OPTIONS = [
   "Watch more", "Send message", "Get offer",
 ];
 
+// Display labels for the CTA values above (the value itself is what is sent to the API).
+const CTA_LABEL_KEYS: Record<string, string> = {
+  "Learn more": "ctaLearnMore", "Shop now": "ctaShopNow", "Sign up": "ctaSignUp", "Book now": "ctaBookNow",
+  "Contact us": "ctaContactUs", "Download": "ctaDownload", "Get quote": "ctaGetQuote", "Subscribe": "ctaSubscribe",
+  "Watch more": "ctaWatchMore", "Send message": "ctaSendMessage", "Get offer": "ctaGetOffer",
+};
+
 const SIDEBAR_STEPS = [
-  { num: 1, label: "Set your campaign objective" },
-  { num: 2, label: "Choose your audience and budget" },
-  { num: 3, label: "Create your ads" },
-  { num: 4, label: "Publish campaign" },
+  { num: 1, labelKey: "sidebarStep1" },
+  { num: 2, labelKey: "sidebarStep2" },
+  { num: 3, labelKey: "sidebarStep3" },
+  { num: 4, labelKey: "sidebarStep4" },
 ];
 
 // —— Input / Select helpers ————————————————————————————————————
@@ -178,9 +188,10 @@ const Radio = React.memo(function Radio({ value, checked, onChange, label, desc 
 // —— MessageDestPicker — reused for Sales, Engagement, Leads ——
 
 const MessageDestPicker = React.memo(function MessageDestPicker({ msgDest, setMsgDest }: { msgDest: string; setMsgDest: (v: string) => void }) {
+  const t = useTranslations("campaignCreator");
   return (
     <div className="ml-7 mt-2 space-y-1.5">
-      <p className="text-xs font-semibold text-foreground-muted">Select destination</p>
+      <p className="text-xs font-semibold text-foreground-muted">{t("selectDestination")}</p>
       <div className="border border-border rounded-xl overflow-hidden divide-y divide-border">
         <label className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-surface-hover/40 transition-colors">
           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${msgDest === "messenger" ? "border-foreground" : "border-border"}`}>
@@ -192,10 +203,10 @@ const MessageDestPicker = React.memo(function MessageDestPicker({ msgDest, setMs
         <div className="px-4 py-3 opacity-50">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-4 h-4 rounded-full border-2 border-border shrink-0" />
-            <p className="text-sm text-foreground-muted">Instagram DM</p>
+            <p className="text-sm text-foreground-muted">{t("instagramDm")}</p>
           </div>
-          <p className="text-[11px] text-foreground-muted ml-7">Selected ad account doesn&apos;t have Instagram connected</p>
-          <p className="text-[11px] text-foreground-muted ml-7 mt-0.5">Instagram DMs are disabled because the selected advertising account does not have Instagram logged in.</p>
+          <p className="text-[11px] text-foreground-muted ml-7">{t("igNotConnected")}</p>
+          <p className="text-[11px] text-foreground-muted ml-7 mt-0.5">{t("igDmsDisabled")}</p>
         </div>
       </div>
     </div>
@@ -223,6 +234,7 @@ function MetaPickerModal({
   const [selAdAcct,  setSelAdAcct]  = useState("");
   const [selPage,    setSelPage]    = useState("");
   const [saving,     setSaving]     = useState(false);
+  const t = useTranslations("campaignCreator");
 
   useEffect(() => {
     Promise.all([
@@ -238,9 +250,10 @@ function MetaPickerModal({
       if (activeAds.length === 1) setSelAdAcct(activeAds[0].id);
       else if (aList.length === 1) setSelAdAcct(aList[0].id);
       if (pList.length === 1) setSelPage(pList[0].id);
-      if (!adRes.success) setFetchErr(adRes.error || "Failed to load from Meta");
-    }).catch(() => setFetchErr("Could not reach Meta — check your connection"))
+      if (!adRes.success) setFetchErr(adRes.error || t("metaLoadFailed"));
+    }).catch(() => setFetchErr(t("metaUnreachable")))
     .finally(() => setLoading(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
 
   const handleDone = async () => {
@@ -258,7 +271,7 @@ function MetaPickerModal({
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 shrink-0">
-          <h3 className="text-lg font-bold text-foreground">Which Facebook ad accounts do you want to add?</h3>
+          <h3 className="text-lg font-bold text-foreground">{t("pickerTitle")}</h3>
           <button onClick={onClose} className="p-1.5 text-foreground-muted hover:text-white hover:bg-surface-hover rounded-lg transition-colors ml-4 shrink-0">
             <X className="w-4 h-4" />
           </button>
@@ -269,20 +282,20 @@ function MetaPickerModal({
           {loading ? (
             <div className="flex items-center justify-center py-16 gap-3">
               <Loader2 className="w-5 h-5 animate-spin text-foreground-muted" />
-              <span className="text-sm text-foreground-muted">Loading from Meta...</span>
+              <span className="text-sm text-foreground-muted">{t("loadingFromMeta")}</span>
             </div>
           ) : fetchErr ? (
             <div className="p-6 text-center space-y-2">
               <p className="text-sm text-error-text">{fetchErr}</p>
-              <p className="text-xs text-foreground-muted">Token may be expired. Reconnect from Platform Accounts.</p>
+              <p className="text-xs text-foreground-muted">{t("tokenExpired")}</p>
             </div>
           ) : (
             <>
               {/* Ad Accounts list */}
               {adAccounts.length === 0 ? (
                 <div className="px-6 py-8 text-center">
-                  <p className="text-sm text-foreground-muted">No ad accounts found under this Facebook account.</p>
-                  <p className="text-xs text-foreground-muted mt-1">Create a Meta Business Manager account to get started.</p>
+                  <p className="text-sm text-foreground-muted">{t("noAdAccounts")}</p>
+                  <p className="text-xs text-foreground-muted mt-1">{t("createBusinessManager")}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-border/40">
@@ -311,8 +324,8 @@ function MetaPickerModal({
                           {/* Account info */}
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-foreground">{a.name}</p>
-                            <p className="text-[11px] text-foreground-muted mt-0.5">id: {a.id.replace("act_", "")}</p>
-                            <p className="text-[10px] text-foreground-muted">{a.currency} · ${a.amount_spent} spent</p>
+                            <p className="text-[11px] text-foreground-muted mt-0.5">{t("adAccountId", { id: a.id.replace("act_", "") })}</p>
+                            <p className="text-[10px] text-foreground-muted">{t("adAccountSpent", { currency: a.currency, amount: a.amount_spent })}</p>
                           </div>
                         </button>
 
@@ -323,12 +336,12 @@ function MetaPickerModal({
                               <svg viewBox="0 0 20 20" className="w-3.5 h-3.5 shrink-0" fill="currentColor">
                                 <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd"/>
                               </svg>
-                              {a.disable_reason || "Issue"} for this Ad account
+                              {t("adAccountIssue", { reason: a.disable_reason || t("issue") })}
                             </div>
                             {isBilling && (
                               <a href="https://www.facebook.com/ads/manager/billing" target="_blank" rel="noreferrer"
                                 className="text-[11px] text-[#1877F2] hover:underline">
-                                Add a payment method on Facebook â†—
+                                {t("addPaymentMethod")}
                               </a>
                             )}
                           </div>
@@ -342,7 +355,7 @@ function MetaPickerModal({
               {/* Pages section */}
               {pages.length > 0 && (
                 <div className="border-t border-border/60">
-                  <p className="px-6 pt-4 pb-2 text-[10px] font-bold text-foreground-muted uppercase tracking-widest">Which Facebook page to use for ads?</p>
+                  <p className="px-6 pt-4 pb-2 text-[10px] font-bold text-foreground-muted uppercase tracking-widest">{t("whichPage")}</p>
                   <div className="divide-y divide-border/40">
                     {pages.map(p => {
                       const isSelected = selPage === p.id;
@@ -367,7 +380,7 @@ function MetaPickerModal({
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-foreground truncate">{p.name}</p>
-                            <p className="text-[11px] text-foreground-muted">Facebook Page</p>
+                            <p className="text-[11px] text-foreground-muted">{t("facebookPage")}</p>
                           </div>
                         </button>
                       );
@@ -382,13 +395,13 @@ function MetaPickerModal({
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-card shrink-0">
           <button onClick={onClose} className="px-5 py-2 text-sm text-foreground-muted hover:text-white transition-colors">
-            Cancel
+            {t("cancel")}
           </button>
           <button
             onClick={handleDone}
             disabled={!selAdAcct || saving || loading}
             className="px-6 py-2 bg-surface hover:bg-surface-hover border border-border hover:border-border text-foreground text-sm font-bold rounded-lg transition-colors disabled:opacity-40 min-w-[80px]">
-            {saving ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Done"}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : t("done")}
           </button>
         </div>
 
@@ -402,16 +415,16 @@ function MetaPickerModal({
 
 // A website URL must be a full http(s) address with a real domain, e.g. https://zoikovertex.com.
 // Meta rejects anything else at publish time ("doesn't direct to a website").
-function websiteUrlError(url: string): string | null {
+function websiteUrlError(url: string, t: (key: string, values?: Record<string, string>) => string): string | null {
   const u = url.trim();
   if (!u) return null;
   try {
     const parsed = new URL(u);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "The website URL must start with https:// or http://";
-    if (!/\.[a-z]{2,}$/i.test(parsed.hostname)) return `"${u}" isn't a full website address — use something like https://zoikovertex.com`;
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return t("urlMustStartHttp");
+    if (!/\.[a-z]{2,}$/i.test(parsed.hostname)) return t("urlNotFull", { url: u });
     return null;
   } catch {
-    return `"${u}" isn't a valid website address — use something like https://zoikovertex.com`;
+    return t("urlNotValid", { url: u });
   }
 }
 
@@ -441,6 +454,8 @@ interface MetaUpdateResult {
   failed:   { change: string; error: string }[];
   warnings: string[];
   noChanges?: boolean;
+  // Set by the first publish (not part of the API response) — shows the "published, paused" headline.
+  published?: boolean;
 }
 
 // —— Main Modal ————————————————————————————————————————————————
@@ -451,6 +466,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   editId?: string;
   prefill?: { pixel_id: string; pixel_name: string; objective: string };
 }) {
+  const t = useTranslations("campaignCreator");
+  const mediaSizeError = useMediaSizeError();
+  const lf = useLocaleFormat();
   const [step,       setStep]       = useState(1);
   const [saving,     setSaving]     = useState(false);
   const [publishing,       setPublishing]       = useState(false);
@@ -645,10 +663,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         setAiPrompt("");
         setAiLength("");
       } else {
-        setCopyGenError(res.error || "Couldn't generate ad copy. Please try again.");
+        setCopyGenError(res.error || t("copyGenFailed"));
       }
     } catch (err) {
-      setCopyGenError("Couldn't reach the AI service. Please try again in a moment.");
+      setCopyGenError(t("aiUnreachable"));
     } finally {
       setIsGeneratingCopy(false);
     }
@@ -671,7 +689,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
       if (upErr) {
         if (upErr.message?.includes("Bucket not found") || upErr.message?.includes("bucket")) {
-          throw new Error('Storage bucket not set up. Create a public bucket named "campaign-images" in Supabase Storage.');
+          throw new Error(t("bucketMissing"));
         }
         throw new Error(upErr.message);
       }
@@ -681,7 +699,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         .getPublicUrl(path);
 
       const publicUrl = urlData?.publicUrl;
-      if (!publicUrl) throw new Error("Could not get public URL from storage");
+      if (!publicUrl) throw new Error(t("noPublicUrl"));
 
       const isVideo = file.type.startsWith("video/");
       if (isVideo && (ad.ad_type || "image_ad") === "video_ad") {
@@ -695,7 +713,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       const mediaType = isVideo ? "video" : "image";
       api.post("/api/v1/library/upload", { title: file.name, urls: [publicUrl], file_type: mediaType }).catch(() => {});
     } catch (e: unknown) {
-      setImageUploadErr(e instanceof Error ? e.message : "Upload failed");
+      setImageUploadErr(e instanceof Error ? e.message : t("uploadFailed"));
     } finally {
       setImageUploading(false);
     }
@@ -741,7 +759,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   // value. Every budget figure in the wizard uses it, so ZoikoVertex matches Ads Manager.
   const adCurrency = (metaBalance?.currency || adAccounts.find(a => a.id === selectedAcc)?.ad_account_currency || "USD").toUpperCase();
   const currencySymbol = currencySymbolFor(adCurrency);
-  const budgetPeriodLabel = budgetType === "daily" ? "per day" : "total (lifetime)";
+  const budgetPeriodLabel = budgetType === "daily" ? t("perDay") : t("totalLifetime");
 
   const [adsSidebarOpen, setAdsSidebarOpen] = useState(true);
 
@@ -811,14 +829,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
     const loadCampaign = async () => {
       let r = await api.get(`/api/v1/campaigns/${editId}`);
-      if (!r.success) { setError(r.error || "Failed to load campaign"); return; }
+      if (!r.success) { setError(r.error || t("loadCampaignFailed")); return; }
       // Published campaign: pull the live values from Meta first (e.g. a budget changed
       // in Ads Manager) so the editor starts from what is actually running.
       if (r.data?.meta_campaign_id) {
         const refreshed = await api.post(`/api/v1/campaigns/${editId}/meta-refresh`, {});
         if (refreshed.success && refreshed.changes?.length) {
           r = await api.get(`/api/v1/campaigns/${editId}`);
-          if (!r.success) { setError(r.error || "Failed to load campaign"); return; }
+          if (!r.success) { setError(r.error || t("loadCampaignFailed")); return; }
         }
       }
       if (cancelled) return;
@@ -839,21 +857,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       if (c.end_at)    setEnd(c.end_at.split("T")[0]);
 
       // Targeting
-      const t = c.targeting || {};
-      if (t.age_min)   setAgeMin(String(t.age_min));
-      if (t.age_max)   setAgeMax(String(t.age_max));
-      if (t.gender)    setGender(t.gender);
-      if (t.geography?.length) {
+      const tg = c.targeting || {};
+      if (tg.age_min)   setAgeMin(String(tg.age_min));
+      if (tg.age_max)   setAgeMax(String(tg.age_max));
+      if (tg.gender)    setGender(tg.gender);
+      if (tg.geography?.length) {
         // Normalise: support both old string[] and new {key,display_name,type}[] format
-        const geoLocs: {key:string;display_name:string;type:string}[] = t.geography.map((g: any) =>
+        const geoLocs: {key:string;display_name:string;type:string}[] = tg.geography.map((g: any) =>
           typeof g === "object" && g.key ? g : { key: String(g).slice(0,2).toUpperCase(), display_name: String(g), type: "country" }
         );
         setLocation(JSON.stringify(geoLocs));
         setTmpLoc(geoLocs);
       }
-      if (t.excluded_geography?.length) setExcludeLocations(t.excluded_geography);
-      if (t.interests?.length) {
-        const intArr: {id:string;name:string}[] = t.interests.map((i: any) =>
+      if (tg.excluded_geography?.length) setExcludeLocations(tg.excluded_geography);
+      if (tg.interests?.length) {
+        const intArr: {id:string;name:string}[] = tg.interests.map((i: any) =>
           typeof i === "object" && i.id ? i : { id: String(i), name: String(i) }
         );
         setInterests(intArr);
@@ -948,10 +966,22 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       .catch(() => { /* silent — new campaign */ })
       .finally(() => { if (!cancelled) setLoadingEdit(false); });
     return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId, reloadKey]);
 
   // Compute effective objective for placement filtering
   const effectiveObjective = computeEffectiveObjective(objective, convLocation, engType);
+
+  // Display labels for the selected objective / optimization goal (undefined when unknown).
+  const objectiveLabel = (v: string) => { const o = OBJECTIVES.find(x => x.value === v); return o ? t(o.labelKey) : undefined; };
+  const optimizeLabel  = (v: string) => { const o = OPTIMIZE_OPTIONS[effectiveObjective]?.find(x => x.value === v); return o ? t(o.labelKey) : undefined; };
+  const genderLabel = (g: string) =>
+    g === "ALL" ? t("genderAll") : g === "FEMALE" ? t("genderFemale") : g === "MALE" ? t("genderMale") : g.charAt(0) + g.slice(1).toLowerCase();
+  // "Unavailable" is the sentinel the reach-estimate effects store when Meta returns no estimate.
+  const reachText = (r: string) => (r === "Unavailable" ? t("reachUnavailable") : r);
+  const ctaLabel = (c: string) => (CTA_LABEL_KEYS[c] ? t(CTA_LABEL_KEYS[c]) : c);
+  const specialCategoryLabel = (c: string) =>
+    c === "HOUSING" ? t("catHousing") : c === "EMPLOYMENT" ? t("catEmployment") : c === "CREDIT" ? t("catCreditShort") : c.charAt(0) + c.slice(1).toLowerCase();
 
   // When effective objective changes, reset available placements
   useEffect(() => {
@@ -1008,21 +1038,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   // Step summaries for left sidebar
   const summaries: Record<number, string[]> = {
     1: [
-      pages.find(p => p.id === selectedPage)?.account_name ? `Page: ${pages.find(p => p.id === selectedPage)?.account_name}` : "",
-      adAccounts.find(a => a.id === selectedAcc)?.account_name ? `Ad account: ${adAccounts.find(a => a.id === selectedAcc)?.account_name}` : "",
-      campName ? `Campaign name: ${campName}` : "",
-      objective ? `Campaign objective: ${OBJECTIVES.find(o => o.value === objective)?.label || ""}` : "",
-      optimize ? `Optimization and delivery: ${OPTIMIZE_OPTIONS[effectiveObjective]?.find(o => o.value === optimize)?.label || optimize}` : "",
+      pages.find(p => p.id === selectedPage)?.account_name ? t("sumPage", { name: pages.find(p => p.id === selectedPage)?.account_name ?? "" }) : "",
+      adAccounts.find(a => a.id === selectedAcc)?.account_name ? t("sumAdAccount", { name: adAccounts.find(a => a.id === selectedAcc)?.account_name ?? "" }) : "",
+      campName ? t("sumCampaignName", { name: campName }) : "",
+      objective ? t("sumObjective", { objective: objectiveLabel(objective) || "" }) : "",
+      optimize ? t("sumOptimization", { optimize: optimizeLabel(optimize) || optimize }) : "",
     ].filter(Boolean),
     2: [
-      "Built audience",
-      autoPlace ? "Automatic placements" : `Manual placements (${selectedPlacements.length})`,
-      (objective === "CONVERSIONS" && convLocation !== "message" && optimize === "OFFSITE_CONVERSIONS") ? "Tracking" : "",
-      budgetAmt ? `Budget: ${currencySymbol}${budgetAmt} ${budgetPeriodLabel}` : "",
-      startDate ? `From: ${new Date(startDate).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}` : "",
+      t("sumBuiltAudience"),
+      autoPlace ? t("automaticPlacements") : t("sumManualPlacements", { count: selectedPlacements.length }),
+      (objective === "CONVERSIONS" && convLocation !== "message" && optimize === "OFFSITE_CONVERSIONS") ? t("sumTracking") : "",
+      budgetAmt ? t("sumBudget", { symbol: currencySymbol, amount: budgetAmt, period: budgetPeriodLabel }) : "",
+      startDate ? t("sumFrom", { date: lf.date(startDate, { weekday: "short", month: "short", day: "numeric" }, "en-US") }) : "",
     ].filter(Boolean),
-    3: ["Ads", ad.name],
-    4: ["Summary"],
+    3: [t("sumAds"), ad.name],
+    4: [t("sumSummary")],
   };
 
   const buildPayload = (wizardStep: number) => ({
@@ -1099,14 +1129,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       const payload = buildPayload(step);
       if (campaignId) {
         const r = await api.patch(`/api/v1/campaigns/${campaignId}`, payload);
-        if (!r.success) throw new Error(r.error || "Failed to save draft");
+        if (!r.success) throw new Error(r.error || t("saveDraftFailed"));
       } else {
         const r = await api.post("/api/v1/campaigns", payload);
-        if (!r.success) throw new Error(r.error || "Failed to save draft");
+        if (!r.success) throw new Error(r.error || t("saveDraftFailed"));
         if (r.data?.id) setCampaignId(r.data.id);
       }
       onCreated();
-    } catch (e: unknown) { setError(e instanceof Error ? e.message : "Failed to save draft"); }
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : t("saveDraftFailed")); }
     finally { setSaving(false); }
   };
 
@@ -1116,7 +1146,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
     if (!campaignId) return;
     setPublishing(true); setError(null); setMetaUpdate(null);
     try {
-      setPublishingStatus("Saving changes to Meta...");
+      setPublishingStatus(t("savingToMeta"));
       const r = await api.post(`/api/v1/campaigns/${campaignId}/meta-update`, buildPayload(4));
       setPublishingStatus(null);
       // A 207 (some changes applied) / 4xx comes back as { success:false, data: body }.
@@ -1129,7 +1159,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
           ...(body?.locked?.map(l => l.reason) || []),
           ...(body?.failed?.map(f => `${f.change}: ${f.error}`) || []),
         ].filter(d => d && !(body?.error || "").includes(d));
-        throw new Error([body?.error || r.error || "Failed to save changes to Meta", ...details].join(" "));
+        throw new Error([body?.error || r.error || t("saveToMetaFailed"), ...details].join(" "));
       }
       setMetaUpdate({
         success:   !!body.success,
@@ -1143,7 +1173,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       if (!body.noChanges) setReloadKey(k => k + 1);
     } catch (e: unknown) {
       setPublishingStatus(null);
-      setError(e instanceof Error ? e.message : "Failed to save changes to Meta");
+      setError(e instanceof Error ? e.message : t("saveToMetaFailed"));
     } finally { setPublishing(false); }
   };
 
@@ -1162,40 +1192,41 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
       if (!cid) {
         const r = await api.post("/api/v1/campaigns", campaignPayload);
-        if (!r.success) throw new Error(r.error || "Failed to save campaign");
+        if (!r.success) throw new Error(r.error || t("saveCampaignFailed"));
         cid = r.data?.id;
         if (cid) setCampaignId(cid);
       } else {
         const r = await api.patch(`/api/v1/campaigns/${cid}`, campaignPayload);
-        if (!r.success) throw new Error(r.error || "Failed to update campaign");
+        if (!r.success) throw new Error(r.error || t("updateCampaignFailed"));
       }
 
-      if (!cid) throw new Error("Failed to save campaign — no ID returned");
+      if (!cid) throw new Error(t("saveCampaignNoId"));
 
       // 2. Publish to Meta Marketing API — use a separate status string, not the error state
-      setPublishingStatus("Publishing to Facebook...");
+      setPublishingStatus(t("publishingToFacebook"));
       const metaResult = await api.post(`/api/v1/campaigns/${cid}/publish-to-meta`, {});
       setPublishingStatus(null);
 
       if (!metaResult.success) {
-        throw new Error(metaResult.error || "Meta API error");
+        throw new Error(metaResult.error || t("metaApiError"));
       }
 
       // Published PAUSED — tell the client clearly that nothing is running yet.
       setMetaUpdate({
         success:  true,
         applied:  [
-          "Campaign, ad set and ad(s) created on Meta.",
-          "The campaign is PAUSED — nothing is delivering or spending. Meta reviews the ads in the meantime.",
-          "When you are ready, turn the campaign on from the campaign list.",
+          t("publishedCreated"),
+          t("publishedPaused"),
+          t("publishedTurnOn"),
         ],
         failed:   [],
         warnings: metaResult.warnings || [],
+        published: true,
       });
       setIsPublished(true); // further saves go through "Save changes to Meta"
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error
-        || (e instanceof Error ? e.message : "Failed to publish campaign");
+        || (e instanceof Error ? e.message : t("publishFailed"));
       setError(msg);
     } finally { setPublishing(false); }
   };
@@ -1210,9 +1241,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
     for (let i = 0; i < ads.length; i++) {
       const a = ads[i];
       if (!websiteOn(a)) continue;
-      const prefix = ads.length > 1 ? `Ad ${i + 1} ("${a.name}"): ` : "";
-      if (!a.website_url.trim()) return { idx: i, message: `${prefix}Enter a website URL, or untick "Add a website URL".` };
-      const err = websiteUrlError(a.website_url);
+      const prefix = ads.length > 1 ? t("adErrorPrefix", { num: i + 1, name: a.name }) : "";
+      if (!a.website_url.trim()) return { idx: i, message: prefix + t("enterWebsiteUrl") };
+      const err = websiteUrlError(a.website_url, t);
       if (err) return { idx: i, message: prefix + err };
     }
     return null;
@@ -1223,14 +1254,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
     if (s === 1) {
       if (!campName.trim() || campName.trim().length < 2)
-        errs.campName = "Campaign name is required (min 2 characters)";
+        errs.campName = t("errCampNameRequired");
       if (!selectedPage)
-        errs.selectedPage = "Select a Facebook page to continue";
+        errs.selectedPage = t("errSelectPage");
       const selAccObj = adAccounts.find(a => a.id === selectedAcc);
       if (!selAccObj)
-        errs.selectedAcc = "Select a Facebook account to continue";
+        errs.selectedAcc = t("errSelectAccount");
       else if (!selAccObj.ad_account_id)
-        errs.selectedAcc = "Link an ad account before continuing — click \"Select accounts\"";
+        errs.selectedAcc = t("errLinkAdAccount");
     }
 
     if (s === 2) {
@@ -1239,23 +1270,23 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
       const minBudget: Record<string, number> = { USD:1, INR:97, EUR:1, GBP:1, AUD:2, SGD:2, MYR:5, AED:4 };
       const min = minBudget[currency] || 1;
       if (!budgetAmt || isNaN(budget) || budget < min)
-        errs.budget = `Budget must be at least ${min} ${currency} per day`;
+        errs.budget = t("errBudgetMin", { min, currency });
       if (!startDate)
-        errs.startDate = "Start date is required";
+        errs.startDate = t("errStartDate");
     }
 
     if (s === 3) {
       const adType = convLocation === "message" ? "messenger" : (ad.ad_type || "image_ad");
       if (adType === "image_ad" && !ad.image_url)
-        errs.adImage = "Add an image before continuing";
+        errs.adImage = t("errAddImage");
       else if (adType === "video_ad" && !ad.video_url)
-        errs.adImage = "Enter a video URL or Meta Video ID";
+        errs.adImage = t("errVideo");
       else if (adType === "carousel_ad" && (!ad.carousel_cards || ad.carousel_cards.filter(c => c.image_url).length < 2))
-        errs.adImage = "Add at least 2 images for the carousel";
+        errs.adImage = t("errCarousel");
       else if (adType === "lead_ad" && !ad.lead_form_id)
-        errs.adImage = "Enter your Meta Lead Gen Form ID";
+        errs.adImage = t("errLeadForm");
       if (convLocation === "message" && !welcomeMsg.trim())
-        errs.welcomeMsg = "Welcome message is required for message destination campaigns";
+        errs.welcomeMsg = t("errWelcomeMsg");
       const urlProblem = findWebsiteUrlProblem();
       if (urlProblem) {
         errs.websiteUrl = urlProblem.message;
@@ -1268,9 +1299,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
   };
 
   const nextLabel: Record<number, string> = {
-    1: "Next: Audience and budget",
-    2: "Next: Create an ad",
-    3: "Publish campaign",
+    1: t("nextAudienceBudget"),
+    2: t("nextCreateAd"),
+    3: t("nextPublishCampaign"),
   };
 
   const [modalSidebarOpen, setModalSidebarOpen] = React.useState(false);
@@ -1310,7 +1341,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
         {/* Modal header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
-          <h2 className="text-base font-bold text-foreground">{editId ? "Edit Facebook ad campaign" : "New Facebook ad campaign"}</h2>
+          <h2 className="text-base font-bold text-foreground">{editId ? t("editTitle") : t("newTitle")}</h2>
           <button onClick={onClose} className="p-1.5 text-foreground-muted hover:text-white hover:bg-surface-hover rounded-lg transition-colors">
             <X className="w-4 h-4" />
           </button>
@@ -1318,9 +1349,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
         {isPublished && (
           <div className="shrink-0 px-6 py-2.5 border-b border-border bg-blue-500/10 text-xs text-foreground-muted">
-            <span className="font-semibold text-foreground">This campaign is live on Meta.</span>{" "}
-            You can change the name, budget amount, end date{hasStarted ? "" : ", start date"}, audience, placements and ads (including adding or removing ads) — they are applied to Meta when you save.
-            The objective, optimization goal, budget type, ad account, pixel and special ad category are fixed by Meta once published.
+            <span className="font-semibold text-foreground">{t("liveOnMeta")}</span>{" "}
+            {hasStarted ? t("liveCanChangeStarted") : t("liveCanChange")}
+            {" "}{t("liveFixed")}
           </div>
         )}
 
@@ -1355,7 +1386,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       current ? "bg-warning-text text-zinc-900" :
                       done    ? "bg-zinc-600 text-foreground" : "bg-surface-hover text-foreground-muted"
                     }`}>{s.num}</div>
-                    <p className={`text-xs font-bold ${current ? "text-foreground" : "text-foreground-muted"}`}>{s.label}</p>
+                    <p className={`text-xs font-bold ${current ? "text-foreground" : "text-foreground-muted"}`}>{t(s.labelKey)}</p>
                   </div>
                   {(current || done) && sums.map((line, i) => (
                     <p key={i} className="text-[10px] text-foreground-muted pl-7 leading-snug">{line}</p>
@@ -1374,18 +1405,18 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
               <div className="p-6 space-y-6">
                 <div className="space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground">Facebook Page and ad account</h4>
-                    <p className="text-xs text-foreground-muted mt-0.5">Choose the Facebook Page and ad account to use for this campaign.</p>
+                    <h4 className="text-sm font-bold text-foreground">{t("pageAndAdAccount")}</h4>
+                    <p className="text-xs text-foreground-muted mt-0.5">{t("pageAndAdAccountHint")}</p>
                   </div>
 
                   {adAccounts.length === 0 ? (
                     /* No Facebook accounts connected at all */
                     <div className="p-4 bg-warning-text/5 border border-warning-border/20 rounded-xl space-y-2">
-                      <p className="text-sm font-semibold text-warning-text">No Facebook accounts connected</p>
-                      <p className="text-xs text-foreground-muted">Connect a Facebook account first to run ad campaigns.</p>
+                      <p className="text-sm font-semibold text-warning-text">{t("noFbAccounts")}</p>
+                      <p className="text-xs text-foreground-muted">{t("connectFbFirst")}</p>
                       <a href="/accounts" target="_blank"
                         className="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 bg-[#1877F2] hover:bg-[#1877F2]/90 text-foreground text-xs font-semibold rounded-lg transition-colors">
-                        Connect Facebook account
+                        {t("connectFbAccount")}
                       </a>
                     </div>
                   ) : (
@@ -1420,9 +1451,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               </div>
                               {/* Always-visible button to open picker */}
                               <button type="button" onClick={openMetaPicker} disabled={isPublished}
-                                title={isPublished ? "The ad account and Page can't be changed after publishing" : undefined}
+                                title={isPublished ? t("adAccountLocked") : undefined}
                                 className="shrink-0 px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-bold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-                                {hasAdAccount ? "Change" : "Select accounts"}
+                                {hasAdAccount ? t("change") : t("selectAccounts")}
                               </button>
                             </div>
 
@@ -1430,47 +1461,47 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             <div className="divide-y divide-border/60">
                               <div className="flex items-center justify-between px-4 py-2.5">
                                 <div className="flex items-center gap-2">
-                                  <p className="text-[11px] text-foreground-muted w-20 shrink-0">Ad Account</p>
+                                  <p className="text-[11px] text-foreground-muted w-20 shrink-0">{t("adAccountLabel")}</p>
                                   {hasAdAccount ? (
                                     <span className="flex items-center gap-1 text-[11px] text-success-text font-medium">
                                       <span className="w-1.5 h-1.5 rounded-full bg-success-text shrink-0" />
                                       {sel!.ad_account_id}
                                     </span>
                                   ) : (
-                                    <span className="text-[11px] text-warning-text">Not linked — click &quot;Select accounts&quot;</span>
+                                    <span className="text-[11px] text-warning-text">{t("notLinked")}</span>
                                   )}
                                 </div>
                               </div>
                               <div className="flex items-center gap-2 px-4 py-2.5">
-                                <p className="text-[11px] text-foreground-muted w-20 shrink-0">Page</p>
+                                <p className="text-[11px] text-foreground-muted w-20 shrink-0">{t("pageLabel")}</p>
                                 <span className="text-[11px] text-foreground-muted truncate">{sel?.account_name || "—"}</span>
                               </div>
                               {/* Meta ad account balance — fetched from Meta Graph API */}
                               {metaBalance && (
                                 <div className="px-4 py-2.5 flex items-center gap-4 bg-card border-t border-border/60">
                                   <div>
-                                    <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">Account Balance</p>
+                                    <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">{t("accountBalance")}</p>
                                     <p className={`text-xs font-bold ${metaBalance.balance !== null ? "text-success-text" : "text-foreground-muted"}`}>
                                       {metaBalance.balance !== null
-                                        ? `${metaBalance.currency} ${parseFloat(metaBalance.balance).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                                        ? `${metaBalance.currency} ${lf.number(parseFloat(metaBalance.balance), { minimumFractionDigits: 2 })}`
                                         : "—"}
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">Spent</p>
+                                    <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">{t("spent")}</p>
                                     <p className="text-xs font-semibold text-foreground-muted">
-                                      {metaBalance.currency} {parseFloat(metaBalance.amount_spent).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                      {metaBalance.currency} {lf.number(parseFloat(metaBalance.amount_spent), { minimumFractionDigits: 2 })}
                                     </p>
                                   </div>
                                   {metaBalance.spend_cap && (
                                     <div>
-                                      <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">Spend Cap</p>
+                                      <p className="text-[10px] text-foreground-muted uppercase tracking-wider mb-0.5">{t("spendCap")}</p>
                                       <p className="text-xs font-semibold text-foreground-muted">
-                                        {metaBalance.currency} {parseFloat(metaBalance.spend_cap).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        {metaBalance.currency} {lf.number(parseFloat(metaBalance.spend_cap), { minimumFractionDigits: 2 })}
                                       </p>
                                     </div>
                                   )}
-                                  <p className="text-[10px] text-foreground-muted ml-auto">Live from Meta</p>
+                                  <p className="text-[10px] text-foreground-muted ml-auto">{t("liveFromMeta")}</p>
                                 </div>
                               )}
                             </div>
@@ -1481,7 +1512,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <a href="/accounts" target="_blank"
                         className="flex items-center gap-1.5 text-xs text-foreground-muted hover:text-foreground-muted transition-colors">
                         <span className="w-3.5 h-3.5 rounded-full border border-border flex items-center justify-center text-[9px]">+</span>
-                        Connect another Facebook account
+                        {t("connectAnotherFb")}
                       </a>
                     </>
                   )}
@@ -1495,11 +1526,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 <div className="border-t border-border pt-5 space-y-5">
                   {/* Business unit */}
-                  <Field label="Organization Unit" hint="Assign this campaign to a business unit.">
+                  <Field label={t("orgUnit")} hint={t("orgUnitHint")}>
                     <div className="relative">
                       <select value={businessUnitId} onChange={e => setBusinessUnitId(e.target.value)}
                         className={inp + " pr-8 appearance-none"}>
-                        <option value="">— No unit —</option>
+                        <option value="">{t("noUnit")}</option>
                         {businessUnits.map(u => (
                           <option key={u.id} value={u.id}>{u.name}</option>
                         ))}
@@ -1510,12 +1541,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 </div>
 
                 <div className="border-t border-border pt-5 space-y-5">
-                  <Field label="Campaign name" hint="Give your campaign a name. You can change it at any time.">
+                  <Field label={t("campaignName")} hint={t("campaignNameHint")}>
                     <input
                       value={campName}
                       onChange={e => { setCampName(e.target.value); clearErr("campName"); }}
                       className={inp + (fieldErrors.campName ? " border-error-border" : "")}
-                      placeholder="New campaign"
+                      placeholder={t("newCampaignPlaceholder")}
                     />
                     {fieldErrors.campName && <p className="text-[11px] text-error-text mt-1 flex items-center gap-1"><span>⚠</span>{fieldErrors.campName}</p>}
                   </Field>
@@ -1525,10 +1556,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 <fieldset disabled={isPublished} className="min-w-0 border-0 p-0 m-0 space-y-6 disabled:opacity-60">
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Campaign objective</h4>
-                    <p className="text-xs text-foreground-muted">Your campaign objective is the business outcome you want to achieve with your campaign.</p>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("campaignObjective")}</h4>
+                    <p className="text-xs text-foreground-muted">{t("campaignObjectiveHint")}</p>
                   </div>
-                  <p className="text-xs font-semibold text-foreground-muted">Select a campaign objective</p>
+                  <p className="text-xs font-semibold text-foreground-muted">{t("selectObjective")}</p>
                   <div className="space-y-1">
                     {OBJECTIVES.map(o => (
                       <Radio key={o.value} value={o.value} checked={objective === o.value}
@@ -1540,7 +1571,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             setConvEvent("");
                           }
                         }}
-                        label={o.label} desc={o.desc} />
+                        label={t(o.labelKey)} desc={t(o.descKey)} />
                     ))}
                   </div>
                 </div>
@@ -1549,22 +1580,22 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 {objective !== "AWARENESS" && (
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Conversion location</h4>
-                    <p className="text-xs text-foreground-muted">Choose where you want people to take your desired action.</p>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("conversionLocation")}</h4>
+                    <p className="text-xs text-foreground-muted">{t("conversionLocationHint")}</p>
                   </div>
 
                   {/* Traffic — Website only */}
                   {objective === "TRAFFIC" && (
-                    <Radio value="website" checked label="Website" desc="Drive traffic to your website and marketing landing pages." onChange={() => setConvLocation("website")} />
+                    <Radio value="website" checked label={t("website")} desc={t("websiteDesc")} onChange={() => setConvLocation("website")} />
                   )}
 
                   {/* Sales — On your website + Message destination */}
                   {objective === "CONVERSIONS" && (
                     <div className="space-y-2">
-                      <Radio value="website" checked={convLocation !== "message"} label="On your website"
+                      <Radio value="website" checked={convLocation !== "message"} label={t("onYourWebsite")}
                         onChange={() => { setConvLocation("website"); setOptimize(OPTIMIZE_OPTIONS["CONVERSIONS"]?.[0]?.value || ""); }} />
-                      <Radio value="message" checked={convLocation === "message"} label="Message destination"
-                        desc="Send people to Messenger, Instagram or WhatsApp to start a conversation with your business."
+                      <Radio value="message" checked={convLocation === "message"} label={t("messageDestination")}
+                        desc={t("messageDestinationDesc")}
                         onChange={() => { setConvLocation("message"); setOptimize(OPTIMIZE_OPTIONS["CONVERSIONS_MESSAGE"]?.[0]?.value || ""); }} />
 
                       {convLocation === "message" && <MessageDestPicker msgDest={msgDest} setMsgDest={setMsgDest} />}
@@ -1575,13 +1606,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                   {objective === "LEAD_GENERATION" && (
                     <div className="space-y-1">
                       <Radio value="instant_form" checked={convLocation === "instant_form"}
-                        label="On your instant form"
+                        label={t("onInstantForm")}
                         onChange={() => { setConvLocation("instant_form"); setOptimize(OPTIMIZE_OPTIONS["LEAD_GENERATION"]?.[0]?.value || ""); }} />
                       <Radio value="website_lead" checked={convLocation === "website_lead"}
-                        label="On your website"
+                        label={t("onYourWebsite")}
                         onChange={() => { setConvLocation("website_lead"); setOptimize(OPTIMIZE_OPTIONS["LEAD_GENERATION_WEBSITE"]?.[0]?.value || ""); }} />
-                      <Radio value="message" checked={convLocation === "message"} label="Message destination"
-                        desc="Send people to Messenger, Instagram or WhatsApp to start a conversation with your business."
+                      <Radio value="message" checked={convLocation === "message"} label={t("messageDestination")}
+                        desc={t("messageDestinationDesc")}
                         onChange={() => { setConvLocation("message"); setOptimize(OPTIMIZE_OPTIONS["CONVERSIONS_MESSAGE"]?.[0]?.value || ""); }} />
                       {convLocation === "message" && <MessageDestPicker msgDest={msgDest} setMsgDest={setMsgDest} />}
                     </div>
@@ -1590,12 +1621,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                   {/* Engagement — 3 options */}
                   {objective === "ENGAGEMENT" && (
                     <div className="space-y-1">
-                      <Radio value="on_ad"   checked={convLocation === "on_ad"}   label="On your ad"
+                      <Radio value="on_ad"   checked={convLocation === "on_ad"}   label={t("onYourAd")}
                         onChange={() => { setConvLocation("on_ad");  setOptimize(OPTIMIZE_OPTIONS["ENGAGEMENT"]?.[0]?.value || ""); }} />
-                      <Radio value="website" checked={convLocation === "website"} label="On your website"
+                      <Radio value="website" checked={convLocation === "website"} label={t("onYourWebsite")}
                         onChange={() => { setConvLocation("website"); setOptimize(OPTIMIZE_OPTIONS["ENGAGEMENT_WEBSITE"]?.[0]?.value || ""); }} />
-                      <Radio value="message" checked={convLocation === "message"} label="Message destination"
-                        desc="Send people to Messenger, Instagram or WhatsApp to start a conversation with your business."
+                      <Radio value="message" checked={convLocation === "message"} label={t("messageDestination")}
+                        desc={t("messageDestinationDesc")}
                         onChange={() => { setConvLocation("message"); setOptimize(OPTIMIZE_OPTIONS["CONVERSIONS_MESSAGE"]?.[0]?.value || ""); }} />
                       {convLocation === "message" && <MessageDestPicker msgDest={msgDest} setMsgDest={setMsgDest} />}
                     </div>
@@ -1605,18 +1636,18 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 {/* Engagement type selector — shown when "On your ad" */}
                 {objective === "ENGAGEMENT" && convLocation === "on_ad" && (
-                    <Field label="Select a type of engagement">
+                    <Field label={t("selectEngagementType")}>
                       <div className="relative">
                         <button type="button" onClick={() => setEngTypeOpen(o => !o)}
                           className={inp + " flex items-center justify-between text-left"}>
-                          <span>{engType === "POST_ENGAGEMENT" ? "Post engagement" : "Video views"}</span>
+                          <span>{engType === "POST_ENGAGEMENT" ? t("postEngagement") : t("videoViews")}</span>
                           <ChevronDown className={`w-4 h-4 text-foreground-muted transition-transform ${engTypeOpen ? "rotate-180" : ""}`} />
                         </button>
                         {engTypeOpen && (
                           <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-surface border border-border rounded-xl shadow-2xl overflow-hidden">
                             {[
-                              { value: "POST_ENGAGEMENT", label: "Post engagement" },
-                              { value: "VIDEO_VIEWS",     label: "Video views"     },
+                              { value: "POST_ENGAGEMENT", label: t("postEngagement") },
+                              { value: "VIDEO_VIEWS",     label: t("videoViews")     },
                             ].map(et => (
                               <button key={et.value} type="button"
                                 onClick={() => {
@@ -1642,15 +1673,15 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 <div className="border-t border-border pt-5 space-y-3">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Optimization for ad delivery</h4>
-                    <p className="text-xs text-foreground-muted">Choose a key result you want Meta to optimize for. Your choice affects who will see your ads.</p>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("optimizationForDelivery")}</h4>
+                    <p className="text-xs text-foreground-muted">{t("optimizationHint")}</p>
                   </div>
-                  <Field label="Optimize for" hint="The optimization event you choose is the outcome that you want Meta to get you as efficiently as possible. For example, if you choose to optimize for link clicks, Meta shows your ad to people who are most likely to click your link.">
+                  <Field label={t("optimizeFor")} hint={t("optimizeForHint")}>
                     <div className="relative">
                       {/* Trigger */}
                       <button type="button" onClick={() => setOptimizeOpen(o => !o)}
                         className={inp + " flex items-center justify-between text-left"}>
-                        <span>{OPTIMIZE_OPTIONS[effectiveObjective]?.find(o => o.value === optimize)?.label || optimize}</span>
+                        <span>{optimizeLabel(optimize) || optimize}</span>
                         <ChevronDown className={`w-4 h-4 text-foreground-muted transition-transform ${optimizeOpen ? "rotate-180" : ""}`} />
                       </button>
                       {/* Dropdown */}
@@ -1672,8 +1703,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 )}
                               </div>
                               <div>
-                                <p className="text-sm font-semibold text-foreground">{o.label}</p>
-                                <p className="text-xs text-foreground-muted mt-0.5 leading-relaxed">{o.desc}</p>
+                                <p className="text-sm font-semibold text-foreground">{t(o.labelKey)}</p>
+                                <p className="text-xs text-foreground-muted mt-0.5 leading-relaxed">{t(o.descKey)}</p>
                               </div>
                             </button>
                           ))}
@@ -1685,8 +1716,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <p className="text-sm font-bold text-foreground mb-0.5">Is your ad in a special category?</p>
-                    <p className="text-xs text-foreground-muted">If you are based in or targeting an audience in the United States and your ad relates to credit, employment, or housing, you must identify it to comply with Meta&apos;s advertising policies. Special ad categories have restricted targeting options. <a href="https://www.facebook.com/business/help/298000447747885" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">Learn more</a></p>
+                    <p className="text-sm font-bold text-foreground mb-0.5">{t("specialCategoryQ")}</p>
+                    <p className="text-xs text-foreground-muted">{t("specialCategoryHint")} <a href="https://www.facebook.com/business/help/298000447747885" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">{t("learnMore")}</a></p>
                   </div>
 
                   <label className="flex items-start gap-3 cursor-pointer group">
@@ -1694,7 +1725,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       onChange={e => { setSpecial(e.target.checked); if (!e.target.checked) setSpecialCatType(""); }}
                       className="mt-0.5 w-4 h-4 accent-white rounded shrink-0" />
                     <p className="text-sm text-foreground-muted group-hover:text-white transition-colors">
-                      Yes, my ad relates to financial products and services, employment, or housing
+                      {t("specialCategoryYes")}
                     </p>
                   </label>
 
@@ -1705,10 +1736,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <div className="relative">
                         <select value={specialCatType} onChange={e => setSpecialCatType(e.target.value)}
                           className={inp + " pr-8 appearance-none"}>
-                          <option value="">Select one category</option>
-                          <option value="HOUSING">Housing</option>
-                          <option value="EMPLOYMENT">Employment</option>
-                          <option value="CREDIT">Financial products and services</option>
+                          <option value="">{t("selectOneCategory")}</option>
+                          <option value="HOUSING">{t("catHousing")}</option>
+                          <option value="EMPLOYMENT">{t("catEmployment")}</option>
+                          <option value="CREDIT">{t("catCredit")}</option>
                         </select>
                         <ChevronDown className="w-4 h-4 text-foreground-muted absolute right-3 top-2.5 pointer-events-none" />
                       </div>
@@ -1717,17 +1748,17 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <div className="flex items-start gap-3 p-4 bg-blue-500/5 border border-blue-500/20 rounded-xl">
                         <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-foreground text-[10px] font-bold shrink-0 mt-0.5">i</div>
                         <div className="space-y-2">
-                          <p className="text-sm font-bold text-foreground">Important information about special ad categories</p>
-                          <p className="text-xs text-foreground-muted">To help you comply with Facebook&apos;s advertising policies, some audience targeting options are restricted for ads in special categories.</p>
+                          <p className="text-sm font-bold text-foreground">{t("specialInfoTitle")}</p>
+                          <p className="text-xs text-foreground-muted">{t("specialInfoBody")}</p>
                           <ul className="space-y-1.5 mt-2">
                             {[
-                              { label: "Age:",                value: "Options are fixed to include ages 18 through 65+ and can't be changed." },
-                              { label: "Gender:",             value: "Options are fixed to include all genders and can't be changed." },
-                              { label: "Detailed Targeting:", value: "Some detailed targeting options, such as interests, are unavailable. Excluding people based on detailed targeting is not available." },
-                              { label: "Location:",           value: "Zip code selection is unavailable. Targeted locations must include all areas within a 15-mile radius of any selected city, address, or dropped pin." },
-                              { label: "Lookalike Audiences:", value: "Lookalike audiences are unavailable." },
-                              { label: "Custom Audiences:",   value: "Custom audiences must not discriminate against people based on certain personal characteristics." },
-                              { label: "Saved Audiences:",    value: "Saved audiences are unavailable." },
+                              { label: t("restrAgeLabel"),       value: t("restrAge") },
+                              { label: t("restrGenderLabel"),    value: t("restrGender") },
+                              { label: t("restrDetailedLabel"),  value: t("restrDetailed") },
+                              { label: t("restrLocationLabel"),  value: t("restrLocation") },
+                              { label: t("restrLookalikeLabel"), value: t("restrLookalike") },
+                              { label: t("restrCustomLabel"),    value: t("restrCustom") },
+                              { label: t("restrSavedLabel"),     value: t("restrSaved") },
                             ].map(({ label, value }) => (
                               <li key={label} className="flex items-start gap-1.5 text-xs text-foreground-muted">
                                 <span className="text-foreground-muted font-semibold shrink-0">{label}</span>
@@ -1748,23 +1779,23 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             {step === 2 && (
               <div className="p-6 space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-foreground mb-1">Decide on your audience and budget</h3>
-                  <p className="text-sm text-foreground-muted">Choose who you want to see your ad on Facebook, then set your budget and when you want your campaign to run.</p>
+                  <h3 className="text-base font-bold text-foreground mb-1">{t("step2Title")}</h3>
+                  <p className="text-sm text-foreground-muted">{t("step2Hint")}</p>
                 </div>
 
                 {/* Audience */}
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Audience</h4>
-                    <p className="text-xs text-foreground-muted">Your audience is the group of people who will potentially see your ad. Use our default audience settings or an audience you created on Facebook.</p>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("audience")}</h4>
+                    <p className="text-xs text-foreground-muted">{t("audienceHint")}</p>
                   </div>
 
                   {/* Audience type selector */}
-                  <Field label="Select an audience">
+                  <Field label={t("selectAudience")}>
                     <div className="relative">
                       <button type="button" onClick={() => setAudDropOpen(o => !o)}
                         className={inp + " flex items-center justify-between text-left"}>
-                        <span className="text-foreground font-medium">Build your own audience</span>
+                        <span className="text-foreground font-medium">{t("buildOwnAudience")}</span>
                         <ChevronDown className={`w-4 h-4 text-foreground-muted transition-transform ${audDropOpen ? "rotate-180" : ""}`} />
                       </button>
 
@@ -1776,27 +1807,27 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             className="w-full flex items-start gap-3 px-4 py-3.5 text-left bg-warning-text/5 border-b border-border hover:bg-warning-text/10 transition-colors">
                             <span className="text-warning-text text-xs mt-0.5 shrink-0">✓</span>
                             <div>
-                              <p className="text-sm font-bold text-foreground">Build your own audience</p>
-                              <p className="text-[11px] text-foreground-muted mt-0.5 leading-relaxed">Choose who you want to see your ad based on targeting settings including their location, age, interests, and others.</p>
+                              <p className="text-sm font-bold text-foreground">{t("buildOwnAudience")}</p>
+                              <p className="text-[11px] text-foreground-muted mt-0.5 leading-relaxed">{t("buildOwnAudienceDesc")}</p>
                             </div>
                           </button>
 
                           {/* Use saved audience */}
                           <div className="px-4 py-3.5 border-b border-border opacity-60">
                             <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-semibold text-foreground-muted">Use saved audience</p>
-                              <span className="text-[10px] font-bold px-2 py-0.5 bg-surface-hover text-foreground-muted rounded-full shrink-0 ml-2">NO EXISTING AUDIENCE</span>
+                              <p className="text-xs font-semibold text-foreground-muted">{t("useSavedAudience")}</p>
+                              <span className="text-[10px] font-bold px-2 py-0.5 bg-surface-hover text-foreground-muted rounded-full shrink-0 ml-2">{t("noExistingAudience")}</span>
                             </div>
-                            <p className="text-[11px] text-foreground-muted leading-relaxed">Choose a saved audience to reach people based on targeting options you&apos;ve already set on Facebook.</p>
+                            <p className="text-[11px] text-foreground-muted leading-relaxed">{t("useSavedAudienceDesc")}</p>
                           </div>
 
                           {/* Use custom or lookalike */}
                           <div className="px-4 py-3.5 opacity-60">
                             <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-semibold text-foreground-muted">Use custom or lookalike audiences</p>
-                              <span className="text-[10px] font-bold px-2 py-0.5 bg-surface-hover text-foreground-muted rounded-full shrink-0 ml-2">NO EXISTING AUDIENCE</span>
+                              <p className="text-xs font-semibold text-foreground-muted">{t("useCustomAudience")}</p>
+                              <span className="text-[10px] font-bold px-2 py-0.5 bg-surface-hover text-foreground-muted rounded-full shrink-0 ml-2">{t("noExistingAudience")}</span>
                             </div>
-                            <p className="text-[11px] text-foreground-muted leading-relaxed">Choose custom and lookalike audiences you&apos;ve created on Facebook to reach people who have already engaged with your brand, or to reach new people who are similar to the audiences you&apos;re already targeting.</p>
+                            <p className="text-[11px] text-foreground-muted leading-relaxed">{t("useCustomAudienceDesc")}</p>
                           </div>
                         </div>
                       )}
@@ -1805,21 +1836,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                   {/* Current audience summary + Edit button */}
                   <div className="bg-surface-hover/40 border border-border rounded-xl p-4 space-y-2">
-                    <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest">Included people who match</p>
-                    <p className="text-xs text-foreground-muted">Age: {ageMin} - {ageMax}</p>
-                    <p className="text-xs text-foreground-muted">Gender: {gender === "ALL" ? "All" : gender.charAt(0) + gender.slice(1).toLowerCase()}</p>
-                    <p className="text-xs text-foreground-muted">Location: {(() => { try { return (JSON.parse(location) as {display_name:string}[]).map(l => l.display_name).join(", "); } catch { return location || "—"; } })()}</p>
-                    {interests.length > 0 && <p className="text-xs text-foreground-muted">Interests: {interests.map(i => i.name).join(", ")}</p>}
+                    <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest">{t("includedPeople")}</p>
+                    <p className="text-xs text-foreground-muted">{t("audAge", { min: ageMin, max: ageMax })}</p>
+                    <p className="text-xs text-foreground-muted">{t("audGender", { gender: genderLabel(gender) })}</p>
+                    <p className="text-xs text-foreground-muted">{t("audLocation", { value: (() => { try { return (JSON.parse(location) as {display_name:string}[]).map(l => l.display_name).join(", "); } catch { return location || "—"; } })() })}</p>
+                    {interests.length > 0 && <p className="text-xs text-foreground-muted">{t("audInterests", { value: interests.map(i => i.name).join(", ") })}</p>}
                     {excludeLocations.length > 0 && (
                       <p className="text-xs text-error-text flex items-start gap-1">
-                        <span className="shrink-0">Excluded:</span>
+                        <span className="shrink-0">{t("excludedLabel")}</span>
                         <span>{excludeLocations.map(l => l.display_name).join(", ")}</span>
                       </p>
                     )}
                     <div className="pt-2 border-t border-border/50 flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] text-foreground-muted">Potential reach</p>
-                        <p className="text-lg font-bold text-foreground">{reachLoading ? <span className="text-foreground-muted text-sm">Estimating...</span> : potentialReach}</p>
+                        <p className="text-[10px] text-foreground-muted">{t("potentialReach")}</p>
+                        <p className="text-lg font-bold text-foreground">{reachLoading ? <span className="text-foreground-muted text-sm">{t("estimating")}</span> : reachText(potentialReach)}</p>
                       </div>
                       <button type="button"
                         onClick={() => {
@@ -1833,7 +1864,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           setTmpInt(interests); setAudienceError(null); setShowEditAud(true);
                         }}
                         className="px-3 py-1.5 text-xs font-semibold text-foreground border border-border hover:border-zinc-400 rounded-lg transition-colors">
-                        Edit audience
+                        {t("editAudience")}
                       </button>
                     </div>
                   </div>
@@ -1845,7 +1876,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     <div className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col" style={{ maxHeight: "85vh" }}>
                       {/* Header */}
                       <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-                        <h3 className="text-base font-bold text-foreground">Edit audience</h3>
+                        <h3 className="text-base font-bold text-foreground">{t("editAudience")}</h3>
                         <button onClick={() => setShowEditAud(false)} className="p-1.5 text-foreground-muted hover:text-white hover:bg-surface-hover rounded-lg transition-colors">
                           <X className="w-4 h-4" />
                         </button>
@@ -1856,11 +1887,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                           {/* Location */}
                           <div className="space-y-3">
-                            <p className="text-sm font-bold text-foreground">Location</p>
-                            <p className="text-xs text-foreground-muted">Target people by including or excluding their location</p>
+                            <p className="text-sm font-bold text-foreground">{t("location")}</p>
+                            <p className="text-xs text-foreground-muted">{t("locationHint")}</p>
 
                             {/* Include */}
-                            <p className="text-xs font-semibold text-foreground-muted">Include</p>
+                            <p className="text-xs font-semibold text-foreground-muted">{t("include")}</p>
                             <div className="border border-border rounded-lg p-2 bg-surface">
                               <div className="flex flex-wrap gap-1.5 mb-2">
                                 {tmpLoc.map(l => (
@@ -1877,13 +1908,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                     value={locInputVal}
                                     onChange={e => { setLocInputVal(e.target.value); searchLoc(e.target.value); }}
                                     onBlur={() => setTimeout(() => { setLocResults([]); }, 150)}
-                                    placeholder="Search locations..."
+                                    placeholder={t("searchLocations")}
                                     className="w-full text-sm outline-none placeholder:text-foreground-muted text-foreground bg-transparent"
                                   />
                                   {/* Location dropdown */}
                                   {(locResults.length > 0 || locLoading) && locInputVal.length >= 2 && (
                                     <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-surface-hover border border-border rounded-lg shadow-xl overflow-hidden max-h-48 overflow-y-auto min-w-56">
-                                      {locLoading && <p className="px-3 py-2 text-xs text-foreground-muted">Searching...</p>}
+                                      {locLoading && <p className="px-3 py-2 text-xs text-foreground-muted">{t("searching")}</p>}
                                       {locResults.map(l => (
                                         <button key={l.key} type="button"
                                           onMouseDown={(e) => {
@@ -1902,17 +1933,17 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 </div>
                               </div>
                             </div>
-                            <p className="text-[11px] text-foreground-muted">Locations powered by Meta Targeting API — requires connected Facebook account with ads_management scope.</p>
+                            <p className="text-[11px] text-foreground-muted">{t("locationsPowered")}</p>
 
                             {/* Exclude toggle */}
                             <button type="button" onClick={() => setShowExclude(o => !o)}
                               className="text-xs text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1">
-                              {showExclude ? "▾" : "▸"} {showExclude ? "Hide" : "Exclude"} Location
+                              {showExclude ? "▾" : "▸"} {showExclude ? t("hideLocation") : t("excludeLocation")}
                             </button>
 
                             {showExclude && (
                               <div className="space-y-2">
-                                <p className="text-xs font-semibold text-foreground-muted">Exclude</p>
+                                <p className="text-xs font-semibold text-foreground-muted">{t("exclude")}</p>
                                 <div className="border border-border rounded-lg p-2 bg-surface">
                                   <div className="flex flex-wrap gap-1.5 mb-2">
                                     {tmpExcLocItems.map(l => (
@@ -1929,12 +1960,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                         value={exLocInput}
                                         onChange={e => { setExLocInput(e.target.value); searchExclude(e.target.value); }}
                                         onBlur={() => setTimeout(() => { setExLocResults([]); }, 150)}
-                                        placeholder="Search locations to exclude..."
+                                        placeholder={t("searchLocationsExclude")}
                                         className="w-full text-sm outline-none placeholder:text-foreground-muted text-foreground bg-transparent"
                                       />
                                       {(exLocResults.length > 0 || exLocLoading) && exLocInput.length >= 2 && (
                                         <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-surface-hover border border-border rounded-lg shadow-xl overflow-hidden max-h-40 overflow-y-auto min-w-56">
-                                          {exLocLoading && <p className="px-3 py-2 text-xs text-foreground-muted">Searching...</p>}
+                                          {exLocLoading && <p className="px-3 py-2 text-xs text-foreground-muted">{t("searching")}</p>}
                                           {exLocResults.map(l => (
                                             <button key={l.key} type="button"
                                               onMouseDown={(e) => {
@@ -1962,8 +1993,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           {/* Gender */}
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                              <p className="text-sm font-bold text-foreground">Gender</p>
-                              {specialCat && specialCatType && <span className="text-[10px] text-warning-text font-semibold">Locked by special category</span>}
+                              <p className="text-sm font-bold text-foreground">{t("gender")}</p>
+                              {specialCat && specialCatType && <span className="text-[10px] text-warning-text font-semibold">{t("lockedBySpecial")}</span>}
                             </div>
                             <div className={`flex gap-0 border rounded-lg overflow-hidden w-fit ${specialCat && specialCatType ? "border-border opacity-50 pointer-events-none" : "border-border"}`}>
                               {["ALL","FEMALE","MALE"].map((g, i) => (
@@ -1972,7 +2003,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   className={`px-6 py-2 text-sm font-medium transition-all ${i > 0 ? "border-l border-border" : ""} ${
                                     tmpGender === g ? "bg-white text-zinc-900" : "bg-surface text-foreground-muted hover:bg-surface-hover hover:text-white"
                                   }`}>
-                                  {g === "ALL" ? "All" : g === "FEMALE" ? "Female" : "Male"}
+                                  {g === "ALL" ? t("genderAll") : g === "FEMALE" ? t("genderFemale") : t("genderMale")}
                                 </button>
                               ))}
                             </div>
@@ -1983,10 +2014,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           {/* Age */}
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                              <p className="text-sm font-bold text-foreground">Age</p>
-                              {specialCat && specialCatType && <span className="text-[10px] text-warning-text font-semibold">Locked: 18–65+ by special category</span>}
+                              <p className="text-sm font-bold text-foreground">{t("age")}</p>
+                              {specialCat && specialCatType && <span className="text-[10px] text-warning-text font-semibold">{t("lockedAge")}</span>}
                             </div>
-                            <p className="text-xs text-foreground-muted">Select the minimum and maximum age for people who will see your ad.<br/>Note: the minimum age is 13, and the maximum age is 65 and over.</p>
+                            <p className="text-xs text-foreground-muted">{t("ageHint")}<br/>{t("ageNote")}</p>
                             <div className="flex items-center gap-3">
                               <div className="relative">
                                 <select value={tmpAge[0]} onChange={e => setTmpAge([e.target.value, tmpAge[1]])}
@@ -2016,22 +2047,25 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                           {/* Detailed targeting */}
                           <div className="space-y-3">
-                            <p className="text-sm font-bold text-foreground">Detailed targeting</p>
+                            <p className="text-sm font-bold text-foreground">{t("detailedTargeting")}</p>
                             <p className="text-xs text-foreground-muted">
-                              Target your audience by demographics, interests, or behaviors.
+                              {t("detailedTargetingHint")}
                             </p>
                             <div className="p-2.5 bg-blue-500/5 border border-blue-500/20 rounded-lg">
                               <p className="text-[11px] text-blue-400 leading-relaxed">
-                                <span className="font-bold">How it works:</span> Interests are fetched from Meta&apos;s Targeting API using your connected ad account. Type to search — e.g. &quot;Technology&quot;, &quot;Travel&quot;, &quot;Fitness&quot;. No extra Meta setup needed — your existing <code className="text-xs bg-blue-500/10 px-1 rounded">ads_management</code> scope covers this.
+                                {t.rich("howItWorks", {
+                                  b: (c) => <span className="font-bold">{c}</span>,
+                                  code: (c) => <code className="text-xs bg-blue-500/10 px-1 rounded">{c}</code>,
+                                })}
                               </p>
                             </div>
-                            <p className="text-xs font-semibold text-foreground-muted">Include</p>
+                            <p className="text-xs font-semibold text-foreground-muted">{t("include")}</p>
                             <div className="border border-border rounded-lg p-2 bg-surface">
                               <div className="flex flex-wrap gap-1.5 mb-2">
-                                {tmpInt.map(t => (
-                                  <span key={t.id} className="flex items-center gap-1 text-xs bg-surface-hover border border-border rounded px-2 py-1 text-foreground-muted">
-                                    {t.name}
-                                    <button onClick={() => setTmpInt(prev => prev.filter(x => x.id !== t.id))} className="text-foreground-muted hover:text-error-text ml-0.5">
+                                {tmpInt.map(it => (
+                                  <span key={it.id} className="flex items-center gap-1 text-xs bg-surface-hover border border-border rounded px-2 py-1 text-foreground-muted">
+                                    {it.name}
+                                    <button onClick={() => setTmpInt(prev => prev.filter(x => x.id !== it.id))} className="text-foreground-muted hover:text-error-text ml-0.5">
                                       <X className="w-3 h-3" />
                                     </button>
                                   </span>
@@ -2041,13 +2075,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                     value={intInputVal}
                                     onChange={e => { setIntInputVal(e.target.value); searchInt(e.target.value); }}
                                     onBlur={() => setTimeout(() => { setIntResults([]); }, 150)}
-                                    placeholder="Search interests..."
+                                    placeholder={t("searchInterests")}
                                     className="w-full text-sm outline-none placeholder:text-foreground-muted text-foreground bg-transparent"
                                   />
                                   {/* Interests dropdown */}
                                   {(intResults.length > 0 || intLoading) && intInputVal.length >= 2 && (
                                     <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-surface-hover border border-border rounded-lg shadow-xl overflow-hidden max-h-48 overflow-y-auto min-w-56">
-                                      {intLoading && <p className="px-3 py-2 text-xs text-foreground-muted">Searching...</p>}
+                                      {intLoading && <p className="px-3 py-2 text-xs text-foreground-muted">{t("searching")}</p>}
                                       {intResults.map(i => (
                                         <button key={i.id} type="button"
                                           onMouseDown={(e) => {
@@ -2073,26 +2107,26 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 </div>
                               </div>
                             </div>
-                            <p className="text-[11px] text-foreground-muted">Search and select interests from Meta&apos;s Targeting API. Requires a connected Facebook account.</p>
+                            <p className="text-[11px] text-foreground-muted">{t("interestsHint")}</p>
                           </div>
                         </div>
 
                         {/* Right — current details */}
                         <div className="w-56 shrink-0 bg-card border-l border-border p-5 space-y-4">
-                          <p className="text-sm font-bold text-foreground">Current audience details</p>
+                          <p className="text-sm font-bold text-foreground">{t("currentAudience")}</p>
                           <div className="space-y-2">
                             <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest flex items-center gap-1">
-                              <span>👥</span> Included people who match
+                              <span>👥</span> {t("includedPeople")}
                             </p>
-                            <p className="text-xs text-foreground-muted">Age: {tmpAge[0]} - {tmpAge[1]}</p>
-                            <p className="text-xs text-foreground-muted">Gender: {tmpGender === "ALL" ? "All" : tmpGender.charAt(0) + tmpGender.slice(1).toLowerCase()}</p>
-                            <p className="text-xs text-foreground-muted">Location: {tmpLoc.map(l => l.display_name).join(", ") || "—"}</p>
-                            {tmpExcLocItems.length > 0 && <p className="text-xs text-error-text">Excluded: {tmpExcLocItems.map(l => l.display_name).join(", ")}</p>}
-                            {tmpInt.length > 0 && <p className="text-xs text-foreground-muted">Interests: {tmpInt.map(i => i.name).join(", ")}</p>}
+                            <p className="text-xs text-foreground-muted">{t("audAge", { min: tmpAge[0], max: tmpAge[1] })}</p>
+                            <p className="text-xs text-foreground-muted">{t("audGender", { gender: genderLabel(tmpGender) })}</p>
+                            <p className="text-xs text-foreground-muted">{t("audLocation", { value: tmpLoc.map(l => l.display_name).join(", ") || "—" })}</p>
+                            {tmpExcLocItems.length > 0 && <p className="text-xs text-error-text">{t("audExcluded", { value: tmpExcLocItems.map(l => l.display_name).join(", ") })}</p>}
+                            {tmpInt.length > 0 && <p className="text-xs text-foreground-muted">{t("audInterests", { value: tmpInt.map(i => i.name).join(", ") })}</p>}
                           </div>
                           <div className="pt-3 border-t border-border">
-                            <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest mb-1">Potential reach</p>
-                            <p className="text-xl font-bold text-foreground">{tmpReachLoading ? <span className="text-foreground-muted text-sm">Estimating...</span> : tmpReach}</p>
+                            <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-widest mb-1">{t("potentialReach")}</p>
+                            <p className="text-xl font-bold text-foreground">{tmpReachLoading ? <span className="text-foreground-muted text-sm">{t("estimating")}</span> : reachText(tmpReach)}</p>
                           </div>
                         </div>
                       </div>
@@ -2104,14 +2138,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         )}
                         <button onClick={() => { setShowEditAud(false); setAudienceError(null); }}
                           className="px-5 py-2 text-sm text-foreground-muted border border-border hover:border-border hover:text-white rounded-lg font-medium transition-colors">
-                          Cancel
+                          {t("cancel")}
                         </button>
                         <button
                           onClick={() => {
                             setAudienceError(null);
                             const minAge = parseInt(tmpAge[0]);
                             const maxAge = parseInt(tmpAge[1].replace("+","")) || 65;
-                            if (minAge >= maxAge) { setAudienceError("Minimum age must be less than maximum age."); return; }
+                            if (minAge >= maxAge) { setAudienceError(t("errMinAge")); return; }
                             setAgeMin(tmpAge[0]); setAgeMax(tmpAge[1].replace("+",""));
                             setGender(tmpGender);
                             setLocation(JSON.stringify(tmpLoc));
@@ -2120,7 +2154,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             setShowEditAud(false); setShowExclude(false);
                           }}
                           className="px-5 py-2 text-sm bg-warning-text hover:bg-warning-text text-zinc-900 font-bold rounded-lg transition-colors">
-                          Change audience
+                          {t("changeAudience")}
                         </button>
                       </div>
                     </div>
@@ -2131,10 +2165,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 <fieldset disabled={isPublished} className="min-w-0 border-0 p-0 m-0 disabled:opacity-60">
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-1">Do your ads target audiences in the EU?</h4>
+                    <h4 className="text-sm font-bold text-foreground mb-1">{t("euQuestion")}</h4>
                     <p className="text-xs text-foreground-muted">
-                      Due to regulatory requirements in the European Union (EU), you will need to provide beneficiary and payer information if your ads target the EU or EU-associated territories. Please make sure to provide accurate information to keep your ads from being rejected by Meta.{" "}
-                      <a href="https://www.facebook.com/business/help/605021638170961" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">Learn more about EU requirements</a>
+                      {t("euHint")}{" "}
+                      <a href="https://www.facebook.com/business/help/605021638170961" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">{t("euLearnMore")}</a>
                     </p>
                   </div>
 
@@ -2144,7 +2178,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       onChange={e => { setEuTargeting(e.target.checked); if (!e.target.checked) { setEuConfirmed(false); setBeneficiary(""); setPayer(""); } }}
                       className="mt-0.5 w-4 h-4 accent-white rounded shrink-0" />
                     <p className="text-sm text-foreground-muted group-hover:text-white transition-colors">
-                      Yes, my ads target audiences in the EU
+                      {t("euYes")}
                     </p>
                   </label>
 
@@ -2156,21 +2190,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         <input type="checkbox" checked={euConfirmed} onChange={e => setEuConfirmed(e.target.checked)}
                           className="mt-0.5 w-4 h-4 accent-white rounded shrink-0" />
                         <p className="text-xs text-foreground-muted group-hover:text-foreground-muted transition-colors leading-relaxed">
-                          I confirm that I will provide accurate beneficiary and payer information for EU-targeted ads.
+                          {t("euConfirm")}
                         </p>
                       </label>
 
                       {/* Beneficiary */}
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-sm font-semibold text-foreground">Beneficiary</p>
+                          <p className="text-sm font-semibold text-foreground">{t("beneficiary")}</p>
                           <span className="text-error-text text-xs">*</span>
                         </div>
-                        <p className="text-xs text-foreground-muted">Provide accurate beneficiary entity name</p>
+                        <p className="text-xs text-foreground-muted">{t("beneficiaryHint")}</p>
                         <input
                           value={beneficiary}
                           onChange={e => setBeneficiary(e.target.value)}
-                          placeholder="Entity or person who benefits from the ad"
+                          placeholder={t("beneficiaryPlaceholder")}
                           className={inp}
                         />
                       </div>
@@ -2178,21 +2212,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       {/* Payer */}
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-sm font-semibold text-foreground">Payer</p>
+                          <p className="text-sm font-semibold text-foreground">{t("payer")}</p>
                           <span className="text-error-text text-xs">*</span>
                         </div>
-                        <p className="text-xs text-foreground-muted">Provide accurate payer entity name</p>
+                        <p className="text-xs text-foreground-muted">{t("payerHint")}</p>
                         <input
                           value={payer}
                           onChange={e => setPayer(e.target.value)}
-                          placeholder="Entity or person who pays for the ad"
+                          placeholder={t("payerPlaceholder")}
                           className={inp}
                         />
                       </div>
 
                       {(beneficiary || payer) && !euConfirmed && (
                         <p className="text-[11px] text-warning-text flex items-center gap-1.5">
-                          <span>⚠</span> Please confirm your details are accurate above.
+                          <span>⚠</span> {t("euConfirmWarning")}
                         </p>
                       )}
                     </div>
@@ -2203,24 +2237,23 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 {/* Placements */}
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Placements</h4>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("placements")}</h4>
                     <p className="text-xs text-foreground-muted">
-                      The automatic placements option is enabled by default, so that Facebook can show your ad where it performs best.
-                      The automatic placements option maximises your budget and ensures that more people see your ad.{" "}
-                      <a href="https://www.facebook.com/business/help/196554084569964" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">Learn more about placements</a>
+                      {t("placementsHint")}{" "}
+                      <a href="https://www.facebook.com/business/help/196554084569964" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">{t("learnMorePlacements")}</a>
                     </p>
                   </div>
 
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input type="checkbox" checked={!autoPlace} onChange={e => setAutoPlace(!e.target.checked)}
                       className="w-4 h-4 accent-white rounded" />
-                    <p className="text-sm text-foreground-muted">I want to manually choose the placements</p>
+                    <p className="text-sm text-foreground-muted">{t("manualPlacements")}</p>
                   </label>
 
                   {/* Automatic placements info */}
                   {autoPlace && (
                     <div className="bg-surface-hover border border-border rounded-xl p-3">
-                      <p className="text-xs font-semibold text-foreground-muted">Automatic placements</p>
+                      <p className="text-xs font-semibold text-foreground-muted">{t("automaticPlacements")}</p>
                       <p className="text-xs text-foreground-muted mt-0.5">Facebook, Instagram, Messenger, Audience Network</p>
                     </div>
                   )}
@@ -2282,13 +2315,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <div className="space-y-3">
                         {/* Device selector */}
                         <div>
-                          <p className="text-xs font-semibold text-foreground-muted mb-1.5">Select device</p>
+                          <p className="text-xs font-semibold text-foreground-muted mb-1.5">{t("selectDevice")}</p>
                           <div className="relative w-44">
                             <select value={deviceType} onChange={e => setDeviceType(e.target.value)}
                               className={inp + " pr-8 appearance-none"}>
-                              <option value="all">All devices</option>
-                              <option value="mobile">Mobile</option>
-                              <option value="desktop">Desktop</option>
+                              <option value="all">{t("allDevices")}</option>
+                              <option value="mobile">{t("mobile")}</option>
+                              <option value="desktop">{t("desktop")}</option>
                             </select>
                             <ChevronDown className="w-4 h-4 text-foreground-muted absolute right-3 top-2.5 pointer-events-none" />
                           </div>
@@ -2297,7 +2330,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         {/* Counter */}
                         <div className="flex items-center justify-between">
                           <p className="text-sm font-semibold text-foreground">
-                            Selected placements <span className="text-foreground-muted">({selCount} / {total})</span>
+                            {t("selectedPlacements")} <span className="text-foreground-muted">({selCount} / {total})</span>
                           </p>
                         </div>
 
@@ -2309,7 +2342,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
                               <PlacementToggle id={p.id} />
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm text-foreground">{p.label}</p>
+                                <p className="text-sm text-foreground">{t(p.labelKey)}</p>
                               </div>
                               <span className={`text-[10px] font-semibold shrink-0 ${PLATFORM_COLOR[p.platform] || "text-foreground-muted"}`}>
                                 {p.platform}
@@ -2322,9 +2355,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             <div key={p.id} className="flex items-center gap-3 px-4 py-3 opacity-40">
                               <PlacementToggle id={p.id} disabled />
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm text-foreground-muted">{p.label}</p>
+                                <p className="text-sm text-foreground-muted">{t(p.labelKey)}</p>
                                 <p className="text-[11px] text-foreground-muted mt-0.5">
-                                  Not available for {deviceType === "mobile" ? "mobile" : "desktop"} devices.
+                                  {deviceType === "mobile" ? t("notAvailableMobile") : t("notAvailableDesktop")}
                                 </p>
                               </div>
                               <span className={`text-[10px] font-semibold shrink-0 ${PLATFORM_COLOR[p.platform] || "text-foreground-muted"}`}>
@@ -2338,15 +2371,15 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             <div key={p.id} className="flex items-center gap-3 px-4 py-3 opacity-35">
                               <PlacementToggle id={p.id} disabled />
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm text-foreground-muted">{p.label}</p>
+                                <p className="text-sm text-foreground-muted">{t(p.labelKey)}</p>
                                 <p className="text-[11px] text-foreground-muted mt-0.5">
-                                  Not available with the {
-                                    effectiveObjective === "ENGAGEMENT_POST_AD"  ? "Post Engagement" :
-                                    effectiveObjective === "ENGAGEMENT_VIDEO_AD" ? "Video Views" :
-                                    effectiveObjective === "ENGAGEMENT_WEBSITE"  ? "Engagement (Website)" :
-                                    effectiveObjective === "AWARENESS"           ? "Brand Awareness" :
+                                  {t("notAvailableWithObjective", { objective:
+                                    effectiveObjective === "ENGAGEMENT_POST_AD"  ? t("objNamePostEngagement") :
+                                    effectiveObjective === "ENGAGEMENT_VIDEO_AD" ? t("objNameVideoViews") :
+                                    effectiveObjective === "ENGAGEMENT_WEBSITE"  ? t("objNameEngagementWebsite") :
+                                    effectiveObjective === "AWARENESS"           ? t("objNameBrandAwareness") :
                                     effectiveObjective.charAt(0) + effectiveObjective.slice(1).toLowerCase().replace(/_/g, " ")
-                                  } objective.
+                                  })}
                                 </p>
                               </div>
                               <span className={`text-[10px] font-semibold shrink-0 ${PLATFORM_COLOR[p.platform] || "text-foreground-muted"}`}>
@@ -2372,23 +2405,30 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     "Donate", "Initiate checkout", "Purchase", "Search",
                     "Start trial", "Subscribe", "View content",
                   ];
+                  // Display labels for the event values above (the value is what is saved / sent to the API).
+                  const CONV_EVENT_KEYS: Record<string, string> = {
+                    "Add payment info": "evAddPaymentInfo", "Add to cart": "evAddToCart", "Add to wishlist": "evAddToWishlist",
+                    "Complete registration": "evCompleteRegistration", "Donate": "evDonate", "Initiate checkout": "evInitiateCheckout",
+                    "Purchase": "evPurchase", "Search": "evSearch", "Start trial": "evStartTrial", "Subscribe": "evSubscribe",
+                    "View content": "evViewContent",
+                  };
+                  const evLabel = (e: string) => (CONV_EVENT_KEYS[e] ? t(CONV_EVENT_KEYS[e]) : e);
                   const filteredEvents = CONV_EVENTS.filter(e =>
-                    !eventSearch || e.toLowerCase().includes(eventSearch.toLowerCase())
+                    !eventSearch || evLabel(e).toLowerCase().includes(eventSearch.toLowerCase())
                   );
 
                   return (
                     <div className="border-t border-border pt-5 space-y-4">
                       <div>
-                        <h4 className="text-sm font-bold text-foreground mb-0.5">Tracking</h4>
+                        <h4 className="text-sm font-bold text-foreground mb-0.5">{t("sumTracking")}</h4>
                         <p className="text-xs text-foreground-muted">
-                          Use conversion tracking pixels to track and understand the actions people take on your website.
-                          You can track actions or conversion events such as viewing or purchasing a product.{" "}
-                          <a href="https://www.facebook.com/business/help/390524895098736" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">Learn more about conversion tracking</a>
+                          {t("trackingHint")}{" "}
+                          <a href="https://www.facebook.com/business/help/390524895098736" target="_blank" rel="noopener noreferrer" className="text-foreground-muted underline cursor-pointer hover:text-foreground">{t("learnMoreTracking")}</a>
                         </p>
                       </div>
 
                                             {/* Pixel ID — searchable dropdown auto-fetched from Meta */}
-                      <Field label="Meta Pixel ID">
+                      <Field label={t("metaPixelId")}>
                         <div className="relative">
                           <button
                             type="button"
@@ -2410,7 +2450,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 ? availablePixels.find(p => p.id === trackingPixel)?.name
                                   ? `${availablePixels.find(p => p.id === trackingPixel)?.name} (${trackingPixel})`
                                   : trackingPixel
-                                : "Select or enter a Meta Pixel ID…"}
+                                : t("selectPixelPlaceholder")}
                             </span>
                             <ChevronDown className={`w-4 h-4 text-foreground-muted shrink-0 transition-transform ${pixelDropOpen ? "rotate-180" : ""}`} />
                           </button>
@@ -2423,7 +2463,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   type="text"
                                   value={pixelSearch}
                                   onChange={e => setPixelSearch(e.target.value)}
-                                  placeholder="Search pixels…"
+                                  placeholder={t("searchPixels")}
                                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-white/30"
                                   autoFocus
                                 />
@@ -2434,18 +2474,18 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 {pixelsLoading ? (
                                   <div className="flex items-center justify-center gap-2 py-6 text-sm text-foreground-muted">
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    Loading pixels…
+                                    {t("loadingPixels")}
                                   </div>
                                 ) : availablePixels.length === 0 && pixelSearch.length === 0 ? (
                                   <div className="px-4 py-6 text-center text-sm text-foreground-muted">
-                                    No pixels found.{" "}
+                                    {t("noPixels")}{" "}
                                     <a
                                       href="https://business.facebook.com/events_manager"
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="text-blue-400 hover:underline"
                                     >
-                                      Create one in Events Manager
+                                      {t("createPixel")}
                                     </a>
                                   </div>
                                 ) : (
@@ -2477,7 +2517,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                         </div>
                                         <div className="min-w-0 flex-1">
                                           <p className="text-sm font-medium text-foreground truncate">{px.name}</p>
-                                          <p className="text-[11px] text-foreground-muted">ID {px.id}</p>
+                                          <p className="text-[11px] text-foreground-muted">{t("pixelIdLine", { id: px.id })}</p>
                                         </div>
                                       </button>
                                     ))}
@@ -2488,7 +2528,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               {/* Manual entry separator */}
                               <div className="border-t border-border">
                                 <div className="px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-foreground-muted text-center">
-                                  Or enter ID manually
+                                  {t("orEnterManually")}
                                 </div>
                                 <div className="px-4 pb-3">
                                   <input
@@ -2503,7 +2543,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                         setPixelSearch("");
                                       }
                                     }}
-                                    placeholder="Paste Pixel ID and press Enter…"
+                                    placeholder={t("pastePixel")}
                                     className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-white/30 font-mono"
                                   />
                                 </div>
@@ -2512,23 +2552,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           )}
                         </div>
                         <p className="text-[11px] text-foreground-muted mt-1">
-                          Select a pixel from your ad account, or paste a Pixel ID from{" "}
-                          <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-                            Meta Events Manager
-                          </a>
-                          {" "}→ Data Sources → your Pixel.
+                          {t.rich("pixelHelp", {
+                            link: (c) => <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">{c}</a>,
+                          })}
                         </p>
                       </Field>
 
                       {/* Conversion event selector */}
-                      <Field label="Select a conversion event">
+                      <Field label={t("selectConvEvent")}>
                         <div className="relative">
                           <button type="button"
                             onClick={() => { if (!trackingPixel) return; setEventDropOpen(o => !o); setPixelDropOpen(false); }}
                             disabled={!trackingPixel}
                             className={inp + " flex items-center justify-between text-left disabled:opacity-50 disabled:cursor-not-allowed"}>
                             <span className={convEvent ? "text-foreground" : "text-foreground-muted"}>
-                              {convEvent || "Search for a conversion event"}
+                              {convEvent ? evLabel(convEvent) : t("searchConvEvent")}
                             </span>
                             <ChevronDown className={`w-4 h-4 text-foreground-muted transition-transform ${eventDropOpen ? "rotate-180" : ""}`} />
                           </button>
@@ -2536,7 +2574,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-surface border border-border rounded-xl shadow-2xl overflow-hidden">
                               <div className="p-2 border-b border-border">
                                 <input autoFocus value={eventSearch} onChange={e => setEventSearch(e.target.value)}
-                                  placeholder="Search for a conversion event"
+                                  placeholder={t("searchConvEvent")}
                                   className={inp + " text-sm"} />
                               </div>
                               <div className="max-h-56 overflow-y-auto">
@@ -2544,14 +2582,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   <button key={e} type="button"
                                     onClick={() => { setConvEvent(e); setEventSearch(""); setEventDropOpen(false); }}
                                     className="w-full text-left px-4 py-2.5 text-sm text-foreground hover:bg-surface-hover transition-colors border-b border-border last:border-0">
-                                    {e}
+                                    {evLabel(e)}
                                   </button>
                                 ))}
                               </div>
                             </div>
                           )}
                         </div>
-                        {!trackingPixel && <p className="text-[11px] text-foreground-muted mt-1">Select a pixel first.</p>}
+                        {!trackingPixel && <p className="text-[11px] text-foreground-muted mt-1">{t("selectPixelFirst")}</p>}
                       </Field>
                     </div>
                   );
@@ -2567,48 +2605,48 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                   return (
                 <div className="border-t border-border pt-5 space-y-4">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground mb-0.5">Budget and duration</h4>
-                    <p className="text-xs text-foreground-muted">Set the budget and duration of your ad campaign.</p>
+                    <h4 className="text-sm font-bold text-foreground mb-0.5">{t("budgetAndDuration")}</h4>
+                    <p className="text-xs text-foreground-muted">{t("budgetAndDurationHint")}</p>
                   </div>
 
                   {/* Meta ad account live balance */}
                   {metaBalance ? (
                     <div className="flex items-center gap-5 px-4 py-3 bg-surface border border-border/60 rounded-xl">
                       <div className="flex-1">
-                        <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">Account Balance</p>
+                        <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">{t("accountBalance")}</p>
                         <p className={`text-base font-bold ${metaBalance.balance !== null ? "text-success-text" : "text-foreground-muted"}`}>
                           {metaBalance.balance !== null
-                            ? `${symbol}${parseFloat(metaBalance.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                            ? `${symbol}${lf.number(parseFloat(metaBalance.balance), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                             : "—"}
                         </p>
                       </div>
                       <div className="w-px h-8 bg-surface-hover" />
                       <div className="flex-1">
-                        <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">Total Spent</p>
+                        <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">{t("totalSpent")}</p>
                         <p className="text-base font-semibold text-foreground-muted">
-                          {symbol}{parseFloat(metaBalance.amount_spent).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          {symbol}{lf.number(parseFloat(metaBalance.amount_spent), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
                       </div>
                       {metaBalance.spend_cap && (
                         <>
                           <div className="w-px h-8 bg-surface-hover" />
                           <div className="flex-1">
-                            <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">Spend Cap</p>
+                            <p className="text-[10px] font-bold text-foreground-muted uppercase tracking-wider mb-0.5">{t("spendCap")}</p>
                             <p className="text-base font-semibold text-foreground-muted">
-                              {symbol}{parseFloat(metaBalance.spend_cap).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              {symbol}{lf.number(parseFloat(metaBalance.spend_cap), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </p>
                           </div>
                         </>
                       )}
-                      <p className="text-[10px] text-foreground-muted shrink-0">Live · Meta</p>
+                      <p className="text-[10px] text-foreground-muted shrink-0">{t("liveMeta")}</p>
                     </div>
                   ) : (
                     <div className="h-[60px] flex items-center px-4 bg-card border border-border rounded-xl">
-                      <p className="text-xs text-foreground-muted">Connecting to Meta ad account...</p>
+                      <p className="text-xs text-foreground-muted">{t("connectingMeta")}</p>
                     </div>
                   )}
 
-                  <Field label="Budget" hint={`Enter in ${currency}. Meta minimum is ${symbol}${minAmt}/day for this ad account.`}>
+                  <Field label={t("budget")} hint={t("budgetHint", { currency, symbol, min: String(minAmt) })}>
                     <div className="flex items-center gap-4">
                       <div className="relative w-36">
                         <span className="absolute left-3 top-2.5 text-foreground-muted text-sm">{symbol}</span>
@@ -2618,9 +2656,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           className={inp + " pl-7" + (fieldErrors.budget ? " border-error-border" : "")} />
                       </div>
                       <div className="flex gap-3">
-                        {[{v:"daily",l:"Per day"},{v:"total",l:"Total (lifetime)"}].map(({v,l}) => (
+                        {[{v:"daily",l:t("perDayOption")},{v:"total",l:t("totalLifetimeOption")}].map(({v,l}) => (
                           <label key={v} className={`flex items-center gap-1.5 ${isPublished ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
-                            title={isPublished ? "Meta doesn't allow switching between a daily and a total budget after publishing" : undefined}>
+                            title={isPublished ? t("budgetTypeLocked") : undefined}>
                             <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${budgetType === v ? "border-foreground" : "border-border"}`}>
                               {budgetType === v && <div className="w-2 h-2 rounded-full bg-foreground" />}
                             </div>
@@ -2632,19 +2670,19 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     </div>
                     {fieldErrors.budget && <p className="text-[11px] text-error-text mt-1 flex items-center gap-1"><span>⚠</span>{fieldErrors.budget}</p>}
                   </Field>
-                  <Field label="Duration" hint="Choose how long your ad campaign will run.">
+                  <Field label={t("duration")} hint={t("durationHint")}>
                     <div className="flex items-center gap-3">
                       <div className="flex-1">
-                        <p className="text-[10px] text-foreground-muted mb-1">From</p>
+                        <p className="text-[10px] text-foreground-muted mb-1">{t("from")}</p>
                         <input type="date" value={startDate} onChange={e => { setStart(e.target.value); clearErr("startDate"); }}
                           disabled={isPublished && hasStarted}
-                          title={isPublished && hasStarted ? "The campaign has already started on Meta — the start date can't change" : undefined}
+                          title={isPublished && hasStarted ? t("startDateLocked") : undefined}
                           className={inp + (fieldErrors.startDate ? " border-error-border" : "") + " disabled:opacity-60"} />
                       </div>
                       <div className="flex-1">
-                        <p className="text-[10px] text-foreground-muted mb-1">To</p>
+                        <p className="text-[10px] text-foreground-muted mb-1">{t("to")}</p>
                         <input type="date" value={endDate} onChange={e => setEnd(e.target.value)}
-                          min={startDate} className={inp} placeholder="No end date" />
+                          min={startDate} className={inp} placeholder={t("noEndDate")} />
                       </div>
                     </div>
                     {fieldErrors.startDate && <p className="text-[11px] text-error-text mt-1 flex items-center gap-1"><span>⚠</span>{fieldErrors.startDate}</p>}
@@ -2655,10 +2693,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                 {/* Payment */}
                 <div className="border-t border-border pt-5">
-                  <h4 className="text-sm font-bold text-foreground mb-1">Payment</h4>
+                  <h4 className="text-sm font-bold text-foreground mb-1">{t("payment")}</h4>
                   <p className="text-xs text-foreground-muted">
-                    Meta will bill your ad account when your ad is published. Review your payment method on Meta.{" "}
-                    <a href="https://www.facebook.com/business/help/716180208457684" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline cursor-pointer hover:text-blue-300">Learn more <ArrowRight className="w-3 h-3 inline-block ml-0.5" /></a>
+                    {t("paymentHint")}{" "}
+                    <a href="https://www.facebook.com/business/help/716180208457684" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline cursor-pointer hover:text-blue-300">{t("learnMore")} <ArrowRight className="w-3 h-3 inline-block ml-0.5" /></a>
                   </p>
                 </div>
               </div>
@@ -2681,14 +2719,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       {/* Ads List header */}
                       <div className="px-3 pt-1 pb-2 border-b border-border">
                         <div className="flex items-center justify-between mb-0.5">
-                          <p className="text-xs font-bold text-foreground">Ads List</p>
+                          <p className="text-xs font-bold text-foreground">{t("adsList")}</p>
                         </div>
-                        <p className="text-[10px] text-foreground-muted mb-1.5">YOUR ADS ({ads.length}/50)</p>
+                        <p className="text-[10px] text-foreground-muted mb-1.5">{t("yourAds", { count: ads.length })}</p>
                         {ads.length < 50 && (
                           <button type="button"
                             onClick={() => { setAds(prev => [...prev, { name: `New ad`, copy: "", headline: "", website_url: "", cta: "Learn more", image_url: "" }]); setSelectedAdIdx(ads.length); setShowSummary(false); }}
                             className="flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 transition-colors">
-                            <span className="text-base leading-none">+</span> Create an ad
+                            <span className="text-base leading-none">+</span> {t("createAd")}
                           </button>
                         )}
                       </div>
@@ -2701,9 +2739,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               !showSummary && selectedAdIdx === idx ? "bg-warning-text/10" : "hover:bg-surface-hover/40"
                             }`}
                             onClick={() => { setSelectedAdIdx(idx); setShowSummary(false); }}>
-                            <p className="text-xs text-foreground-muted flex-1 truncate">{a.name || "New ad"}</p>
+                            <p className="text-xs text-foreground-muted flex-1 truncate">{a.name || t("newAdPlaceholder")}</p>
                             {!a.image_url && (
-                              <span className="text-warning-text text-xs shrink-0" title="No image added">⚠</span>
+                              <span className="text-warning-text text-xs shrink-0" title={t("noImageAdded")}>⚠</span>
                             )}
                             <button type="button"
                               onClick={e => { e.stopPropagation(); if (ads.length === 1) return; setAds(prev => prev.filter((_, i) => i !== idx)); setSelectedAdIdx(Math.max(0, idx - 1)); }}
@@ -2716,11 +2754,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                       {/* Campaign / Summary */}
                       <div className="border-t border-border pt-2 pb-1">
-                        <p className="px-3 text-[9px] font-bold text-foreground-muted uppercase tracking-widest mb-1">Campaign</p>
+                        <p className="px-3 text-[9px] font-bold text-foreground-muted uppercase tracking-widest mb-1">{t("campaign")}</p>
                         <button type="button"
                           onClick={() => setShowSummary(true)}
                           className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${showSummary ? "bg-warning-text/10 text-warning-text" : "text-foreground-muted hover:bg-surface-hover/40 hover:text-foreground"}`}>
-                          Summary
+                          {t("sumSummary")}
                         </button>
                       </div>
                     </div>
@@ -2731,20 +2769,20 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 {showSummary ? (
                   /* Summary view */
                   <div className="flex-1 overflow-y-auto p-6">
-                    <h2 className="text-base font-bold text-foreground mb-5">Summary</h2>
+                    <h2 className="text-base font-bold text-foreground mb-5">{t("sumSummary")}</h2>
                     <div className="space-y-0 border border-border rounded-xl overflow-hidden">
                       {[
-                        { label: "Page",                    value: pages.find(p => p.id === selectedPage)?.account_name || "—" },
-                        { label: "Ad account",              value: adAccounts.find(a => a.id === selectedAcc)?.account_name || "—" },
-                        { label: "Campaign name",           value: campName },
-                        { label: "Objective",               value: OBJECTIVES.find(o => o.value === objective)?.label || objective },
-                        { label: "Optimisation and delivery", value: OPTIMIZE_OPTIONS[effectiveObjective]?.find(o => o.value === optimize)?.label || optimize },
-                        { label: "Special ad categories",   value: specialCat && specialCatType ? specialCatType.charAt(0) + specialCatType.slice(1).toLowerCase() : "No categories declared" },
-                        { label: "Audience",                value: "Built audience" },
-                        { label: "Placements",              value: autoPlace ? "Automatic placements" : `Manual placements (${selectedPlacements.length})` },
-                        { label: "Payment summary",         value: budgetAmt ? `${currencySymbol}${parseFloat(budgetAmt).toFixed(2)} ${budgetPeriodLabel}` : "—" },
-                        { label: "Duration",                value: startDate ? `From - ${new Date(startDate).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : "—" },
-                        { label: "Created ads",             value: String(ads.length) },
+                        { label: t("pageLabel"),               value: pages.find(p => p.id === selectedPage)?.account_name || "—" },
+                        { label: t("adAccountLower"),          value: adAccounts.find(a => a.id === selectedAcc)?.account_name || "—" },
+                        { label: t("campaignName"),            value: campName },
+                        { label: t("objective"),               value: objectiveLabel(objective) || objective },
+                        { label: t("optimisationAndDelivery"), value: optimizeLabel(optimize) || optimize },
+                        { label: t("specialAdCategories"),     value: specialCat && specialCatType ? specialCategoryLabel(specialCatType) : t("noCategoriesDeclared") },
+                        { label: t("audience"),                value: t("sumBuiltAudience") },
+                        { label: t("placements"),              value: autoPlace ? t("automaticPlacements") : t("sumManualPlacements", { count: selectedPlacements.length }) },
+                        { label: t("paymentSummary"),          value: budgetAmt ? `${currencySymbol}${parseFloat(budgetAmt).toFixed(2)} ${budgetPeriodLabel}` : "—" },
+                        { label: t("duration"),                value: startDate ? t("fromDash", { date: lf.date(startDate, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }, "en-US") }) : "—" },
+                        { label: t("createdAds"),              value: String(ads.length) },
                       ].map(({ label, value }, i) => (
                         <div key={label} className={`flex items-start gap-4 px-5 py-3 ${i % 2 === 0 ? "bg-surface" : ""} border-b border-border last:border-0`}>
                           <p className="text-sm font-semibold text-foreground-muted w-48 shrink-0">{label}</p>
@@ -2760,33 +2798,33 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     <div className="w-2 h-2 rounded-full bg-warning-text shrink-0" />
                     <input value={ad.name} onChange={e => setAd(a => ({...a, name: e.target.value}))}
                       className="bg-transparent text-sm font-semibold text-foreground outline-none border-b border-transparent hover:border-border focus:border-zinc-400 transition-colors flex-1"
-                      placeholder="New ad" />
+                      placeholder={t("newAdPlaceholder")} />
                   </div>
 
                   {/* Content tab */}
                   <div className="flex border-b border-border px-5 shrink-0">
-                    <button type="button" className="px-1 py-2.5 text-xs font-bold text-foreground border-b-2 border-white mr-4">Content</button>
+                    <button type="button" className="px-1 py-2.5 text-xs font-bold text-foreground border-b-2 border-white mr-4">{t("content")}</button>
                   </div>
 
                   {/* Ad form body */}
                   <div className="flex-1 overflow-y-auto p-5 space-y-4">
 
                     {/* Name this ad */}
-                    <Field label="Name this ad">
+                    <Field label={t("nameThisAd")}>
                       <input value={ad.name} onChange={e => setAd(a => ({...a, name: e.target.value}))}
-                        className={inp} placeholder="New ad" />
+                        className={inp} placeholder={t("newAdPlaceholder")} />
                     </Field>
 
                     {/* Copy textarea & AI Generator */}
                     <div className="space-y-3">
                       <div className="p-3 bg-surface border border-border rounded-xl space-y-3">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-foreground">✨ AI Copy Generator</span>
+                          <span className="text-sm font-bold text-foreground">{t("aiCopyGenerator")}</span>
                         </div>
                         <textarea
                           value={aiPrompt}
                           onChange={e => setAiPrompt(e.target.value)}
-                          placeholder="Describe your product or idea (e.g., 'A new summer collection of sneakers')..."
+                          placeholder={t("aiPromptPlaceholder")}
                           className={inp + " resize-none text-xs"}
                           rows={2}
                         />
@@ -2795,7 +2833,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             type="text"
                             value={aiLength}
                             onChange={e => setAiLength(e.target.value)}
-                            placeholder="Length (e.g., '1000 words' or '100 lines')"
+                            placeholder={t("aiLengthPlaceholder")}
                             className={inp + " flex-1 text-xs"}
                           />
                           <button
@@ -2805,7 +2843,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-900 text-xs font-bold rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2 shrink-0"
                           >
                             {isGeneratingCopy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                            Generate
+                            {t("generate")}
                           </button>
                         </div>
                         {copyGenError && (
@@ -2818,7 +2856,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                           value={ad.copy}
                           onChange={e => setAd(a => ({...a, copy: e.target.value}))}
                           maxLength={2200} rows={6}
-                          placeholder="Tell people about your offer..."
+                          placeholder={t("copyPlaceholder")}
                           className={inp + " resize-y min-h-[120px] max-h-[500px] text-sm"}
                         />
                         <p className="text-[10px] text-foreground-muted text-right mt-1">{ad.copy.length} / 2,200</p>
@@ -2827,19 +2865,19 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                     {/* Ad format selector — not shown for message destination */}
                     {convLocation !== "message" && (
-                      <Field label="Ad format">
+                      <Field label={t("adFormat")}>
                         <div className="flex gap-2">
                           {([
-                            { value: "image_ad", label: "Image Ad" },
-                            { value: "video_ad", label: "Video Ad" },
-                            { value: "carousel_ad", label: "Carousel" },
-                            ...(objective === "LEAD_GENERATION" ? [{ value: "lead_ad", label: "Lead Form" }] : []),
+                            { value: "image_ad", label: t("fmtImage") },
+                            { value: "video_ad", label: t("fmtVideo") },
+                            { value: "carousel_ad", label: t("fmtCarousel") },
+                            ...(objective === "LEAD_GENERATION" ? [{ value: "lead_ad", label: t("fmtLeadForm") }] : []),
                           ] as { value: "image_ad"|"video_ad"|"lead_ad"|"carousel_ad"; label: string }[]).map(type => {
                             // A published ad can't switch to / from a Lead Form ad on Meta.
                             const leadSwitchLocked = !!ad._meta_ad_id && ((ad.ad_type || "image_ad") === "lead_ad") !== (type.value === "lead_ad");
                             return (
                             <button key={type.value} type="button" disabled={leadSwitchLocked}
-                              title={leadSwitchLocked ? "A published ad can't switch to or from a Lead Form ad — add a new ad instead" : undefined}
+                              title={leadSwitchLocked ? t("leadSwitchLocked") : undefined}
                               onClick={() => setAd(a => ({
                                 ...a,
                                 ad_type: type.value,
@@ -2875,7 +2913,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                     : <svg className="w-5 h-5 text-foreground-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>}
                                 </div>
                                 <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">
-                                  {imageUploading ? "Uploading..." : "Upload video"}
+                                  {imageUploading ? t("uploading") : t("uploadVideo")}
                                 </p>
                                 <input type="file" accept="video/*" className="hidden"
                                   disabled={imageUploading}
@@ -2891,7 +2929,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                   </svg>
                                 </div>
-                                <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">From library</p>
+                                <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">{t("fromLibrary")}</p>
                               </button>
                             </div>
                             {imageUploadErr && (
@@ -2901,9 +2939,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                             )}
                             <input type="text" value={ad.video_url || ""}
                               onChange={e => setAd(a => ({ ...a, video_url: e.target.value }))}
-                              className={inp + " text-xs"} placeholder="Or paste a video URL or numeric Meta Video ID" />
+                              className={inp + " text-xs"} placeholder={t("pasteVideoUrl")} />
                             <p className="text-[10px] text-foreground-muted">
-                              Paste a direct video URL, or a Meta Video ID for videos already uploaded to Meta Ads Manager.
+                              {t("videoUrlHint")}
                             </p>
                           </>
                         ) : (
@@ -2916,7 +2954,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 if (v?.requestFullscreen) v.requestFullscreen();
                               }}
                               className="absolute top-2 left-2 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/advid:opacity-100 transition-opacity hover:bg-black/80"
-                              title="View fullscreen">
+                              title={t("viewFullscreen")}>
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                             </button>
                             {/* Remove */}
@@ -2931,20 +2969,20 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                     {/* Carousel card editor — shown when carousel_ad selected */}
                     {(ad.ad_type || "image_ad") === "carousel_ad" && convLocation !== "message" && (
-                      <Field label={`Carousel cards (${ad.carousel_cards?.length ?? 1}/10 — min 2, max 10)`}>
+                      <Field label={t("carouselCards", { count: String(ad.carousel_cards?.length ?? 1) })}>
                         <div className="space-y-3">
                           {/* Bulk-load a pack from library */}
                           <button type="button"
                             onClick={() => { setVaultPickerType("image"); setVaultPickerCardIdx(null); setShowVaultPicker(true); }}
                             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-border hover:border-white/30 text-foreground-muted hover:text-foreground text-xs font-semibold transition-colors">
                             <Images className="w-3.5 h-3.5" />
-                            Load image pack from library
+                            {t("loadImagePack")}
                           </button>
                           {ad.carousel_cards?.map((card, ci) => (
                             <div key={ci} className="flex gap-3 items-start p-3 rounded-xl border border-border bg-surface/50">
                               {card.image_url ? (
                                 <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-border shrink-0">
-                                  <Image src={card.image_url} alt={`Card ${ci + 1}`} width={80} height={80} className="object-cover w-full h-full" unoptimized />
+                                  <Image src={card.image_url} alt={t("cardAlt", { num: String(ci + 1) })} width={80} height={80} className="object-cover w-full h-full" unoptimized />
                                   <button type="button" onClick={() => {
                                     const next = [...(ad.carousel_cards || [])];
                                     next[ci] = { ...next[ci], image_url: "" };
@@ -2957,7 +2995,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 <div className="flex flex-col gap-1 shrink-0">
                                 <label className="w-20 h-9 rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-border">
                                   <svg className="w-3 h-3 text-foreground-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-                                  <span className="text-[8px] text-foreground-muted">Upload</span>
+                                  <span className="text-[8px] text-foreground-muted">{t("upload")}</span>
                                   <input type="file" accept="image/*" className="hidden" onChange={e => {
                                     const file = e.target.files?.[0];
                                     if (!file) return;
@@ -2986,7 +3024,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 <button type="button" onClick={() => { setVaultPickerType("image"); setVaultPickerCardIdx(ci); setShowVaultPicker(true); }}
                                   className="w-20 h-9 rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center gap-0.5 hover:border-border cursor-pointer">
                                   <svg className="w-3 h-3 text-foreground-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
-                                  <span className="text-[8px] text-foreground-muted">Library</span>
+                                  <span className="text-[8px] text-foreground-muted">{t("library")}</span>
                                 </button>
                                 </div>
                               )}
@@ -2995,17 +3033,17 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   const next = [...(ad.carousel_cards || [])];
                                   next[ci] = { ...next[ci], headline: e.target.value };
                                   setAd(a => ({ ...a, carousel_cards: next }));
-                                }} placeholder="Card headline" className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
+                                }} placeholder={t("cardHeadline")} className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
                                 <input type="text" value={card.description || ""} onChange={e => {
                                   const next = [...(ad.carousel_cards || [])];
                                   next[ci] = { ...next[ci], description: e.target.value };
                                   setAd(a => ({ ...a, carousel_cards: next }));
-                                }} placeholder="Card description (optional)" className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
+                                }} placeholder={t("cardDescription")} className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
                                 <input type="text" value={card.link || ""} onChange={e => {
                                   const next = [...(ad.carousel_cards || [])];
                                   next[ci] = { ...next[ci], link: e.target.value };
                                   setAd(a => ({ ...a, carousel_cards: next }));
-                                }} placeholder="Card link (optional, defaults to ad URL)" className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
+                                }} placeholder={t("cardLink")} className="w-full px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-1 focus:ring-border" />
                               </div>
                               <button type="button"
                                 disabled={(ad.carousel_cards?.length ?? 0) <= 2}
@@ -3023,10 +3061,10 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               setAd(a => ({ ...a, carousel_cards: next }));
                             }} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-border hover:border-white/30 text-foreground-muted hover:text-foreground transition-colors text-sm font-semibold">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-                              Add card
+                              {t("addCard")}
                             </button>
                           ) : (
-                            <p className="text-center text-xs text-foreground-muted py-2">Maximum 10 cards reached</p>
+                            <p className="text-center text-xs text-foreground-muted py-2">{t("maxCards")}</p>
                           )}
                         </div>
                       </Field>
@@ -3034,11 +3072,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
 
                     {/* Lead form ID — shown when lead_ad selected */}
                     {(ad.ad_type || "image_ad") === "lead_ad" && convLocation !== "message" && (
-                      <Field label="Meta Lead Gen Form ID">
+                      <Field label={t("leadFormId")}>
                         <input type="text" value={ad.lead_form_id || ""}
                           onChange={e => setAd(a => ({ ...a, lead_form_id: e.target.value }))}
-                          className={inp} placeholder="e.g. 1234567890123456" />
-                        <p className="text-[11px] text-foreground-muted mt-1.5">Create your form in Meta Ads Manager <ArrowRight className="w-3 h-3 inline-block mx-0.5" /> Lead Ads Forms, then paste the Form ID here.</p>
+                          className={inp} placeholder={t("leadFormIdPlaceholder")} />
+                        <p className="text-[11px] text-foreground-muted mt-1.5">{t.rich("leadFormHelp", { arrow: () => <ArrowRight className="w-3 h-3 inline-block mx-0.5" /> })}</p>
                       </Field>
                     )}
 
@@ -3054,8 +3092,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               <span className="text-error-text text-xs font-bold">!</span>
                             </div>
                             <div>
-                              <p className="text-xs font-semibold text-error-text">Image or video required</p>
-                              <p className="text-[11px] text-error-text/80 mt-0.5">Facebook requires an image or video to be included.</p>
+                              <p className="text-xs font-semibold text-error-text">{t("mediaRequired")}</p>
+                              <p className="text-[11px] text-error-text/80 mt-0.5">{t("mediaRequiredHint")}</p>
                             </div>
                           </div>
                         )}
@@ -3068,7 +3106,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 : <ImageIcon className="w-5 h-5 text-foreground-muted" />}
                             </div>
                             <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">
-                              {imageUploading ? "Uploading..." : "Add image"}
+                              {imageUploading ? t("uploading") : t("addImage")}
                             </p>
                             <input type="file" accept="image/*,image/jpeg,image/png,image/gif,image/webp" className="hidden"
                               disabled={imageUploading}
@@ -3084,7 +3122,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                               </svg>
                             </div>
-                            <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">Add from library</p>
+                            <p className="text-xs text-foreground-muted group-hover:text-foreground-muted">{t("addFromLibrary")}</p>
                           </button>
                         </div>
                         {imageUploadErr && (
@@ -3096,13 +3134,13 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                         <div>
                           <input type="text" value={ad.image_url}
                             onChange={e => { setAd(a => ({...a, image_url: e.target.value})); if (e.target.value) { setShowMediaErr(false); clearErr("adImage"); } }}
-                            className={inp + " text-xs"} placeholder="Or paste a direct image URL ending in .jpg / .png" />
-                          <p className="text-[10px] text-foreground-muted mt-1">Must be a direct link (no redirects). Upload using the button above for best results.</p>
+                            className={inp + " text-xs"} placeholder={t("pasteImageUrl")} />
+                          <p className="text-[10px] text-foreground-muted mt-1">{t("directLinkHint")}</p>
                         </div>
                       </div>
                     ) : (
                       <div className="relative rounded-xl overflow-hidden border border-border">
-                        <Image src={ad.image_url} alt="Ad creative" width={600} height={314} className="w-full object-cover max-h-48" unoptimized />
+                        <Image src={ad.image_url} alt={t("adCreativeAlt")} width={600} height={314} className="w-full object-cover max-h-48" unoptimized />
                         <button type="button" onClick={() => setAd(a => ({...a, image_url: ""}))}
                           className="absolute top-2 right-2 w-6 h-6 bg-black/70 rounded-full flex items-center justify-center text-foreground hover:bg-black transition-colors">
                           <X className="w-3 h-3" />
@@ -3117,21 +3155,21 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       <>
                         {/* Welcome message */}
                         <div className="space-y-1.5">
-                          <p className="text-sm font-semibold text-foreground">Welcome message</p>
+                          <p className="text-sm font-semibold text-foreground">{t("welcomeMessage")}</p>
                           <textarea
                             value={welcomeMsg}
                             onChange={e => { setWelcomeMsg(e.target.value.slice(0, 300)); setShowWelcomeErr(false); }}
                             rows={3}
-                            placeholder="Hey you, welcome! Thanks for reaching out. How we can help you today?"
+                            placeholder={t("welcomePlaceholder")}
                             className={inp + " resize-none text-sm"}
                           />
-                          <p className="text-[10px] text-foreground-muted text-right">{welcomeMsg.length} / 300 characters</p>
+                          <p className="text-[10px] text-foreground-muted text-right">{t("welcomeCount", { count: String(welcomeMsg.length) })}</p>
                           {(showWelcomeErr || fieldErrors.welcomeMsg) && (
                             <div className="flex items-start gap-2 p-2.5 bg-error-text/10 border border-error-border/20 rounded-lg">
                               <span className="text-error-text text-xs shrink-0 mt-0.5">⊘</span>
                               <div>
-                                <p className="text-xs font-semibold text-error-text">Welcome message required</p>
-                                <p className="text-[11px] text-error-text/80">Add a welcome message to proceed with this campaign type.</p>
+                                <p className="text-xs font-semibold text-error-text">{t("welcomeRequired")}</p>
+                                <p className="text-[11px] text-error-text/80">{t("welcomeRequiredHint")}</p>
                               </div>
                             </div>
                           )}
@@ -3140,9 +3178,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     ) : (
                       <>
                         {/* Headline — non-message */}
-                        <Field label="Headline">
+                        <Field label={t("headline")}>
                           <input value={ad.headline} onChange={e => setAd(a => ({...a, headline: e.target.value}))}
-                            className={inp} placeholder="Add a headline to get people's attention..." />
+                            className={inp} placeholder={t("headlinePlaceholder")} />
                         </Field>
 
                         {/* Add a website URL checkbox */}
@@ -3157,10 +3195,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                               }}
                               className="mt-0.5 w-4 h-4 accent-white rounded shrink-0" />
                             <div>
-                              <p className="text-sm font-semibold text-foreground">Add a website URL</p>
+                              <p className="text-sm font-semibold text-foreground">{t("addWebsiteUrl")}</p>
                               <p className="text-[11px] text-foreground-muted mt-0.5">
-                                Enter a URL if you want people to go to a website when they click or tap on your ad.
-                                Otherwise, they&apos;ll go to your Facebook Page or Instagram account.
+                                {t("addWebsiteUrlHint")}
                               </p>
                             </div>
                           </label>
@@ -3179,11 +3216,11 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                     )}
 
                     {/* CTA */}
-                    <Field label="Call to action">
+                    <Field label={t("callToAction")}>
                       <div className="relative">
                         <select value={ad.cta} onChange={e => setAd(a => ({...a, cta: e.target.value}))}
                           className={inp + " pr-8 appearance-none"}>
-                          {CTA_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                          {CTA_OPTIONS.map(c => <option key={c} value={c}>{ctaLabel(c)}</option>)}
                         </select>
                         <ChevronDown className="w-4 h-4 text-foreground-muted absolute right-3 top-2.5 pointer-events-none" />
                       </div>
@@ -3197,15 +3234,15 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                 <div className="flex-1 flex flex-col overflow-hidden">
                   {/* Preview tabs */}
                   <div className="flex border-b border-border px-4">
-                    {(["desktop","mobile","instagram"] as const).map(t => (
-                      <button key={t} onClick={() => setPreview(t)}
+                    {(["desktop","mobile","instagram"] as const).map(tab => (
+                      <button key={tab} onClick={() => setPreview(tab)}
                         className={`flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 transition-all capitalize ${
-                          previewTab === t ? "border-zinc-300 text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
+                          previewTab === tab ? "border-zinc-300 text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
                         }`}>
-                        {t === "desktop" && <Monitor className="w-3.5 h-3.5" />}
-                        {t === "mobile"  && <Smartphone className="w-3.5 h-3.5" />}
-                        {t === "instagram" && <InstaIcon className="w-3.5 h-3.5" />}
-                        {t.charAt(0).toUpperCase() + t.slice(1)}
+                        {tab === "desktop" && <Monitor className="w-3.5 h-3.5" />}
+                        {tab === "mobile"  && <Smartphone className="w-3.5 h-3.5" />}
+                        {tab === "instagram" && <InstaIcon className="w-3.5 h-3.5" />}
+                        {tab === "desktop" ? t("desktop") : tab === "mobile" ? t("mobile") : t("previewInstagram")}
                       </button>
                     ))}
                   </div>
@@ -3213,7 +3250,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                   {/* Preview area */}
                   <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start p-5 bg-card/50 gap-3">
                     {(() => {
-                      const pageName = pages.find(p => p.id === selectedPage)?.account_name || "Your Page";
+                      const pageName = pages.find(p => p.id === selectedPage)?.account_name || t("yourPage");
                       const pageInitial = pageName.charAt(0).toUpperCase();
                       const filledCards = (ad.carousel_cards || []).filter(c => c.image_url);
                       const safeIdx = Math.min(carouselIdx, Math.max(0, filledCards.length - 1));
@@ -3226,7 +3263,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 if (v?.requestFullscreen) v.requestFullscreen();
                               }}
                               className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/prevvid:opacity-100 transition-opacity hover:bg-black/80"
-                              title="View fullscreen">
+                              title={t("viewFullscreen")}>
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                             </button>
                           </div>
@@ -3261,7 +3298,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   </div>
                                   <div>
                                     <p className="text-xs font-bold text-zinc-900">{pageName}</p>
-                                    <p className="text-[9px] text-foreground-muted flex items-center gap-1">Sponsored · <Globe2 className="w-2.5 h-2.5" /></p>
+                                    <p className="text-[9px] text-foreground-muted flex items-center gap-1">{t("sponsoredDot")}<Globe2 className="w-2.5 h-2.5" /></p>
                                   </div>
                                 </div>
                                 <span className="text-foreground-muted">···</span>
@@ -3271,7 +3308,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 <div className="flex items-center justify-between">
                                   <p className="text-xs text-foreground-muted truncate">{pageName.toLowerCase().replace(/ /g, "")}.com</p>
                                   <button className="flex items-center gap-1 text-[11px] text-blue-500 font-bold shrink-0">
-                                    {ad.cta} <span className="text-xs">º</span>
+                                    {ctaLabel(ad.cta)} <span className="text-xs">º</span>
                                   </button>
                                 </div>
                               </div>
@@ -3298,7 +3335,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 </div>
                                 <div>
                                   <p className="text-xs font-bold text-zinc-900">{pageName}</p>
-                                  <p className="text-[9px] text-foreground-muted flex items-center gap-1">Sponsored · <Globe2 className="w-2.5 h-2.5" /></p>
+                                  <p className="text-[9px] text-foreground-muted flex items-center gap-1">{t("sponsoredDot")}<Globe2 className="w-2.5 h-2.5" /></p>
                                 </div>
                               </div>
                               <span className="text-foreground-muted">···</span>
@@ -3319,7 +3356,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                     {ad.website_url && <p className="text-[9px] text-foreground-muted uppercase truncate">{ad.website_url.replace(/https?:\/\//, "").split("/")[0]}</p>}
                                     {ad.headline && <p className="text-[11px] font-bold text-zinc-900 truncate">{ad.headline}</p>}
                                   </div>
-                                  <button className="ml-2 px-2 py-1 bg-zinc-100 text-zinc-800 text-[10px] font-bold rounded shrink-0">{ad.cta}</button>
+                                  <button className="ml-2 px-2 py-1 bg-zinc-100 text-zinc-800 text-[10px] font-bold rounded shrink-0">{ctaLabel(ad.cta)}</button>
                                 </div>
                               )}
                               <p className="text-[11px] font-bold text-zinc-900 mt-1">{pageName}</p>
@@ -3342,7 +3379,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                 <div className="w-8 h-8 rounded-full bg-zinc-300 flex items-center justify-center text-xs font-bold text-foreground-muted">{pageInitial}</div>
                                 <div>
                                   <p className="text-xs font-bold text-zinc-900">{pageName}</p>
-                                  <p className="text-[10px] text-foreground-muted flex items-center gap-1">Sponsored · <Globe2 className="w-3 h-3" /></p>
+                                  <p className="text-[10px] text-foreground-muted flex items-center gap-1">{t("sponsoredDot")}<Globe2 className="w-3 h-3" /></p>
                                 </div>
                               </div>
                               <span className="text-foreground-muted text-lg">···</span>
@@ -3359,14 +3396,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                                   {ad.website_url && <p className="text-[10px] text-foreground-muted uppercase truncate">{ad.website_url.replace(/https?:\/\//, "").split("/")[0]}</p>}
                                   {ad.headline && <p className="text-xs font-bold text-zinc-900 mt-0.5 truncate">{ad.headline}</p>}
                                 </div>
-                                <button className="ml-2 px-3 py-1.5 bg-zinc-200 text-zinc-800 text-[11px] font-bold rounded shrink-0">{ad.cta}</button>
+                                <button className="ml-2 px-3 py-1.5 bg-zinc-200 text-zinc-800 text-[11px] font-bold rounded shrink-0">{ctaLabel(ad.cta)}</button>
                               </div>
                             )}
                             <div className="flex items-center gap-4 mt-3 pt-2 border-t border-zinc-100">
                               {[
-                                { label: "Like", icon: <ThumbsUp className="w-3.5 h-3.5" /> },
-                                { label: "Comment", icon: <MessageCircle className="w-3.5 h-3.5" /> },
-                                { label: "Share", icon: <Send className="w-3.5 h-3.5" /> }
+                                { label: t("like"), icon: <ThumbsUp className="w-3.5 h-3.5" /> },
+                                { label: t("comment"), icon: <MessageCircle className="w-3.5 h-3.5" /> },
+                                { label: t("share"), icon: <Send className="w-3.5 h-3.5" /> }
                               ].map(({ label, icon }) => (
                                 <button key={label} className="flex-1 flex items-center justify-center gap-1.5 text-[11px] text-foreground-muted font-semibold">{icon}{label}</button>
                               ))}
@@ -3376,8 +3413,8 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
                       );
                     })()}
                     <p className="text-[10px] text-foreground-muted text-center px-4 max-w-xs">
-                      Social networks regularly make updates to formatting, so your post may appear slightly different when published.{" "}
-                      <a href="https://www.facebook.com/business/help/832459417176147" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer hover:text-foreground">Learn more</a>
+                      {t("previewDisclaimer")}{" "}
+                      <a href="https://www.facebook.com/business/help/832459417176147" target="_blank" rel="noopener noreferrer" className="underline cursor-pointer hover:text-foreground">{t("learnMore")}</a>
                     </p>
                   </div>
                 </div>
@@ -3388,19 +3425,19 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             {step === 4 && (
               <div className="p-6 space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-foreground mb-1">Review and publish</h3>
-                  <p className="text-sm text-foreground-muted">Review your campaign settings before publishing to Meta.</p>
+                  <h3 className="text-base font-bold text-foreground mb-1">{t("reviewTitle")}</h3>
+                  <p className="text-sm text-foreground-muted">{t("reviewHint")}</p>
                 </div>
                 <div className="space-y-4">
                   {[
-                    { label: "Campaign name",      value: campName },
-                    { label: "Objective",          value: OBJECTIVES.find(o => o.value === objective)?.label || objective },
-                    { label: "Optimization",       value: optimize },
-                    { label: "Budget",             value: `${currencySymbol}${parseFloat(budgetAmt || "0").toFixed(2)} ${budgetPeriodLabel} (${adCurrency})` },
-                    { label: "Start date",         value: startDate ? new Date(startDate).toLocaleDateString() : "Immediately" },
-                    { label: "End date",           value: endDate ? new Date(endDate).toLocaleDateString() : "No end date" },
-                    { label: "Audience",           value: `Age ${ageMin}–${ageMax}, ${gender === "ALL" ? "All genders" : gender}, ${(() => { try { return (JSON.parse(location) as {display_name:string}[]).map(l => l.display_name).join(", "); } catch { return location || "—"; } })()}` },
-                    { label: "Ad headline",        value: ad.headline || "—" },
+                    { label: t("campaignName"),   value: campName },
+                    { label: t("objective"),      value: objectiveLabel(objective) || objective },
+                    { label: t("optimization"),   value: optimize },
+                    { label: t("budget"),         value: `${currencySymbol}${parseFloat(budgetAmt || "0").toFixed(2)} ${budgetPeriodLabel} (${adCurrency})` },
+                    { label: t("startDate"),      value: startDate ? lf.date(startDate) : t("immediately") },
+                    { label: t("endDate"),        value: endDate ? lf.date(endDate) : t("noEndDate") },
+                    { label: t("audience"),       value: t("reviewAudience", { min: ageMin, max: ageMax, gender: gender === "ALL" ? t("allGenders") : gender, location: (() => { try { return (JSON.parse(location) as {display_name:string}[]).map(l => l.display_name).join(", "); } catch { return location || "—"; } })() }) },
+                    { label: t("adHeadline"),     value: ad.headline || "—" },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-start gap-4 py-3 border-b border-border">
                       <p className="text-xs text-foreground-muted w-36 shrink-0 pt-0.5">{label}</p>
@@ -3418,12 +3455,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
           <div className="shrink-0 max-h-56 overflow-y-auto px-6 py-3 border-t border-border bg-surface space-y-2 text-xs">
             <p className={`font-semibold ${metaUpdate.success ? "text-success-text" : "text-warning-text"}`}>
               {metaUpdate.noChanges
-                ? "No changes to send to Meta — the campaign already matches."
-                : metaUpdate.applied[0]?.startsWith("Campaign, ad set and ad(s) created")
-                  ? "Published to Meta — paused."
+                ? t("resultNoChanges")
+                : metaUpdate.published
+                  ? t("resultPublishedPaused")
                 : metaUpdate.success
-                  ? "All changes were saved to Meta and ZoikoVertex."
-                  : "Some changes were saved to Meta; the ones below were not. ZoikoVertex only kept what Meta accepted."}
+                  ? t("resultAllSaved")
+                  : t("resultSomeSaved")}
             </p>
             {metaUpdate.applied.length > 0 && (
               <ul className="space-y-0.5">
@@ -3442,9 +3479,9 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             )}
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={() => { onCreated(); onClose(); }}
-                className="px-3 py-1.5 bg-warning-text text-zinc-900 font-bold rounded-lg">Done</button>
+                className="px-3 py-1.5 bg-warning-text text-zinc-900 font-bold rounded-lg">{t("done")}</button>
               <button type="button" onClick={() => setMetaUpdate(null)}
-                className="px-3 py-1.5 bg-surface-hover text-foreground font-semibold rounded-lg">Keep editing</button>
+                className="px-3 py-1.5 bg-surface-hover text-foreground font-semibold rounded-lg">{t("keepEditing")}</button>
             </div>
           </div>
         )}
@@ -3452,12 +3489,12 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
         {/* Footer */}
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-t border-border bg-surface">
           <div className="flex items-center gap-3">
-            <button onClick={onClose} className="px-4 py-2 text-sm text-foreground-muted hover:text-white transition-colors">Cancel</button>
+            <button onClick={onClose} className="px-4 py-2 text-sm text-foreground-muted hover:text-white transition-colors">{t("cancel")}</button>
             {step > 1 && (
               <button onClick={() => { setStep(s => s - 1); setFieldErrors({}); }}
                 className="flex items-center gap-1.5 px-4 py-2 text-sm text-foreground-muted hover:text-white transition-colors">
                 <ChevronLeft className="w-4 h-4" />
-                {step === 2 ? "Campaign objective" : step === 3 ? "Audience and budget" : "Create your ads"}
+                {step === 2 ? t("campaignObjective") : step === 3 ? t("backAudienceBudget") : t("sidebarStep3")}
               </button>
             )}
           </div>
@@ -3468,14 +3505,14 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
             {!isPublished && (
               <button onClick={saveAsDraft} disabled={saving}
                 className="px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save as draft"}
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("saveAsDraft")}
               </button>
             )}
             {isPublished && step < 4 && (
               <button onClick={() => { if (validateStep(step)) publish(); }} disabled={publishing || loadingEdit}
                 className="flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground text-sm font-semibold rounded-lg transition-colors disabled:opacity-50">
                 {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Save changes to Meta
+                {t("saveChangesToMeta")}
               </button>
             )}
             {step < 4 ? (
@@ -3491,7 +3528,7 @@ export default function CampaignCreatorModal({ onClose, onCreated, editId, prefi
               <button onClick={publish} disabled={publishing || loadingEdit}
                 className="flex items-center gap-2 px-5 py-2 bg-warning-text hover:bg-warning-text text-zinc-900 text-sm font-bold rounded-lg transition-colors disabled:opacity-50">
                 {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {isPublished ? "Save changes to Meta" : "Publish campaign"}
+                {isPublished ? t("saveChangesToMeta") : t("nextPublishCampaign")}
               </button>
             )}
           </div>

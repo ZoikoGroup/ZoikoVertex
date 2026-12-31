@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import {
   XCircle,
   CheckCircle2,
@@ -85,38 +86,56 @@ const STATUS_COLOR: Record<string, string> = {
   Failed: "text-red-500",
 };
 
+type DrawerT = ReturnType<typeof useTranslations>;
+
+// Display-label keys for the (English) status values, which stay logic keys.
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  Completed: "statusCompleted",
+  "In Progress": "statusInProgress",
+  Processing: "statusProcessing",
+  Pending: "statusPending",
+  Scheduled: "statusScheduled",
+  Waiting: "statusWaiting",
+  Blocked: "statusBlocked",
+  Paused: "statusPaused",
+  Failed: "statusFailed",
+};
+
+// Values are message keys in the "agentWorkflows" namespace.
 const OUTCOME_MAP: Record<string, string> = {
-  Completed: "Completed",
-  "In Progress": "Running",
-  Processing: "Running",
-  Pending: "Pending",
-  Scheduled: "Scheduled",
-  Waiting: "Review Required",
-  Blocked: "Blocked",
-  Paused: "Pending",
-  Failed: "Failed",
+  Completed: "outcomeCompleted",
+  "In Progress": "outcomeRunning",
+  Processing: "outcomeRunning",
+  Pending: "outcomePending",
+  Scheduled: "outcomeScheduled",
+  Waiting: "outcomeReviewRequired",
+  Blocked: "outcomeBlocked",
+  Paused: "outcomePending",
+  Failed: "outcomeFailed",
 };
 
+// Values are message keys in the "agentWorkflows" namespace.
 const DECISION_SOURCE_MAP: Record<string, string> = {
-  Completed: "Governance Engine — all checks passed",
-  "In Progress": "Pending execution",
-  Processing: "Pending execution",
-  Pending: "Awaiting trigger",
-  Scheduled: "Scheduler — publishes at the scheduled time",
-  Waiting: "Awaiting human review",
-  Blocked: "Governance Engine — policy or knowledge check failed",
-  Failed: "Runtime Engine — step execution failure",
+  Completed: "decisionSourceCompleted",
+  "In Progress": "decisionSourcePendingExecution",
+  Processing: "decisionSourcePendingExecution",
+  Pending: "decisionSourceAwaitingTrigger",
+  Scheduled: "decisionSourceScheduler",
+  Waiting: "decisionSourceAwaitingHumanReview",
+  Blocked: "decisionSourceBlocked",
+  Failed: "decisionSourceFailed",
 };
 
+// `label` is English and used for step matching in resolveActiveIndex; `labelKey` is for display.
 const JOURNEY_STEPS = [
-  { key: "submitted", label: "Post Submitted", icon: FileText },
-  { key: "created", label: "Workflow Created", icon: GitBranch },
-  { key: "agent", label: "Agent Triggered", icon: Bot },
-  { key: "prompt", label: "Prompt Executed", icon: MessageSquare },
-  { key: "knowledge", label: "Knowledge Search", icon: Search },
-  { key: "policy", label: "Policy / Claim Validation", icon: Shield },
-  { key: "review", label: "Review / Approval", icon: UserCheck },
-  { key: "outcome", label: "Completed / Blocked / Failed", icon: AlertTriangle },
+  { key: "submitted", label: "Post Submitted", labelKey: "journeyPostSubmitted", icon: FileText },
+  { key: "created", label: "Workflow Created", labelKey: "journeyWorkflowCreated", icon: GitBranch },
+  { key: "agent", label: "Agent Triggered", labelKey: "journeyAgentTriggered", icon: Bot },
+  { key: "prompt", label: "Prompt Executed", labelKey: "journeyPromptExecuted", icon: MessageSquare },
+  { key: "knowledge", label: "Knowledge Search", labelKey: "journeyKnowledgeSearch", icon: Search },
+  { key: "policy", label: "Policy / Claim Validation", labelKey: "journeyPolicyClaimValidation", icon: Shield },
+  { key: "review", label: "Review / Approval", labelKey: "journeyReviewApproval", icon: UserCheck },
+  { key: "outcome", label: "Completed / Blocked / Failed", labelKey: "journeyOutcome", icon: AlertTriangle },
 ];
 
 const journeyIndex = (key: string) => JOURNEY_STEPS.findIndex((s) => s.key === key);
@@ -190,27 +209,27 @@ function getJourneyColor(state: string) {
   return "border-[var(--border)] bg-[var(--surface-hover)]/20";
 }
 
-function getOutcomeReason(run: RunData): string {
+function getOutcomeReason(run: RunData, t: DrawerT): string {
   const status = run.status;
   if (status === "Blocked" && run.blocker) return run.blocker;
-  if (status === "Blocked") return "The workflow was stopped because a required governance, policy, or knowledge check failed.";
-  if (status === "Failed") return "The workflow failed because one runtime step could not complete.";
-  if (status === "Completed") return "The workflow was completed because required checks passed and required evidence was available.";
-  if (status === "Waiting") return "The workflow requires human review before proceeding.";
-  if (status === "In Progress" || status === "Processing") return "The workflow is currently executing.";
-  if (status === "Scheduled") return run.nextStep ? `The post is scheduled. ${run.nextStep}.` : "The post is scheduled and publishes at its scheduled time.";
-  if (status === "Pending" || status === "Paused") return "The workflow is awaiting the next trigger or manual action.";
-  return "Reason not available.";
+  if (status === "Blocked") return t("reasonBlocked");
+  if (status === "Failed") return t("reasonFailed");
+  if (status === "Completed") return t("reasonCompleted");
+  if (status === "Waiting") return t("reasonWaiting");
+  if (status === "In Progress" || status === "Processing") return t("reasonInProgress");
+  if (status === "Scheduled") return run.nextStep ? t("reasonScheduledWithNext", { next: run.nextStep }) : t("reasonScheduled");
+  if (status === "Pending" || status === "Paused") return t("reasonPending");
+  return t("reasonNotAvailable");
 }
 
 const DECISION_TRACE_ITEMS = [
-  { key: "content", label: "Content received" },
-  { key: "agent", label: "Agent selected" },
-  { key: "prompt", label: "Prompt executed" },
-  { key: "knowledge", label: "Knowledge lookup" },
-  { key: "governance", label: "Governance rule applied" },
-  { key: "outcome", label: "Outcome selected" },
-  { key: "evidence", label: "Evidence recorded" },
+  { key: "content", labelKey: "traceContentReceived" },
+  { key: "agent", labelKey: "traceAgentSelected" },
+  { key: "prompt", labelKey: "tracePromptExecuted" },
+  { key: "knowledge", labelKey: "traceKnowledgeLookup" },
+  { key: "governance", labelKey: "traceGovernanceRuleApplied" },
+  { key: "outcome", labelKey: "traceOutcomeSelected" },
+  { key: "evidence", labelKey: "traceEvidenceRecorded" },
 ];
 
 function getTraceState(key: string, run: RunData): "done" | "missing" {
@@ -243,13 +262,13 @@ function DetailRow({ label, value, icon }: { label: string; value: React.ReactNo
 }
 
 const TABS = [
-  { key: "overview", label: "Overview" },
-  { key: "resources", label: "Resources" },
-  { key: "journey", label: "Journey" },
-  { key: "decision", label: "Decision" },
-  { key: "evidence", label: "Evidence" },
-  { key: "approvals", label: "Approvals" },
-  { key: "failure", label: "Failure", hidden: true },
+  { key: "overview", labelKey: "tabOverview" },
+  { key: "resources", labelKey: "tabResources" },
+  { key: "journey", labelKey: "tabJourney" },
+  { key: "decision", labelKey: "tabDecision" },
+  { key: "evidence", labelKey: "tabEvidence" },
+  { key: "approvals", labelKey: "tabApprovals" },
+  { key: "failure", labelKey: "tabFailure", hidden: true },
 ];
 
 export default function WorkflowRunDetailDrawer({
@@ -259,6 +278,7 @@ export default function WorkflowRunDetailDrawer({
   run: RunData | null;
   onClose: () => void;
 }) {
+  const t = useTranslations("agentWorkflows");
   const [tab, setTab] = useState("overview");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -279,13 +299,16 @@ export default function WorkflowRunDetailDrawer({
 
   if (!run) return null;
 
-  const outcome = OUTCOME_MAP[run.status] || "Pending";
+  const outcome = t(OUTCOME_MAP[run.status] || "outcomePending");
+  const statusLabel = STATUS_LABEL_KEYS[run.status] ? t(STATUS_LABEL_KEYS[run.status]) : run.status;
+  // "Awaiting Step" is the English sentinel set by the page mapper; translate it for display only.
+  const displayStep = run.currentStep === "Awaiting Step" ? t("awaitingStep") : safeStr(run.currentStep);
   const showFailure = run.status === "Blocked" || run.status === "Failed";
   const noKb = !run.knowledgeBaseSource || run.knowledgeBaseSource === "—";
   // Evidence / KB Agent turned off in Agent Studio — the KB was never consulted.
   const kbOff = noKb && isKbAgentOff(run.validationAgents);
   const offCount = (run.validationAgents || []).filter((a) => isOffResult(a.result)).length;
-  const visibleTabs = TABS.filter((t) => !t.hidden || (t.key === "failure" && showFailure));
+  const visibleTabs = TABS.filter((tb) => !tb.hidden || (tb.key === "failure" && showFailure));
 
   const tabContent = (() => {
     switch (tab) {
@@ -293,18 +316,18 @@ export default function WorkflowRunDetailDrawer({
       case "overview":
         return (
           <div className="rounded-xl border border-[var(--border)] p-4 space-y-0.5 bg-[var(--surface-hover)]/20">
-            <DetailRow label="Workflow Name" value={safeStr(run.workflowName)} icon={<GitBranch className="w-3.5 h-3.5 text-info-text" />} />
-            <DetailRow label="Post ID" value={safeStr(run.post?.id || run.id)} />
+            <DetailRow label={t("drWorkflowName")} value={safeStr(run.workflowName)} icon={<GitBranch className="w-3.5 h-3.5 text-info-text" />} />
+            <DetailRow label={t("drPostId")} value={safeStr(run.post?.id || run.id)} />
             <DetailRow
-              label="Status"
-              value={<span className={`inline-flex items-center gap-1.5 font-semibold ${STATUS_COLOR[run.status] || "text-[var(--text-primary)]"}`}>{STATUS_ICON[run.status] || null}{run.status}</span>}
+              label={t("drStatus")}
+              value={<span className={`inline-flex items-center gap-1.5 font-semibold ${STATUS_COLOR[run.status] || "text-[var(--text-primary)]"}`}>{STATUS_ICON[run.status] || null}{statusLabel}</span>}
             />
-            {run.currentStep && <DetailRow label="Current Step" value={safeStr(run.currentStep)} />}
-            {run.nextStep && <DetailRow label="Next Step" value={safeStr(run.nextStep)} />}
-            <DetailRow label="Risk Score" value={run.riskScore != null ? `${safeNum(run.riskScore)}%` : "—"} />
-            {run.confidenceScore != null && <DetailRow label="Confidence Score" value={`${safeNum(run.confidenceScore)}%`} />}
-            {run.startedAt && <DetailRow label="Created" value={new Date(run.startedAt).toLocaleString()} />}
-            <DetailRow label="Last Updated" value={run.timeInStep ? `${run.timeInStep} ago` : "Not available"} />
+            {run.currentStep && <DetailRow label={t("drCurrentStep")} value={displayStep} />}
+            {run.nextStep && <DetailRow label={t("drNextStep")} value={safeStr(run.nextStep)} />}
+            <DetailRow label={t("drRiskScore")} value={run.riskScore != null ? `${safeNum(run.riskScore)}%` : "—"} />
+            {run.confidenceScore != null && <DetailRow label={t("drConfidenceScore")} value={`${safeNum(run.confidenceScore)}%`} />}
+            {run.startedAt && <DetailRow label={t("drCreated")} value={new Date(run.startedAt).toLocaleString()} />}
+            <DetailRow label={t("drLastUpdated")} value={run.timeInStep ? t("timeAgo", { time: run.timeInStep }) : t("notAvailable")} />
           </div>
         );
 
@@ -316,10 +339,10 @@ export default function WorkflowRunDetailDrawer({
               <div className="py-2 border-b border-[var(--border)]">
                 <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5 mb-2">
                   <Bot className="w-3.5 h-3.5 text-success-text" />
-                  Validation Agents ({run.validationAgents.length}) — every agent the post passed through
+                  {t("validationAgentsHeading", { count: run.validationAgents.length })}
                   {offCount > 0 && (
                     <span className="ml-auto text-[10px] font-semibold text-warning-text">
-                      {offCount} turned off
+                      {t("agentsTurnedOff", { count: offCount })}
                     </span>
                   )}
                 </div>
@@ -343,7 +366,7 @@ export default function WorkflowRunDetailDrawer({
                           {a.name}
                           {off && (
                             <span className="inline-flex items-center gap-0.5 rounded-full border border-warning-border/30 bg-warning-text/10 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-warning-text not-italic">
-                              <PowerOff className="w-2.5 h-2.5" />Off
+                              <PowerOff className="w-2.5 h-2.5" />{t("agentOffBadge")}
                             </span>
                           )}
                         </span>
@@ -354,27 +377,27 @@ export default function WorkflowRunDetailDrawer({
                 </ol>
               </div>
             ) : (
-              <DetailRow label="Agent Linked" value={safeStr(run.agentAssigned)} icon={<Bot className="w-3.5 h-3.5 text-success-text" />} />
+              <DetailRow label={t("drAgentLinked")} value={safeStr(run.agentAssigned)} icon={<Bot className="w-3.5 h-3.5 text-success-text" />} />
             )}
-            <DetailRow label="Prompt Linked" value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
+            <DetailRow label={t("drPromptLinked")} value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
             <DetailRow
-              label="Knowledge Base Source"
+              label={t("drKnowledgeBaseSource")}
               value={
                 kbOff
-                  ? <span className="text-warning-text italic flex items-center gap-1"><PowerOff className="w-3 h-3" />Not checked — Evidence / KB Agent is off</span>
+                  ? <span className="text-warning-text italic flex items-center gap-1"><PowerOff className="w-3 h-3" />{t("kbNotCheckedAgentOff")}</span>
                   : noKb
-                    ? <span className="text-[var(--text-muted)] italic flex items-center gap-1"><AlertCircle className="w-3 h-3" />No relevant KB source</span>
+                    ? <span className="text-[var(--text-muted)] italic flex items-center gap-1"><AlertCircle className="w-3 h-3" />{t("noRelevantKbSource")}</span>
                     : safeStr(run.knowledgeBaseSource)
               }
               icon={<BookOpen className="w-3.5 h-3.5 text-violet-400" />}
             />
             <DetailRow
-              label="KB Collection"
-              value={run.kbCollection ? safeStr(run.kbCollection) : <span className="text-[var(--text-muted)] italic">{kbOff ? "Not checked" : "Not available"}</span>}
+              label={t("drKbCollection")}
+              value={run.kbCollection ? safeStr(run.kbCollection) : <span className="text-[var(--text-muted)] italic">{kbOff ? t("notChecked") : t("notAvailable")}</span>}
               icon={<BookOpen className="w-3.5 h-3.5 text-violet-400" />}
             />
             {run.post?.excerpt && (
-              <DetailRow label="Content Excerpt" value={<span className="text-[var(--text-secondary)] block max-w-full truncate">{run.post.excerpt}</span>} icon={<FileText className="w-3.5 h-3.5 text-amber-400" />} />
+              <DetailRow label={t("drContentExcerpt")} value={<span className="text-[var(--text-secondary)] block max-w-full truncate">{run.post.excerpt}</span>} icon={<FileText className="w-3.5 h-3.5 text-amber-400" />} />
             )}
           </div>
         );
@@ -389,12 +412,12 @@ export default function WorkflowRunDetailDrawer({
                 <div key={step.key} className={`flex items-center gap-3 p-2.5 rounded-xl border transition-all ${getJourneyColor(state)}`}>
                   {getJourneyIcon(state, step.icon)}
                   <span className={`text-xs font-medium ${state === "completed" ? "text-success-text" : state === "active" ? "text-info-text" : state === "blocked" ? "text-error-text" : state === "failed" ? "text-red-500" : "text-[var(--text-muted)]"}`}>
-                    {step.label}
+                    {t(step.labelKey)}
                   </span>
-                  {state === "active" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-info-text/10 text-info-text border border-info-border/20 uppercase tracking-wider">Current</span>}
-                  {state === "blocked" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-error-text/10 text-error-text border border-error-border/20 uppercase tracking-wider">Blocked</span>}
-                  {state === "failed" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-600/10 text-red-500 border-red-600/20 uppercase tracking-wider">Failed</span>}
-                  {state === "missing" && <span className="ml-auto text-[9px] text-[var(--text-muted)] italic">Not available</span>}
+                  {state === "active" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-info-text/10 text-info-text border border-info-border/20 uppercase tracking-wider">{t("badgeCurrent")}</span>}
+                  {state === "blocked" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-error-text/10 text-error-text border border-error-border/20 uppercase tracking-wider">{t("statusBlocked")}</span>}
+                  {state === "failed" && <span className="ml-auto px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-600/10 text-red-500 border-red-600/20 uppercase tracking-wider">{t("statusFailed")}</span>}
+                  {state === "missing" && <span className="ml-auto text-[9px] text-[var(--text-muted)] italic">{t("notAvailable")}</span>}
                 </div>
               );
             })}
@@ -406,32 +429,32 @@ export default function WorkflowRunDetailDrawer({
         return (
           <div className="space-y-4">
             <div className="rounded-xl border border-[var(--border)] p-4 space-y-0.5 bg-[var(--surface-hover)]/20">
-              <DetailRow label="Final Outcome" value={<span className={`inline-flex items-center gap-1.5 font-semibold ${STATUS_COLOR[run.status] || ""}`}>{STATUS_ICON[run.status] || null}{outcome}</span>} />
-              <DetailRow label="Decision Source" value={safeStr(DECISION_SOURCE_MAP[run.status] || "Not available")} />
-              {run.startedAt && <DetailRow label="Decision Time" value={new Date(run.startedAt).toLocaleString()} />}
+              <DetailRow label={t("drFinalOutcome")} value={<span className={`inline-flex items-center gap-1.5 font-semibold ${STATUS_COLOR[run.status] || ""}`}>{STATUS_ICON[run.status] || null}{outcome}</span>} />
+              <DetailRow label={t("drDecisionSource")} value={safeStr(DECISION_SOURCE_MAP[run.status] ? t(DECISION_SOURCE_MAP[run.status]) : t("notAvailable"))} />
+              {run.startedAt && <DetailRow label={t("drDecisionTime")} value={new Date(run.startedAt).toLocaleString()} />}
             </div>
             <div className="rounded-xl border border-[var(--border)] p-4 bg-[var(--surface-hover)]/20">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">Reason & Explanation</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">{t("reasonExplanationHeading")}</p>
               <div className={`flex items-start gap-2.5 ${run.status === "Blocked" || run.status === "Failed" ? "text-error-text" : run.status === "Completed" ? "text-success-text" : "text-[var(--text-secondary)]"}`}>
                 {run.status === "Blocked" || run.status === "Failed" ? <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> : run.status === "Completed" ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <Info className="w-4 h-4 shrink-0 mt-0.5" />}
-                <p className="text-xs leading-relaxed">{getOutcomeReason(run)}</p>
+                <p className="text-xs leading-relaxed">{getOutcomeReason(run, t)}</p>
               </div>
               {kbOff ? (
-                <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">The Evidence / KB Agent was turned off in Agent Studio, so the Knowledge Base was not checked.</p>
+                <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">{t("kbAgentOffNote")}</p>
               ) : noKb && run.status !== "Completed" && (
-                <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">The workflow required knowledge verification, but no relevant approved KB source was found.</p>
+                <p className="text-xs text-[var(--text-muted)] mt-2 pl-6.5">{t("noKbVerificationNote")}</p>
               )}
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">Decision Trace</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-2">{t("decisionTraceHeading")}</p>
               <div className="space-y-1">
                 {DECISION_TRACE_ITEMS.map((item) => {
                   const state = getTraceState(item.key, run);
                   return (
                     <div key={item.key} className="flex items-center gap-3 p-2 rounded-lg">
                       {state === "done" ? <CheckCircle2 className="w-3.5 h-3.5 text-success-text shrink-0" /> : <Clock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />}
-                      <span className={`text-xs ${state === "done" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}>{item.label}</span>
-                      {state === "done" ? <span className="ml-auto text-[9px] text-success-text font-medium">Completed</span> : <span className="ml-auto text-[9px] text-[var(--text-muted)] italic">Not available</span>}
+                      <span className={`text-xs ${state === "done" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}>{t(item.labelKey)}</span>
+                      {state === "done" ? <span className="ml-auto text-[9px] text-success-text font-medium">{t("statusCompleted")}</span> : <span className="ml-auto text-[9px] text-[var(--text-muted)] italic">{t("notAvailable")}</span>}
                     </div>
                   );
                 })}
@@ -444,15 +467,15 @@ export default function WorkflowRunDetailDrawer({
       case "evidence":
         return (
           <div className="rounded-xl border border-[var(--border)] p-4 space-y-0.5 bg-[var(--surface-hover)]/20">
-            <DetailRow label="Prompt Used" value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
-            <DetailRow label="KB Source Used" value={noKb ? <span className="text-[var(--text-muted)] italic">{kbOff ? "Not used — Evidence / KB Agent is off" : "Not used"}</span> : safeStr(run.knowledgeBaseSource)} />
-            <DetailRow label="Source Citation" value={<span className="text-[var(--text-muted)] italic">Not available</span>} />
+            <DetailRow label={t("drPromptUsed")} value={safeStr(run.prompt)} icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400" />} />
+            <DetailRow label={t("drKbSourceUsed")} value={noKb ? <span className="text-[var(--text-muted)] italic">{kbOff ? t("notUsedAgentOff") : t("notUsed")}</span> : safeStr(run.knowledgeBaseSource)} />
+            <DetailRow label={t("drSourceCitation")} value={<span className="text-[var(--text-muted)] italic">{t("notAvailable")}</span>} />
             <DetailRow
-              label="Policy Result"
-              value={run.status === "Blocked" ? <span className="text-error-text flex items-center gap-1"><ShieldAlert className="w-3 h-3" />Blocked</span> : run.status === "Completed" ? <span className="text-success-text flex items-center gap-1"><ShieldCheck className="w-3 h-3" />Passed</span> : <span className="text-[var(--text-muted)] italic">Pending</span>}
+              label={t("drPolicyResult")}
+              value={run.status === "Blocked" ? <span className="text-error-text flex items-center gap-1"><ShieldAlert className="w-3 h-3" />{t("statusBlocked")}</span> : run.status === "Completed" ? <span className="text-success-text flex items-center gap-1"><ShieldCheck className="w-3 h-3" />{t("policyPassed")}</span> : <span className="text-[var(--text-muted)] italic">{t("statusPending")}</span>}
               icon={<Shield className="w-3.5 h-3.5 text-amber-400" />}
             />
-            <DetailRow label="Workflow Trace" value={run.startedAt ? <span className="text-[var(--text-secondary)]">Started {new Date(run.startedAt).toLocaleString()}</span> : <span className="text-[var(--text-muted)] italic">Not available</span>} />
+            <DetailRow label={t("drWorkflowTrace")} value={run.startedAt ? <span className="text-[var(--text-secondary)]">{t("startedAt", { date: new Date(run.startedAt).toLocaleString() })}</span> : <span className="text-[var(--text-muted)] italic">{t("notAvailable")}</span>} />
           </div>
         );
 
@@ -462,14 +485,14 @@ export default function WorkflowRunDetailDrawer({
           <div className="rounded-xl border border-[var(--border)] p-4 bg-[var(--surface-hover)]/20">
             {run.reviewerName || run.owner ? (
               <div className="space-y-0.5">
-                <DetailRow label="Reviewer" value={safeStr(run.reviewerName || run.owner)} icon={<UserCheck className="w-3.5 h-3.5 text-info-text" />} />
-                <DetailRow label="Role" value={run.reviewerRole ? safeStr(run.reviewerRole) : <span className="text-[var(--text-muted)] italic">Not available</span>} />
-                <DetailRow label="Decision" value={run.reviewDecision || (run.status === "Completed" ? "Approved" : run.status === "Blocked" || run.status === "Failed" ? "Rejected" : "Pending")} />
-                <DetailRow label="Comments" value={run.reviewComment ? <span className="text-[var(--text-secondary)]">{run.reviewComment}</span> : <span className="text-[var(--text-muted)] italic">No comment provided</span>} icon={<MessageSquare className="w-3.5 h-3.5 text-amber-400" />} />
-                {(run.reviewedAt || run.startedAt) && <DetailRow label="Timestamp" value={new Date(run.reviewedAt || run.startedAt!).toLocaleString()} />}
+                <DetailRow label={t("drReviewer")} value={safeStr(run.reviewerName || run.owner)} icon={<UserCheck className="w-3.5 h-3.5 text-info-text" />} />
+                <DetailRow label={t("drRole")} value={run.reviewerRole ? safeStr(run.reviewerRole) : <span className="text-[var(--text-muted)] italic">{t("notAvailable")}</span>} />
+                <DetailRow label={t("drDecision")} value={run.reviewDecision || (run.status === "Completed" ? t("decisionApproved") : run.status === "Blocked" || run.status === "Failed" ? t("decisionRejected") : t("statusPending"))} />
+                <DetailRow label={t("drComments")} value={run.reviewComment ? <span className="text-[var(--text-secondary)]">{run.reviewComment}</span> : <span className="text-[var(--text-muted)] italic">{t("noCommentProvided")}</span>} icon={<MessageSquare className="w-3.5 h-3.5 text-amber-400" />} />
+                {(run.reviewedAt || run.startedAt) && <DetailRow label={t("drTimestamp")} value={new Date(run.reviewedAt || run.startedAt!).toLocaleString()} />}
               </div>
             ) : (
-              <p className="text-xs text-[var(--text-muted)] italic">No approval history available.</p>
+              <p className="text-xs text-[var(--text-muted)] italic">{t("noApprovalHistory")}</p>
             )}
           </div>
         );
@@ -478,14 +501,14 @@ export default function WorkflowRunDetailDrawer({
       case "failure":
         return (
           <div className="rounded-xl border border-error-border/20 p-4 space-y-0.5 bg-error-text/5">
-            <DetailRow label="Failed Step" value={safeStr(run.currentStep)} icon={<AlertCircle className="w-3.5 h-3.5 text-error-text" />} />
-            <DetailRow label="Failure Reason" value={run.blocker ? <span className="text-error-text">{run.blocker}</span> : <span className="text-[var(--text-muted)] italic">Not available</span>} />
-            <DetailRow label="System Message" value={<span className="text-[var(--text-muted)] italic">Not available</span>} />
+            <DetailRow label={t("drFailedStep")} value={displayStep} icon={<AlertCircle className="w-3.5 h-3.5 text-error-text" />} />
+            <DetailRow label={t("drFailureReason")} value={run.blocker ? <span className="text-error-text">{run.blocker}</span> : <span className="text-[var(--text-muted)] italic">{t("notAvailable")}</span>} />
+            <DetailRow label={t("drSystemMessage")} value={<span className="text-[var(--text-muted)] italic">{t("notAvailable")}</span>} />
             <DetailRow
-              label="Recommended Action"
+              label={t("drRecommendedAction")}
               value={
                 <span className="text-info-text text-[11px] font-medium">
-                  {kbOff ? "Turn the Evidence / KB Agent back on in Agent Studio, or send this item to review queue." : noKb ? "Add an approved KB source or send this item to review queue." : run.status === "Blocked" ? "Route to authorized reviewer or update the content." : run.prompt ? "Check linked agent or prompt configuration." : "Review workflow logs and evidence."}
+                  {kbOff ? t("actionTurnKbAgentOn") : noKb ? t("actionAddKbSource") : run.status === "Blocked" ? t("actionRouteToReviewer") : run.prompt ? t("actionCheckAgentPrompt") : t("actionReviewLogs")}
                 </span>
               }
             />
@@ -505,7 +528,7 @@ export default function WorkflowRunDetailDrawer({
         <div className="sticky top-0 z-10 bg-[var(--surface)] shrink-0">
           <div className="px-6 py-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">Workflow Run Detail</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">{t("workflowRunDetail")}</p>
               <h2 className="text-base font-semibold text-[var(--text-primary)] leading-tight truncate">{run.workflowName}</h2>
               <p className="text-[10px] text-[var(--text-muted)] mt-0.5 font-mono">{run.post?.id || run.id}</p>
             </div>
@@ -516,17 +539,17 @@ export default function WorkflowRunDetailDrawer({
 
           {/* ── Tabs ── */}
           <div className="flex border-b border-[var(--border)] px-4 shrink-0">
-            {visibleTabs.map((t) => (
+            {visibleTabs.map((tb) => (
               <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
+                key={tb.key}
+                onClick={() => setTab(tb.key)}
                 className={`px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
-                  tab === t.key
+                  tab === tb.key
                     ? "text-[var(--text-primary)] border-b-2 border-[var(--text-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-secondary)] border-b-2 border-transparent"
                 }`}
               >
-                {t.label}
+                {t(tb.labelKey)}
               </button>
             ))}
           </div>

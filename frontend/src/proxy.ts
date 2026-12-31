@@ -30,6 +30,7 @@ const PROTECTED_PREFIXES = [
   "/support",
   "/profile",
   "/manage-posts",
+  "/translations",
   "/onboarding",
 ];
 

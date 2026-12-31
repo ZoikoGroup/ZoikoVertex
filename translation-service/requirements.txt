@@ -1,0 +1,15 @@
+# Runtime (pinned; verified locally on macOS arm64, Python 3.12.3, 2026-12-23)
+fastapi==0.168.4
+starlette==1.11.2
+uvicorn==0.58.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+torch==2.16.0
+transformers==5.27.1
+tokenizers==0.23.3
+safetensors==0.8.0
+sentencepiece==0.2.3
+sacremoses==0.2.0
+numpy==2.5.5
+# Model download/conversion tooling only (not needed by the running service)
+huggingface_hub==2.8.0

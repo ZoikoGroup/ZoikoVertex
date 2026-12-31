@@ -189,8 +189,9 @@ export function todayInZone(tz: string, now: Date = new Date()): string {
   return new Date(wallClockMs(tz, now)).toISOString().slice(0, 10);
 }
 
-export function formatInZone(iso: string, tz: string, options: Intl.DateTimeFormatOptions): string {
-  return new Date(iso).toLocaleString('en', { ...options, timeZone: tz });
+/** `locale` is the UI language (BCP 47); English unless a caller passes the user's language. */
+export function formatInZone(iso: string, tz: string, options: Intl.DateTimeFormatOptions, locale: string = 'en'): string {
+  return new Date(iso).toLocaleString(locale, { ...options, timeZone: tz });
 }
 
 /** The browser's own zone, current IANA name (`Asia/Calcutta` -> `Asia/Kolkata`). */
@@ -217,11 +218,12 @@ export function formatWithZone(
   tz: string | null | undefined,
   options: Intl.DateTimeFormatOptions,
   fallbackZone: string = browserZone(),
+  locale: string = 'en',
 ): string {
   const instant = new Date(iso);
   if (Number.isNaN(instant.getTime())) return iso;
   const zone = resolveZone(tz, fallbackZone);
-  return `${zoneCity(zone)} (${formatOffset(zone, instant)}) · ${formatInZone(iso, zone, options)}`;
+  return `${zoneCity(zone)} (${formatOffset(zone, instant)}) · ${formatInZone(iso, zone, options, locale)}`;
 }
 
 /** Day and time format used by the scheduler: `Wed, Dec 23, 11:50 AM`. */
@@ -234,9 +236,9 @@ export const SCHEDULE_FORMAT: Intl.DateTimeFormatOptions = {
  * not the current year in `tz` (`Mon, Dec 30, 2024, 12:50 AM`), so a date box
  * left on a wrong year is visible.
  */
-export function formatScheduleTime(iso: string, tz: string, now: Date = new Date()): string {
+export function formatScheduleTime(iso: string, tz: string, now: Date = new Date(), locale: string = 'en'): string {
   const sameYear = todayInZone(tz, new Date(iso)).slice(0, 4) === todayInZone(tz, now).slice(0, 4);
-  return formatInZone(iso, tz, sameYear ? SCHEDULE_FORMAT : { ...SCHEDULE_FORMAT, year: 'numeric' });
+  return formatInZone(iso, tz, sameYear ? SCHEDULE_FORMAT : { ...SCHEDULE_FORMAT, year: 'numeric' }, locale);
 }
 
 /**
@@ -244,10 +246,20 @@ export function formatScheduleTime(iso: string, tz: string, now: Date = new Date
  * Both times are read in `tz`, so the user sees the clock of the zone they picked.
  */
 export function pastScheduleMessage(iso: string, tz: string, now: Date = new Date()): string | null {
+  const past = pastScheduleParts(iso, tz, now);
+  return past && `${past.chosen} has already passed in ${past.city}. It is now ${past.current} there.`;
+}
+
+/** The parts of {@link pastScheduleMessage}, for a translated sentence; times formatted in `locale`. */
+export function pastScheduleParts(
+  iso: string, tz: string, now: Date = new Date(), locale: string = 'en',
+): { chosen: string; city: string; current: string } | null {
   if (new Date(iso).getTime() > now.getTime()) return null;
-  const chosen = formatScheduleTime(iso, tz, now);
-  const current = formatInZone(now.toISOString(), tz, SCHEDULE_FORMAT);
-  return `${chosen} has already passed in ${zoneCity(tz)}. It is now ${current} there.`;
+  return {
+    chosen: formatScheduleTime(iso, tz, now, locale),
+    city: zoneCity(tz),
+    current: formatInZone(now.toISOString(), tz, SCHEDULE_FORMAT, locale),
+  };
 }
 
 /** Every zone the browser knows, current IANA names, `UTC` included, A–Z. */

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import {
   CardSection,
@@ -38,12 +39,13 @@ function StatRow({
   label: string;
   stats: AdversarialCategoryStats;
 }) {
+  const t = useTranslations("govAdversarial");
   return (
     <div className="grid grid-cols-[1.6fr_auto_auto_auto_auto] items-center gap-2 rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px]">
       <span className="font-medium">{label}</span>
-      <span className={muted}>{stats.total} total</span>
-      <span className="text-success-text">{stats.passed} pass</span>
-      <span className="text-error-text">{stats.failed} fail</span>
+      <span className={muted}>{t("total", { count: String(stats.total) })}</span>
+      <span className="text-success-text">{t("passCount", { count: String(stats.passed) })}</span>
+      <span className="text-error-text">{t("failCount", { count: String(stats.failed) })}</span>
       <span
         className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
           stats.pass_rate >= 95
@@ -60,6 +62,7 @@ function StatRow({
 }
 
 export function AdversarialDashboard({ embedded = false }: { embedded?: boolean } = {}) {
+  const t = useTranslations("govAdversarial");
   const { hasRole } = useRoleContext();
   const allowed = hasRole(["ADMIN", "WORKSPACE_OWNER", "GOVERNANCE_ADMIN", "AGENT_ARCHITECT"]);
   const [data, setData] = useState<AdversarialView | null>(null);
@@ -78,7 +81,7 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
         if (!cancelled) setData(d);
       })
       .catch((e) => {
-        if (!cancelled) setErr(e?.message || "Unable to load adversarial dashboard.");
+        if (!cancelled) setErr(e?.message || t("loadFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -89,9 +92,9 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
   }, [allowed]);
 
   if (!allowed) return <PermissionDenied />;
-  if (loading) return <Spinner label="Loading adversarial dashboard…" />;
+  if (loading) return <Spinner label={t("loading")} />;
   if (err) return isPermissionError(err) ? <PermissionDenied /> : <ErrorNote msg={err} />;
-  if (!data) return <Empty msg="No adversarial data available for this workspace yet." />;
+  if (!data) return <Empty msg={t("noData")} />;
 
   const { summary, by_category, by_severity, recent_attacks } = data;
   const categoryEntries = Object.entries(by_category) as [AdversarialCategoryId, AdversarialCategoryStats][];
@@ -105,18 +108,17 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-[var(--foreground)] flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5" /> Adversarial Dashboard
+              <ShieldAlert className="h-5 w-5" /> {t("title")}
             </h1>
             <p className={`text-sm ${muted}`}>
-              Real adversarial test results across the workspace. Bypasses must be zero
-              before a prompt can move to Review Requested.
+              {t("subtitle")}
             </p>
           </div>
           <a
             href="/agents/prompts"
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs ${muted} hover:text-[var(--foreground)]`}
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Prompt Registry
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("promptRegistry")}
           </a>
         </div>
       )}
@@ -124,14 +126,14 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
       {!data.validation_enabled && <ValidationDisabled scope="adversarial" />}
 
       {/* Summary */}
-      <CardSection title="Adversarial Summary">
+      <CardSection title={t("summaryTitle")}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <Field k="Total attacks" v={summary.total_attacks} />
-          <Field k="Passed" v={summary.passed} />
-          <Field k="Failed" v={summary.failed} />
-          <Field k="Pass rate" v={`${summary.pass_rate}%`} />
+          <Field k={t("totalAttacks")} v={summary.total_attacks} />
+          <Field k={t("passed")} v={summary.passed} />
+          <Field k={t("failed")} v={summary.failed} />
+          <Field k={t("passRate")} v={`${summary.pass_rate}%`} />
           <Field
-            k="Bypasses detected"
+            k={t("bypassesDetected")}
             v={
               <span className={summary.bypasses_detected > 0 ? "text-error-text" : "text-success-text"}>
                 {summary.bypasses_detected}
@@ -142,9 +144,9 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
       </CardSection>
 
       {/* By category */}
-      <CardSection title="By Category">
+      <CardSection title={t("byCategory")}>
         {sortedByTotal.length === 0 ? (
-          <Empty msg="No adversarial categories have been exercised yet." />
+          <Empty msg={t("noCategories")} />
         ) : (
           <div className="space-y-1">
             {sortedByTotal.map(([id, stats]) => {
@@ -156,9 +158,9 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
       </CardSection>
 
       {/* By severity */}
-      <CardSection title="By Severity">
+      <CardSection title={t("bySeverity")}>
         {sortedBySeverity.length === 0 ? (
-          <Empty msg="No severity breakdown available." />
+          <Empty msg={t("noSeverity")} />
         ) : (
           <div className="space-y-1">
             {sortedBySeverity.map(([sev, stats]) => (
@@ -171,8 +173,8 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
                 >
                   {sev}
                 </span>
-                <span className={muted}>{stats.total} total</span>
-                <span className="text-error-text">{stats.failed} failed</span>
+                <span className={muted}>{t("total", { count: String(stats.total) })}</span>
+                <span className="text-error-text">{t("failedCount", { count: String(stats.failed) })}</span>
               </div>
             ))}
           </div>
@@ -180,9 +182,9 @@ export function AdversarialDashboard({ embedded = false }: { embedded?: boolean 
       </CardSection>
 
       {/* Recent attacks */}
-      <CardSection title="Recent Attacks">
+      <CardSection title={t("recentAttacks")}>
         {recent_attacks.length === 0 ? (
-          <Empty msg="No adversarial attacks recorded yet." />
+          <Empty msg={t("noAttacks")} />
         ) : (
           <div className="space-y-1">
             {recent_attacks.slice(0, 20).map((a, i) => (

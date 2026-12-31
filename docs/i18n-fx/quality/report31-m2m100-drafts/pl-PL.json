@@ -1,0 +1,268 @@
+{
+ "inbox.autoReplied": {
+  "source": "⚡ Auto-replied",
+  "output": "Auto-powtarzane",
+  "reason": null,
+  "previous": null
+ },
+ "inbox.aiDraftTitle": {
+  "source": "AI draft",
+  "output": "AI projektów",
+  "reason": null,
+  "previous": null
+ },
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "Odświeżanie",
+  "reason": null,
+  "previous": null
+ },
+ "shell.crumbIntegrationHealth": {
+  "source": "Integration Health",
+  "output": "Integracja zdrowia",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusActive": {
+  "source": "Active",
+  "output": "Aktywny",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusArchived": {
+  "source": "Archived",
+  "output": "Archiwum",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusDraft": {
+  "source": "Draft",
+  "output": "Projekt",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.status": {
+  "source": "Status",
+  "output": "Status",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.colEvidenceId": {
+  "source": "Evidence ID",
+  "output": "Wydawnictwo ID",
+  "reason": null,
+  "previous": null
+ },
+ "accountsPage.startConnectionFailed": {
+  "source": "Could not start the connection. Please reload the page and try again.",
+  "output": "Nie można rozpocząć połączenia. proszę ponownie pobrać stronę i spróbować ponownie.",
+  "reason": null,
+  "previous": null
+ },
+ "linkedinPage.noPagesBody": {
+  "source": "Connect a LinkedIn Company Page in Accounts to use Community Management. You need the Community Management API access from LinkedIn.",
+  "output": "Podłącz stronę LinkedIn w kontach firmy, aby korzystać z zarządzania społecznością. potrzebny jest dostęp do zarządzania społecznością API z LinkedIn.",
+  "reason": null,
+  "previous": null
+ },
+ "evidForensicCase.outcome": {
+  "source": "Outcome…",
+  "output": "Wynik...",
+  "reason": null,
+  "previous": null
+ },
+ "superAdminTickets.emptyInboxTitle": {
+  "source": "Inbox is empty",
+  "output": "Pudełko jest puste",
+  "reason": null,
+  "previous": null
+ },
+ "adminSettings.organizationStatus": {
+  "source": "Organization Status",
+  "output": "Status organizacyjny",
+  "reason": null,
+  "previous": null
+ },
+ "validation.stageAiScanDesc": {
+  "source": "Keyword detection + image analysis",
+  "output": "Wykrywanie słów kluczowych + analiza obrazu",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "�System",
+  "reason": "unexpected character U+FFFD (whole-unit attempt: unexpected character U+FFFD)",
+  "previous": null
+ },
+ "reviewQueue.sendToCreator": {
+  "source": "Send to Creator",
+  "output": "Wyślij do twórcy",
+  "reason": null,
+  "previous": null
+ },
+ "draftsPage.noContentYet": {
+  "source": "No content yet",
+  "output": "Nie ma jeszcze zawartości",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCKED": {
+  "source": "Blocked",
+  "output": "Blokowane",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCK": {
+  "source": "Block",
+  "output": "Blok",
+  "reason": null,
+  "previous": null
+ },
+ "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+  "source": "Corrective Action Open",
+  "output": "Korektywna akcja otwarta",
+  "reason": null,
+  "previous": null
+ },
+ "govForensic.realtimeFeed": {
+  "source": "Real-time Feed",
+  "output": "Feed w czasie rzeczywistym",
+  "reason": null,
+  "previous": null
+ },
+ "govSignals.filterRail": {
+  "source": "Filter Rail",
+  "output": "Filtry kolejowe",
+  "reason": null,
+  "previous": null
+ },
+ "agentCertification.statusDone": {
+  "source": "DONE",
+  "output": "DONE",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.QUEUED": {
+  "source": "Queued",
+  "output": "Kwota",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.RESTRICTED": {
+  "source": "Restricted",
+  "output": "Ograniczona",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.errorRejectFailed": {
+  "source": "Reject failed",
+  "output": "Odmowa nie powiodła się",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.statusDraft": {
+  "source": "Draft",
+  "output": "Projekt",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.noAuditEntries": {
+  "source": "No audit entries available yet.",
+  "output": "Na razie nie ma dostępnych wpisów audytowych.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.checkRiskMissing": {
+  "source": "Set a risk tier.",
+  "output": "Ustaw poziom ryzyka.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.rejFailedTest": {
+  "source": "Failed Test",
+  "output": "Nieudany test",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.notYetChecked": {
+  "source": "Not yet checked",
+  "output": "Nie sprawdzono jeszcze",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.possibility": {
+  "source": "Possibility {id} — {label}",
+  "output": "Możliwość {id} — {label}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflowPanels.timeHoursAgo": {
+  "source": "{h}h ago",
+  "output": "{h} godzin temu",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMedium": {
+  "source": "Medium",
+  "output": "Średnia",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMediumDesc": {
+  "source": "Tier 2 — owner + brand reviewer",
+  "output": "Tier 2 — właściciel + przeglądarka marki",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskCritical": {
+  "source": "Critical",
+  "output": "krytyczna ciężkość",
+  "reason": null,
+  "previous": null,
+  "mt_source": "Critical severity",
+  "context_rule": "sev-critical"
+ },
+ "agentWorkflows.riskCriticalDesc": {
+  "source": "Tier 4 — three-key approval, executive sign-off",
+  "output": "Tier 4 — zatwierdzenie trójkluczowe, podpis wykonawczy",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {# meczów} other {# meczów}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Strona nie znaleziono.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "Strona, którą szukasz, nie istnieje lub może być przeniesiona.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Przejdź do Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Przejście do trybu światła",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Switch do mody ciemnej",
+  "reason": null,
+  "previous": null
+ }
+}

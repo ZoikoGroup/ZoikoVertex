@@ -21,6 +21,7 @@
 // ============================================================
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 import AgentToast, { type AgentToastData } from "@/components/agents/AgentToast";
 import { useRoleContext } from "@/lib/context/RoleContext";
@@ -199,19 +200,21 @@ function matchMember(members: OrgMember[], email: string, username: string): Mat
 }
 
 function StatusBadge({ source }: { source?: KBSource }) {
-  if (isBlocked(source)) return <Chip cls="bg-rose-500/10 text-rose-400 border-rose-500/20" icon={<Ban className="w-3 h-3" />} label="Blocked" />;
-  if (isRetired(source)) return <Chip cls="bg-surface text-foreground-muted border-border" icon={<Archive className="w-3 h-3" />} label="Retired" />;
-  if (isReview(source)) return <Chip cls="bg-amber-500/10 text-amber-400 border-amber-500/20" icon={<Clock className="w-3 h-3" />} label="Draft" />;
-  if (isActiveLive(source)) return <Chip cls="bg-emerald-500/10 text-emerald-400 border-emerald-500/20" icon={<CheckCircle2 className="w-3 h-3" />} label="Active" />;
-  if (isApproved(source)) return <Chip cls="bg-emerald-500/10 text-emerald-400 border-emerald-500/20" icon={<ShieldCheck className="w-3 h-3" />} label="Approved" />;
-  return <Chip cls="bg-surface text-foreground-muted border-border" icon={null} label={source?.status || "Draft"} />;
+  const t = useTranslations("agentKnowledge");
+  if (isBlocked(source)) return <Chip cls="bg-rose-500/10 text-rose-400 border-rose-500/20" icon={<Ban className="w-3 h-3" />} label={t("statusBlocked")} />;
+  if (isRetired(source)) return <Chip cls="bg-surface text-foreground-muted border-border" icon={<Archive className="w-3 h-3" />} label={t("statusRetired")} />;
+  if (isReview(source)) return <Chip cls="bg-amber-500/10 text-amber-400 border-amber-500/20" icon={<Clock className="w-3 h-3" />} label={t("statusDraft")} />;
+  if (isActiveLive(source)) return <Chip cls="bg-emerald-500/10 text-emerald-400 border-emerald-500/20" icon={<CheckCircle2 className="w-3 h-3" />} label={t("statusActive")} />;
+  if (isApproved(source)) return <Chip cls="bg-emerald-500/10 text-emerald-400 border-emerald-500/20" icon={<ShieldCheck className="w-3 h-3" />} label={t("statusApproved")} />;
+  return <Chip cls="bg-surface text-foreground-muted border-border" icon={null} label={source?.status || t("statusDraft")} />;
 }
 
 // Governance category shown beside the status. Indigo = governance metadata.
 function GovCategoryChip({ source }: { source?: KBSource }) {
+  const t = useTranslations("agentKnowledge");
   const cat = getGovernanceCategory(source);
   if (!cat) return null;
-  return <Chip cls="bg-indigo-500/10 text-indigo-300 border-indigo-500/20" icon={<ShieldCheck className="w-3 h-3" />} label={GOV_CATEGORY_LABEL[cat] || cat} />;
+  return <Chip cls="bg-indigo-500/10 text-indigo-300 border-indigo-500/20" icon={<ShieldCheck className="w-3 h-3" />} label={GOV_CATEGORY_LABEL[cat] ? t(`govCategory.${cat}`) : cat} />;
 }
 
 function Chip({ cls, icon, label }: { cls: string; icon: React.ReactNode; label: string }) {
@@ -227,6 +230,7 @@ function Chip({ cls, icon, label }: { cls: string; icon: React.ReactNode; label:
 // Page
 // ─────────────────────────────────────────────────────────────
 export default function KnowledgeBasePage() {
+  const t = useTranslations("agentKnowledge");
   const { role, isSuperAdmin, fullName } = useRoleContext();
   const isApprover = isSuperAdmin || ["ADMIN", "WORKSPACE_OWNER"].includes((role || "").toUpperCase());
 
@@ -313,11 +317,11 @@ export default function KnowledgeBasePage() {
       if (srcRes?.success) setSources(srcRes.data || []);
       if (memRes?.success) setMembers(memRes.data || []);
     } catch {
-      flash("err", "Failed to load Knowledge Base.");
+      flash("err", t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [flash]);
+  }, [flash, t]);
 
   useEffect(() => {
     refreshAll();
@@ -382,15 +386,15 @@ export default function KnowledgeBasePage() {
     try {
       if (collectionModal.edit) {
         await api.updateKnowledgeCollection(collectionModal.edit.id, { name, description });
-        flash("ok", "Collection updated.");
+        flash("ok", t("collectionUpdated"));
       } else {
         await api.createKnowledgeCollection({ name, description });
-        flash("ok", "Collection created.");
+        flash("ok", t("collectionCreated"));
       }
       setCollectionModal({ open: false });
       await refreshAll();
     } catch {
-      flash("err", "Could not save collection.");
+      flash("err", t("collectionSaveFailed"));
     } finally {
       setBusy(null);
     }
@@ -408,31 +412,31 @@ export default function KnowledgeBasePage() {
       fd.append("source_type", sourceType);
       fd.append("metadata", JSON.stringify({ author: fullName || myEmail || "", author_email: myEmail, keywords: [], ...(governanceCategory ? { governance_category: governanceCategory } : {}) }));
 
-      let attached = "no file";
+      let attached = t("attachedNoFile");
       if (fileText != null && fileText.length > 0) {
         // JSON / TXT already read in the browser → straight into the content.
         fd.append("content", fileText);
-        attached = `${fileText.length} chars`;
+        attached = t("attachedChars", { count: String(fileText.length) });
       } else if (file) {
         // PDF / DOC / DOCX → backend extracts the text.
         fd.append("content", "");
         fd.append("file", file);
-        attached = `file: ${file.name}`;
+        attached = t("attachedFile", { name: file.name });
       } else {
         fd.append("content", "");
       }
 
       const res = await api.createKnowledgeSource(selectedCollectionId, fd);
       if (!res?.success) {
-        flash("err", typeof res?.error === "string" ? res.error : "Could not create source.");
+        flash("err", typeof res?.error === "string" ? res.error : t("sourceCreateFailed"));
         return;
       }
       setCreateSourceOpen(false);
       await refreshAll();
       if (res.data?.id) setSelectedSourceId(res.data.id);
-      flash("ok", `Draft created (${attached}).`);
+      flash("ok", t("draftCreated", { attached }));
     } catch {
-      flash("err", "Could not create source. For PDF / Word, make sure it's a valid file.");
+      flash("err", t("sourceCreateFailedFile"));
     } finally {
       setBusy(null);
     }
@@ -453,18 +457,18 @@ export default function KnowledgeBasePage() {
         if (r?.success) {
           await refreshAll();
           if (!opts?.silent) {
-            flash("ok", r.classified === false ? "AI check unavailable (no classifier configured)." : "AI governance check complete.");
+            flash("ok", r.classified === false ? t("aiUnavailable") : t("aiComplete"));
           }
         } else if (!opts?.silent) {
-          flash("err", "AI governance check failed.");
+          flash("err", t("aiFailed"));
         }
       } catch {
-        if (!opts?.silent) flash("err", "AI governance check failed.");
+        if (!opts?.silent) flash("err", t("aiFailed"));
       } finally {
         setClassifying(false);
       }
     },
-    [refreshAll, flash],
+    [refreshAll, flash, t],
   );
 
   // Inline field saves (used by the file-style header + content editor).
@@ -481,11 +485,11 @@ export default function KnowledgeBasePage() {
           void classifyGovernance({ ...s, ...top } as KBSource, { silent: true });
         }
       } catch {
-        flash("err", "Could not save change.");
+        flash("err", t("saveChangeFailed"));
         throw new Error("save failed");
       }
     },
-    [refreshAll, flash, classifyGovernance],
+    [refreshAll, flash, classifyGovernance, t],
   );
 
   const patchSourceMeta = useCallback(
@@ -495,11 +499,11 @@ export default function KnowledgeBasePage() {
         if (!r?.success) throw new Error("save failed");
         await refreshAll();
       } catch {
-        flash("err", "Could not save change.");
+        flash("err", t("saveChangeFailed"));
         throw new Error("save failed");
       }
     },
-    [refreshAll, flash],
+    [refreshAll, flash, t],
   );
 
   // Governance category change. If the source is already approved/active, the
@@ -519,16 +523,16 @@ export default function KnowledgeBasePage() {
         flash(
           "ok",
           needsReapproval
-            ? `Governance category changed — "${s.title}" needs admin / workspace-owner re-approval.`
-            : `Governance category updated for "${s.title}".`,
+            ? t("govCategoryChangedReapproval", { title: s.title })
+            : t("govCategoryUpdated", { title: s.title }),
         );
       } catch {
-        flash("err", "Could not update the governance category.");
+        flash("err", t("govCategoryUpdateFailed"));
       } finally {
         setBusy(null);
       }
     },
-    [refreshAll, flash],
+    [refreshAll, flash, t],
   );
 
   // Admin / workspace owner resolves the category check: accept / keep / review.
@@ -539,17 +543,17 @@ export default function KnowledgeBasePage() {
         const r = await api.decideSourceGovernance(s.id, { decision, reason });
         if (r?.success) {
           await refreshAll();
-          flash("ok", decision === "review" ? "Source sent for review." : decision === "accept" ? "AI suggestion accepted." : "Selection kept.");
+          flash("ok", decision === "review" ? t("sourceSentForReview") : decision === "accept" ? t("aiSuggestionAccepted") : t("selectionKept"));
         } else {
-          flash("err", (r?.error as string) || "Could not resolve the category check.");
+          flash("err", (r?.error as string) || t("categoryResolveFailed"));
         }
       } catch {
-        flash("err", "Could not resolve the category check.");
+        flash("err", t("categoryResolveFailed"));
       } finally {
         setBusy(null);
       }
     },
-    [refreshAll, flash],
+    [refreshAll, flash, t],
   );
 
   // Auto-run the AI governance check once per source when opened and not yet
@@ -579,34 +583,34 @@ export default function KnowledgeBasePage() {
       switch (action) {
         case "approve":
           await api.approveKnowledgeSource(source.id);
-          flash("ok", `"${source.title}" approved.`);
+          flash("ok", t("sourceApproved", { title: source.title }));
           break;
         case "review":
           await api.updateKnowledgeSource(source.id, { status: "REVIEW_REQUIRED" });
-          flash("ok", `"${source.title}" sent to review.`);
+          flash("ok", t("sourceSentToReview", { title: source.title }));
           break;
         case "block":
           await api.quarantineKnowledgeSource(source.id);
-          flash("ok", `"${source.title}" blocked.`);
+          flash("ok", t("sourceBlocked", { title: source.title }));
           break;
         case "activate":
           await api.activateKnowledgeSource(source.id);
-          flash("ok", `"${source.title}" is now active.`);
+          flash("ok", t("sourceNowActive", { title: source.title }));
           break;
         case "retire":
           await api.retireKnowledgeSource(source.id);
-          flash("ok", `"${source.title}" retired.`);
+          flash("ok", t("sourceRetired", { title: source.title }));
           break;
         case "delete":
           await api.deleteKnowledgeSource(source.id);
-          flash("ok", `"${source.title}" deleted.`);
+          flash("ok", t("sourceDeleted", { title: source.title }));
           if (selectedSourceId === source.id) setSelectedSourceId(null);
           break;
       }
       void reason;
       await refreshAll();
     } catch {
-      flash("err", `Could not ${action} the source.`);
+      flash("err", t(`actionFailed.${action}`));
     } finally {
       setBusy(null);
       setBusyAction(null);
@@ -623,11 +627,11 @@ export default function KnowledgeBasePage() {
     const match = matchMember(members, toEmail, toUsername);
     if (!match.ok) {
       // Generic message — do not disclose whether the email exists or its owner.
-      flash("err", "No organization member matches that email and username.");
+      flash("err", t("noMemberMatch"));
       return;
     }
     if (toEmail.trim().toLowerCase() === getOwnerEmail(source).toLowerCase()) {
-      flash("err", "That user already owns this source.");
+      flash("err", t("alreadyOwner"));
       return;
     }
     setBusy(source.id);
@@ -636,7 +640,7 @@ export default function KnowledgeBasePage() {
         pending_transfer: { to_email: match.member.email || toEmail, to_username: match.member.full_name || toUsername, requested_at: new Date().toISOString(), requested_by: myEmail },
       });
       setTransferModal({ open: false });
-      flash("ok", `Transfer to ${match.member.full_name || toUsername} sent to the admin / workspace owner for approval.`);
+      flash("ok", t("transferRequested", { name: match.member.full_name || toUsername }));
     } catch {
       /* patchSourceMeta already surfaced the error */
     } finally {
@@ -653,13 +657,13 @@ export default function KnowledgeBasePage() {
     try {
       const res = await api.decideKnowledgeTransfer(source.id, "allow");
       if (!res?.success) {
-        flash("err", typeof res?.error === "string" ? res.error : "Could not complete the transfer.");
+        flash("err", typeof res?.error === "string" ? res.error : t("transferFailed"));
         return;
       }
       await refreshAll();
-      flash("ok", `Ownership transferred to ${pt.to_username}. They have been notified.`);
+      flash("ok", t("ownershipTransferred", { name: pt.to_username }));
     } catch {
-      flash("err", "Could not complete the transfer.");
+      flash("err", t("transferFailed"));
     } finally {
       setBusy(null);
     }
@@ -670,13 +674,13 @@ export default function KnowledgeBasePage() {
     try {
       const res = await api.decideKnowledgeTransfer(source.id, "block");
       if (!res?.success) {
-        flash("err", typeof res?.error === "string" ? res.error : "Could not block the transfer.");
+        flash("err", typeof res?.error === "string" ? res.error : t("blockTransferFailed"));
         return;
       }
       await refreshAll();
-      flash("ok", "Transfer request blocked.");
+      flash("ok", t("transferBlocked"));
     } catch {
-      flash("err", "Could not block the transfer.");
+      flash("err", t("blockTransferFailed"));
     } finally {
       setBusy(null);
     }
@@ -686,14 +690,14 @@ export default function KnowledgeBasePage() {
     setBusy(c.id);
     try {
       await api.deleteKnowledgeCollection(c.id);
-      flash("ok", "Collection deleted.");
+      flash("ok", t("collectionDeleted"));
       if (selectedCollectionId === c.id) {
         setSelectedCollectionId(null);
         setSelectedSourceId(null);
       }
       await refreshAll();
     } catch {
-      flash("err", "Could not delete collection.");
+      flash("err", t("collectionDeleteFailed"));
     } finally {
       setBusy(null);
     }
@@ -703,10 +707,10 @@ export default function KnowledgeBasePage() {
   const confirmDeleteSource = (s: KBSource) =>
     setConfirm({
       open: true,
-      title: "Delete source",
-      message: `Delete "${s.title}"? This removes the source, but its evidence history remains preserved for audit.`,
+      title: t("deleteSource"),
+      message: t("deleteSourceMessage", { title: s.title }),
       variant: "danger",
-      confirmLabel: "Delete source",
+      confirmLabel: t("deleteSource"),
       onConfirm: () => {
         setConfirm(null);
         runSourceAction(s, "delete");
@@ -716,10 +720,10 @@ export default function KnowledgeBasePage() {
   const confirmDeleteCollection = (c: KBCollection) =>
     setConfirm({
       open: true,
-      title: "Delete collection",
-      message: `Delete "${c.name}" and unlink its sources? Source evidence history is preserved.`,
+      title: t("deleteCollection"),
+      message: t("deleteCollectionMessage", { name: c.name }),
       variant: "danger",
-      confirmLabel: "Delete collection",
+      confirmLabel: t("deleteCollection"),
       onConfirm: () => {
         setConfirm(null);
         deleteCollection(c);
@@ -729,10 +733,10 @@ export default function KnowledgeBasePage() {
   const confirmBlock = (s: KBSource) =>
     setConfirm({
       open: true,
-      title: "Block source",
-      message: `Block "${s.title}"? Agents will be prevented from using or citing it until it is reviewed again.`,
+      title: t("blockSource"),
+      message: t("blockSourceMessage", { title: s.title }),
       variant: "danger",
-      confirmLabel: "Block",
+      confirmLabel: t("block"),
       requireReason: true,
       onConfirm: (reason) => {
         setConfirm(null);
@@ -750,26 +754,26 @@ export default function KnowledgeBasePage() {
             <Database className="w-6 h-6 text-indigo-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--foreground)]">Knowledge Base</h1>
-            <p className="text-sm text-[var(--foreground-muted)]">Governed source-of-truth for agents — collections, sources, and approved content.</p>
+            <h1 className="text-2xl font-bold text-[var(--foreground)]">{t("title")}</h1>
+            <p className="text-sm text-[var(--foreground-muted)]">{t("subtitle")}</p>
           </div>
         </div>
         <button
           onClick={refreshAll}
           className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition"
         >
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
+          <RefreshCw className="w-3.5 h-3.5" /> {t("refresh")}
         </button>
       </div>
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-        <SummaryCard label="Collections" value={summary.collections} icon={<Layers className="w-4 h-4" />} tone="indigo" />
-        <SummaryCard label="Sources" value={summary.sources} icon={<FileText className="w-4 h-4" />} tone="sky" />
-        <SummaryCard label="Active" value={summary.active} icon={<CheckCircle2 className="w-4 h-4" />} tone="emerald" />
-        <SummaryCard label="Retired" value={summary.retired} icon={<Archive className="w-4 h-4" />} tone="zinc" />
-        <SummaryCard label="Review" value={summary.review} icon={<Clock className="w-4 h-4" />} tone="amber" />
-        <SummaryCard label="Blocked" value={summary.blocked} icon={<Ban className="w-4 h-4" />} tone="rose" />
+        <SummaryCard label={t("collections")} value={summary.collections} icon={<Layers className="w-4 h-4" />} tone="indigo" />
+        <SummaryCard label={t("sources")} value={summary.sources} icon={<FileText className="w-4 h-4" />} tone="sky" />
+        <SummaryCard label={t("statusActive")} value={summary.active} icon={<CheckCircle2 className="w-4 h-4" />} tone="emerald" />
+        <SummaryCard label={t("statusRetired")} value={summary.retired} icon={<Archive className="w-4 h-4" />} tone="zinc" />
+        <SummaryCard label={t("review")} value={summary.review} icon={<Clock className="w-4 h-4" />} tone="amber" />
+        <SummaryCard label={t("statusBlocked")} value={summary.blocked} icon={<Ban className="w-4 h-4" />} tone="rose" />
       </div>
 
       {/* Review Queue lives in the Approval Console (/governance/reviews) now. */}
@@ -779,10 +783,10 @@ export default function KnowledgeBasePage() {
         <div className="mb-6 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
             <span className="flex items-center gap-2 text-sm font-semibold text-indigo-300">
-              <ArrowLeftRight className="w-4 h-4" /> Ownership Transfer Requests
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">{transferRequests.length} pending</span>
+              <ArrowLeftRight className="w-4 h-4" /> {t("transferRequestsTitle")}
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">{t("pendingCount", { count: transferRequests.length })}</span>
             </span>
-            <span className="text-[11px] text-[var(--foreground-muted)]">{isApprover ? "You can allow or block" : "Awaiting admin / workspace owner"}</span>
+            <span className="text-[11px] text-[var(--foreground-muted)]">{isApprover ? t("canAllowOrBlock") : t("awaitingApprover")}</span>
           </div>
           <div className="divide-y divide-[var(--border)]">
             {transferRequests.map((s) => {
@@ -800,15 +804,15 @@ export default function KnowledgeBasePage() {
                     onClick={() => { setSelectedCollectionId(s.collection_id); setSelectedSourceId(s.id); }}
                     className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 px-2 py-1"
                   >
-                    Open
+                    {t("open")}
                   </button>
                   {isApprover ? (
                     <>
-                      <ActionBtn tone="emerald" label="Allow" busy={busy === s.id} onClick={() => allowTransfer(s)} icon={<ShieldCheck className="w-3.5 h-3.5" />} />
-                      <ActionBtn tone="rose" label="Block" busy={busy === s.id} onClick={() => blockTransfer(s)} icon={<Ban className="w-3.5 h-3.5" />} />
+                      <ActionBtn tone="emerald" label={t("allow")} busy={busy === s.id} onClick={() => allowTransfer(s)} icon={<ShieldCheck className="w-3.5 h-3.5" />} />
+                      <ActionBtn tone="rose" label={t("block")} busy={busy === s.id} onClick={() => blockTransfer(s)} icon={<Ban className="w-3.5 h-3.5" />} />
                     </>
                   ) : (
-                    <span className="text-[10px] text-[var(--foreground-muted)] italic px-2">Pending approval</span>
+                    <span className="text-[10px] text-[var(--foreground-muted)] italic px-2">{t("pendingApproval")}</span>
                   )}
                 </div>
               );
@@ -823,17 +827,17 @@ export default function KnowledgeBasePage() {
         <section className="lg:col-span-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col">
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
             <h2 className="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-400" /> Collections
+              <Layers className="w-4 h-4 text-indigo-400" /> {t("collections")}
             </h2>
             <button onClick={() => setCollectionModal({ open: true })} className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-400 hover:text-indigo-300">
-              <FolderPlus className="w-3.5 h-3.5" /> New
+              <FolderPlus className="w-3.5 h-3.5" /> {t("new")}
             </button>
           </div>
           <div className="p-3 space-y-2 overflow-y-auto max-h-[640px]">
             {loading ? (
               <Skeleton rows={4} />
             ) : collections.length === 0 ? (
-              <EmptyState icon={<Layers className="w-6 h-6" />} title="No collections yet" hint="Create a collection to group your sources." action="Create collection" onAction={() => setCollectionModal({ open: true })} />
+              <EmptyState icon={<Layers className="w-6 h-6" />} title={t("noCollectionsTitle")} hint={t("noCollectionsHint")} action={t("createCollection")} onAction={() => setCollectionModal({ open: true })} />
             ) : (
               collections.map((c) => {
                 const count = sourcesByCollection.get(c.id)?.length ?? c.source_count ?? 0;
@@ -852,13 +856,13 @@ export default function KnowledgeBasePage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-[var(--foreground)] truncate">{c.name}</p>
                         {c.description && <p className="text-[11px] text-[var(--foreground-muted)] line-clamp-2">{c.description}</p>}
-                        <p className="text-[10px] text-[var(--foreground-muted)] mt-1">{count} source{count === 1 ? "" : "s"}</p>
+                        <p className="text-[10px] text-[var(--foreground-muted)] mt-1">{t("sourceCount", { count })}</p>
                       </div>
                       <div className="opacity-0 group-hover:opacity-100 flex gap-1 transition">
-                        <IconBtn title="Edit" onClick={(e) => { e.stopPropagation(); setCollectionModal({ open: true, edit: c }); }}>
+                        <IconBtn title={t("edit")} onClick={(e) => { e.stopPropagation(); setCollectionModal({ open: true, edit: c }); }}>
                           <Pencil className="w-3.5 h-3.5" />
                         </IconBtn>
-                        <IconBtn title="Delete" danger onClick={(e) => { e.stopPropagation(); confirmDeleteCollection(c); }}>
+                        <IconBtn title={t("delete")} danger onClick={(e) => { e.stopPropagation(); confirmDeleteCollection(c); }}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </IconBtn>
                       </div>
@@ -874,11 +878,11 @@ export default function KnowledgeBasePage() {
         <section className={`${selectedSource ? "lg:col-span-3" : "lg:col-span-9"} rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
             <h2 className="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
-              <FileText className="w-4 h-4 text-sky-400" /> Sources
+              <FileText className="w-4 h-4 text-sky-400" /> {t("sources")}
               {selectedCollectionId && <span className="text-[11px] font-normal text-[var(--foreground-muted)]">· {collections.find((c) => c.id === selectedCollectionId)?.name}</span>}
             </h2>
             <button disabled={!selectedCollectionId} onClick={() => setCreateSourceOpen(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-400 hover:text-sky-300 disabled:opacity-40 disabled:cursor-not-allowed">
-              <Plus className="w-3.5 h-3.5" /> New source
+              <Plus className="w-3.5 h-3.5" /> {t("newSource")}
             </button>
           </div>
 
@@ -886,16 +890,16 @@ export default function KnowledgeBasePage() {
             <div className="px-4 py-2 border-b border-[var(--border)]">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--foreground-muted)]" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search sources, author, tags…" className="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg pl-8 pr-3 py-2 text-xs text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchPlaceholder")} className="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg pl-8 pr-3 py-2 text-xs text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none" />
               </div>
             </div>
           )}
 
           <div className="p-3 space-y-2 overflow-y-auto max-h-[600px]">
             {!selectedCollectionId ? (
-              <EmptyState icon={<Folder className="w-6 h-6" />} title="Open a collection" hint="Select a collection on the left to see its sources." />
+              <EmptyState icon={<Folder className="w-6 h-6" />} title={t("openCollectionTitle")} hint={t("openCollectionHint")} />
             ) : collectionSources.length === 0 ? (
-              <EmptyState icon={<FileText className="w-6 h-6" />} title="No sources here" hint="Add a source — it is created as a draft and submitted for approval." action="Create source" onAction={() => setCreateSourceOpen(true)} />
+              <EmptyState icon={<FileText className="w-6 h-6" />} title={t("noSourcesTitle")} hint={t("noSourcesHint")} action={t("createSource")} onAction={() => setCreateSourceOpen(true)} />
             ) : (
               collectionSources.map((s) => {
                 const open = selectedSourceId === s.id;
@@ -908,7 +912,7 @@ export default function KnowledgeBasePage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[var(--foreground)] truncate">{s.title}</p>
-                        <p className="text-[11px] text-[var(--foreground-muted)]">{s.source_type || "—"} · by {getAuthor(s) || "—"}</p>
+                        <p className="text-[11px] text-[var(--foreground-muted)]">{t("typeByAuthor", { type: s.source_type || "—", author: getAuthor(s) || "—" })}</p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         <StatusBadge source={s} />
@@ -929,11 +933,11 @@ export default function KnowledgeBasePage() {
                         {canEditSource(s) && (
                           <ToggleActiveRetired source={s} busy={busy === s.id} disabled={isReview(s) || isBlocked(s) || isCategoryUnresolved(s)} onActivate={(e) => { e.stopPropagation(); runSourceAction(s, "activate"); }} onRetire={(e) => { e.stopPropagation(); runSourceAction(s, "retire"); }} />
                         )}
-                        <IconBtn title="Open" onClick={(e) => { e.stopPropagation(); setSelectedSourceId(s.id); }}>
+                        <IconBtn title={t("open")} onClick={(e) => { e.stopPropagation(); setSelectedSourceId(s.id); }}>
                           <Eye className="w-3.5 h-3.5" />
                         </IconBtn>
                         {canEditSource(s) && (
-                          <IconBtn title="Delete source" danger onClick={(e) => { e.stopPropagation(); confirmDeleteSource(s); }}>
+                          <IconBtn title={t("deleteSource")} danger onClick={(e) => { e.stopPropagation(); confirmDeleteSource(s); }}>
                             <Trash2 className="w-3.5 h-3.5" />
                           </IconBtn>
                         )}
@@ -957,9 +961,9 @@ export default function KnowledgeBasePage() {
                 <InlineText
                   big
                   hideLabel
-                  label="Source Name"
+                  label={t("sourceName")}
                   value={selectedSource.title}
-                  placeholder="Untitled source"
+                  placeholder={t("untitledSource")}
                   readOnly={!canEditSource(selectedSource)}
                   onSave={(v) => patchSourceTop(selectedSource, { title: v })}
                 />
@@ -968,22 +972,22 @@ export default function KnowledgeBasePage() {
                 <StatusBadge source={selectedSource} />
                 <GovCategoryChip source={selectedSource} />
               </div>
-              <button onClick={() => setSelectedSourceId(null)} title="Close" className="w-7 h-7 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] shrink-0">
+              <button onClick={() => setSelectedSourceId(null)} title={t("close")} className="w-7 h-7 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] shrink-0">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Metadata strip — one clean professional line */}
             <div className="shrink-0 px-4 py-2 border-b border-[var(--border)] flex flex-wrap items-center gap-x-4 gap-y-2">
-              <MetaInline label="Author" value={getAuthor(selectedSource)} readOnly={!canEditSource(selectedSource)} onSave={(v) => patchSourceMeta(selectedSource, { author: v })} />
+              <MetaInline label={t("author")} value={getAuthor(selectedSource)} readOnly={!canEditSource(selectedSource)} onSave={(v) => patchSourceMeta(selectedSource, { author: v })} />
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)]">Owner</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)]">{t("owner")}</span>
                 <span className="text-xs text-[var(--foreground)] truncate max-w-[200px]" title={getOwnerEmail(selectedSource)}>{getOwnerEmail(selectedSource) || "—"}</span>
               </span>
-              <MetaInline label="Citation" value={getCitation(selectedSource)} readOnly={!canEditSource(selectedSource)} onSave={(v) => patchSourceMeta(selectedSource, { citation_reference: v })} />
+              <MetaInline label={t("citation")} value={getCitation(selectedSource)} readOnly={!canEditSource(selectedSource)} onSave={(v) => patchSourceMeta(selectedSource, { citation_reference: v })} />
               {/* Governance Category — changing it on an approved source forces re-approval. */}
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] shrink-0">Governance Category</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] shrink-0">{t("governanceCategory")}</span>
                 {canEditSource(selectedSource) ? (
                   <select
                     value={getGovernanceCategory(selectedSource)}
@@ -991,19 +995,19 @@ export default function KnowledgeBasePage() {
                     onChange={(e) => changeGovernanceCategory(selectedSource, e.target.value)}
                     className="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--border-hover)]"
                   >
-                    <option value="">— none —</option>
-                    {GOVERNANCE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    <option value="">{t("noneOption")}</option>
+                    {GOVERNANCE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`govCategory.${c.id}`)}</option>)}
                   </select>
                 ) : (
                   <span className={`text-xs ${getGovernanceCategory(selectedSource) ? "text-[var(--foreground)] font-medium" : "italic text-[var(--foreground-muted)]"}`}>
-                    {GOV_CATEGORY_LABEL[getGovernanceCategory(selectedSource)] || "—"}
+                    {GOV_CATEGORY_LABEL[getGovernanceCategory(selectedSource)] ? t(`govCategory.${getGovernanceCategory(selectedSource)}`) : "—"}
                   </span>
                 )}
               </span>
               {/* Tags inline */}
               <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] flex items-center gap-1"><Tag className="w-3 h-3" /> Tags</span>
-                {getKeywords(selectedSource).length === 0 && !canEditSource(selectedSource) && <span className="text-[11px] italic text-[var(--foreground-muted)]">none</span>}
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] flex items-center gap-1"><Tag className="w-3 h-3" /> {t("tags")}</span>
+                {getKeywords(selectedSource).length === 0 && !canEditSource(selectedSource) && <span className="text-[11px] italic text-[var(--foreground-muted)]">{t("noneLower")}</span>}
                 {getKeywords(selectedSource).map((k) => (
                   <span key={k} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--surface-hover)] text-[10px] text-[var(--foreground)]">
                     #{k}
@@ -1026,11 +1030,11 @@ export default function KnowledgeBasePage() {
                 {canEditSource(selectedSource) &&
                   (getPendingTransfer(selectedSource) ? (
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 text-[11px] text-indigo-300">
-                      <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" /> Transfer pending to {(getPendingTransfer(selectedSource)?.to_username ?? 'Unknown')}
+                      <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" /> {t("transferPendingTo", { name: getPendingTransfer(selectedSource)?.to_username ?? t("unknown") })}
                     </span>
                   ) : (
                     <button onClick={() => setTransferModal({ open: true, source: selectedSource })} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition">
-                      <ArrowLeftRight className="w-3.5 h-3.5" /> Transfer
+                      <ArrowLeftRight className="w-3.5 h-3.5" /> {t("transfer")}
                     </button>
                   ))}
                 {isApprover && (() => {
@@ -1042,19 +1046,19 @@ export default function KnowledgeBasePage() {
                   return (
                     <>
                       {!approved && !isBlocked(selectedSource) && (
-                        <ActionBtn tone="emerald" label="Approve" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("approve")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "approve")} />
+                        <ActionBtn tone="emerald" label={t("approve")} icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("approve")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "approve")} />
                       )}
                       {approved && (
                         // A status, not a button: pill shape, no hover, default cursor.
-                        <span title="Approved — agents may use and cite this source" className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Approved
+                        <span title={t("approvedSourceTitle")} className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {t("statusApproved")}
                         </span>
                       )}
                       {isBlocked(selectedSource) ? (
-                        <ActionBtn tone="emerald" label="Unblock" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("activate")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "activate")} />
+                        <ActionBtn tone="emerald" label={t("unblock")} icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={spinning("activate")} disabled={sourceBusy} onClick={() => runSourceAction(selectedSource, "activate")} />
                       ) : (
                         // Once approved, Block is a secondary action: outline, not solid red.
-                        <ActionBtn tone="rose" variant={approved ? "outline" : "solid"} label="Block" icon={<Ban className="w-3.5 h-3.5" />} busy={spinning("block")} disabled={sourceBusy} onClick={() => confirmBlock(selectedSource)} />
+                        <ActionBtn tone="rose" variant={approved ? "outline" : "solid"} label={t("block")} icon={<Ban className="w-3.5 h-3.5" />} busy={spinning("block")} disabled={sourceBusy} onClick={() => confirmBlock(selectedSource)} />
                       )}
                     </>
                   );
@@ -1072,7 +1076,7 @@ export default function KnowledgeBasePage() {
                 if (classifying) {
                   return (
                     <div className="shrink-0 px-4 py-2 border-b border-[var(--border)] flex items-center gap-2 text-[11px] text-[var(--foreground-muted)]">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Running AI governance check…
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t("runningAiCheck")}
                     </div>
                   );
                 }
@@ -1080,10 +1084,10 @@ export default function KnowledgeBasePage() {
               }
               const detail = (
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px]">
-                  <span><span className="text-[var(--foreground-muted)]">User Selected:</span> <b className="text-[var(--foreground)]">{GOV_CATEGORY_LABEL[userCat] || "— none —"}</b></span>
-                  <span><span className="text-[var(--foreground-muted)]">AI Suggested:</span> <b className="text-[var(--foreground)]">{GOV_CATEGORY_LABEL[aiCat] || aiCat}</b></span>
-                  <span><span className="text-[var(--foreground-muted)]">Confidence:</span> <b className="text-[var(--foreground)]">{getAiConfidence(selectedSource)}%</b></span>
-                  {getAiMatchAction(selectedSource) && <span><span className="text-[var(--foreground-muted)]">Suggested Match Action:</span> <b className="text-[var(--foreground)]">{getAiMatchAction(selectedSource)}</b></span>}
+                  <span><span className="text-[var(--foreground-muted)]">{t("userSelected")}</span> <b className="text-[var(--foreground)]">{GOV_CATEGORY_LABEL[userCat] ? t(`govCategory.${userCat}`) : t("noneOption")}</b></span>
+                  <span><span className="text-[var(--foreground-muted)]">{t("aiSuggested")}</span> <b className="text-[var(--foreground)]">{GOV_CATEGORY_LABEL[aiCat] ? t(`govCategory.${aiCat}`) : aiCat}</b></span>
+                  <span><span className="text-[var(--foreground-muted)]">{t("confidence")}</span> <b className="text-[var(--foreground)]">{getAiConfidence(selectedSource)}%</b></span>
+                  {getAiMatchAction(selectedSource) && <span><span className="text-[var(--foreground-muted)]">{t("suggestedMatchAction")}</span> <b className="text-[var(--foreground)]">{getAiMatchAction(selectedSource)}</b></span>}
                 </div>
               );
               return (
@@ -1091,34 +1095,34 @@ export default function KnowledgeBasePage() {
                   <div className="flex items-center gap-2">
                     {unresolved ? <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                     <span className={`text-[11px] font-semibold ${unresolved ? "text-amber-300" : "text-emerald-300"}`}>
-                      {unresolved ? "Category mismatch detected. This source may require stricter governance." : "AI check passed — category appears correct."}
+                      {unresolved ? t("categoryMismatch") : t("aiCheckPassed")}
                     </span>
                     {canEditSource(selectedSource) && (
                       <button onClick={() => classifyGovernance(selectedSource)} disabled={classifying} className="ml-auto inline-flex items-center gap-1 text-[10px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] disabled:opacity-50">
-                        {classifying ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />} Re-check
+                        {classifying ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />} {t("recheck")}
                       </button>
                     )}
                   </div>
                   {detail}
                   {getAiReason(selectedSource) && (
-                    <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed"><span className="font-semibold">Reason:</span> {getAiReason(selectedSource)}</p>
+                    <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed"><span className="font-semibold">{t("reasonLabel")}</span> {getAiReason(selectedSource)}</p>
                   )}
                   {unresolved && isApprover && (
                     /* Admin / workspace owner = the reviewer: adopt AI, or keep the user's selection. */
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <ActionBtn tone="emerald" label="Accept AI Suggestion" icon={<CheckCircle2 className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "accept")} />
-                      <ActionBtn tone="zinc" label="Keep My Selection" icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "keep", window.prompt("Reason for keeping your selected category (recorded in evidence):") || "")} />
+                      <ActionBtn tone="emerald" label={t("acceptAiSuggestion")} icon={<CheckCircle2 className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "accept")} />
+                      <ActionBtn tone="zinc" label={t("keepMySelection")} icon={<ShieldCheck className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "keep", window.prompt(t("keepSelectionPrompt")) || "")} />
                     </div>
                   )}
                   {unresolved && !isApprover && canEditSource(selectedSource) && (
                     /* Source editor (non-admin): adopt AI, or escalate so an admin can decide. */
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <ActionBtn tone="emerald" label="Accept AI Suggestion" icon={<CheckCircle2 className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "accept")} />
-                      <ActionBtn tone="amber" label="Send to Review" icon={<Clock className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "review")} />
+                      <ActionBtn tone="emerald" label={t("acceptAiSuggestion")} icon={<CheckCircle2 className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "accept")} />
+                      <ActionBtn tone="amber" label={t("sendToReview")} icon={<Clock className="w-3.5 h-3.5" />} busy={busy === selectedSource.id} onClick={() => decideGovernance(selectedSource, "review")} />
                     </div>
                   )}
                   {unresolved && !isApprover && !canEditSource(selectedSource) && (
-                    <p className="text-[10px] text-[var(--foreground-muted)] italic">An admin / workspace owner must resolve this before the source can be activated.</p>
+                    <p className="text-[10px] text-[var(--foreground-muted)] italic">{t("adminMustResolve")}</p>
                   )}
                 </div>
               );
@@ -1128,7 +1132,7 @@ export default function KnowledgeBasePage() {
             <div className="flex-1 overflow-y-auto px-5 py-3">
               {!canEditSource(selectedSource) && (
                 <div className="mb-2 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--surface-hover)]/40 border border-[var(--border)] text-[10px] text-[var(--foreground-muted)]">
-                  <Eye className="w-3 h-3 shrink-0" /> View only — only the creator or an admin / workspace owner can edit this source.
+                  <Eye className="w-3 h-3 shrink-0" /> {t("viewOnlyNotice")}
                 </div>
               )}
               <ContentEditor source={selectedSource} readOnly={!canEditSource(selectedSource)} onSave={(content) => patchSourceTop(selectedSource, { content })} />
@@ -1138,7 +1142,7 @@ export default function KnowledgeBasePage() {
                 {getOwnerHistory(selectedSource).length > 0 && (
                   <div className="mb-4">
                     <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] flex items-center gap-1 mb-1.5">
-                      <ArrowLeftRight className="w-3 h-3" /> Previous Owners
+                      <ArrowLeftRight className="w-3 h-3" /> {t("previousOwners")}
                     </span>
                     <ol className="space-y-1.5">
                       {getOwnerHistory(selectedSource).slice(0, 2).map((o, i) => (
@@ -1148,7 +1152,7 @@ export default function KnowledgeBasePage() {
                             {o.username && o.email ? <span className="text-[var(--foreground-muted)]"> · {o.email}</span> : null}
                           </span>
                           <span className="shrink-0 text-[10px] text-[var(--foreground-muted)]">
-                            transferred {o.until ? new Date(o.until).toLocaleDateString() : "—"}
+                            {t("transferredOn", { date: o.until ? new Date(o.until).toLocaleDateString() : "—" })}
                           </span>
                         </li>
                       ))}
@@ -1156,7 +1160,7 @@ export default function KnowledgeBasePage() {
                   </div>
                 )}
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] flex items-center gap-1 mb-1.5">
-                  <History className="w-3 h-3" /> Evidence History
+                  <History className="w-3 h-3" /> {t("evidenceHistory")}
                 </span>
                 <EvidenceHistory source={selectedSource} reviews={reviews} />
               </div>
@@ -1188,7 +1192,7 @@ export default function KnowledgeBasePage() {
         message={confirm?.message || ""}
         confirmLabel={confirm?.confirmLabel}
         requireReason={confirm?.requireReason}
-        reasonPlaceholder="Reason (recorded in evidence history)…"
+        reasonPlaceholder={t("reasonPlaceholder")}
         loading={!!busy}
         onConfirm={(reason) => confirm?.onConfirm(reason)}
         onCancel={() => setConfirm(null)}
@@ -1219,6 +1223,7 @@ function InlineText({
   readOnly?: boolean;
   hideLabel?: boolean;
 }) {
+  const t = useTranslations("agentKnowledge");
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value);
   const [saving, setSaving] = useState(false);
@@ -1273,7 +1278,7 @@ function InlineText({
             {value || placeholder || "—"}
           </span>
           {!readOnly && (
-            <button onClick={() => setEditing(true)} title={`Edit ${label}`} className="opacity-0 group-hover:opacity-100 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition">
+            <button onClick={() => setEditing(true)} title={t("editLabel", { label })} className="opacity-0 group-hover:opacity-100 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition">
               <Pencil className="w-3 h-3" />
             </button>
           )}
@@ -1286,6 +1291,7 @@ function InlineText({
 // Compact inline metadata field — "LABEL value" on one line, click to edit.
 // Supports free text or a select (when `options` is provided).
 function MetaInline({ label, value, options, placeholder, onSave, readOnly }: { label: string; value: string; options?: string[]; placeholder?: string; onSave: (v: string) => Promise<void>; readOnly?: boolean }) {
+  const t = useTranslations("agentKnowledge");
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value);
   const [saving, setSaving] = useState(false);
@@ -1343,7 +1349,7 @@ function MetaInline({ label, value, options, placeholder, onSave, readOnly }: { 
         <>
           <span className={`text-xs truncate max-w-[180px] ${value ? "text-[var(--foreground)] font-medium" : "italic text-[var(--foreground-muted)]"}`} title={display}>{display || placeholder || "—"}</span>
           {!readOnly && (
-            <button onClick={() => setEditing(true)} title={`Edit ${label}`} className="opacity-0 group-hover:opacity-100 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition shrink-0">
+            <button onClick={() => setEditing(true)} title={t("editLabel", { label })} className="opacity-0 group-hover:opacity-100 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition shrink-0">
               <Pencil className="w-2.5 h-2.5" />
             </button>
           )}
@@ -1355,10 +1361,11 @@ function MetaInline({ label, value, options, placeholder, onSave, readOnly }: { 
 
 // Tiny inline "+tag" input for the metadata strip.
 function TagAdd({ onAdd }: { onAdd: (t: string) => void }) {
+  const t = useTranslations("agentKnowledge");
   const [v, setV] = useState("");
   const commit = () => {
-    const t = v.trim();
-    if (t) onAdd(t);
+    const tag = v.trim();
+    if (tag) onAdd(tag);
     setV("");
   };
   return (
@@ -1367,13 +1374,14 @@ function TagAdd({ onAdd }: { onAdd: (t: string) => void }) {
       onChange={(e) => setV(e.target.value)}
       onKeyDown={(e) => { if (e.key === "Enter") commit(); }}
       onBlur={commit}
-      placeholder="+ tag"
+      placeholder={t("addTagPlaceholder")}
       className="bg-[var(--background)] border border-[var(--border)] rounded-md px-1.5 py-0.5 text-[10px] text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none w-16"
     />
   );
 }
 
 function ContentEditor({ source, onSave, readOnly }: { source: KBSource; onSave: (content: string) => Promise<void>; readOnly?: boolean }) {
+  const t = useTranslations("agentKnowledge");
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(source.content || "");
   const [saving, setSaving] = useState(false);
@@ -1398,17 +1406,17 @@ function ContentEditor({ source, onSave, readOnly }: { source: KBSource; onSave:
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--foreground-muted)] flex items-center gap-1">
-          <FileText className="w-3 h-3" /> Content
+          <FileText className="w-3 h-3" /> {t("content")}
         </span>
         {readOnly ? null : !editing ? (
           <button onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-400 hover:text-violet-300">
-            <Pencil className="w-3 h-3" /> Edit
+            <Pencil className="w-3 h-3" /> {t("edit")}
           </button>
         ) : (
           <div className="flex items-center gap-2">
-            <button onClick={() => setEditing(false)} className="text-[11px] font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)]">Cancel</button>
+            <button onClick={() => setEditing(false)} className="text-[11px] font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)]">{t("cancel")}</button>
             <button onClick={save} disabled={saving} className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 disabled:opacity-50">
-              {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} Save
+              {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} {t("save")}
             </button>
           </div>
         )}
@@ -1419,12 +1427,12 @@ function ContentEditor({ source, onSave, readOnly }: { source: KBSource; onSave:
           value={val}
           onChange={(e) => setVal(e.target.value)}
           rows={10}
-          placeholder="Write the source content here…"
+          placeholder={t("contentPlaceholder")}
           className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--border-hover)] focus:outline-none resize-y"
         />
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-sm text-[var(--foreground)] leading-relaxed whitespace-pre-wrap min-h-[360px]">
-          {source.content?.trim() ? source.content : <span className="text-[var(--foreground-muted)] italic">No content yet — click Edit to add it.</span>}
+          {source.content?.trim() ? source.content : <span className="text-[var(--foreground-muted)] italic">{t("noContentYet")}</span>}
         </div>
       )}
     </div>
@@ -1480,10 +1488,11 @@ function ActionBtn({ tone, label, icon, onClick, busy, disabled, variant = "soli
 function ToggleActiveRetired({ source, busy, disabled, onActivate, onRetire }: { source: KBSource; busy?: boolean; disabled?: boolean; onActivate: (e: React.MouseEvent) => void; onRetire: (e: React.MouseEvent) => void }) {
   // Retired → green "Activate" (bring it back, live again).
   // Not retired → neutral "Retire" (counts toward the Retired total once retired).
+  const t = useTranslations("agentKnowledge");
   const retired = isRetired(source);
   return (
     <button
-      title={retired ? "Retired — click to activate" : "Active — click to retire"}
+      title={retired ? t("retiredClickToActivate") : t("activeClickToRetire")}
       role="switch"
       aria-checked={!retired}
       disabled={busy || disabled}
@@ -1491,7 +1500,7 @@ function ToggleActiveRetired({ source, busy, disabled, onActivate, onRetire }: {
       className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[10px] font-semibold border transition disabled:opacity-40 disabled:cursor-not-allowed ${retired ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-surface text-foreground-muted border-border"}`}
     >
       {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : retired ? <CheckCircle2 className="w-3 h-3" /> : <Archive className="w-3 h-3" />}
-      {retired ? "Activate" : "Retire"}
+      {retired ? t("activate") : t("retire")}
     </button>
   );
 }
@@ -1499,22 +1508,23 @@ function ToggleActiveRetired({ source, busy, disabled, onActivate, onRetire }: {
 function EvidenceHistory({ source, reviews }: { source: KBSource; reviews: KBReview[] }) {
   // Real review events + derived lifecycle events.
   // TODO(backend): a dedicated evidence-events endpoint would give richer history.
+  const t = useTranslations("agentKnowledge");
   const events: { label: string; detail: string; at?: string; tone: string; dot: string }[] = [];
-  if (source.created_at) events.push({ label: "Created", detail: `by ${getAuthor(source) || "—"}`, at: source.created_at, tone: "text-sky-400", dot: "bg-sky-400" });
+  if (source.created_at) events.push({ label: t("eventCreated"), detail: t("byAuthor", { author: getAuthor(source) || "—" }), at: source.created_at, tone: "text-sky-400", dot: "bg-sky-400" });
   for (const r of reviews) {
     const approved = r.decision === "APPROVED";
     const rejected = r.decision === "REJECTED";
     events.push({
-      label: approved ? "Approved" : rejected ? "Rejected" : r.review_type || "Reviewed",
+      label: approved ? t("statusApproved") : rejected ? t("eventRejected") : r.review_type || t("eventReviewed"),
       detail: r.comments || r.review_type || "",
       at: r.completed_at || r.created_at,
       tone: approved ? "text-emerald-400" : rejected ? "text-rose-400" : "text-amber-400",
       dot: approved ? "bg-emerald-400" : rejected ? "bg-rose-400" : "bg-amber-400",
     });
   }
-  if (source.updated_at && source.updated_at !== source.created_at) events.push({ label: `Status: ${source.status}`, detail: "last updated", at: source.updated_at, tone: "text-violet-400", dot: "bg-violet-400" });
+  if (source.updated_at && source.updated_at !== source.created_at) events.push({ label: t("eventStatus", { status: String(source.status) }), detail: t("eventLastUpdated"), at: source.updated_at, tone: "text-violet-400", dot: "bg-violet-400" });
 
-  if (events.length === 0) return <p className="text-[11px] text-[var(--foreground-muted)] italic">No evidence events yet.</p>;
+  if (events.length === 0) return <p className="text-[11px] text-[var(--foreground-muted)] italic">{t("noEvidenceEvents")}</p>;
 
   return (
     <ol className="space-y-2">
@@ -1595,6 +1605,7 @@ const inputCls =
 // Ask for the new owner's email + username (both required). The request is then
 // routed to the admin / workspace-owner queue for allow/block.
 function TransferModal({ source, members, currentOwnerEmail, busy, onClose, onSubmit }: { source: KBSource; members: OrgMember[]; currentOwnerEmail: string; busy?: boolean; onClose: () => void; onSubmit: (email: string, username: string) => void }) {
+  const t = useTranslations("agentKnowledge");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
 
@@ -1608,30 +1619,30 @@ function TransferModal({ source, members, currentOwnerEmail, busy, onClose, onSu
   // belongs to. Only a requester who already knows BOTH the exact email and
   // username gets a positive match; every failure returns the same generic text.
   let hint: { text: string; ok: boolean } | null = null;
-  if (email.trim() && !emailFormatOk) hint = { text: "Enter a valid email address.", ok: false };
-  else if (isSelf) hint = { text: "That user already owns this source.", ok: false };
-  else if (match && !match.ok) hint = { text: "No organization member matches that email and username.", ok: false };
-  else if (match?.ok) hint = { text: "Verified — this matches a member of your organization.", ok: true };
+  if (email.trim() && !emailFormatOk) hint = { text: t("invalidEmail"), ok: false };
+  else if (isSelf) hint = { text: t("alreadyOwner"), ok: false };
+  else if (match && !match.ok) hint = { text: t("noMemberMatch"), ok: false };
+  else if (match?.ok) hint = { text: t("verifiedMember"), ok: true };
 
   return (
     <ModalShell
-      title={`Transfer ownership — ${source.title}`}
+      title={t("transferOwnershipTitle", { title: source.title })}
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">Cancel</button>
+          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">{t("cancel")}</button>
           <button onClick={() => onSubmit(email.trim(), username.trim())} disabled={!valid || busy} className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold disabled:opacity-40 flex items-center justify-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-            Request transfer
+            {t("requestTransfer")}
           </button>
         </>
       }
     >
-      <Field label="New owner email *">
-        <input autoFocus type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="new.owner@company.com" className={inputCls} />
+      <Field label={t("newOwnerEmail")}>
+        <input autoFocus type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("newOwnerEmailPlaceholder")} className={inputCls} />
       </Field>
-      <Field label="New owner username *">
-        <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="New owner full name" className={inputCls} />
+      <Field label={t("newOwnerUsername")}>
+        <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t("newOwnerUsernamePlaceholder")} className={inputCls} />
       </Field>
 
       {hint && (
@@ -1642,34 +1653,35 @@ function TransferModal({ source, members, currentOwnerEmail, busy, onClose, onSu
       )}
 
       <p className="text-[11px] text-[var(--foreground-muted)]">
-        The new owner must be an existing member of this organization, and the username must match their account. The request is sent to the <span className="font-semibold text-indigo-400">admin / workspace owner</span> — ownership only changes once they allow it, and the current owner is recorded in the source history.
+        {t.rich("transferExplainer", { hl: (c) => <span className="font-semibold text-indigo-400">{c}</span> })}
       </p>
     </ModalShell>
   );
 }
 
 function CollectionModal({ edit, busy, onClose, onSave }: { edit?: KBCollection; busy?: boolean; onClose: () => void; onSave: (name: string, description: string) => void }) {
+  const t = useTranslations("agentKnowledge");
   const [name, setName] = useState(edit?.name || "");
   const [description, setDescription] = useState(edit?.description || "");
   return (
     <ModalShell
-      title={edit ? "Edit collection" : "Create collection"}
+      title={edit ? t("editCollection") : t("createCollection")}
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">Cancel</button>
+          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">{t("cancel")}</button>
           <button onClick={() => onSave(name.trim(), description.trim())} disabled={!name.trim() || busy} className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold disabled:opacity-40 flex items-center justify-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-            {edit ? "Save" : "Create"}
+            {edit ? t("save") : t("create")}
           </button>
         </>
       }
     >
-      <Field label="Name">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Brand Guidelines" className={inputCls} />
+      <Field label={t("name")}>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("collectionNamePlaceholder")} className={inputCls} />
       </Field>
-      <Field label="Description">
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="What this collection holds…" className={`${inputCls} resize-none`} />
+      <Field label={t("description")}>
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder={t("collectionDescriptionPlaceholder")} className={`${inputCls} resize-none`} />
       </Field>
     </ModalShell>
   );
@@ -1679,6 +1691,7 @@ function CollectionModal({ edit, busy, onClose, onSave }: { edit?: KBCollection;
 // opens like a file — author, keywords, citation, content, and match action
 // are all edited inline in the source header afterwards.
 function CreateSourceModal({ busy, onClose, onCreate }: { busy?: boolean; onClose: () => void; onCreate: (title: string, sourceType: string, file?: File | null, fileText?: string | null, governanceCategory?: string) => void }) {
+  const t = useTranslations("agentKnowledge");
   const [title, setTitle] = useState("");
   const [sourceType, setSourceType] = useState("MANUAL_ARTICLE");
   const [governanceCategory, setGovernanceCategory] = useState("");
@@ -1711,31 +1724,31 @@ function CreateSourceModal({ busy, onClose, onCreate }: { busy?: boolean; onClos
 
   return (
     <ModalShell
-      title="Create source"
+      title={t("createSource")}
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">Cancel</button>
+          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--surface-hover)]">{t("cancel")}</button>
           <button onClick={() => onCreate(title.trim(), sourceType, file, fileText, governanceCategory)} disabled={!title.trim() || busy} className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold disabled:opacity-40 flex items-center justify-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-            Create draft
+            {t("createDraft")}
           </button>
         </>
       }
     >
-      <Field label="Source Name">
-        <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 2026 Pricing Sheet" className={inputCls} onKeyDown={(e) => { if (e.key === "Enter" && title.trim()) onCreate(title.trim(), sourceType, file, fileText, governanceCategory); }} />
+      <Field label={t("sourceName")}>
+        <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("sourceNamePlaceholder")} className={inputCls} onKeyDown={(e) => { if (e.key === "Enter" && title.trim()) onCreate(title.trim(), sourceType, file, fileText, governanceCategory); }} />
       </Field>
 
-      <Field label="Governance Category">
+      <Field label={t("governanceCategory")}>
         <select value={governanceCategory} onChange={(e) => setGovernanceCategory(e.target.value)} className={inputCls}>
-          <option value="">— none —</option>
+          <option value="">{t("noneOption")}</option>
           {GOVERNANCE_CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.label}</option>
+            <option key={c.id} value={c.id}>{t(`govCategory.${c.id}`)}</option>
           ))}
         </select>
       </Field>
-      <Field label="Upload file (optional) — JSON, PDF, TXT, or Word">
+      <Field label={t("uploadFileLabel")}>
         <input
           type="file"
           accept={ACCEPT}
@@ -1745,16 +1758,16 @@ function CreateSourceModal({ busy, onClose, onCreate }: { busy?: boolean; onClos
         {file && (
           <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-emerald-400">
             <Upload className="w-3 h-3" /> {file.name}
-            {fileText != null && <span className="text-[var(--foreground-muted)]">({fileText.length} chars loaded)</span>}
+            {fileText != null && <span className="text-[var(--foreground-muted)]">{t("charsLoaded", { count: String(fileText.length) })}</span>}
             <button onClick={clearFile} className="text-[var(--foreground-muted)] hover:text-rose-400">
               <X className="w-3 h-3" />
             </button>
           </p>
         )}
-        <p className="text-[10px] text-[var(--foreground-muted)] mt-1">JSON / TXT load straight into the content. PDF / Word are parsed into text. The content stays fully editable after.</p>
+        <p className="text-[10px] text-[var(--foreground-muted)] mt-1">{t("uploadHint")}</p>
       </Field>
       <p className="text-[11px] text-[var(--foreground-muted)]">
-        The source is created as a <span className="font-semibold text-amber-400">Draft</span> and sent to the admin / workspace owner for approval. You can edit the content, author, keywords, and citation after it opens.
+        {t.rich("createSourceExplainer", { hl: (c) => <span className="font-semibold text-amber-400">{c}</span> })}
       </p>
     </ModalShell>
   );

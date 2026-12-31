@@ -4,19 +4,21 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 import { validationAgentStates } from "@/lib/agentSwitch";
 
 /** What an agent being off means on each page that shows this warning. */
+// Values are message keys in the "validationAgentsStatus" namespace.
 const COPY = {
   workflows: {
-    allOff: "New posts publish without any checks.",
-    someOff: "Their checks are skipped on new posts.",
-    link: "Manage in Agent Studio",
+    allOff: "workflowsAllOff",
+    someOff: "workflowsSomeOff",
+    link: "workflowsLink",
   },
   operations: {
-    allOff: "Agents are not running, so no agent operations are detected for new posts.",
-    someOff: "Their operations are not detected for new posts.",
-    link: "Turn them on in Agent Studio",
+    allOff: "operationsAllOff",
+    someOff: "operationsSomeOff",
+    link: "operationsLink",
   },
 } as const;
 
@@ -58,6 +60,7 @@ export default function ValidationAgentsStatus({
     return () => { cancelled = true; };
   }, [workspaceId, refreshToken]);
 
+  const t = useTranslations("validationAgentsStatus");
   const states = useMemo(() => validationAgentStates(agents), [agents]);
   const off = states.filter((s) => !s.on);
   if (off.length === 0) return null;
@@ -75,15 +78,15 @@ export default function ValidationAgentsStatus({
       <p className="min-w-0 flex-1 text-[var(--text-primary)]">
         {allOff ? (
           <>
-            <span className="font-semibold text-warning-text">All validation agents are off.</span>{" "}
-            {copy.allOff}
+            <span className="font-semibold text-warning-text">{t("allOffTitle")}</span>{" "}
+            {t(copy.allOff)}
           </>
         ) : (
           <>
             <span className="font-semibold text-warning-text">
-              {off.length} validation agent{off.length === 1 ? " is" : "s are"} off:
+              {t("someOffTitle", { count: off.length })}
             </span>{" "}
-            {names}. {copy.someOff}
+            {names}. {t(copy.someOff)}
           </>
         )}
       </p>
@@ -91,7 +94,7 @@ export default function ValidationAgentsStatus({
         href="/agents/studio"
         className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-warning-text hover:underline"
       >
-        {copy.link}
+        {t(copy.link)}
         <ArrowRight className="h-3 w-3" aria-hidden />
       </Link>
     </div>

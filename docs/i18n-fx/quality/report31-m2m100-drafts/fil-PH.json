@@ -1,0 +1,268 @@
+{
+ "inbox.autoReplied": {
+  "source": "⚡ Auto-replied",
+  "output": "ang mga auto-reply",
+  "reason": null,
+  "previous": null
+ },
+ "inbox.aiDraftTitle": {
+  "source": "AI draft",
+  "output": "AI sa pamamagitan ng",
+  "reason": null,
+  "previous": null
+ },
+ "publish.refresh": {
+  "source": "Refresh",
+  "output": "ang refresh",
+  "reason": null,
+  "previous": null
+ },
+ "shell.crumbIntegrationHealth": {
+  "source": "Integration Health",
+  "output": "Integrasyon sa Health",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusActive": {
+  "source": "Active",
+  "output": "ang active",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusArchived": {
+  "source": "Archived",
+  "output": "ang archive",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.statusDraft": {
+  "source": "Draft",
+  "output": "Mga plano",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.status": {
+  "source": "Status",
+  "output": "Mga Status",
+  "reason": null,
+  "previous": null
+ },
+ "accessUnitDetail.colEvidenceId": {
+  "source": "Evidence ID",
+  "output": "Pagkakaroon ng ID",
+  "reason": null,
+  "previous": null
+ },
+ "accountsPage.startConnectionFailed": {
+  "source": "Could not start the connection. Please reload the page and try again.",
+  "output": "Huwag mag-start ang link. please reload the page and try again.",
+  "reason": null,
+  "previous": null
+ },
+ "linkedinPage.noPagesBody": {
+  "source": "Connect a LinkedIn Company Page in Accounts to use Community Management. You need the Community Management API access from LinkedIn.",
+  "output": "I-connect a LinkedIn Company Page in Accounts to use Community Management. kailangan mo ang Community Management API access mula sa LinkedIn.",
+  "reason": null,
+  "previous": null
+ },
+ "evidForensicCase.outcome": {
+  "source": "Outcome…",
+  "output": "ang result...",
+  "reason": null,
+  "previous": null
+ },
+ "superAdminTickets.emptyInboxTitle": {
+  "source": "Inbox is empty",
+  "output": "Ang Inbox ay halos",
+  "reason": null,
+  "previous": null
+ },
+ "adminSettings.organizationStatus": {
+  "source": "Organization Status",
+  "output": "Mga Status ng Organizasyon",
+  "reason": null,
+  "previous": null
+ },
+ "validation.stageAiScanDesc": {
+  "source": "Keyword detection + image analysis",
+  "output": "Mga Keyword Detection + Imaging Analysis",
+  "reason": null,
+  "previous": null
+ },
+ "validation.systemAuthor": {
+  "source": "⚡ System",
+  "output": "ang sistema",
+  "reason": null,
+  "previous": null
+ },
+ "reviewQueue.sendToCreator": {
+  "source": "Send to Creator",
+  "output": "Ipasok sa Creator",
+  "reason": null,
+  "previous": null
+ },
+ "draftsPage.noContentYet": {
+  "source": "No content yet",
+  "output": "Wala na ang content",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCKED": {
+  "source": "Blocked",
+  "output": "Mga bloke",
+  "reason": null,
+  "previous": null
+ },
+ "uiKit.statusLabels.BLOCK": {
+  "source": "Block",
+  "output": "Mga Blok",
+  "reason": null,
+  "previous": null
+ },
+ "govAudit.status.CORRECTIVE_ACTION_OPEN": {
+  "source": "Corrective Action Open",
+  "output": "Magbigay ng open action",
+  "reason": null,
+  "previous": null
+ },
+ "govForensic.realtimeFeed": {
+  "source": "Real-time Feed",
+  "output": "Mga Real-time Feed",
+  "reason": null,
+  "previous": null
+ },
+ "govSignals.filterRail": {
+  "source": "Filter Rail",
+  "output": "Mga Filter ng Rail",
+  "reason": null,
+  "previous": null
+ },
+ "agentCertification.statusDone": {
+  "source": "DONE",
+  "output": "ANG DONE",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.QUEUED": {
+  "source": "Queued",
+  "output": "Pagkakaiba",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.status.RESTRICTED": {
+  "source": "Restricted",
+  "output": "ang limitasyon",
+  "reason": null,
+  "previous": null
+ },
+ "agentOps.errorRejectFailed": {
+  "source": "Reject failed",
+  "output": "ang negosyo",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.statusDraft": {
+  "source": "Draft",
+  "output": "Mga plano",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.noAuditEntries": {
+  "source": "No audit entries available yet.",
+  "output": "Walang mga audit entries ngayon.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.checkRiskMissing": {
+  "source": "Set a risk tier.",
+  "output": "Tingnan ang isang risk level.",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.rejFailedTest": {
+  "source": "Failed Test",
+  "output": "Ang test ay hindi",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.notYetChecked": {
+  "source": "Not yet checked",
+  "output": "Wala akong checked",
+  "reason": null,
+  "previous": null
+ },
+ "agentPrompts.possibility": {
+  "source": "Possibility {id} — {label}",
+  "output": "Pagkakaiba {id} — {label}",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflowPanels.timeHoursAgo": {
+  "source": "{h}h ago",
+  "output": "{h} taon na ang nakaraan",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMedium": {
+  "source": "Medium",
+  "output": "Mga Medium",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskMediumDesc": {
+  "source": "Tier 2 — owner + brand reviewer",
+  "output": "Tier 2 — owner + brand revisor",
+  "reason": null,
+  "previous": null
+ },
+ "agentWorkflows.riskCritical": {
+  "source": "Critical",
+  "output": "Ang kritikal na gravity",
+  "reason": null,
+  "previous": null,
+  "mt_source": "Critical severity",
+  "context_rule": "sev-critical"
+ },
+ "agentWorkflows.riskCriticalDesc": {
+  "source": "Tier 4 — three-key approval, executive sign-off",
+  "output": "Tier 4 — tri-key approval, eksektibong sign-off",
+  "reason": null,
+  "previous": null
+ },
+ "timezoneSelect.matchCount": {
+  "source": "{count, plural, one {# match} other {# matches}}",
+  "output": "{count, plural, one {ang # match} other {# ang mga laro}}",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.title": {
+  "source": "Page not found.",
+  "output": "Page ay hindi nalaman.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.body": {
+  "source": "The page you’re looking for doesn’t exist or may have moved.",
+  "output": "Ang page na ikaw ay nagsimula ay hindi na eksistente o mayroon ka ng pagbabago.",
+  "reason": null,
+  "previous": null
+ },
+ "notFound.goDashboard": {
+  "source": "Go to Dashboard",
+  "output": "Lahat sa Dashboard",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toLight": {
+  "source": "Switch to light mode",
+  "output": "Switch sa light mode",
+  "reason": null,
+  "previous": null
+ },
+ "themeToggle.toDark": {
+  "source": "Switch to dark mode",
+  "output": "Pag-switch sa dark mode",
+  "reason": null,
+  "previous": null
+ }
+}

@@ -10,23 +10,25 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Sparkles, Loader2, X, RefreshCw, Save, Trash2, ImagePlus } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "next-intl";
 
+// `key` names the label (and `hint`) messages in the "aiImageModal" namespace.
 const RATIOS = [
-  { value: "1:1", label: "Square 1:1", hint: "Feed posts" },
-  { value: "4:5", label: "Portrait 4:5", hint: "Instagram / Facebook" },
-  { value: "9:16", label: "Story 9:16", hint: "Stories / Reels" },
-  { value: "16:9", label: "Landscape 16:9", hint: "X / LinkedIn / YouTube" },
-  { value: "3:4", label: "Portrait 3:4", hint: "Pinterest" },
-  { value: "4:3", label: "Landscape 4:3", hint: "General" },
+  { value: "1:1", key: "ratioSquare", hint: "Feed posts" },
+  { value: "4:5", key: "ratioPortrait45", hint: "Instagram / Facebook" },
+  { value: "9:16", key: "ratioStory", hint: "Stories / Reels" },
+  { value: "16:9", key: "ratioLandscape169", hint: "X / LinkedIn / YouTube" },
+  { value: "3:4", key: "ratioPortrait34", hint: "Pinterest" },
+  { value: "4:3", key: "ratioLandscape43", hint: "General" },
 ];
 
 const STYLES = [
-  { value: "none", label: "No style" },
-  { value: "photo", label: "Photo" },
-  { value: "illustration", label: "Illustration" },
-  { value: "3d", label: "3D render" },
-  { value: "minimal", label: "Minimal" },
-  { value: "flat", label: "Flat graphic" },
+  { value: "none", key: "styleNone" },
+  { value: "photo", key: "stylePhoto" },
+  { value: "illustration", key: "styleIllustration" },
+  { value: "3d", key: "style3d" },
+  { value: "minimal", key: "styleMinimal" },
+  { value: "flat", key: "styleFlat" },
 ];
 
 export interface ReferenceOption { url: string; title: string }
@@ -41,6 +43,7 @@ export default function AiImageModal({
   onSaved: (message: string) => void;
   references: ReferenceOption[];
 }) {
+  const t = useTranslations("aiImageModal");
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState("1:1");
   const [style, setStyle] = useState("none");
@@ -67,12 +70,12 @@ export default function AiImageModal({
         prompt: prompt.trim(), aspectRatio, style, enhance,
         ...(referenceUrl ? { referenceUrl } : {}),
       });
-      if (!r?.success) throw new Error(r?.error || "Image generation failed");
+      if (!r?.success) throw new Error(r?.error || t("generateFailed"));
       discardDraft(previous); // only one image at a time
       setDraft(r.data);
       if (!title.trim()) setTitle(prompt.trim().slice(0, 60));
     } catch (e: any) {
-      setError(e?.message || "Image generation failed");
+      setError(e?.message || t("generateFailed"));
     } finally {
       setBusy(null);
     }
@@ -84,17 +87,17 @@ export default function AiImageModal({
     setError(null);
     try {
       const r = await api.post("/api/v1/library/ai-image/save", {
-        draftUrl: draft.draft_url, title: title.trim() || "AI image", size_bytes: draft.size_bytes,
+        draftUrl: draft.draft_url, title: title.trim() || t("defaultTitle"), size_bytes: draft.size_bytes,
       });
-      if (r?.success === false) throw new Error(r.error || "Could not save the image");
+      if (r?.success === false) throw new Error(r.error || t("saveFailed"));
       const status = r?.data?.status;
       onSaved(status && status !== "approved" && status !== "APPROVED"
-        ? "AI image saved — it is waiting for safety review before it can be used."
-        : "AI image saved to Media Vault.");
+        ? t("savedPendingReview")
+        : t("savedToVault"));
       reset();
       onClose();
     } catch (e: any) {
-      setError(e?.message || "Could not save the image");
+      setError(e?.message || t("saveFailed"));
     } finally {
       setBusy(null);
     }
@@ -116,14 +119,14 @@ export default function AiImageModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Generate image with AI"
+        aria-label={t("title")}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-info-text" />
-            <h2 className="text-lg font-bold text-[var(--foreground)]">Generate image with AI</h2>
+            <h2 className="text-lg font-bold text-[var(--foreground)]">{t("title")}</h2>
           </div>
-          <button onClick={close} className="p-2 rounded-xl hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)]" aria-label="Close">
+          <button onClick={close} className="p-2 rounded-xl hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)]" aria-label={t("close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -132,63 +135,63 @@ export default function AiImageModal({
           {/* Controls */}
           <div className="flex flex-col gap-3">
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--foreground)]">Describe the image</span>
+              <span className="text-sm font-semibold text-[var(--foreground)]">{t("describeLabel")}</span>
               <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 maxLength={2000}
                 rows={3}
-                placeholder='e.g. A flat-lay of our new green tea bottle on a marble table with fresh mint leaves, morning light, text "Fresh Start"'
+                placeholder={t("describePlaceholder")}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-3 text-sm text-[var(--foreground)] outline-none focus:ring-2 focus:ring-info-text resize-none"
               />
               <span className="text-xs text-[var(--foreground-muted)] text-right">{prompt.length}/2000</span>
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--foreground)]">Size</span>
+              <span className="text-sm font-semibold text-[var(--foreground)]">{t("sizeLabel")}</span>
               <div className="grid grid-cols-3 gap-2">
                 {RATIOS.map((r) => (
                   <button
                     key={r.value}
                     type="button"
                     onClick={() => setAspectRatio(r.value)}
-                    title={r.hint}
+                    title={t(`${r.key}Hint`)}
                     className={`px-2 py-2 rounded-xl text-xs font-medium border transition-all ${aspectRatio === r.value
                       ? "bg-info-text/15 border-info-border text-[var(--foreground)]"
                       : "border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}
                   >
-                    {r.label}
+                    {t(r.key)}
                   </button>
                 ))}
               </div>
             </div>
 
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--foreground)]">Style</span>
+              <span className="text-sm font-semibold text-[var(--foreground)]">{t("styleLabel")}</span>
               <select
                 value={style}
                 onChange={(e) => setStyle(e.target.value)}
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-2.5 text-sm text-[var(--foreground)] outline-none"
               >
-                {STYLES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                {STYLES.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
               </select>
             </label>
 
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--foreground)]">Reference image <span className="font-normal text-[var(--foreground-muted)]">(optional — edit or restyle a vault image)</span></span>
+              <span className="text-sm font-semibold text-[var(--foreground)]">{t("referenceLabel")} <span className="font-normal text-[var(--foreground-muted)]">{t("referenceOptional")}</span></span>
               <select
                 value={referenceUrl}
                 onChange={(e) => setReferenceUrl(e.target.value)}
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-2.5 text-sm text-[var(--foreground)] outline-none"
               >
-                <option value="">None — create from text</option>
+                <option value="">{t("referenceNone")}</option>
                 {references.map((r) => <option key={r.url} value={r.url}>{r.title}</option>)}
               </select>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" checked={enhance} onChange={(e) => setEnhance(e.target.checked)} className="w-4 h-4 accent-[var(--info-text)]" />
-              <span className="text-sm text-[var(--foreground)]">Improve my prompt for better quality</span>
+              <span className="text-sm text-[var(--foreground)]">{t("enhanceLabel")}</span>
             </label>
 
             <button
@@ -198,7 +201,7 @@ export default function AiImageModal({
               className="sticky bottom-0 mt-1 flex items-center justify-center gap-2 bg-info-text text-white px-6 py-3 rounded-2xl font-semibold transition-all disabled:opacity-50"
             >
               {busy === "generate" ? <Loader2 className="w-5 h-5 animate-spin" /> : draft ? <RefreshCw className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
-              {busy === "generate" ? "Generating… (up to a minute)" : draft ? "Regenerate" : "Generate image"}
+              {busy === "generate" ? t("generating") : draft ? t("regenerate") : t("generate")}
             </button>
 
             {error && (
@@ -212,15 +215,15 @@ export default function AiImageModal({
               {busy === "generate" ? (
                 <div className="flex flex-col items-center gap-3 text-[var(--foreground-muted)]">
                   <Loader2 className="w-10 h-10 animate-spin text-info-text" />
-                  <span className="text-sm">Creating a high-quality image…</span>
+                  <span className="text-sm">{t("creating")}</span>
                 </div>
               ) : draft ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={draft.draft_url} alt="AI generated preview" className="max-w-full max-h-[60vh] object-contain" />
+                <img src={draft.draft_url} alt={t("previewAlt")} className="max-w-full max-h-[60vh] object-contain" />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-[var(--foreground-muted)] text-sm">
                   <ImagePlus className="w-10 h-10" />
-                  Your image will appear here
+                  {t("emptyPreview")}
                 </div>
               )}
             </div>
@@ -228,13 +231,13 @@ export default function AiImageModal({
             {draft && busy !== "generate" && (
               <>
                 <p className="text-xs text-[var(--foreground-muted)]">
-                  {draft.width}×{draft.height} • {(draft.size_bytes / 1024).toFixed(0)} KB • AI-generated
+                  {t("draftMeta", { width: draft.width, height: draft.height, kb: (draft.size_bytes / 1024).toFixed(0) })}
                 </p>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   maxLength={200}
-                  placeholder="Title"
+                  placeholder={t("titlePlaceholder")}
                   className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-2.5 text-sm text-[var(--foreground)] outline-none focus:ring-2 focus:ring-info-text"
                 />
                 <div className="flex gap-2">
@@ -245,7 +248,7 @@ export default function AiImageModal({
                     className="flex-1 flex items-center justify-center gap-2 bg-success-text/90 hover:bg-success-text text-white px-4 py-2.5 rounded-xl font-semibold text-sm disabled:opacity-50"
                   >
                     {busy === "save" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                    Save to Media Vault
+                    {t("saveToVault")}
                   </button>
                   <button
                     type="button"
@@ -253,7 +256,7 @@ export default function AiImageModal({
                     disabled={!!busy}
                     className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-error-text bg-error-text/10 border border-error-border/30 disabled:opacity-50"
                   >
-                    <Trash2 className="w-4 h-4" /> Discard
+                    <Trash2 className="w-4 h-4" /> {t("discard")}
                   </button>
                 </div>
               </>

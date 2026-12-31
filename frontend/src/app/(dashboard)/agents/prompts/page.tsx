@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 import {
   MessageSquareCode,
@@ -154,23 +155,23 @@ type FilterStatus = "ALL" | LifecycleStatus;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const RISK_META: Record<RiskTier, { label: string; color: string; bg: string; border: string; dot: string }> = {
-  TIER_1_LOW: { label: "Tier 1 — Low", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20", dot: "bg-emerald-500" },
-  TIER_2_MEDIUM: { label: "Tier 2 — Medium", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", dot: "bg-amber-500" },
-  TIER_3_HIGH: { label: "Tier 3 — High", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20", dot: "bg-orange-500" },
-  TIER_4_CRITICAL: { label: "Tier 4 — Critical", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/20", dot: "bg-rose-500" },
+const RISK_META: Record<RiskTier, { labelKey: string; color: string; bg: string; border: string; dot: string }> = {
+  TIER_1_LOW: { labelKey: "riskTier1Low", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20", dot: "bg-emerald-500" },
+  TIER_2_MEDIUM: { labelKey: "riskTier2Medium", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", dot: "bg-amber-500" },
+  TIER_3_HIGH: { labelKey: "riskTier3High", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20", dot: "bg-orange-500" },
+  TIER_4_CRITICAL: { labelKey: "riskTier4Critical", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/20", dot: "bg-rose-500" },
 };
 
-const STATUS_META: Record<LifecycleStatus, { label: string; color: string; bg: string; icon: React.ElementType }> = {
-  DRAFT: { label: "Draft", color: "text-foreground-muted", bg: "bg-surface", icon: CircleDot },
-  INTERNAL_TEST: { label: "Internal Test", color: "text-blue-400", bg: "bg-blue-500/10", icon: FlaskConical },
-  REVIEW_REQUESTED: { label: "Review Requested", color: "text-amber-400", bg: "bg-amber-500/10", icon: Clock },
-  APPROVED_STAGING: { label: "Approved — Staging", color: "text-teal-400", bg: "bg-teal-500/10", icon: CheckCircle2 },
-  PRODUCTION_PENDING: { label: "Production Pending", color: "text-indigo-400", bg: "bg-indigo-500/10", icon: ArrowRight },
-  PRODUCTION_ACTIVE: { label: "Production Active", color: "text-emerald-400", bg: "bg-emerald-500/10", icon: Zap },
-  PAUSED: { label: "Paused", color: "text-orange-400", bg: "bg-orange-500/10", icon: PauseCircle },
-  RETIRED: { label: "Retired", color: "text-rose-400", bg: "bg-rose-500/10", icon: XCircle },
-  ARCHIVED: { label: "Archived", color: "text-foreground-muted", bg: "bg-surface", icon: Archive },
+const STATUS_META: Record<LifecycleStatus, { labelKey: string; color: string; bg: string; icon: React.ElementType }> = {
+  DRAFT: { labelKey: "statusDraft", color: "text-foreground-muted", bg: "bg-surface", icon: CircleDot },
+  INTERNAL_TEST: { labelKey: "statusInternalTest", color: "text-blue-400", bg: "bg-blue-500/10", icon: FlaskConical },
+  REVIEW_REQUESTED: { labelKey: "statusReviewRequested", color: "text-amber-400", bg: "bg-amber-500/10", icon: Clock },
+  APPROVED_STAGING: { labelKey: "statusApprovedStaging", color: "text-teal-400", bg: "bg-teal-500/10", icon: CheckCircle2 },
+  PRODUCTION_PENDING: { labelKey: "statusProductionPending", color: "text-indigo-400", bg: "bg-indigo-500/10", icon: ArrowRight },
+  PRODUCTION_ACTIVE: { labelKey: "statusProductionActive", color: "text-emerald-400", bg: "bg-emerald-500/10", icon: Zap },
+  PAUSED: { labelKey: "statusPaused", color: "text-orange-400", bg: "bg-orange-500/10", icon: PauseCircle },
+  RETIRED: { labelKey: "statusRetired", color: "text-rose-400", bg: "bg-rose-500/10", icon: XCircle },
+  ARCHIVED: { labelKey: "statusArchived", color: "text-foreground-muted", bg: "bg-surface", icon: Archive },
 };
 
 const LIFECYCLE_STAGES: LifecycleStatus[] = [
@@ -221,28 +222,31 @@ function normalizeStatus(v: string | undefined): LifecycleStatus {
 }
 
 function StatusBadge({ status }: { status: LifecycleStatus | string }) {
+  const t = useTranslations("agentPrompts");
   const meta = STATUS_META[normalizeStatus(status)];
   const Icon = meta.icon;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${meta.color} ${meta.bg} border border-border`}>
       <Icon className="w-3 h-3" />
-      {meta.label}
+      {t(meta.labelKey)}
     </span>
   );
 }
 
 function RiskBadge({ tier }: { tier: RiskTier | string }) {
+  const t = useTranslations("agentPrompts");
   const meta = RISK_META[normalizeRiskTier(tier)];
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${meta.color} ${meta.bg} border ${meta.border}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
-      {meta.label}
+      {t(meta.labelKey)}
     </span>
   );
 }
 
 function TestBadge({ result }: { result: TestResult | null }) {
-  if (!result) return <span className="text-[10px] text-foreground-muted italic">No test run</span>;
+  const t = useTranslations("agentPrompts");
+  if (!result) return <span className="text-[10px] text-foreground-muted italic">{t("noTestRun")}</span>;
   const colors = result.pass_fail === "PASS" ? "text-emerald-400 bg-emerald-500/10" : result.pass_fail === "FAIL" ? "text-rose-400 bg-rose-500/10" : "text-foreground-muted bg-surface";
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${colors} border border-border`}>
@@ -253,6 +257,7 @@ function TestBadge({ result }: { result: TestResult | null }) {
 }
 
 function ApprovalChain({ approvals, riskTier }: { approvals: ApprovalRecord[]; riskTier: RiskTier }) {
+  const t = useTranslations("agentPrompts");
   const required = riskTier === "TIER_4_CRITICAL" ? 3 : riskTier === "TIER_3_HIGH" ? 2 : riskTier === "TIER_2_MEDIUM" ? 1 : 0;
   const completed = approvals.filter((a) => a.decision === "APPROVED").length;
   return (
@@ -260,7 +265,7 @@ function ApprovalChain({ approvals, riskTier }: { approvals: ApprovalRecord[]; r
       {Array.from({ length: Math.max(required, approvals.length) }).map((_, i) => {
         const a = approvals[i];
         const color = !a ? "bg-surface" : a.decision === "APPROVED" ? "bg-emerald-500" : a.decision === "REJECTED" ? "bg-rose-500" : a.decision === "PENDING" ? "bg-amber-500/40 border border-amber-500" : "bg-surface";
-        return <div key={i} className={`w-2.5 h-2.5 rounded-full ${color}`} title={a ? `${a.reviewer_role}: ${a.decision}` : "Required"} />;
+        return <div key={i} className={`w-2.5 h-2.5 rounded-full ${color}`} title={a ? `${a.reviewer_role}: ${a.decision}` : t("required")} />;
       })}
       <span className="text-[10px] text-foreground-muted ml-1">{completed}/{required}</span>
     </div>
@@ -284,6 +289,7 @@ function isPromptWorking(p: PromptRecord): boolean {
 }
 
 function SimplifiedStatusBadge({ p }: { p: PromptRecord }) {
+  const t = useTranslations("agentPrompts");
   const s = normalizeStatus(p.status);
   const isFailed = p.last_test?.pass_fail === "FAIL";
   const isBlocked = isFailed || (p.metadata?.block_count || 0) > 0;
@@ -291,7 +297,7 @@ function SimplifiedStatusBadge({ p }: { p: PromptRecord }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest text-rose-400 bg-rose-500/10 border border-border">
         <XCircle className="w-3 h-3" />
-        Retired
+        {t("simpleRetired")}
       </span>
     );
   }
@@ -301,7 +307,7 @@ function SimplifiedStatusBadge({ p }: { p: PromptRecord }) {
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest text-white bg-green-500 border border-green-400/50 shadow-[0_0_12px_rgba(34,197,94,0.45)]">
           <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-          Working
+          {t("simpleWorking")}
         </span>
       );
     }
@@ -309,7 +315,7 @@ function SimplifiedStatusBadge({ p }: { p: PromptRecord }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-border">
         <Zap className="w-3 h-3" />
-        Active
+        {t("simpleActive")}
       </span>
     );
   }
@@ -317,14 +323,14 @@ function SimplifiedStatusBadge({ p }: { p: PromptRecord }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest text-red-400 bg-red-500/10 border border-border">
         <AlertTriangle className="w-3 h-3" />
-        Blocked/Failed
+        {t("simpleBlockedFailed")}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest text-foreground-muted bg-surface border border-border">
       <CircleDot className="w-3 h-3" />
-      Draft
+      {t("simpleDraft")}
     </span>
   );
 }
@@ -344,10 +350,11 @@ function RegistryTab({
   onActivatePrompt: (p: PromptRecord) => void;
   canManage: boolean;
 }) {
+  const t = useTranslations("agentPrompts");
   const purposeFor = useCallback((p: PromptRecord): string => {
     const def = SYSTEM_PROMPT_DEFS.find((d) => d.name.toLowerCase() === p.name.toLowerCase());
-    return def?.purpose || p.description || "—";
-  }, []);
+    return (def?.purpose ? t(`purposes.${def.key}`) : "") || p.description || "—";
+  }, [t]);
 
   const formatDateTime = useCallback((ts: string | undefined | null): string => {
     if (!ts) return "—";
@@ -366,14 +373,14 @@ function RegistryTab({
   const kbSourceFor = useCallback((p: PromptRecord): { label: string; extra: number } | null => {
     const dynamic = p.linked_knowledge_sources || [];
     if (dynamic.length > 0) {
-      return { label: dynamic[0].title || "Source", extra: dynamic.length - 1 };
+      return { label: dynamic[0].title || t("source"), extra: dynamic.length - 1 };
     }
     const bound = p.knowledge_sources || [];
     if (bound.length > 0) {
       return { label: bound[0], extra: bound.length - 1 };
     }
     return null;
-  }, []);
+  }, [t]);
 
   return (
     <div className="p-6">
@@ -393,13 +400,13 @@ function RegistryTab({
           <thead>
             <tr className="border-b border-border bg-card/60">
               {[
-                { label: "Prompt Name", width: "170px" },
-                { label: "Purpose", width: "190px" },
-                { label: "Workflow Name", width: "130px" },
-                { label: "Knowledge Source", width: "150px" },
-                { label: "Last Used", width: "150px" },
-                { label: "Status", width: "110px" },
-                { label: "Posts Checked", width: "140px" }
+                { label: t("colPromptName"), width: "170px" },
+                { label: t("colPurpose"), width: "190px" },
+                { label: t("colWorkflowName"), width: "130px" },
+                { label: t("colKnowledgeSource"), width: "150px" },
+                { label: t("colLastUsed"), width: "150px" },
+                { label: t("colStatus"), width: "110px" },
+                { label: t("colPostsChecked"), width: "140px" }
               ].map((h) => (
                 <th key={h.label} style={{ width: h.width }} className="py-4 px-3 text-[10px] font-black text-foreground-muted uppercase tracking-widest text-center">{h.label}</th>
               ))}
@@ -418,7 +425,7 @@ function RegistryTab({
                   <span className="text-xs text-foreground-muted leading-relaxed line-clamp-2">{purposeFor(p)}</span>
                 </td>
                 <td className="py-4 px-3 text-center">
-                  <span className="text-xs text-foreground-muted truncate block max-w-[120px] mx-auto">{p.linked_workflow !== "—" && p.linked_workflow !== "" ? p.linked_workflow : <span className="italic text-foreground-muted">Pending workflow</span>}</span>
+                  <span className="text-xs text-foreground-muted truncate block max-w-[120px] mx-auto">{p.linked_workflow !== "—" && p.linked_workflow !== "" ? p.linked_workflow : <span className="italic text-foreground-muted">{t("pendingWorkflow")}</span>}</span>
                 </td>
                 <td className="py-4 px-3 text-center">
                   {(() => {
@@ -444,7 +451,7 @@ function RegistryTab({
             })}
             {prompts.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-20 text-center text-sm text-foreground-muted">No system prompts available.</td>
+                <td colSpan={7} className="py-20 text-center text-sm text-foreground-muted">{t("noSystemPrompts")}</td>
               </tr>
             )}
           </tbody>
@@ -462,6 +469,7 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
   canWaive: boolean; onWaive: (versionId: string, justification: string) => void;
   onExportPromptEvidence?: (prompt: PromptRecord, context: string) => void;
 }) {
+  const t = useTranslations("agentPrompts");
   const [approvalModal, setApprovalModal] = useState<{
     mode: 'confirm' | 'prompt';
     versionId: string;
@@ -498,24 +506,24 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
   };
 
   const APPROVAL_MATRIX = [
-    { tier: "Tier 1 — Low", color: "text-emerald-400", requirements: "Prompt owner approval only.", roles: ["PROMPT_OWNER"] },
-    { tier: "Tier 2 — Medium", color: "text-amber-400", requirements: "Owner + brand reviewer.", roles: ["PROMPT_OWNER", "BRAND_REVIEWER"] },
-    { tier: "Tier 3 — High", color: "text-orange-400", requirements: "Owner + brand + compliance reviewer.", roles: ["PROMPT_OWNER", "BRAND_REVIEWER", "COMPLIANCE_REVIEWER"] },
-    { tier: "Tier 4 — Critical", color: "text-rose-400", requirements: "Three-key: Owner + compliance + security or executive approver.", roles: ["PROMPT_OWNER", "COMPLIANCE_REVIEWER", "SECURITY_ADMIN"] },
+    { tier: t("riskTier1Low"), color: "text-emerald-400", requirements: t("matrixTier1Req"), roles: ["PROMPT_OWNER"] },
+    { tier: t("riskTier2Medium"), color: "text-amber-400", requirements: t("matrixTier2Req"), roles: ["PROMPT_OWNER", "BRAND_REVIEWER"] },
+    { tier: t("riskTier3High"), color: "text-orange-400", requirements: t("matrixTier3Req"), roles: ["PROMPT_OWNER", "BRAND_REVIEWER", "COMPLIANCE_REVIEWER"] },
+    { tier: t("riskTier4Critical"), color: "text-rose-400", requirements: t("matrixTier4Req"), roles: ["PROMPT_OWNER", "COMPLIANCE_REVIEWER", "SECURITY_ADMIN"] },
   ];
 
   const reviewStageLabel = (s: LifecycleStatus) =>
-    s === "REVIEW_REQUESTED" ? "Governance Review" : s === "PRODUCTION_PENDING" ? "Production Approval" : s;
+    s === "REVIEW_REQUESTED" ? t("stageGovernanceReview") : s === "PRODUCTION_PENDING" ? t("stageProductionApproval") : s;
 
   return (
     <div className="space-y-8">
       {/* A. KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Pending Reviews", value: pending.length, color: "text-amber-400" },
-          { label: "Approved Today", value: approvedToday, color: "text-emerald-400" },
-          { label: "Rejected Today", value: rejectedToday, color: "text-rose-400" },
-          { label: "Average Review Time", value: "—", color: "text-foreground-muted" },
+          { label: t("kpiPendingReviews"), value: pending.length, color: "text-amber-400" },
+          { label: t("kpiApprovedToday"), value: approvedToday, color: "text-emerald-400" },
+          { label: t("kpiRejectedToday"), value: rejectedToday, color: "text-rose-400" },
+          { label: t("kpiAverageReviewTime"), value: "—", color: "text-foreground-muted" },
         ].map((k) => (
           <div key={k.label} className="bg-background border border-border rounded-2xl p-5 text-center overflow-hidden">
             <div className={`text-3xl font-black ${k.color}`}>{k.value}</div>
@@ -527,20 +535,20 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
       {/* B. Review Queue Table */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black text-foreground uppercase tracking-widest">Review Queue</h3>
+          <h3 className="text-xs font-black text-foreground uppercase tracking-widest">{t("reviewQueue")}</h3>
           <span className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full font-black">
-            {approvalStats?.counts?.total_pending ?? pending.length} Awaiting Action
+            {t("awaitingAction", { count: String(approvalStats?.counts?.total_pending ?? pending.length) })}
           </span>
         </div>
         {pending.length === 0 ? (
-          <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">No pending reviews available.</div>
+          <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">{t("noPendingReviews")}</div>
         ) : (
           <>
             <div className="overflow-x-auto rounded-2xl border border-border">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-card/60">
-                    {["Prompt", "Submitted By", "Risk Tier", "Review Stage", "Submitted Date", "Status", "Actions"].map((h) => (
+                    {[t("colPrompt"), t("colSubmittedBy"), t("colRiskTier"), t("colReviewStage"), t("colSubmittedDate"), t("colStatus"), t("colActions")].map((h) => (
                       <th key={h} className="py-3 px-5 text-[10px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
@@ -557,21 +565,21 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-1">
                           <button
-                            title="View Details"
+                            title={t("viewDetails")}
                             onClick={() => setDetailPrompt(detailPrompt?.id === p.id ? null : p)}
                             className="p-2 bg-background border border-border rounded-lg text-foreground-muted hover:text-foreground hover:border-border transition-all"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            title="Approve"
+                            title={t("approve")}
                             onClick={() => {
                               if (!p.active_version_id) return;
                               setApprovalModal({
                                 mode: 'confirm', versionId: p.active_version_id, promptName: p.name,
-                                decision: 'APPROVED', title: `Approve "${p.name}"?`,
-                                message: 'This will move the prompt to APPROVED status and make it eligible for production deployment. This action is recorded in the Evidence Vault.',
-                                variant: 'info', confirmLabel: 'Approve',
+                                decision: 'APPROVED', title: t("approveTitle", { name: p.name }),
+                                message: t("approveMessage"),
+                                variant: 'info', confirmLabel: t("approve"),
                               });
                             }}
                             disabled={!p.active_version_id}
@@ -580,8 +588,8 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            title="Reject"
-                            onClick={() => { if (p.active_version_id) setRejectionModal({ versionId: p.active_version_id, promptName: p.name, title: `Reject "${p.name}"` }); }}
+                            title={t("reject")}
+                            onClick={() => { if (p.active_version_id) setRejectionModal({ versionId: p.active_version_id, promptName: p.name, title: t("rejectTitle", { name: p.name }) }); }}
                             disabled={!p.active_version_id}
                             className="p-2 bg-background border border-border rounded-lg text-rose-400 hover:text-rose-300 hover:border-rose-500/30 transition-all disabled:opacity-40"
                           >
@@ -614,9 +622,9 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
                 <div className="p-6 space-y-5">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[
-                      { label: "Risk Tier", value: RISK_META[normalizeRiskTier(detailPrompt.risk_tier)].label },
-                      { label: "Owner", value: detailPrompt.owner },
-                      { label: "Review Stage", value: reviewStageLabel(normalizeStatus(detailPrompt.status)) },
+                      { label: t("colRiskTier"), value: t(RISK_META[normalizeRiskTier(detailPrompt.risk_tier)].labelKey) },
+                      { label: t("owner"), value: detailPrompt.owner },
+                      { label: t("colReviewStage"), value: reviewStageLabel(normalizeStatus(detailPrompt.status)) },
                     ].map((f) => (
                       <div key={f.label} className="p-3 bg-background border border-border rounded-xl">
                         <div className="text-[9px] text-foreground-muted uppercase tracking-widest">{f.label}</div>
@@ -629,20 +637,20 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
 
                   {/* Approval Chain */}
                   <div>
-                    <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">Approval Chain</div>
+                    <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">{t("approvalChain")}</div>
                     <div className="flex items-center gap-4 flex-wrap">
                       <ApprovalChain approvals={detailPrompt.approvals} riskTier={detailPrompt.risk_tier} />
                     </div>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {detailPrompt.approvals.length === 0 && (
-                        <span className="text-[10px] text-foreground-muted italic">No decisions recorded yet.</span>
+                        <span className="text-[10px] text-foreground-muted italic">{t("noDecisionsYet")}</span>
                       )}
                       {detailPrompt.approvals.map((a, i) => (
                         <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-background border border-border rounded-lg">
                           <div className={`w-2 h-2 rounded-full ${a.decision === "APPROVED" ? "bg-emerald-500" : a.decision === "REJECTED" ? "bg-rose-500" : "bg-amber-500/40 border border-amber-500"}`} />
                           <span className="text-[10px] text-foreground-muted">{a.reviewer_role}</span>
                           <span className={`text-[10px] font-bold ${a.decision === "APPROVED" ? "text-emerald-400" : a.decision === "REJECTED" ? "text-rose-400" : "text-amber-400"}`}>
-                            {a.decision === "APPROVED" ? "Approved" : a.decision === "REJECTED" ? "Rejected" : a.decision === "PENDING" ? "Pending" : a.decision}
+                            {a.decision === "APPROVED" ? t("decisionApproved") : a.decision === "REJECTED" ? t("decisionRejected") : a.decision === "PENDING" ? t("decisionPending") : a.decision}
                           </span>
                           {a.notes && <span className="text-[9px] text-foreground-muted italic">— {a.notes}</span>}
                         </div>
@@ -652,15 +660,15 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
 
                   {/* Decision History */}
                   <div>
-                    <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">Decision History</div>
+                    <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">{t("decisionHistory")}</div>
                     {detailPrompt.approvals.length === 0 ? (
-                      <p className="text-[10px] text-foreground-muted italic">No review history yet.</p>
+                      <p className="text-[10px] text-foreground-muted italic">{t("noReviewHistory")}</p>
                     ) : (
                       <div className="overflow-x-auto rounded-xl border border-border">
                         <table className="w-full text-left border-collapse">
                           <thead>
                             <tr className="border-b border-border bg-card/60">
-                              {["Reviewer", "Decision", "Date", "Notes"].map((h) => (
+                              {[t("colReviewer"), t("colDecision"), t("colDate"), t("colNotes")].map((h) => (
                                 <th key={h} className="py-2.5 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                               ))}
                             </tr>
@@ -692,37 +700,37 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
                         if (!detailPrompt.active_version_id) return;
                         setApprovalModal({
                           mode: 'confirm', versionId: detailPrompt.active_version_id, promptName: detailPrompt.name,
-                          decision: 'APPROVED', title: `Approve "${detailPrompt.name}"?`,
-                          message: 'This will move the prompt to APPROVED status and make it eligible for production deployment. This action is recorded in the Evidence Vault.',
-                          variant: 'info', confirmLabel: 'Approve',
+                          decision: 'APPROVED', title: t("approveTitle", { name: detailPrompt.name }),
+                          message: t("approveMessage"),
+                          variant: 'info', confirmLabel: t("approve"),
                         });
                       }}
                       disabled={!detailPrompt.active_version_id}
                       className="px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-emerald-500/20 transition-all disabled:opacity-50"
-                    >Approve</button>
+                    >{t("approve")}</button>
                     <button
                       disabled={!detailPrompt.active_version_id}
-                      onClick={() => { if (detailPrompt.active_version_id) setRejectionModal({ versionId: detailPrompt.active_version_id, promptName: detailPrompt.name, title: `Request Changes for "${detailPrompt.name}"` }); }}
+                      onClick={() => { if (detailPrompt.active_version_id) setRejectionModal({ versionId: detailPrompt.active_version_id, promptName: detailPrompt.name, title: t("requestChangesTitle", { name: detailPrompt.name }) }); }}
                       className="px-4 py-2 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-amber-500/20 transition-all disabled:opacity-50"
-                    >Request Changes</button>
+                    >{t("requestChanges")}</button>
                     <button
-                      onClick={() => { if (detailPrompt.active_version_id) setRejectionModal({ versionId: detailPrompt.active_version_id, promptName: detailPrompt.name, title: `Reject "${detailPrompt.name}"` }); }}
+                      onClick={() => { if (detailPrompt.active_version_id) setRejectionModal({ versionId: detailPrompt.active_version_id, promptName: detailPrompt.name, title: t("rejectTitle", { name: detailPrompt.name }) }); }}
                       disabled={!detailPrompt.active_version_id}
                       className="px-4 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-rose-500/20 transition-all disabled:opacity-50"
-                    >Reject</button>
+                    >{t("reject")}</button>
                     {canWaive && (
                       <button
                         onClick={() => { if (detailPrompt.active_version_id) setWaiveModal({ versionId: detailPrompt.active_version_id, promptName: detailPrompt.name }); }}
                         disabled={!detailPrompt.active_version_id}
-                        title="Waive outstanding review requirements with justification (governance override)"
+                        title={t("waiveTooltip")}
                         className="px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-indigo-500/20 transition-all disabled:opacity-50 flex items-center gap-1.5"
-                      ><ShieldCheck className="w-3 h-3" /> Waive</button>
+                      ><ShieldCheck className="w-3 h-3" /> {t("waive")}</button>
                     )}
                     {onExportPromptEvidence && (
                       <button
                         onClick={() => onExportPromptEvidence(detailPrompt, "reviews")}
                         className="px-4 py-2 bg-surface border border-border text-foreground-muted text-[10px] font-black uppercase tracking-widest rounded-lg hover:text-foreground hover:border-border transition-all flex items-center gap-1.5"
-                      ><Download className="w-3 h-3" /> View Evidence</button>
+                      ><Download className="w-3 h-3" /> {t("viewEvidence")}</button>
                     )}
                   </div>
                 </div>
@@ -740,7 +748,7 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
           className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-foreground-muted hover:text-foreground transition-all"
         >
           <Wrench className="w-3.5 h-3.5" />
-          Advanced — Risk-Based Approval Matrix
+          {t("advancedMatrix")}
           {matrixOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </button>
         {matrixOpen && (
@@ -759,7 +767,7 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
               ))}
             </div>
             <p className="text-[10px] text-foreground-muted leading-relaxed">
-              Users may not approve their own prompt for production when the risk tier requires independent review. Every override must capture approver, reason, policy basis, expiration, and affected scope. Approval status is invalidated when risk-impacting sections change after approval.
+              {t("matrixPolicyNote")}
             </p>
           </>
         )}
@@ -791,10 +799,10 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
         mode="confirm"
         variant="warning"
         requireReason
-        reasonPlaceholder="Justification for waiving review requirements (policy basis, why it is safe)…"
-        title={waiveModal ? `Waive review for "${waiveModal.promptName}"` : ''}
-        message="Waiving completes the review chain under governance override and records an immutable audit event. Hard safety/compliance gates cannot be waived."
-        confirmLabel="Waive with Justification"
+        reasonPlaceholder={t("waiveReasonPlaceholder")}
+        title={waiveModal ? t("waiveTitle", { name: waiveModal.promptName }) : ''}
+        message={t("waiveMessage")}
+        confirmLabel={t("waiveConfirm")}
         onConfirm={(value) => { if (waiveModal) { onWaive(waiveModal.versionId, (value || '').trim()); setWaiveModal(null); } }}
         onCancel={() => setWaiveModal(null)}
       />
@@ -806,13 +814,13 @@ function ApprovalsTab({ prompts, approvalStats, onApprovalAction, canWaive, onWa
 // Governance audit and traceability view. Read-only decisions, runtime traces,
 // evidence receipts, and audit entries.
 
-const EVIDENCE_DECISION_META: Record<string, { label: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
-  APPROVED: { label: "Approved", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
-  REVIEWED: { label: "Reviewed", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/25", icon: Eye },
-  BLOCKED: { label: "Blocked", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
-  REJECTED: { label: "Rejected", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
-  WAIVED: { label: "Waived", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
-  CHANGES_REQUESTED: { label: "Changes Requested", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
+const EVIDENCE_DECISION_META: Record<string, { labelKey: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
+  APPROVED: { labelKey: "decisionApproved", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
+  REVIEWED: { labelKey: "decisionReviewed", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/25", icon: Eye },
+  BLOCKED: { labelKey: "decisionBlocked", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
+  REJECTED: { labelKey: "decisionRejected", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
+  WAIVED: { labelKey: "decisionWaived", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
+  CHANGES_REQUESTED: { labelKey: "decisionChangesRequested", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
 };
 
 function EvidenceTab({
@@ -824,6 +832,7 @@ function EvidenceTab({
   auditStats: AuditStats | null;
   onExportPromptEvidence: (prompt: PromptRecord, context: string) => void;
 }) {
+  const t = useTranslations("agentPrompts");
   // Sub-tab navigation removed — the Evidence tab shows the Governance Decisions view only.
   const section: string = "decisions";
 
@@ -846,7 +855,7 @@ function EvidenceTab({
   // Decisions derived from approvals
   const decisions = allApprovals.map((a, i) => ({
     id: `dec-${i}`,
-    type: a.decision === "APPROVED" ? "Approved" as const : a.decision === "REJECTED" ? "Rejected" as const : a.decision === "CHANGES_REQUESTED" ? "Changes Requested" as const : "Reviewed" as const,
+    type: a.decision === "APPROVED" ? t("decisionApproved") : a.decision === "REJECTED" ? t("decisionRejected") : a.decision === "CHANGES_REQUESTED" ? t("decisionChangesRequested") : t("decisionReviewed"),
     actor: a.reviewer_role,
     role: a.reviewer_role,
     timestamp: a.timestamp,
@@ -861,14 +870,14 @@ function EvidenceTab({
           {/* KPI summary strip — 2×4 grid */}
           <div className="grid grid-cols-4 gap-3">
             {[
-              { label: "Total Decisions", value: totalDecisions, color: "text-foreground" },
-              { label: "Approvals", value: approvedCount, color: "text-emerald-400" },
-              { label: "Reviews", value: reviewedCount, color: "text-blue-400" },
-              { label: "Blocks", value: blockedCount, color: "text-rose-400" },
-              { label: "Evidence Receipts", value: evidenceReceiptsCount, color: "text-indigo-400" },
-              { label: "Governance Events", value: governanceEventsCount, color: "text-amber-400" },
-              { label: "Runtime Evidence", value: runtimeEvidenceCount, color: "text-cyan-400" },
-              { label: "Audit Entries", value: auditEntriesCount, color: "text-foreground" },
+              { label: t("kpiTotalDecisions"), value: totalDecisions, color: "text-foreground" },
+              { label: t("kpiApprovals"), value: approvedCount, color: "text-emerald-400" },
+              { label: t("kpiReviews"), value: reviewedCount, color: "text-blue-400" },
+              { label: t("kpiBlocks"), value: blockedCount, color: "text-rose-400" },
+              { label: t("kpiEvidenceReceipts"), value: evidenceReceiptsCount, color: "text-indigo-400" },
+              { label: t("kpiGovernanceEvents"), value: governanceEventsCount, color: "text-amber-400" },
+              { label: t("kpiRuntimeEvidence"), value: runtimeEvidenceCount, color: "text-cyan-400" },
+              { label: t("kpiAuditEntries"), value: auditEntriesCount, color: "text-foreground" },
             ].map((k) => (
               <div key={k.label} className="bg-background border border-border rounded-2xl p-3 text-center">
                 <div className={`text-xl font-black ${k.color}`}>{k.value}</div>
@@ -881,13 +890,13 @@ function EvidenceTab({
           {section === "decisions" && (
             <div className="space-y-3">
               {decisions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">No governance decisions recorded yet.</div>
+                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">{t("noGovernanceDecisions")}</div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-card/60">
-                        {["Decision", "Actor / Reviewer", "Role", "Timestamp", "Reason / Notes", "Result"].map((h) => (
+                        {[t("colDecision"), t("colActorReviewer"), t("colRole"), t("colTimestamp"), t("colReasonNotes"), t("colResult")].map((h) => (
                           <th key={h} className="py-3 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
@@ -909,7 +918,7 @@ function EvidenceTab({
                             <td className="py-3 px-4 whitespace-nowrap"><span className="text-[10px] text-foreground-muted">{d.timestamp ? new Date(d.timestamp).toLocaleString() : "—"}</span></td>
                             <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted max-w-[220px] truncate block" title={d.reason}>{d.reason}</span></td>
                             <td className="py-3 px-4">
-                              <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${meta.color}`}>{meta.label}</span>
+                              <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${meta.color}`}>{t(meta.labelKey)}</span>
                             </td>
                           </tr>
                         );
@@ -925,13 +934,13 @@ function EvidenceTab({
           {section === "runtime" && (
             <div className="space-y-3">
               {runtimeEvidenceCount === 0 ? (
-                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">No runtime evidence available yet.</div>
+                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">{t("noRuntimeEvidence")}</div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-card/60">
-                        {["Prompt Version", "Model Used", "Knowledge Retrieved", "Tool Calls", "Policy Result", "Output Status", "Timestamp", "Evidence ID"].map((h) => (
+                        {[t("colPromptVersion"), t("colModelUsed"), t("colKnowledgeRetrieved"), t("colToolCalls"), t("colPolicyResult"), t("colOutputStatus"), t("colTimestamp"), t("colEvidenceId")].map((h) => (
                           <th key={h} className="py-3 px-3 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
@@ -941,17 +950,17 @@ function EvidenceTab({
                         <tr key={p.id} className="hover:bg-surface/30 transition-colors">
                           <td className="py-3 px-3"><span className="text-xs font-bold text-foreground max-w-[140px] truncate block" title={p.name}>{p.name}</span></td>
                           <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.metadata?.model || "claude-sonnet-4-20250514"}</span></td>
-                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.knowledge_sources.length > 0 ? `${p.knowledge_sources.length} source(s)` : "—"}</span></td>
-                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.tools_permitted.length > 0 ? `${p.tools_permitted.length} tool(s)` : "—"}</span></td>
+                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.knowledge_sources.length > 0 ? t("sourcesCount", { count: String(p.knowledge_sources.length) }) : "—"}</span></td>
+                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.tools_permitted.length > 0 ? t("toolsCount", { count: String(p.tools_permitted.length) }) : "—"}</span></td>
                           <td className="py-3 px-3"><StatusBadge status={p.status} /></td>
-                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.status === "PRODUCTION_ACTIVE" ? "Active" : p.status === "PAUSED" ? "Paused" : p.status === "RETIRED" ? "Retired" : "—"}</span></td>
+                          <td className="py-3 px-3"><span className="text-[10px] text-foreground-muted">{p.status === "PRODUCTION_ACTIVE" ? t("simpleActive") : p.status === "PAUSED" ? t("statusPaused") : p.status === "RETIRED" ? t("simpleRetired") : "—"}</span></td>
                           <td className="py-3 px-3 whitespace-nowrap"><span className="text-[10px] text-foreground-muted">{p.last_deployed ? new Date(p.last_deployed).toLocaleString() : "—"}</span></td>
                           <td className="py-3 px-3">
                             <span className="text-[9px] font-mono text-foreground-muted">—</span>
                             <button
                               onClick={() => onExportPromptEvidence(p, "evidence_tab")}
                               className="ml-2 p-1 bg-background border border-border rounded text-foreground-muted hover:text-foreground hover:border-border transition-all"
-                              title="Export evidence"
+                              title={t("exportEvidenceTooltip")}
                             >
                               <Download className="w-3 h-3" />
                             </button>
@@ -969,13 +978,13 @@ function EvidenceTab({
           {section === "receipts" && (
             <div className="space-y-3">
               {evidenceReceiptsCount === 0 ? (
-                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">No evidence receipts available yet.</div>
+                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">{t("noEvidenceReceipts")}</div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-card/60">
-                        {["Evidence ID", "Receipt Type", "Evidence Hash", "Created At", "Environment", "Scope"].map((h) => (
+                        {[t("colEvidenceId"), t("colReceiptType"), t("colEvidenceHash"), t("colCreatedAt"), t("colEnvironment"), t("colScope")].map((h) => (
                           <th key={h} className="py-3 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
@@ -984,11 +993,11 @@ function EvidenceTab({
                       {productionPrompts.map((p) => (
                         <tr key={p.id} className="hover:bg-surface/30 transition-colors">
                           <td className="py-3 px-4"><span className="text-[10px] font-mono text-foreground-muted">—</span></td>
-                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">Governance Receipt</span></td>
+                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">{t("governanceReceipt")}</span></td>
                           <td className="py-3 px-4"><span className="text-[10px] font-mono text-foreground-muted">—</span></td>
                           <td className="py-3 px-4 whitespace-nowrap"><span className="text-[10px] text-foreground-muted">{p.last_deployed ? new Date(p.last_deployed).toLocaleString() : "—"}</span></td>
-                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">{p.status === "PRODUCTION_ACTIVE" ? "Production" : "Staging"}</span></td>
-                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">Prompt: {p.name}</span></td>
+                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">{p.status === "PRODUCTION_ACTIVE" ? t("envProduction") : t("envStaging")}</span></td>
+                          <td className="py-3 px-4"><span className="text-[10px] text-foreground-muted">{t("scopePrompt", { name: p.name })}</span></td>
                         </tr>
                       ))}
                     </tbody>
@@ -1002,13 +1011,13 @@ function EvidenceTab({
           {section === "audit" && (
             <div className="space-y-3">
               {auditEntriesCount === 0 ? (
-                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">No audit entries available yet.</div>
+                <div className="p-8 text-center text-sm text-foreground-muted bg-background border border-border rounded-2xl">{t("noAuditEntries")}</div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-border bg-card/60">
-                        {["Event Type", "Actor", "Timestamp", "Affected Object", "Summary"].map((h) => (
+                        {[t("colEventType"), t("colActor"), t("colTimestamp"), t("colAffectedObject"), t("colSummary")].map((h) => (
                           <th key={h} className="py-3 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
@@ -1044,8 +1053,8 @@ function EvidenceTab({
         /* Empty state */
         <div className="text-center py-16">
           <ShieldCheck className="w-10 h-10 text-foreground-muted mx-auto mb-4" />
-          <div className="text-base font-bold text-foreground">No Evidence Recorded</div>
-          <p className="text-[12px] text-foreground-muted mt-2 max-w-sm mx-auto">This prompt has not generated governance evidence yet. Evidence will appear after approvals, reviews, runtime checks, audit events, or governed executions.</p>
+          <div className="text-base font-bold text-foreground">{t("noEvidenceTitle")}</div>
+          <p className="text-[12px] text-foreground-muted mt-2 max-w-sm mx-auto">{t("noEvidenceBody")}</p>
         </div>
       )}
     </div>
@@ -1073,42 +1082,42 @@ interface GovernanceRule {
   lastModifiedBy?: string;
 }
 
-const RULE_CATEGORY_META: Record<GovernanceRuleCategory, { label: string; color: string; bg: string; border: string }> = {
-  safety: { label: "Safety", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
-  compliance: { label: "Compliance", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
-  brand: { label: "Brand", color: "text-indigo-400", bg: "bg-indigo-500/10", border: "border-indigo-500/25" },
-  knowledge: { label: "Knowledge", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
+const RULE_CATEGORY_META: Record<GovernanceRuleCategory, { labelKey: string; color: string; bg: string; border: string }> = {
+  safety: { labelKey: "catSafety", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
+  compliance: { labelKey: "catCompliance", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
+  brand: { labelKey: "catBrand", color: "text-indigo-400", bg: "bg-indigo-500/10", border: "border-indigo-500/25" },
+  knowledge: { labelKey: "catKnowledge", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
 };
 
-const RULE_STATUS_META: Record<GovernanceRuleStatus, { label: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
-  active: { label: "Active", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
-  inactive: { label: "Inactive", color: "text-foreground-muted", bg: "bg-surface", border: "border-slate-700", icon: XCircle },
-  retired: { label: "Retired", color: "text-foreground-muted", bg: "bg-surface", border: "border-border", icon: Archive },
+const RULE_STATUS_META: Record<GovernanceRuleStatus, { labelKey: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
+  active: { labelKey: "ruleActive", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
+  inactive: { labelKey: "ruleInactive", color: "text-foreground-muted", bg: "bg-surface", border: "border-slate-700", icon: XCircle },
+  retired: { labelKey: "ruleRetired", color: "text-foreground-muted", bg: "bg-surface", border: "border-border", icon: Archive },
 };
 
-const MATCH_ACTION_META: Record<GovernanceMatchAction, { label: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
-  approve: { label: "Approve", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
-  review: { label: "Review", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
-  block: { label: "Block", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
+const MATCH_ACTION_META: Record<GovernanceMatchAction, { labelKey: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
+  approve: { labelKey: "actionApprove", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
+  review: { labelKey: "actionReview", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25", icon: AlertTriangle },
+  block: { labelKey: "actionBlock", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25", icon: XCircle },
 };
 
-const RULE_CATEGORY_LIST: { id: GovernanceRuleCategory; label: string }[] = [
-  { id: "safety", label: "Safety" },
-  { id: "compliance", label: "Compliance" },
-  { id: "brand", label: "Brand" },
-  { id: "knowledge", label: "Knowledge" },
+const RULE_CATEGORY_LIST: { id: GovernanceRuleCategory; labelKey: string }[] = [
+  { id: "safety", labelKey: "catSafety" },
+  { id: "compliance", labelKey: "catCompliance" },
+  { id: "brand", labelKey: "catBrand" },
+  { id: "knowledge", labelKey: "catKnowledge" },
 ];
 
-const RULE_STATUS_LIST: { id: GovernanceRuleStatus; label: string }[] = [
-  { id: "active", label: "Active" },
-  { id: "inactive", label: "Inactive" },
-  { id: "retired", label: "Retired" },
+const RULE_STATUS_LIST: { id: GovernanceRuleStatus; labelKey: string }[] = [
+  { id: "active", labelKey: "ruleActive" },
+  { id: "inactive", labelKey: "ruleInactive" },
+  { id: "retired", labelKey: "ruleRetired" },
 ];
 
-const MATCH_ACTION_LIST: { id: GovernanceMatchAction; label: string }[] = [
-  { id: "approve", label: "Approve" },
-  { id: "review", label: "Review" },
-  { id: "block", label: "Block" },
+const MATCH_ACTION_LIST: { id: GovernanceMatchAction; labelKey: string }[] = [
+  { id: "approve", labelKey: "actionApprove" },
+  { id: "review", labelKey: "actionReview" },
+  { id: "block", labelKey: "actionBlock" },
 ];
 
 const GOVERNANCE_ROLES = ["ADMIN", "GOVERNANCE_ADMIN", "WORKSPACE_OWNER", "SUPERADMIN", "COMPLIANCE_REVIEWER", "SECURITY_REVIEWER"];
@@ -1126,6 +1135,7 @@ function GuardrailGovernanceTab({
   versionId?: string;
   role: string;
 }) {
+  const t = useTranslations("agentPrompts");
   const [rules, setRules] = useState<GovernanceRule[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1177,7 +1187,7 @@ function GuardrailGovernanceTab({
         });
         setRules(mapped);
       })
-      .catch(() => setError("Failed to load guardrails."))
+      .catch(() => setError(t("failedLoadGuardrails")))
       .finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [promptId, versionId]);
@@ -1201,7 +1211,7 @@ function GuardrailGovernanceTab({
         },
       });
     } catch {
-      setError("Failed to persist governance rule changes. Changes may not survive refresh.");
+      setError(t("failedPersistRules"));
     } finally {
       setSaving(false);
     }
@@ -1229,8 +1239,8 @@ function GuardrailGovernanceTab({
     return (
       <div className="text-center py-10">
         <ShieldCheck className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-        <div className="text-sm font-bold text-foreground">No Guardrails Configured</div>
-        <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">This prompt currently has no active governance rules. Add governance policies from Policy Center to enable safety, compliance, brand, and knowledge enforcement.</p>
+        <div className="text-sm font-bold text-foreground">{t("noGuardrailsTitle")}</div>
+        <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">{t("noGuardrailsBody")}</p>
       </div>
     );
   }
@@ -1240,10 +1250,10 @@ function GuardrailGovernanceTab({
       {/* KPI strip */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "Total Rules", value: totalRules, color: "text-foreground" },
-          { label: "Active Rules", value: activeRules, color: "text-emerald-400" },
-          { label: "Review Rules", value: reviewRules, color: "text-amber-400" },
-          { label: "Block Rules", value: blockRules, color: "text-rose-400" },
+          { label: t("kpiTotalRules"), value: totalRules, color: "text-foreground" },
+          { label: t("kpiActiveRules"), value: activeRules, color: "text-emerald-400" },
+          { label: t("kpiReviewRules"), value: reviewRules, color: "text-amber-400" },
+          { label: t("kpiBlockRules"), value: blockRules, color: "text-rose-400" },
         ].map((k) => (
           <div key={k.label} className="bg-background border border-border rounded-2xl p-4 text-center">
             <div className={`text-2xl font-black ${k.color}`}>{k.value}</div>
@@ -1255,25 +1265,25 @@ function GuardrailGovernanceTab({
       {/* Save indicator */}
       {saving && (
         <div className="flex items-center gap-2 text-[10px] text-indigo-400 font-black uppercase tracking-widest">
-          <Loader2 className="w-3 h-3 animate-spin" /> Saving…
+          <Loader2 className="w-3 h-3 animate-spin" /> {t("saving")}
         </div>
       )}
 
       {/* Table */}
       {loading ? (
-        <div className="flex items-center gap-2 py-8 text-foreground-muted justify-center"><Loader2 className="w-4 h-4 animate-spin" /><span className="text-xs">Loading guardrails…</span></div>
+        <div className="flex items-center gap-2 py-8 text-foreground-muted justify-center"><Loader2 className="w-4 h-4 animate-spin" /><span className="text-xs">{t("loadingGuardrails")}</span></div>
       ) : rules.length === 0 ? (
         <div className="text-center py-10">
           <ShieldCheck className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-          <div className="text-sm font-bold text-foreground">No Guardrails Configured</div>
-          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">This prompt currently has no active governance rules. Add governance policies from Policy Center to enable safety, compliance, brand, and knowledge enforcement.</p>
+          <div className="text-sm font-bold text-foreground">{t("noGuardrailsTitle")}</div>
+          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">{t("noGuardrailsBody")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border bg-card/60">
-                {["Rule Name", "Category", "Status", "Match Action", "Last Updated"].map((h) => (
+                {[t("colRuleName"), t("colCategory"), t("colStatus"), t("colMatchAction"), t("colLastUpdated")].map((h) => (
                   <th key={h} className="py-3 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -1291,14 +1301,14 @@ function GuardrailGovernanceTab({
                       <div className="text-xs font-bold text-foreground max-w-[200px] truncate" title={r.name}>{r.name}</div>
                       {(r.ruleSource || r.policySource) && (
                         <div className="text-[9px] text-foreground-muted mt-0.5">
-                          {r.ruleSource && <span>Source: {r.ruleSource}</span>}
-                          {r.policySource && <span>{r.ruleSource ? " · " : ""}Policy: {r.policySource}{r.policyVersion ? ` v${r.policyVersion}` : ""}</span>}
+                          {r.ruleSource && <span>{t("sourceLabel", { source: r.ruleSource })}</span>}
+                          {r.policySource && <span>{r.ruleSource ? " · " : ""}{t("policyLabel", { policy: r.policySource })}{r.policyVersion ? ` v${r.policyVersion}` : ""}</span>}
                         </div>
                       )}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${catMeta.color} ${catMeta.bg} border ${catMeta.border}`}>
-                        {catMeta.label}
+                        {t(catMeta.labelKey)}
                       </span>
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -1309,12 +1319,12 @@ function GuardrailGovernanceTab({
                           className="bg-card border border-border rounded-lg px-2 py-1.5 text-[10px] text-foreground outline-none focus:border-indigo-500"
                           disabled={saving}
                         >
-                          {RULE_STATUS_LIST.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                          {RULE_STATUS_LIST.map((s) => <option key={s.id} value={s.id}>{t(s.labelKey)}</option>)}
                         </select>
                       ) : (
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${statMeta.color} ${statMeta.bg} border ${statMeta.border}`}>
                           <StatIcon className="w-3 h-3" />
-                          {statMeta.label}
+                          {t(statMeta.labelKey)}
                         </span>
                       )}
                     </td>
@@ -1326,12 +1336,12 @@ function GuardrailGovernanceTab({
                           className="bg-card border border-border rounded-lg px-2 py-1.5 text-[10px] text-foreground outline-none focus:border-indigo-500"
                           disabled={saving}
                         >
-                          {MATCH_ACTION_LIST.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+                          {MATCH_ACTION_LIST.map((a) => <option key={a.id} value={a.id}>{t(a.labelKey)}</option>)}
                         </select>
                       ) : (
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${actMeta.color} ${actMeta.bg} border ${actMeta.border}`}>
                           <ActIcon className="w-3 h-3" />
-                          {actMeta.label}
+                          {t(actMeta.labelKey)}
                         </span>
                       )}
                     </td>
@@ -1377,24 +1387,26 @@ interface GovernanceKnowledgeSource {
   restrictedSource?: boolean;
 }
 
-const KNOWN_SOURCE_STATUS_META: Record<string, { label: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
-  active: { label: "Active", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
-  retired: { label: "Retired", color: "text-foreground-muted", bg: "bg-surface", border: "border-border", icon: Archive },
+const KNOWN_SOURCE_STATUS_META: Record<string, { labelKey: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
+  active: { labelKey: "ruleActive", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25", icon: CheckCircle2 },
+  retired: { labelKey: "ruleRetired", color: "text-foreground-muted", bg: "bg-surface", border: "border-border", icon: Archive },
 };
 
-const SOURCE_MATCH_ACTION_META: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  approve: { label: "Approve", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
-  review: { label: "Review", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
-  block: { label: "Block", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
+const SOURCE_MATCH_ACTION_META: Record<string, { labelKey: string; color: string; bg: string; border: string }> = {
+  approve: { labelKey: "actionApprove", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
+  review: { labelKey: "actionReview", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
+  block: { labelKey: "actionBlock", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
 };
 
-const RETRIEVAL_MODE_META: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  mandatory: { label: "Mandatory", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
-  optional: { label: "Optional", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
-  blocked: { label: "Blocked", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
+const RETRIEVAL_MODE_META: Record<string, { labelKey: string; color: string; bg: string; border: string }> = {
+  mandatory: { labelKey: "retrievalMandatory", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/25" },
+  optional: { labelKey: "retrievalOptional", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
+  blocked: { labelKey: "retrievalBlocked", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/25" },
 };
 
 function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
+  const t = useTranslations("agentPrompts");
+  const govText = (s: string) => (GOV_TEXT_KEYS[s] ? t(GOV_TEXT_KEYS[s]) : s);
   const [sources, setSources] = useState<GovernanceKnowledgeSource[]>([]);
   const [loading, setLoading] = useState(false);
   const gov = deriveGovernance(prompt);
@@ -1408,7 +1420,7 @@ function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
         if (res?.success && Array.isArray(res.data)) {
           setSources(res.data.map((s: any) => ({
             id: s.id || s.name || `src-${Math.random().toString(36).slice(2, 8)}`,
-            name: s.name || s.source_name || "Unknown Source",
+            name: s.name || s.source_name || t("unknownSource"),
             category: s.category || s.governance_category || govCat,
             status: (s.status === "retired" ? "retired" : "active") as "active" | "retired",
             matchAction: (s.match_action || s.matchAction || "review") as "approve" | "review" | "block",
@@ -1456,10 +1468,10 @@ function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
       {/* KPI summary strip */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "Source Count", value: sourceCount, color: "text-foreground" },
-          { label: "Active Sources", value: activeSources, color: "text-emerald-400" },
-          { label: "Retired Sources", value: retiredSources, color: "text-foreground-muted" },
-          { label: "Citation Required", value: citationRequiredCount, color: "text-amber-400" },
+          { label: t("kpiSourceCount"), value: sourceCount, color: "text-foreground" },
+          { label: t("kpiActiveSources"), value: activeSources, color: "text-emerald-400" },
+          { label: t("kpiRetiredSources"), value: retiredSources, color: "text-foreground-muted" },
+          { label: t("kpiCitationRequired"), value: citationRequiredCount, color: "text-amber-400" },
         ].map((k) => (
           <div key={k.label} className="bg-background border border-border rounded-2xl p-4 text-center">
             <div className={`text-2xl font-black ${k.color}`}>{k.value}</div>
@@ -1470,19 +1482,19 @@ function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
 
       {/* Table */}
       {loading ? (
-        <div className="flex items-center gap-2 py-8 text-foreground-muted justify-center"><Loader2 className="w-4 h-4 animate-spin" /><span className="text-xs">Loading knowledge sources…</span></div>
+        <div className="flex items-center gap-2 py-8 text-foreground-muted justify-center"><Loader2 className="w-4 h-4 animate-spin" /><span className="text-xs">{t("loadingKnowledgeSources")}</span></div>
       ) : displaySources.length === 0 ? (
         <div className="text-center py-10">
           <BookOpen className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-          <div className="text-sm font-bold text-foreground">No Knowledge Sources Connected</div>
-          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">This prompt currently has no governed Knowledge Base sources connected. Connect approved sources from Knowledge Base to enable grounded, citation-aware prompt execution.</p>
+          <div className="text-sm font-bold text-foreground">{t("noKnowledgeSourcesTitle")}</div>
+          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">{t("noKnowledgeSourcesBody")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border bg-card/60">
-                {["Source Name", "Category", "Status", "Match Action", "Retrieval Mode", "Citation", "Freshness Rule"].map((h) => (
+                {[t("colSourceName"), t("colCategory"), t("colStatus"), t("colMatchAction"), t("colRetrievalMode"), t("colCitation"), t("colFreshnessRule")].map((h) => (
                   <th key={h} className="py-3 px-3 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -1502,44 +1514,44 @@ function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
                       </div>
                       {(s.collectionName || s.documentType) && (
                         <div className="text-[9px] text-foreground-muted mt-0.5 ml-5.5">
-                          {s.collectionName && <span>Collection: {s.collectionName}</span>}
+                          {s.collectionName && <span>{t("collectionLabel", { name: s.collectionName })}</span>}
                           {s.documentType && <span>{s.collectionName ? " · " : ""}{s.documentType}</span>}
                         </div>
                       )}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="text-[10px] text-foreground-muted font-bold">{s.category}</span>
+                      <span className="text-[10px] text-foreground-muted font-bold">{govText(s.category)}</span>
                       {s.restrictedSource && (
-                        <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-black text-rose-400 bg-rose-500/10 border border-rose-500/20 uppercase tracking-widest">Restricted</span>
+                        <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-black text-rose-400 bg-rose-500/10 border border-rose-500/20 uppercase tracking-widest">{t("restricted")}</span>
                       )}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${statMeta.color} ${statMeta.bg} border ${statMeta.border}`}>
                         <StatIcon className="w-3 h-3" />
-                        {statMeta.label}
+                        {t(statMeta.labelKey)}
                       </span>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${actMeta.color} ${actMeta.bg} border ${actMeta.border}`}>
-                        {actMeta.label}
+                        {t(actMeta.labelKey)}
                       </span>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${retMeta.color} ${retMeta.bg} border ${retMeta.border}`}>
-                        {retMeta.label}
+                        {t(retMeta.labelKey)}
                       </span>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${s.citationRequired ? "text-emerald-400 bg-emerald-500/10 border border-emerald-500/25" : "text-foreground-muted bg-surface border border-border"}`}>
                         {s.citationRequired ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                        {s.citationRequired ? "Required" : "Not Required"}
+                        {s.citationRequired ? t("required") : t("notRequired")}
                       </span>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className="text-[10px] text-foreground-muted">{s.freshnessRule !== "—" ? s.freshnessRule : "—"}</span>
                       {(s.lastUpdated || s.sourceOwner) && (
                         <div className="text-[9px] text-foreground-muted mt-0.5">
-                          {s.sourceOwner && <span>Owner: {s.sourceOwner}</span>}
+                          {s.sourceOwner && <span>{t("ownerLabel", { owner: s.sourceOwner })}</span>}
                           {s.lastUpdated && <span>{s.sourceOwner ? " · " : ""}{new Date(s.lastUpdated).toLocaleDateString()}</span>}
                         </div>
                       )}
@@ -1559,24 +1571,24 @@ function KnowledgeSourcesTab({ prompt }: { prompt: PromptRecord }) {
 // Read-only governance lifecycle timeline. Shows what happened to the prompt
 // from a governance perspective.
 
-const ACTIVITY_EVENT_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  created: { label: "Created", color: "text-indigo-400", icon: Plus },
-  submitted: { label: "Submitted", color: "text-blue-400", icon: ArrowRight },
-  approved: { label: "Approved", color: "text-emerald-400", icon: CheckCircle2 },
-  rejected: { label: "Rejected", color: "text-rose-400", icon: XCircle },
-  changes_requested: { label: "Changes Requested", color: "text-amber-400", icon: AlertTriangle },
-  waived: { label: "Waived", color: "text-amber-400", icon: ShieldCheck },
-  paused: { label: "Paused", color: "text-orange-400", icon: PauseCircle },
-  resumed: { label: "Resumed", color: "text-emerald-400", icon: Play },
-  retired: { label: "Retired", color: "text-foreground-muted", icon: Archive },
-  source_added: { label: "Source Added", color: "text-emerald-400", icon: BookOpen },
-  source_retired: { label: "Source Retired", color: "text-foreground-muted", icon: BookOpen },
-  guardrail_updated: { label: "Guardrail Updated", color: "text-rose-400", icon: ShieldCheck },
-  workflow_binding_updated: { label: "Workflow Binding Updated", color: "text-indigo-400", icon: GitBranch },
-  agent_binding_updated: { label: "Agent Binding Updated", color: "text-cyan-400", icon: Cpu },
-  evidence_exported: { label: "Evidence Exported", color: "text-amber-400", icon: Download },
-  runtime_violation: { label: "Runtime Violation", color: "text-rose-400", icon: ShieldAlert },
-  review_completed: { label: "Review Completed", color: "text-blue-400", icon: Eye },
+const ACTIVITY_EVENT_META: Record<string, { labelKey: string; color: string; icon: React.ElementType }> = {
+  created: { labelKey: "eventCreated", color: "text-indigo-400", icon: Plus },
+  submitted: { labelKey: "eventSubmitted", color: "text-blue-400", icon: ArrowRight },
+  approved: { labelKey: "decisionApproved", color: "text-emerald-400", icon: CheckCircle2 },
+  rejected: { labelKey: "decisionRejected", color: "text-rose-400", icon: XCircle },
+  changes_requested: { labelKey: "decisionChangesRequested", color: "text-amber-400", icon: AlertTriangle },
+  waived: { labelKey: "decisionWaived", color: "text-amber-400", icon: ShieldCheck },
+  paused: { labelKey: "statusPaused", color: "text-orange-400", icon: PauseCircle },
+  resumed: { labelKey: "eventResumed", color: "text-emerald-400", icon: Play },
+  retired: { labelKey: "ruleRetired", color: "text-foreground-muted", icon: Archive },
+  source_added: { labelKey: "eventSourceAdded", color: "text-emerald-400", icon: BookOpen },
+  source_retired: { labelKey: "eventSourceRetired", color: "text-foreground-muted", icon: BookOpen },
+  guardrail_updated: { labelKey: "eventGuardrailUpdated", color: "text-rose-400", icon: ShieldCheck },
+  workflow_binding_updated: { labelKey: "eventWorkflowBindingUpdated", color: "text-indigo-400", icon: GitBranch },
+  agent_binding_updated: { labelKey: "eventAgentBindingUpdated", color: "text-cyan-400", icon: Cpu },
+  evidence_exported: { labelKey: "eventEvidenceExported", color: "text-amber-400", icon: Download },
+  runtime_violation: { labelKey: "eventRuntimeViolation", color: "text-rose-400", icon: ShieldAlert },
+  review_completed: { labelKey: "eventReviewCompleted", color: "text-blue-400", icon: Eye },
 };
 
 function GovernanceActivityLog({
@@ -1588,6 +1600,7 @@ function GovernanceActivityLog({
   auditEvents: any[];
   loading: boolean;
 }) {
+  const t = useTranslations("agentPrompts");
   // Derive governance events from the prompt record as a supplement.
   const derivedEvents = useMemo(() => {
     const events: {
@@ -1610,7 +1623,7 @@ function GovernanceActivityLog({
         actor: a.reviewer_role,
         role: a.reviewer_role,
         timestamp: a.timestamp,
-        summary: a.notes || `Decision: ${a.decision}`,
+        summary: a.notes || t("decisionSummary", { decision: a.decision }),
         result: a.decision,
       });
     });
@@ -1623,7 +1636,7 @@ function GovernanceActivityLog({
         actor: "system",
         role: "system",
         timestamp: prompt.updated_at || prompt.last_deployed || "",
-        summary: "Prompt paused by governance action",
+        summary: t("summaryPaused"),
         result: "PAUSED",
       });
     }
@@ -1634,7 +1647,7 @@ function GovernanceActivityLog({
         actor: "system",
         role: "system",
         timestamp: prompt.last_deployed || prompt.updated_at || "",
-        summary: "Prompt is production active",
+        summary: t("summaryActive"),
         result: "ACTIVE",
       });
     }
@@ -1645,7 +1658,7 @@ function GovernanceActivityLog({
         actor: "system",
         role: "system",
         timestamp: prompt.updated_at || "",
-        summary: "Prompt retired from active use",
+        summary: t("summaryRetired"),
         result: "RETIRED",
       });
     }
@@ -1658,13 +1671,13 @@ function GovernanceActivityLog({
         actor: "system",
         role: "system",
         timestamp: prompt.updated_at || "",
-        summary: `${prompt.knowledge_sources.length} Knowledge Base source(s) connected`,
+        summary: t("summarySourcesConnected", { count: String(prompt.knowledge_sources.length) }),
         result: "CONNECTED",
       });
     }
 
     return events;
-  }, [prompt]);
+  }, [prompt, t]);
 
   // Merge backend audit events and derived events, sorted by timestamp desc.
   const allEvents = useMemo(() => {
@@ -1692,20 +1705,20 @@ function GovernanceActivityLog({
       {loading ? (
         <div className="flex items-center justify-center py-10 gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
-          <span className="text-xs text-foreground-muted">Loading governance history…</span>
+          <span className="text-xs text-foreground-muted">{t("loadingGovernanceHistory")}</span>
         </div>
       ) : allEvents.length === 0 ? (
         <div className="text-center py-10">
           <History className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-          <div className="text-sm font-bold text-foreground">No Governance Activity Yet</div>
-          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">Governance lifecycle events will appear here after reviews, approvals, source changes, guardrail updates, runtime violations, pauses, resumes, or evidence exports.</p>
+          <div className="text-sm font-bold text-foreground">{t("noActivityTitle")}</div>
+          <p className="text-[11px] text-foreground-muted mt-2 max-w-md mx-auto">{t("noActivityBody")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border bg-card/60">
-                {["Event Type", "Actor", "Role", "Timestamp", "Summary", "Result / Status", "Evidence ID"].map((h) => (
+                {[t("colEventType"), t("colActor"), t("colRole"), t("colTimestamp"), t("colSummary"), t("colResultStatus"), t("colEvidenceId")].map((h) => (
                   <th key={h} className="py-3 px-4 text-[9px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -1719,7 +1732,7 @@ function GovernanceActivityLog({
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${meta.color}`}>
                         <AIcon className="w-3.5 h-3.5" />
-                        {meta.label}
+                        {t(meta.labelKey)}
                       </span>
                     </td>
                     <td className="py-3 px-4"><span className="text-[11px] text-foreground">{ev.actor}</span></td>
@@ -1749,6 +1762,7 @@ type ValidationLevel = "pass" | "warning" | "blocking";
 interface ValidationCheck { key: string; label: string; level: ValidationLevel; detail: string; }
 
 function PreSubmitValidation({ prompt, onResult }: { prompt: PromptRecord; onResult: (hasBlocking: boolean) => void }) {
+  const t = useTranslations("agentPrompts");
   const [snapshot, setSnapshot] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [advChecksOpen, setAdvChecksOpen] = useState(false);
@@ -1777,13 +1791,13 @@ function PreSubmitValidation({ prompt, onResult }: { prompt: PromptRecord; onRes
     // user-authored prompt templates. "Knowledge bindings available" is the only
     // primary check; the rest are governance gates surfaced under Advanced.
     return [
-      { key: "knowledge", label: "Knowledge bindings available", level: knowledgeDegraded.length ? "blocking" : "pass", detail: knowledgeDegraded.length ? `${knowledgeDegraded.length} knowledge source(s) unavailable.` : "All bound knowledge sources available." },
-      { key: "owner", label: "Owner assigned", level: ownerMissing ? "blocking" : "pass", detail: ownerMissing ? "Assign an owner before submitting for review." : String(prompt.owner) },
-      { key: "risk", label: "Risk tier set", level: riskMissing ? "blocking" : "pass", detail: riskMissing ? "Set a risk tier." : RISK_META[normalizeRiskTier(prompt.risk_tier)].label },
-      { key: "tools", label: "Tools approved & available", level: toolDegraded.length ? "blocking" : "pass", detail: toolDegraded.length ? `${toolDegraded.length} tool binding(s) unapproved or unavailable.` : "No unapproved tools." },
-      { key: "approval", label: "No approval conflicts", level: approvalInvalidated ? "blocking" : hasRejected ? "warning" : "pass", detail: approvalInvalidated ? (snapshot?.approval_validity?.reason || "Approval invalidated by a risk-impacting change.") : hasRejected ? "A prior reviewer rejected this version." : "No approval conflicts." },
+      { key: "knowledge", label: t("checkKnowledgeLabel"), level: knowledgeDegraded.length ? "blocking" : "pass", detail: knowledgeDegraded.length ? t("checkKnowledgeUnavailable", { count: String(knowledgeDegraded.length) }) : t("checkKnowledgeOk") },
+      { key: "owner", label: t("checkOwnerLabel"), level: ownerMissing ? "blocking" : "pass", detail: ownerMissing ? t("checkOwnerMissing") : String(prompt.owner) },
+      { key: "risk", label: t("checkRiskLabel"), level: riskMissing ? "blocking" : "pass", detail: riskMissing ? t("checkRiskMissing") : t(RISK_META[normalizeRiskTier(prompt.risk_tier)].labelKey) },
+      { key: "tools", label: t("checkToolsLabel"), level: toolDegraded.length ? "blocking" : "pass", detail: toolDegraded.length ? t("checkToolsUnavailable", { count: String(toolDegraded.length) }) : t("checkToolsOk") },
+      { key: "approval", label: t("checkApprovalLabel"), level: approvalInvalidated ? "blocking" : hasRejected ? "warning" : "pass", detail: approvalInvalidated ? (snapshot?.approval_validity?.reason || t("checkApprovalInvalidated")) : hasRejected ? t("checkApprovalRejected") : t("checkApprovalOk") },
     ];
-  }, [snapshot, prompt]);
+  }, [snapshot, prompt, t]);
 
   const primaryChecks = useMemo(() => checks.filter((c) => c.key === "knowledge"), [checks]);
   const advancedChecks = useMemo(() => checks.filter((c) => c.key !== "knowledge"), [checks]);
@@ -1801,9 +1815,9 @@ function PreSubmitValidation({ prompt, onResult }: { prompt: PromptRecord; onRes
     <div className={`rounded-2xl border p-4 space-y-2 ${hasBlocking ? "border-rose-500/20 bg-rose-500/5" : "border-emerald-500/15 bg-emerald-500/5"}`}>
       <div className="flex items-center gap-2">
         <ShieldCheck className={`w-3.5 h-3.5 ${hasBlocking ? "text-rose-400" : "text-emerald-400"}`} />
-        <span className="text-[10px] font-black uppercase tracking-widest text-foreground">Pre-Submit Validation</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-foreground">{t("preSubmitValidation")}</span>
         {loading && <Loader2 className="w-3 h-3 animate-spin text-foreground-muted" />}
-        <span className={`ml-auto text-[10px] font-black uppercase tracking-widest ${hasBlocking ? "text-rose-400" : "text-emerald-400"}`}>{hasBlocking ? "Blocked" : "Ready"}</span>
+        <span className={`ml-auto text-[10px] font-black uppercase tracking-widest ${hasBlocking ? "text-rose-400" : "text-emerald-400"}`}>{hasBlocking ? t("retrievalBlocked") : t("ready")}</span>
       </div>
       <div className="space-y-1.5">
         {primaryChecks.map((c) => {
@@ -1826,7 +1840,7 @@ function PreSubmitValidation({ prompt, onResult }: { prompt: PromptRecord; onRes
         className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-foreground-muted hover:text-foreground transition-all"
       >
         {advChecksOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-        Advanced checks
+        {t("advancedChecks")}
         {advancedChecks.some((c) => c.level === "blocking") && <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />}
       </button>
       {advChecksOpen && (
@@ -1845,7 +1859,7 @@ function PreSubmitValidation({ prompt, onResult }: { prompt: PromptRecord; onRes
           })}
         </div>
       )}
-      {hasBlocking && <p className="text-[10px] text-rose-400/80 leading-relaxed">Resolve the blocking items above before submitting for review. Warnings do not block submission.</p>}
+      {hasBlocking && <p className="text-[10px] text-rose-400/80 leading-relaxed">{t("resolveBlockingItems")}</p>}
     </div>
   );
 }
@@ -1856,6 +1870,7 @@ function DeploymentConfirmation({ data, prompt, onClose }: {
   prompt: PromptRecord;
   onClose: () => void;
 }) {
+  const t = useTranslations("agentPrompts");
   const [affectedAgents, setAffectedAgents] = useState<string[]>([]);
   const [affectedWorkflows, setAffectedWorkflows] = useState<string[]>([]);
 
@@ -1887,9 +1902,9 @@ function DeploymentConfirmation({ data, prompt, onClose }: {
   const workflows = affectedWorkflows.length ? affectedWorkflows : (data.linked_workflow && data.linked_workflow !== "—" ? [data.linked_workflow] : []);
 
   const rows: { label: string; value: string }[] = [
-    { label: "Environment / Scope", value: String(data.environment || "—").toUpperCase() },
-    { label: "Deployed At", value: data.deployed_at ? new Date(data.deployed_at).toLocaleString() : "—" },
-    { label: "Deployed By", value: data.deployed_by || "—" },
+    { label: t("environmentScope"), value: String(data.environment || "—").toUpperCase() },
+    { label: t("deployedAt"), value: data.deployed_at ? new Date(data.deployed_at).toLocaleString() : "—" },
+    { label: t("deployedBy"), value: data.deployed_by || "—" },
   ];
 
   return (
@@ -1898,7 +1913,7 @@ function DeploymentConfirmation({ data, prompt, onClose }: {
         <div className="p-6 border-b border-border flex items-center justify-between bg-emerald-500/5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-lg font-bold text-foreground">Deployment Confirmed</h3>
+            <h3 className="text-lg font-bold text-foreground">{t("deploymentConfirmed")}</h3>
           </div>
           <button onClick={onClose} className="text-foreground-muted hover:text-foreground transition-colors"><XCircle className="w-5 h-5" /></button>
         </div>
@@ -1916,21 +1931,21 @@ function DeploymentConfirmation({ data, prompt, onClose }: {
             ))}
           </div>
           <div>
-            <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">Affected Agents</div>
+            <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">{t("affectedAgents")}</div>
             {agents.length ? (
               <div className="flex flex-wrap gap-2">{agents.map((a) => <span key={a} className="inline-flex items-center gap-1 text-[10px] text-foreground bg-background border border-border px-2 py-1 rounded-lg"><Cpu className="w-3 h-3 text-indigo-400" />{a}</span>)}</div>
-            ) : <p className="text-[10px] text-foreground-muted italic">No agents directly bound to this prompt.</p>}
+            ) : <p className="text-[10px] text-foreground-muted italic">{t("noAgentsBound")}</p>}
           </div>
           <div>
-            <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">Affected Workflows</div>
+            <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black mb-2">{t("affectedWorkflows")}</div>
             {workflows.length ? (
               <div className="flex flex-wrap gap-2">{workflows.map((w) => <span key={w} className="inline-flex items-center gap-1 text-[10px] text-foreground bg-background border border-border px-2 py-1 rounded-lg"><GitBranch className="w-3 h-3 text-amber-400" />{w}</span>)}</div>
-            ) : <p className="text-[10px] text-foreground-muted italic">No workflows directly bound to this prompt.</p>}
+            ) : <p className="text-[10px] text-foreground-muted italic">{t("noWorkflowsBound")}</p>}
           </div>
           <div className="flex flex-wrap gap-2 pt-2">
             {data.evidence_id && (
               <a href={`/evidence/evidence-vault/items/${data.evidence_id}`} className="flex items-center gap-1.5 px-4 py-2 bg-surface border border-border text-foreground-muted text-[10px] font-black uppercase tracking-widest rounded-lg hover:text-foreground hover:border-border transition-all">
-                <ArrowRight className="w-3 h-3" /> Evidence Vault
+                <ArrowRight className="w-3 h-3" /> {t("evidenceVault")}
               </a>
             )}
           </div>
@@ -1941,17 +1956,17 @@ function DeploymentConfirmation({ data, prompt, onClose }: {
 }
 
 // ─── A5: Structured Rejection Modal (Doc 3 §7) ───────────────────────────────────
-const REJECTION_CATEGORIES: { id: string; label: string }[] = [
-  { id: "safety", label: "Safety" },
-  { id: "compliance", label: "Compliance" },
-  { id: "brand", label: "Brand" },
-  { id: "quality", label: "Quality" },
-  { id: "legal", label: "Legal" },
-  { id: "security", label: "Security" },
-  { id: "missing_evidence", label: "Missing Evidence" },
-  { id: "failed_test", label: "Failed Test" },
-  { id: "approval_conflict", label: "Approval Conflict" },
-  { id: "other", label: "Other" },
+const REJECTION_CATEGORIES: { id: string; labelKey: string }[] = [
+  { id: "safety", labelKey: "catSafety" },
+  { id: "compliance", labelKey: "catCompliance" },
+  { id: "brand", labelKey: "catBrand" },
+  { id: "quality", labelKey: "rejQuality" },
+  { id: "legal", labelKey: "rejLegal" },
+  { id: "security", labelKey: "rejSecurity" },
+  { id: "missing_evidence", labelKey: "rejMissingEvidence" },
+  { id: "failed_test", labelKey: "rejFailedTest" },
+  { id: "approval_conflict", labelKey: "rejApprovalConflict" },
+  { id: "other", labelKey: "rejOther" },
 ];
 
 function RejectionModal({ title, promptName, onConfirm, onCancel }: {
@@ -1960,6 +1975,7 @@ function RejectionModal({ title, promptName, onConfirm, onCancel }: {
   onConfirm: (category: string, notes: string) => void;
   onCancel: () => void;
 }) {
+  const t = useTranslations("agentPrompts");
   const [category, setCategory] = useState("");
   const [notes, setNotes] = useState("");
   const valid = category && notes.trim().length >= 4;
@@ -1973,19 +1989,19 @@ function RejectionModal({ title, promptName, onConfirm, onCancel }: {
         <div className="p-6 space-y-4">
           <p className="text-[11px] text-foreground-muted">{promptName}</p>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-foreground-muted uppercase tracking-widest ml-1">Reason Category *</label>
+            <label className="text-[10px] font-black text-foreground-muted uppercase tracking-widest ml-1">{t("reasonCategory")}</label>
             <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-background border border-border rounded-xl px-3 py-3 text-white outline-none focus:border-rose-500 transition-all text-xs">
-              <option value="">Select a category…</option>
-              {REJECTION_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              <option value="">{t("selectCategory")}</option>
+              {REJECTION_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(c.labelKey)}</option>)}
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-foreground-muted uppercase tracking-widest ml-1">Actionable Notes *</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Describe the specific change required…" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-foreground-muted outline-none focus:border-rose-500 transition-all h-24 resize-none text-sm" />
+            <label className="text-[10px] font-black text-foreground-muted uppercase tracking-widest ml-1">{t("actionableNotes")}</label>
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("actionableNotesPlaceholder")} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-foreground-muted outline-none focus:border-rose-500 transition-all h-24 resize-none text-sm" />
           </div>
           <div className="flex gap-2">
-            <button onClick={onCancel} className="flex-1 py-3 rounded-xl border border-border text-foreground font-semibold text-sm hover:bg-surface transition-all">Cancel</button>
-            <button onClick={() => onConfirm(category, notes.trim())} disabled={!valid} className="flex-1 py-3 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-500 disabled:opacity-50 transition-all">Submit</button>
+            <button onClick={onCancel} className="flex-1 py-3 rounded-xl border border-border text-foreground font-semibold text-sm hover:bg-surface transition-all">{t("cancel")}</button>
+            <button onClick={() => onConfirm(category, notes.trim())} disabled={!valid} className="flex-1 py-3 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-500 disabled:opacity-50 transition-all">{t("submit")}</button>
           </div>
         </div>
       </div>
@@ -2010,11 +2026,13 @@ function PromptDetailDrawer({
   onExportEvidence: (prompt: PromptRecord, context: string) => void;
   role: string;
 }) {
+  const t = useTranslations("agentPrompts");
+  const govText = (s: string) => (GOV_TEXT_KEYS[s] ? t(GOV_TEXT_KEYS[s]) : s);
   const PRIMARY_DRAWER_TABS: { id: "overview" | "guardrails" | "knowledge" | "history"; label: string }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "guardrails", label: "Guardrails" },
-    { id: "knowledge", label: "Knowledge Sources Connected" },
-    { id: "history", label: "Governance Activity Log" },
+    { id: "overview", label: t("tabOverview") },
+    { id: "guardrails", label: t("tabGuardrails") },
+    { id: "knowledge", label: t("tabKnowledgeSources") },
+    { id: "history", label: t("tabActivityLog") },
   ];
   const [drawerTab, setDrawerTab] = useState<"overview" | "guardrails" | "knowledge" | "history">("overview");
   const [submitBlocked, setSubmitBlocked] = useState(false);
@@ -2079,21 +2097,21 @@ function PromptDetailDrawer({
           {drawerTab === "overview" && (
             <>
               <div className="space-y-1">
-                <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black">Purpose</div>
+                <div className="text-[10px] text-foreground-muted uppercase tracking-widest font-black">{t("colPurpose")}</div>
                 <div className="text-sm text-foreground leading-relaxed">{prompt.description || "—"}</div>
               </div>
               <div className="grid grid-cols-3 gap-4">
                 {[
-                  { label: "Current Status", value: STATUS_META[normalizeStatus(prompt.status)].label },
-                  { label: "Linked Agent", value: prompt.linked_agent },
-                  { label: "Linked Workflow", value: prompt.linked_workflow },
-                  { label: "Workflow Node", value: prompt.workflow_node },
-                  { label: "Autonomy Level", value: prompt.autonomy_level },
-                  { label: "Review Requirement", value: prompt.review_requirement },
-                  { label: "Governance Category", value: gov.category },
-                  { label: "Current Match Action", value: gov.action },
-                  { label: "Last Governance Check", value: prompt.last_test ? `${prompt.last_test.pass_fail} · ${new Date(prompt.last_test.run_at).toLocaleDateString()}` : "Not yet checked" },
-                  { label: "Last Used", value: prompt.metadata?.last_used_at ? new Date(prompt.metadata.last_used_at).toLocaleString() : (prompt.last_deployed ? new Date(prompt.last_deployed).toLocaleString() : "—") },
+                  { label: t("currentStatus"), value: t(STATUS_META[normalizeStatus(prompt.status)].labelKey) },
+                  { label: t("linkedAgent"), value: prompt.linked_agent },
+                  { label: t("linkedWorkflow"), value: prompt.linked_workflow },
+                  { label: t("workflowNode"), value: prompt.workflow_node },
+                  { label: t("autonomyLevel"), value: prompt.autonomy_level },
+                  { label: t("reviewRequirement"), value: prompt.review_requirement },
+                  { label: t("governanceCategory"), value: govText(gov.category) },
+                  { label: t("currentMatchAction"), value: govText(gov.action) },
+                  { label: t("lastGovernanceCheck"), value: prompt.last_test ? `${prompt.last_test.pass_fail} · ${new Date(prompt.last_test.run_at).toLocaleDateString()}` : t("notYetChecked") },
+                  { label: t("colLastUsed"), value: prompt.metadata?.last_used_at ? new Date(prompt.metadata.last_used_at).toLocaleString() : (prompt.last_deployed ? new Date(prompt.last_deployed).toLocaleString() : "—") },
                 ].map((f) => (
                   <div key={f.label} className="p-3 bg-background border border-border rounded-xl">
                     <div className="text-[9px] text-foreground-muted uppercase tracking-widest">{f.label}</div>
@@ -2102,16 +2120,16 @@ function PromptDetailDrawer({
                 ))}
                 <div className="p-3 bg-background border border-border rounded-xl col-span-3 flex items-center justify-between">
                   <div>
-                    <div className="text-[9px] text-foreground-muted uppercase tracking-widest">Runtime Status</div>
+                    <div className="text-[9px] text-foreground-muted uppercase tracking-widest">{t("runtimeStatus")}</div>
                     <div className="text-xs text-white font-bold mt-1">{
-                      prompt.status === "PRODUCTION_ACTIVE" ? "Active" :
-                      prompt.status === "PAUSED" ? "Paused" :
-                      STATUS_META[normalizeStatus(prompt.status)].label
+                      prompt.status === "PRODUCTION_ACTIVE" ? t("simpleActive") :
+                      prompt.status === "PAUSED" ? t("statusPaused") :
+                      t(STATUS_META[normalizeStatus(prompt.status)].labelKey)
                     }</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {prompt.status === "PRODUCTION_ACTIVE" && (
-                      <button onClick={() => onLifecycleAction(prompt.id, 'retire')} className="px-3 py-1.5 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-orange-500/20 transition-all">Retire</button>
+                      <button onClick={() => onLifecycleAction(prompt.id, 'retire')} className="px-3 py-1.5 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-orange-500/20 transition-all">{t("retire")}</button>
                     )}
                   </div>
                 </div>
@@ -2137,22 +2155,22 @@ function PromptDetailDrawer({
           {showPreSubmit && <PreSubmitValidation prompt={prompt} onResult={setSubmitBlocked} />}
           <div className="flex flex-wrap gap-2">
             {prompt.status === "DRAFT" && (
-              <button onClick={() => prompt.active_version_id && onVersionAction(prompt.active_version_id, 'run_tests')} className="px-4 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-500/20 transition-all disabled:opacity-50" disabled={!prompt.active_version_id}>Run Tests</button>
+              <button onClick={() => prompt.active_version_id && onVersionAction(prompt.active_version_id, 'run_tests')} className="px-4 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-500/20 transition-all disabled:opacity-50" disabled={!prompt.active_version_id}>{t("runTests")}</button>
             )}
             {prompt.status === "INTERNAL_TEST" && (
               <button
                 onClick={() => { if (!submitBlocked) onLifecycleAction(prompt.id, 'submit_review'); }}
                 disabled={submitBlocked}
-                title={submitBlocked ? "Resolve the blocking validation items above before submitting." : "Submit for review"}
+                title={submitBlocked ? t("submitBlockedTooltip") : t("submitForReviewTooltip")}
                 className="px-4 py-2 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-amber-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              >Submit for Review</button>
+              >{t("submitForReview")}</button>
             )}
             {prompt.status === "APPROVED_STAGING" && (
-              <button onClick={() => prompt.active_version_id && onVersionAction(prompt.active_version_id, 'deploy_production')} className="px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-indigo-500/20 transition-all disabled:opacity-50" disabled={!prompt.active_version_id}>Request Production Approval</button>
+              <button onClick={() => prompt.active_version_id && onVersionAction(prompt.active_version_id, 'deploy_production')} className="px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-indigo-500/20 transition-all disabled:opacity-50" disabled={!prompt.active_version_id}>{t("requestProductionApproval")}</button>
             )}
             {prompt.status === "PRODUCTION_PENDING" && (
               <button onClick={() => onLifecycleAction(prompt.id, 'commission')} className="px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-emerald-500/20 transition-all flex items-center gap-1.5">
-                <ShieldCheck className="w-3 h-3" /> Commission
+                <ShieldCheck className="w-3 h-3" /> {t("commission")}
               </button>
             )}
           </div>
@@ -2169,10 +2187,10 @@ function PromptDetailDrawer({
 // pipeline → see which of the five possibilities it lands in and whether the
 // system would APPROVE / REVIEW / BLOCK it, with KB evidence and reasoning.
 
-const DECISION_META: Record<string, { label: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
-  APPROVE: { label: "Approve", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30", icon: CheckCircle2 },
-  REVIEW: { label: "Review", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30", icon: AlertTriangle },
-  BLOCK: { label: "Block", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30", icon: XCircle },
+const DECISION_META: Record<string, { labelKey: string; color: string; bg: string; border: string; icon: React.ElementType }> = {
+  APPROVE: { labelKey: "actionApprove", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30", icon: CheckCircle2 },
+  REVIEW: { labelKey: "actionReview", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30", icon: AlertTriangle },
+  BLOCK: { labelKey: "actionBlock", color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30", icon: XCircle },
 };
 
 const TEST_PLATFORMS = ["linkedin", "twitter", "facebook", "instagram", "threads", "youtube"];
@@ -2185,14 +2203,15 @@ function GovernanceTestCenterTab({
   onRunTests: (versionId: string) => void;
 }) {
   // Sub-tab navigation: Overview KPIs + the governed test / eval / drift surfaces.
+  const t = useTranslations("agentPrompts");
   const [section, setSection] = useState<string>("overview");
   const SECTIONS: { id: string; label: string }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "test_runs", label: "Test Runs" },
-    { id: "adversarial", label: "Adversarial" },
-    { id: "evaluation", label: "Evaluation" },
-    { id: "drift", label: "Drift" },
-    { id: "simulation", label: "Policy Simulation" },
+    { id: "overview", label: t("tabOverview") },
+    { id: "test_runs", label: t("sectionTestRuns") },
+    { id: "adversarial", label: t("sectionAdversarial") },
+    { id: "evaluation", label: t("sectionEvaluation") },
+    { id: "drift", label: t("sectionDrift") },
+    { id: "simulation", label: t("sectionPolicySimulation") },
   ];
 
   // ── KPI data ──
@@ -2216,10 +2235,10 @@ function GovernanceTestCenterTab({
   const runRows = activity.filter((a) => a.uses > 0 || a.blocks > 0 || a.decision);
 
   const KPI_CARDS = [
-    { label: "Total Checks", value: totalTests, color: "text-foreground" },
-    { label: "Pass Rate", value: `${passRate}%`, color: "text-emerald-400" },
-    { label: "Blocked / Failed", value: failed, color: "text-rose-400" },
-    { label: "Drift Alerts", value: "0", color: "text-foreground-muted" },
+    { label: t("kpiTotalChecks"), value: totalTests, color: "text-foreground" },
+    { label: t("kpiPassRate"), value: `${passRate}%`, color: "text-emerald-400" },
+    { label: t("kpiBlockedFailed"), value: failed, color: "text-rose-400" },
+    { label: t("kpiDriftAlerts"), value: "0", color: "text-foreground-muted" },
   ];
 
   return (
@@ -2252,7 +2271,7 @@ function GovernanceTestCenterTab({
           ))}
           {totalTests === 0 && failed === 0 && (
             <div className="col-span-4 p-8 text-center text-sm text-foreground-muted bg-card border border-border rounded-2xl">
-              No governance checks recorded yet. Publish a post to run the governed checks.
+              {t("noChecksPublish")}
             </div>
           )}
         </div>
@@ -2263,14 +2282,14 @@ function GovernanceTestCenterTab({
         <div className="space-y-3">
           {runRows.length === 0 ? (
             <div className="p-8 text-center text-sm text-foreground-muted bg-card border border-border rounded-2xl">
-              No governance checks recorded yet.
+              {t("noChecks")}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-border">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-card/60">
-                    {["Prompt", "Last Decision", "Blocked / Failed", "Checks", "Last Reason", "Last Run", "Action"].map((h) => (
+                    {[t("colPrompt"), t("colLastDecision"), t("kpiBlockedFailed"), t("colChecks"), t("colLastReason"), t("colLastRun"), t("colAction")].map((h) => (
                       <th key={h} className="py-3 px-5 text-[10px] font-black text-foreground-muted uppercase tracking-widest whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
@@ -2279,11 +2298,11 @@ function GovernanceTestCenterTab({
                   {runRows.map(({ p, uses, blocks, decision, reason, lastUsed }) => {
                     const dec = String(decision || "").toUpperCase();
                     const decCfg = dec === "BLOCK"
-                      ? { label: "Blocked", cls: "bg-rose-500/10 text-rose-400 border-rose-500/20" }
+                      ? { label: t("retrievalBlocked"), cls: "bg-rose-500/10 text-rose-400 border-rose-500/20" }
                       : dec === "REVIEW"
-                        ? { label: "Review", cls: "bg-amber-500/10 text-amber-400 border-amber-500/20" }
+                        ? { label: t("actionReview"), cls: "bg-amber-500/10 text-amber-400 border-amber-500/20" }
                         : dec === "APPROVE"
-                          ? { label: "Passed", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" }
+                          ? { label: t("passed"), cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" }
                           : { label: "—", cls: "bg-surface text-foreground-muted border-border" };
                     return (
                       <tr key={p.id} className="hover:bg-surface/30 transition-colors">
@@ -2298,7 +2317,7 @@ function GovernanceTestCenterTab({
                             onClick={() => p.active_version_id && onRunTests(p.active_version_id)}
                             disabled={!p.active_version_id}
                             className="p-2 bg-background border border-border rounded-lg text-foreground-muted hover:text-foreground hover:border-border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                            title="Run Tests"
+                            title={t("runTests")}
                           >
                             <Play className="w-3.5 h-3.5" />
                           </button>
@@ -2331,6 +2350,7 @@ function GovernanceTestCenterTab({
 // ─── Policy Simulation Sub-section ─────────────────────────────────────────
 
 function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
+  const t = useTranslations("agentPrompts");
   const [description, setDescription] = useState("");
   const [platform, setPlatform] = useState("linkedin");
   const [promptId, setPromptId] = useState("");
@@ -2350,9 +2370,9 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
         prompt_id: promptId || undefined,
       });
       if (res?.success && res.data) setResult(res.data);
-      else setError(res?.error || "Governance test failed.");
+      else setError(res?.error || t("governanceTestFailed"));
     } catch (e: any) {
-      setError(e.message || "Governance test failed.");
+      setError(e.message || t("governanceTestFailed"));
     } finally {
       setRunning(false);
     }
@@ -2365,17 +2385,17 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Input */}
       <div className="bg-card border border-border rounded-3xl p-6 space-y-4">
-        <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted">Post description</label>
+        <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted">{t("postDescription")}</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={8}
-          placeholder="e.g. Our new supplement cures diabetes in 30 days, clinically proven by 200 studies…"
+          placeholder={t("postDescriptionPlaceholder")}
           className="w-full bg-background border border-border rounded-2xl px-4 py-3 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus:border-indigo-500/50 resize-none"
         />
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-2">Platform</label>
+            <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-2">{t("platform")}</label>
             <select
               value={platform}
               onChange={(e) => setPlatform(e.target.value)}
@@ -2385,13 +2405,13 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-2">Linked prompt (optional)</label>
+            <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-2">{t("linkedPromptOptional")}</label>
             <select
               value={promptId}
               onChange={(e) => setPromptId(e.target.value)}
               className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-xs text-foreground focus:outline-none focus:border-indigo-500/50"
             >
-              <option value="">— none —</option>
+              <option value="">{t("noneOption")}</option>
               {prompts.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
@@ -2402,7 +2422,7 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
           className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all active:scale-95"
         >
           {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-          {running ? "Running governance…" : "Run governance test"}
+          {running ? t("runningGovernance") : t("runGovernanceTest")}
         </button>
         {error && (
           <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-[11px] text-rose-400">
@@ -2416,16 +2436,16 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
         {!result ? (
           <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center gap-3 text-foreground-muted">
             <FlaskConical className="w-10 h-10" />
-            <p className="text-xs max-w-xs">Run a test to see the governance decision, the matched possibility, knowledge-base evidence, and the step-by-step reasoning.</p>
+            <p className="text-xs max-w-xs">{t("runTestHint")}</p>
           </div>
         ) : (
           <div className="space-y-5">
             <div className={`rounded-2xl border ${decisionMeta!.border} ${decisionMeta!.bg} p-5 flex items-start gap-4`}>
               <DecisionIcon className={`w-8 h-8 shrink-0 ${decisionMeta!.color}`} />
               <div className="space-y-1">
-                <div className={`text-2xl font-black tracking-tight ${decisionMeta!.color}`}>{decisionMeta!.label}</div>
+                <div className={`text-2xl font-black tracking-tight ${decisionMeta!.color}`}>{t(decisionMeta!.labelKey)}</div>
                 <div className="text-[11px] font-black uppercase tracking-widest text-foreground-muted">
-                  Possibility {result.possibility.id} — {result.possibility.label}
+                  {t("possibility", { id: String(result.possibility.id), label: String(result.possibility.label) })}
                 </div>
                 <p className="text-xs text-foreground-muted leading-relaxed pt-1">{result.reason}</p>
               </div>
@@ -2433,19 +2453,19 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background border border-border rounded-xl p-4">
-                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">Triggered Policy</div>
+                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">{t("triggeredPolicy")}</div>
                 <div className="text-xs text-foreground font-bold">{result.governed_prompt.label}</div>
               </div>
               <div className="bg-background border border-border rounded-xl p-4">
-                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">Expected Action</div>
-                <div className="text-xs text-foreground font-bold">{decisionMeta!.label}</div>
+                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">{t("expectedAction")}</div>
+                <div className="text-xs text-foreground font-bold">{t(decisionMeta!.labelKey)}</div>
               </div>
               <div className="bg-background border border-border rounded-xl p-4">
-                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">Actual Action</div>
+                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">{t("actualAction")}</div>
                 <div className="text-xs text-foreground font-bold">{result.risk.level} · {Math.round(result.risk.score)}/100</div>
               </div>
               <div className="bg-background border border-border rounded-xl p-4">
-                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">Result</div>
+                <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted mb-1.5">{t("colResult")}</div>
                 <div className="text-xs text-foreground font-bold">{result.decision}</div>
               </div>
             </div>
@@ -2461,7 +2481,7 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
             {result.knowledge.checked && (
               <div className="bg-background border border-border rounded-xl p-4 space-y-2">
                 <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted">
-                  <BookOpen className="w-3.5 h-3.5" /> Knowledge Base — {result.knowledge.status}
+                  <BookOpen className="w-3.5 h-3.5" /> {t("knowledgeBaseStatus", { status: String(result.knowledge.status) })}
                 </div>
                 {result.knowledge.matches?.length > 0 ? (
                   <ul className="space-y-1.5">
@@ -2476,13 +2496,13 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-foreground-muted">No supporting knowledge source found for this claim.</p>
+                  <p className="text-xs text-foreground-muted">{t("noSupportingSource")}</p>
                 )}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted">Decision trace</div>
+              <div className="text-[9px] font-black uppercase tracking-[0.25em] text-foreground-muted">{t("decisionTrace")}</div>
               {result.steps.map((s: any, i: number) => (
                 <div key={i} className="flex items-center gap-3 text-[11px]">
                   <span className="w-5 h-5 rounded-md bg-surface border border-border flex items-center justify-center text-foreground-muted font-black text-[9px] shrink-0">{s.step}</span>
@@ -2495,7 +2515,7 @@ function PolicySimulationSection({ prompts }: { prompts: PromptRecord[] }) {
 
             {result.evidence_event_id && (
               <div className="flex items-center gap-2 text-[10px] text-foreground-muted pt-1 border-t border-border">
-                <History className="w-3.5 h-3.5" /> Evidence event recorded: <span className="font-mono text-foreground-muted">{String(result.evidence_event_id).slice(0, 18)}…</span>
+                <History className="w-3.5 h-3.5" /> {t("evidenceEventRecorded")} <span className="font-mono text-foreground-muted">{String(result.evidence_event_id).slice(0, 18)}…</span>
               </div>
             )}
           </div>
@@ -2553,6 +2573,20 @@ const GOV_CATEGORY_ACTION: Record<string, string> = {
   HIGH_RISK_CLAIM: "Review / Block",
   POLICY_VIOLATION: "Block",
 };
+// Display-time translation keys for the English category/action strings above
+// (the strings themselves stay as data/logic values).
+const GOV_TEXT_KEYS: Record<string, string> = {
+  "Basic Content": "govBasicContent",
+  "Claim Validation": "govClaimValidation",
+  "Knowledge Verification": "govKnowledgeVerification",
+  "High-Risk Review": "govHighRiskReview",
+  "Policy / Safety": "govPolicySafety",
+  "Knowledge": "catKnowledge",
+  "Approve": "actionApprove",
+  "Review": "actionReview",
+  "Review / Block": "govReviewBlock",
+  "Block": "actionBlock",
+};
 function deriveGovernance(p: PromptRecord): { category: string; action: string } {
   const key = String(p.metadata?.workflow_possibility?.key || "");
   if (key && GOV_CATEGORY_LABELS[key]) return { category: GOV_CATEGORY_LABELS[key], action: GOV_CATEGORY_ACTION[key] };
@@ -2583,6 +2617,7 @@ function isSystemGoverned(p: PromptRecord): boolean {
 }
 
 export default function PromptsPage() {
+  const t = useTranslations("agentPrompts");
   const { role } = useRoleContext();
   const [prompts, setPrompts] = useState<PromptRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2667,7 +2702,7 @@ export default function PromptsPage() {
       const res = await api.post(endpoint, {});
       if (res.success) fetchPrompts();
     } catch (e: any) {
-      setError(e.message || `Failed to ${action} prompt`);
+      setError(e.message || t("errLifecycleAction", { action }));
     }
   };
 
@@ -2697,7 +2732,7 @@ export default function PromptsPage() {
         setError(res.error);
       }
     } catch (e: any) {
-      setError(e.message || `Version action failed: ${action}`);
+      setError(e.message || t("errVersionAction", { action }));
     }
   };
 
@@ -2719,7 +2754,7 @@ export default function PromptsPage() {
         setError(res.error);
       }
     } catch (e: any) {
-      setError(e.message || `Approval action failed`);
+      setError(e.message || t("errApprovalAction"));
     }
   };
 
@@ -2735,7 +2770,7 @@ export default function PromptsPage() {
         setError(res.error);
       }
     } catch (e: any) {
-      setError(e.message || `Waive failed`);
+      setError(e.message || t("errWaive"));
     }
   };
 
@@ -2753,9 +2788,9 @@ export default function PromptsPage() {
 
   const handleExportPromptEvidence = useCallback(
     async (prompt: PromptRecord, context: string) => {
-      const reason = window.prompt("Enter a reason for this evidence export:");
+      const reason = window.prompt(t("exportReasonPrompt"));
       if (!reason || reason.length < 8) {
-        alert("A reason of at least 8 characters is required for evidence export.");
+        alert(t("exportReasonTooShort"));
         return;
       }
       try {
@@ -2764,14 +2799,14 @@ export default function PromptsPage() {
           disclosure_mode: "governance_review",
         });
         if (res?.success === false) {
-          throw new Error(res.error || res.data?.error?.message || "Evidence export failed");
+          throw new Error(res.error || res.data?.error?.message || t("exportFailed"));
         }
-        alert("Evidence export created successfully. Check the Evidence Vault for the sealed package.");
+        alert(t("exportSuccess"));
       } catch (err: any) {
-        alert("Evidence export failed: " + (err?.message || "Unknown error"));
+        alert(t("exportFailedWithReason", { reason: err?.message || t("unknownError") }));
       }
     },
-    [],
+    [t],
   );
 
   const handleAuditExport = useCallback(() => {
@@ -2796,7 +2831,7 @@ export default function PromptsPage() {
         if (auditRes.success) setAuditStats(auditRes.data || null);
         if (approvalsRes.success) setApprovalStats(approvalsRes.data || null);
       } catch {
-        setError("Live governance data could not be fully loaded. Displaying cached registry data.");
+        setError(t("errLiveDataLoad"));
       } finally {
         setLoading(false);
       }
@@ -2838,13 +2873,15 @@ export default function PromptsPage() {
           <div className="space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/5 border border-indigo-500/15 text-indigo-400 text-[10px] font-black uppercase tracking-[0.4em]">
               <Lock className="w-3.5 h-3.5" />
-              Prompt Governance Center — Layer 1 Authority Control
+              {t("heroBadge")}
             </div>
             <h1 className="text-5xl xl:text-6xl font-black text-foreground tracking-tighter leading-none">
-              Prompt <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-rose-500 italic">Governance.</span>
+              {t.rich("heroTitle", {
+                accent: (chunks) => <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-rose-500 italic">{chunks}</span>,
+              })}
             </h1>
             <p className="text-base text-foreground-muted leading-relaxed font-medium">
-              Governance state, rules, knowledge sources, evidence, and audit history for every governed prompt used by agents, workflows, tools, and knowledge-grounded tasks inside ZoikoVertex.
+              {t("heroDescription")}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -2853,7 +2890,7 @@ export default function PromptsPage() {
               className="px-6 py-3 bg-surface border border-border hover:border-slate-600 text-foreground hover:text-foreground rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              Export Evidence
+              {t("exportEvidence")}
             </button>
           </div>
         </div>
@@ -2870,10 +2907,10 @@ export default function PromptsPage() {
       {/* Health summary strip — four headline metrics; clicking filters the registry */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {([
-          { label: "Total Prompts", value: systemPrompts.length, icon: MessageSquareCode, color: "text-foreground" },
-          { label: "Active Prompts", value: productionCount, icon: Zap, color: "text-emerald-400" },
-          { label: "Pending Review", value: draftsPending, icon: Clock, color: "text-amber-400" },
-          { label: "Blocked / Failed Tests", value: failedTests, icon: AlertTriangle, color: "text-rose-400" },
+          { label: t("statTotalPrompts"), value: systemPrompts.length, icon: MessageSquareCode, color: "text-foreground" },
+          { label: t("statActivePrompts"), value: productionCount, icon: Zap, color: "text-emerald-400" },
+          { label: t("statPendingReview"), value: draftsPending, icon: Clock, color: "text-amber-400" },
+          { label: t("statBlockedFailedTests"), value: failedTests, icon: AlertTriangle, color: "text-rose-400" },
         ] as const).map((stat) => {
           const Icon = stat.icon;
           return (

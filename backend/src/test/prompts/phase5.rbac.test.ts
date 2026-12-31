@@ -100,15 +100,17 @@ function buildPattern(method: string, path: string): RegExp {
 
 describe('Phase 5A — Prompt Governance RBAC route guards', () => {
   it('defines govView guard with correct roles', () => {
-    expect(src).toContain("const govView = requireRole('ADMIN', 'GOVERNANCE_ADMIN', 'WORKSPACE_OWNER', 'AGENT_ARCHITECT', 'COMPLIANCE_REVIEWER', 'AUDITOR')");
+    // RBAC hardening (a31b4e2b): all prompt-governance guards share promptsGuard.
+    expect(src).toContain("const promptsGuard           = requireRole('SUPERADMIN','WORKSPACE_OWNER','ADMIN','GOVERNANCE_ADMIN','AGENT_ARCHITECT')");
+    expect(src).toMatch(/const govView\s+= promptsGuard;/);
   });
 
   it('defines govEdit guard with correct roles', () => {
-    expect(src).toContain("const govEdit = requireRole('ADMIN', 'GOVERNANCE_ADMIN', 'WORKSPACE_OWNER', 'AGENT_ARCHITECT')");
+    expect(src).toMatch(/const govEdit\s+= promptsGuard;/);
   });
 
   it('defines govLifecycle guard with correct roles', () => {
-    expect(src).toContain("const govLifecycle = requireRole('ADMIN', 'GOVERNANCE_ADMIN', 'WORKSPACE_OWNER', 'AGENT_ARCHITECT', 'COMPLIANCE_REVIEWER')");
+    expect(src).toMatch(/const govLifecycle\s+= promptsGuard;/);
   });
 
   it('registers all prompt governance routes', () => {

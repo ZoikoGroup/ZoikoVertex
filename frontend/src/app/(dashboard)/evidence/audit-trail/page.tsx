@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Activity, AlertTriangle, Search, X, RefreshCw,
 } from "lucide-react";
@@ -51,12 +52,12 @@ function rowTint(ev: AuditEvent) {
   return "bg-surface border-border hover:bg-surface-hover";
 }
 
-function fmtShort(ts: string) {
+function fmtShort(ts: string, locale: string = "en-US") {
   try {
     const d = new Date(ts);
     return {
-      date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      time: d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }) + " UTC",
+      date: d.toLocaleDateString(locale, { month: "short", day: "numeric" }),
+      time: d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) + " UTC",
     };
   } catch { return { date: "—", time: "" }; }
 }
@@ -164,16 +165,18 @@ function deriveType(ev: AuditEvent): string {
   return ev.event_type?.toUpperCase().replace(/ /g, "_") || "ACTION";
 }
 
-function subContext(ev: AuditEvent): string | null {
+function subContext(ev: AuditEvent, t: ReturnType<typeof useTranslations>): string | null {
   if (ev.policy?.policy_id) return `${ev.policy.policy_id}${ev.policy.version ? ` ${ev.policy.version}` : ""}`;
-  if (ev.decision_id) return `links ${ev.decision_id}`;
-  if (ev.status === "failed") return "reconnect required";
-  if (ev.status === "blocked") return "review required";
-  if (ev.status === "escalated") return "security review recommended";
+  if (ev.decision_id) return t("ctxLinks", { id: ev.decision_id });
+  if (ev.status === "failed") return t("ctxReconnect");
+  if (ev.status === "blocked") return t("ctxReview");
+  if (ev.status === "escalated") return t("ctxSecurityReview");
   return null;
 }
 
 export default function AuditTrailPage() {
+  const t = useTranslations("evidAudit");
+  const locale = useLocale();
   const router = useRouter();
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [total, setTotal] = useState(0);
@@ -232,17 +235,17 @@ export default function AuditTrailPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-400" /> Audit Trail
+            <Activity className="w-5 h-5 text-blue-400" /> {t("title")}
           </h1>
           <p className="text-xs text-foreground-muted mt-0.5">
-            Immutable hash-chained record of every event across ZoikoVertex
+            {t("subtitle")}
           </p>
         </div>
         <button
           onClick={fetchEvents}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:bg-surface-hover text-foreground-muted"
         >
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
+          <RefreshCw className="w-3.5 h-3.5" /> {t("refresh")}
         </button>
       </div>
 
@@ -257,12 +260,12 @@ export default function AuditTrailPage() {
       {/* Metrics Bar */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-px mb-5 bg-border rounded-xl overflow-hidden border border-border">
         {[
-          { label: "TOTAL EVENTS",  value: total || events.length, cls: "text-foreground" },
-          { label: "HIGH RISK",     value: highRisk,               cls: "text-orange-400" },
-          { label: "BLOCKED",       value: blocked,                cls: "text-orange-400" },
-          { label: "FAILED",        value: failed,                 cls: "text-red-400" },
-          { label: "ESCALATED",     value: escalated,              cls: "text-amber-400" },
-          { label: "AGENT ACTIONS", value: agentActions,           cls: "text-purple-400" },
+          { label: t("mTotal"),  value: total || events.length, cls: "text-foreground" },
+          { label: t("mHighRisk"),  value: highRisk,               cls: "text-orange-400" },
+          { label: t("mBlocked"),  value: blocked,                cls: "text-orange-400" },
+          { label: t("mFailed"),  value: failed,                 cls: "text-red-400" },
+          { label: t("mEscalated"),  value: escalated,              cls: "text-amber-400" },
+          { label: t("mAgent"), value: agentActions,           cls: "text-purple-400" },
         ].map(m => (
           <div key={m.label} className="bg-surface px-3 py-4 text-center overflow-hidden">
             <p className={`text-2xl font-bold tracking-tight ${m.cls}`}>{m.value.toLocaleString()}</p>
@@ -278,7 +281,7 @@ export default function AuditTrailPage() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search events…"
+            placeholder={t("phSearch")}
             className="bg-surface border border-border rounded-lg pl-8 pr-8 py-1.5 text-xs text-foreground w-44"
           />
           {search && (
@@ -292,44 +295,44 @@ export default function AuditTrailPage() {
           onChange={e => setRiskFilter(e.target.value)}
           className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground"
         >
-          <option value="">All Risk</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
+          <option value="">{t("allRisk")}</option>
+          <option value="critical">{t("riskCritical")}</option>
+          <option value="high">{t("riskHigh")}</option>
+          <option value="medium">{t("riskMedium")}</option>
+          <option value="low">{t("riskLow")}</option>
         </select>
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
           className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground"
         >
-          <option value="">All Status</option>
-          <option value="completed">Completed</option>
-          <option value="blocked">Blocked</option>
-          <option value="failed">Failed</option>
-          <option value="escalated">Escalated</option>
-          <option value="pending">Pending</option>
-          <option value="reversed">Reversed</option>
+          <option value="">{t("allStatus")}</option>
+          <option value="completed">{t("stCompleted")}</option>
+          <option value="blocked">{t("stBlocked")}</option>
+          <option value="failed">{t("stFailed")}</option>
+          <option value="escalated">{t("stEscalated")}</option>
+          <option value="pending">{t("stPending")}</option>
+          <option value="reversed">{t("stReversed")}</option>
         </select>
         <select
           value={actorFilter}
           onChange={e => setActorFilter(e.target.value)}
           className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground"
         >
-          <option value="">All Actors</option>
-          <option value="human_user">Human</option>
-          <option value="ai_agent">AI Agent</option>
-          <option value="service_account">Service Account</option>
-          <option value="workflow">Workflow</option>
-          <option value="system">System</option>
-          <option value="api_key">API Key</option>
+          <option value="">{t("allActors")}</option>
+          <option value="human_user">{t("actHuman")}</option>
+          <option value="ai_agent">{t("actAiAgent")}</option>
+          <option value="service_account">{t("actService")}</option>
+          <option value="workflow">{t("actWorkflow")}</option>
+          <option value="system">{t("actSystem")}</option>
+          <option value="api_key">{t("actApiKey")}</option>
         </select>
         {hasFilters && (
           <button
             onClick={() => { setSearch(""); setRiskFilter(""); setStatusFilter(""); setActorFilter(""); }}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-foreground-muted hover:text-foreground"
           >
-            <X className="w-3 h-3" /> Clear
+            <X className="w-3 h-3" /> {t("clear")}
           </button>
         )}
       </div>
@@ -337,11 +340,11 @@ export default function AuditTrailPage() {
       {/* Timeline */}
       <div className="space-y-1">
         {loading ? (
-          <div className="py-12 text-center text-xs text-foreground-muted">Loading…</div>
+          <div className="py-12 text-center text-xs text-foreground-muted">{t("loading")}</div>
         ) : sorted.length === 0 ? (
           <div className="py-16 text-center text-foreground-muted">
             <Activity className="w-8 h-8 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">No events found</p>
+            <p className="text-sm">{t("noEvents")}</p>
           </div>
         ) : (
           sorted.map(ev => {
@@ -350,10 +353,10 @@ export default function AuditTrailPage() {
               cls: "bg-surface-hover text-foreground-muted border-border",
             };
             const risk = RISK_BADGE[ev.risk_level] ?? RISK_BADGE.low;
-            const { date, time } = fmtShort(ev.timestamp_utc);
+            const { date, time } = fmtShort(ev.timestamp_utc, locale);
             const category = deriveCategory(ev);
             const type = deriveType(ev);
-            const ctx = subContext(ev);
+            const ctx = subContext(ev, t);
 
             return (
               <button
@@ -369,7 +372,7 @@ export default function AuditTrailPage() {
 
                 {/* Actor badge */}
                 <div className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold ${actor.cls}`}>
-                  {actor.label}
+                  {ACTOR_BADGE[ev.actor?.actor_type] ? t(`actor_${ev.actor.actor_type}`) : actor.label}
                 </div>
 
                 {/* Event content */}
@@ -387,7 +390,7 @@ export default function AuditTrailPage() {
 
                 {/* Risk badge */}
                 <div className={`shrink-0 mt-0.5 px-2.5 py-1 rounded border text-[10px] font-bold tracking-wider ${risk.cls}`}>
-                  {risk.label}
+                  {t(`risk_${RISK_BADGE[ev.risk_level] ? ev.risk_level : "low"}`)}
                 </div>
 
               </button>

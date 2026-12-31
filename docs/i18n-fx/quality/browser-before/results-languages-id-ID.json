@@ -1,0 +1,501 @@
+{
+  "started": "2026-12-26T04:50:25.535Z",
+  "languages": {
+    "id-ID": {
+      "/dashboard": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Kinerja Sosial",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Pemahaman & ROI",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 3,
+        "englishSample": [
+          "Workspace Owner",
+          "SLA Compliance",
+          "SLA Compliance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Kotak Masuk",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 4,
+        "englishSample": [
+          "Workspace Owner",
+          "Status",
+          "Platform",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Penerbit Sosial",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 14,
+        "englishSample": [
+          "Workspace Owner",
+          "Media",
+          "Entertainment",
+          "Universal",
+          "Per Platform",
+          "AI Studio",
+          "Post",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "draf penerjemahan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Akses & Organisasi",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 2,
+        "englishSample": [
+          "Workspace Owner",
+          "Status"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Peran & Satuan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 13,
+        "englishSample": [
+          "Workspace Owner",
+          "Administrator",
+          "Build",
+          "Build",
+          "Build",
+          "Build",
+          "Build",
+          "Build"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Agen Studio",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 4,
+        "englishSample": [
+          "Workspace Owner",
+          "All running live",
+          "Up to date",
+          "Live on platform"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Operasi Agen",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 2,
+        "englishSample": [
+          "Workspace Owner",
+          "Normal"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Pusat Pemerintahan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Audit Kualitas",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Workspace Owner",
+          "Passed",
+          "Passed"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Jalur Audit",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 817,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Pengaturan Area Kerja",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 2,
+        "englishSample": [
+          "Workspace Owner",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Pemberitahuan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Pustaka Media Umum",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 3,
+        "englishSample": [
+          "Workspace Owner",
+          "Alls",
+          "Video"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Meja Validasi",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 8,
+        "englishSample": [
+          "Workspace Owner",
+          "Live",
+          "AI Scan",
+          "Vault",
+          "AI Scan",
+          "auto",
+          "Vault",
+          "Passed"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Antrian Ulasan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "API & Webhook",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "id-ID",
+        "dir": "ltr",
+        "title": "Rancangan",
+        "sidebarSample": [
+          "Dasbor",
+          "Dasbor",
+          "Pemantauan Sumber Daya",
+          "Pemantauan Sumber Daya"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 1,
+        "englishSample": [
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:53:03.417Z"
+}

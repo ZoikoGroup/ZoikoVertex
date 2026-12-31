@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import ChatbotWidget from "@/components/ChatbotWidget";
@@ -9,6 +10,8 @@ import PendingApproval from "@/components/PendingApproval";
 import SuspendedOverlay from "@/components/SuspendedOverlay";
 import { DraftGuardProvider } from "@/lib/context/DraftGuardContext";
 import { NotificationProvider } from "@/lib/context/NotificationContext";
+import { DisplayPrefsProvider } from "@/lib/i18nfx/displayPrefs";
+import UnreviewedLocaleBanner from "@/components/i18n/UnreviewedLocaleBanner";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
@@ -156,6 +159,7 @@ export default function DashboardLayout({
   const suspensionType = resolvedStatus === 'DELETED' ? 'deleted' : resolvedStatus === 'RESTRICTED' ? 'banned' : 'paused' as const;
 
   return (
+    <DisplayPrefsProvider>
     <NotificationProvider>
       <DraftGuardProvider>
         <div className="bg-[var(--background)] text-[var(--foreground)] h-screen overflow-hidden flex transition-colors relative">
@@ -182,6 +186,7 @@ export default function DashboardLayout({
 
           <div className="flex-1 flex flex-col min-w-0 h-full">
             <Header onMenuToggle={() => setMobileSidebarOpen(prev => !prev)} />
+            <UnreviewedLocaleBanner />
             <main className="flex-1 overflow-hidden flex flex-col bg-[var(--background)] transition-colors">
               {isSuspended ? (
                 <SuspendedOverlay orgName={orgName ?? undefined} type={suspensionType} planType={planType} premiumPaidUntil={premiumPaidUntil} />
@@ -192,7 +197,10 @@ export default function DashboardLayout({
               ) : (
                 <div
                   key={pathname}
-                  className={`page-enter flex-1 ${
+                  // The scrollable region must be keyboard-focusable (axe: scrollable-region-focusable);
+                  // the overflow-hidden full-bleed pages don't scroll here, so they get no extra tab stop.
+                  tabIndex={pathname === '/inbox' || pathname?.startsWith('/campaigns') ? undefined : 0}
+                  className={`page-enter flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                     pathname === '/inbox' || pathname?.startsWith('/campaigns') || pathname?.startsWith('/campaigns/')
                       ? 'overflow-hidden'
                       : 'overflow-y-auto p-4 sm:p-6 lg:p-8'
@@ -207,11 +215,13 @@ export default function DashboardLayout({
       <ChatbotWidget />
       </DraftGuardProvider>
     </NotificationProvider>
+    </DisplayPrefsProvider>
   );
 }
 
 function PlanBlockView({ requiredPlan, feature, onBack }: { requiredPlan: Plan; feature: Feature; onBack: () => void }) {
   const router = useRouter();
+  const t = useTranslations("shell");
   const badgeClass = PLAN_BADGE_COLOR[requiredPlan];
   const reason = FEATURE_UPGRADE_REASON[feature];
   const minPlan = FEATURE_MIN_PLAN[feature];
@@ -224,7 +234,7 @@ function PlanBlockView({ requiredPlan, feature, onBack }: { requiredPlan: Plan; 
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border mb-4 ${badgeClass}`}>
         {displayName}
       </span>
-      <h1 className="text-2xl font-bold text-[var(--foreground)] mb-2 tracking-tight">Feature Locked</h1>
+      <h1 className="text-2xl font-bold text-[var(--foreground)] mb-2 tracking-tight">{t("featureLocked")}</h1>
       <p className="text-[var(--foreground-muted)] text-sm max-w-sm leading-relaxed mb-8">{reason}</p>
       <div className="flex items-center gap-3">
         <button
@@ -232,13 +242,13 @@ function PlanBlockView({ requiredPlan, feature, onBack }: { requiredPlan: Plan; 
           className="flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)] transition-all duration-200"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Dashboard
+          {t("backToDashboard")}
         </button>
         <button
           onClick={() => router.push('/admin/billing')}
           className="flex items-center gap-2 px-5 py-2.5 bg-warning-text hover:bg-warning-text text-black rounded-xl text-sm font-bold transition-all duration-200"
         >
-          View Plans
+          {t("viewPlans")}
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -247,25 +257,27 @@ function PlanBlockView({ requiredPlan, feature, onBack }: { requiredPlan: Plan; 
 }
 
 function UnauthorizedView({ pathname, onBack }: { pathname: string; onBack: () => void }) {
+  const t = useTranslations("shell");
   const section = pathname.split('/').filter(Boolean)[0];
-  const label   = section ? section.charAt(0).toUpperCase() + section.slice(1).replace(/-/g, ' ') : 'this page';
+  const label   = section ? section.charAt(0).toUpperCase() + section.slice(1).replace(/-/g, ' ') : t("thisPageFallback");
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 page-enter">
       <div className="w-16 h-16 rounded-2xl bg-error-text/10 border border-error-border/20 flex items-center justify-center mb-6">
         <ShieldOff className="w-7 h-7 text-error-text" />
       </div>
-      <h1 className="text-2xl font-bold text-[var(--foreground)] mb-2 tracking-tight">Access Restricted</h1>
+      <h1 className="text-2xl font-bold text-[var(--foreground)] mb-2 tracking-tight">{t("accessRestricted")}</h1>
       <p className="text-[var(--foreground-muted)] text-sm max-w-sm leading-relaxed mb-8">
-        Your current role does not have permission to view{' '}
-        <span className="text-[var(--foreground)] font-semibold">{label}</span>.
-        Contact your workspace administrator if you need access.
+        {t.rich("accessRestrictedMessage", {
+          label,
+          section: (chunks) => <span className="text-[var(--foreground)] font-semibold">{chunks}</span>,
+        })}
       </p>
       <button
         onClick={onBack}
         className="flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)] transition-all duration-200"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to Dashboard
+        {t("backToDashboard")}
       </button>
     </div>
   );

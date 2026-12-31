@@ -5,6 +5,7 @@ import {
   FileCode2, GitCompare, ReceiptText, ShieldCheck, History,
   Lock, Loader2, CheckCircle2, XCircle, KeyRound, Copy, Check, ArrowLeft,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import { promptGovApi, PromptRow, PromptVersion, PreflightResult } from "./api";
 
@@ -22,7 +23,8 @@ const card = "rounded-2xl border border-[var(--border)] bg-[var(--card)]";
 const muted = "text-[var(--foreground-muted)]";
 
 function Spinner({ label }: { label?: string }) {
-  return <div className={`flex items-center gap-2 p-6 text-sm ${muted}`}><Loader2 className="h-4 w-4 animate-spin" /> {label || "Loading…"}</div>;
+  const t = useTranslations("govPrompt");
+  return <div className={`flex items-center gap-2 p-6 text-sm ${muted}`}><Loader2 className="h-4 w-4 animate-spin" /> {label || t("loading")}</div>;
 }
 function ErrorNote({ msg }: { msg: string }) {
   return <div className="rounded-xl border border-error-border bg-error-bg p-3 text-sm text-error-text">{msg}</div>;
@@ -44,6 +46,7 @@ function Field({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 function CopyButton({ text }: { text?: string | null }) {
+  const t = useTranslations("govPrompt");
   const [copied, setCopied] = useState(false);
   if (!text) return null;
   return (
@@ -51,16 +54,17 @@ function CopyButton({ text }: { text?: string | null }) {
       type="button"
       onClick={() => { navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
       className={`inline-flex items-center rounded p-0.5 ${muted} hover:text-[var(--foreground)]`}
-      title="Copy"
+      title={t("copy")}
     >
       {copied ? <Check className="h-3 w-3 text-success-text" /> : <Copy className="h-3 w-3" />}
     </button>
   );
 }
 function ReadyBadge({ ready }: { ready: boolean }) {
+  const t = useTranslations("govPrompt");
   return (
     <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${ready ? "border-success-border bg-success-bg text-success-text" : "border-error-border bg-error-bg text-error-text"}`}>
-      {ready ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />} {ready ? "Ready" : "Blocked"}
+      {ready ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />} {ready ? t("ready") : t("blocked")}
     </span>
   );
 }
@@ -74,9 +78,10 @@ function Skeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 function PermissionDenied() {
+  const t = useTranslations("govPrompt");
   return (
     <div className="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text">
-      You don’t have permission to view this Prompt Governance data. Ask a Governance Admin or Agent Architect.
+      {t("permissionDenied")}
     </div>
   );
 }
@@ -87,29 +92,30 @@ function isPermissionError(msg: string): boolean {
 
 // ─── Prompt-as-Code ──────────────────────────────────────────────────────────
 function PromptAsCode({ prompt, version }: { prompt: PromptRow | null; version: PromptVersion | null }) {
-  if (!prompt) return <Empty msg="Select a prompt." />;
+  const t = useTranslations("govPrompt");
+  if (!prompt) return <Empty msg={t("code.selectPrompt")} />;
   const locked = Boolean(version?.immutable) || ["locked", "retired", "archived", "superseded"].includes(String(prompt.status));
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Field k="Prompt" v={prompt.name} />
+        <Field k={t("code.prompt")} v={prompt.name} />
         <Field k="use_case_key" v={prompt.use_case_key || "—"} />
-        <Field k="Lifecycle status" v={prompt.status} />
-        <Field k="Risk tier" v={prompt.risk_tier} />
-        <Field k="Current version" v={version?.version_number ?? "—"} />
-        <Field k="Body hash" v={version?.body_hash ? <span className="inline-flex items-center gap-1">{`${version.body_hash.slice(0, 16)}…`}<CopyButton text={version.body_hash} /></span> : "—"} />
+        <Field k={t("code.lifecycleStatus")} v={prompt.status} />
+        <Field k={t("code.riskTier")} v={prompt.risk_tier} />
+        <Field k={t("code.currentVersion")} v={version?.version_number ?? "—"} />
+        <Field k={t("code.bodyHash")} v={version?.body_hash ? <span className="inline-flex items-center gap-1">{`${version.body_hash.slice(0, 16)}…`}<CopyButton text={version.body_hash} /></span> : "—"} />
       </div>
       <div className="flex items-center gap-2">
         {locked
-          ? <span className="inline-flex items-center gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-2 py-1 text-xs text-warning-text"><Lock className="h-3.5 w-3.5" /> Read-only (immutable / locked version)</span>
-          : <span className={`text-xs ${muted}`}>Editable drafts are created as new governed versions via the repository — this viewer is read-only.</span>}
+          ? <span className="inline-flex items-center gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-2 py-1 text-xs text-warning-text"><Lock className="h-3.5 w-3.5" /> {t("code.readOnly")}</span>
+          : <span className={`text-xs ${muted}`}>{t("code.editableNote")}</span>}
       </div>
       <div>
-        <p className={`mb-1 text-xs ${muted}`}>Prompt body (Prompt-as-Code)</p>
-        <pre className="max-h-80 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--foreground)] whitespace-pre-wrap">{version?.body || "No body for this version."}</pre>
+        <p className={`mb-1 text-xs ${muted}`}>{t("code.promptBody")}</p>
+        <pre className="max-h-80 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--foreground)] whitespace-pre-wrap">{version?.body || t("code.noBody")}</pre>
       </div>
       <div>
-        <p className={`mb-1 text-xs ${muted}`}>Governed variables</p>
+        <p className={`mb-1 text-xs ${muted}`}>{t("code.governedVariables")}</p>
         <pre className="max-h-48 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 font-mono text-xs text-[var(--foreground)]">{JSON.stringify(version?.variables_json ?? {}, null, 2)}</pre>
       </div>
     </div>
@@ -128,29 +134,30 @@ function lineDiff(a: string, b: string) {
 }
 function shortHash(v: unknown): string { const s = v == null ? "" : String(v); return s ? `${s.slice(0, 16)}…` : ""; }
 function SealedCompareTable({ a, b }: { a: Record<string, any> | null; b: Record<string, any> | null }) {
-  if (!a && !b) return <p className={`text-[11px] ${muted}`}>Sealed history unavailable for the selected versions.</p>;
+  const t = useTranslations("govPrompt");
+  if (!a && !b) return <p className={`text-[11px] ${muted}`}>{t("sealed.unavailable")}</p>;
   const rows: { label: string; key: string; hash?: boolean }[] = [
-    { label: "Version status", key: "version_status" },
-    { label: "Body hash", key: "body_hash", hash: true },
-    { label: "Governance receipt hash", key: "governance_receipt_hash", hash: true },
-    { label: "Constraint Shadow hash", key: "constraint_shadow_hash", hash: true },
-    { label: "Evaluation hash", key: "evaluation_hash", hash: true },
-    { label: "Evaluation score", key: "evaluation_score" },
-    { label: "PDI score", key: "pdi_score" },
-    { label: "Deployment status", key: "deployment_status" },
-    { label: "Deployment environment", key: "deployment_environment" },
-    { label: "Commissioned at", key: "commissioned_at" },
-    { label: "Locked at", key: "locked_at" },
+    { label: t("sealed.versionStatus"), key: "version_status" },
+    { label: t("sealed.bodyHash"), key: "body_hash", hash: true },
+    { label: t("sealed.governanceReceiptHash"), key: "governance_receipt_hash", hash: true },
+    { label: t("sealed.constraintShadowHash"), key: "constraint_shadow_hash", hash: true },
+    { label: t("sealed.evaluationHash"), key: "evaluation_hash", hash: true },
+    { label: t("sealed.evaluationScore"), key: "evaluation_score" },
+    { label: t("sealed.pdiScore"), key: "pdi_score" },
+    { label: t("sealed.deploymentStatus"), key: "deployment_status" },
+    { label: t("sealed.deploymentEnvironment"), key: "deployment_environment" },
+    { label: t("sealed.commissionedAt"), key: "commissioned_at" },
+    { label: t("sealed.lockedAt"), key: "locked_at" },
   ];
   const cell = (obj: Record<string, any> | null, key: string, hash?: boolean) => {
     const raw = obj ? obj[key] : undefined;
-    if (raw == null || raw === "") return <span className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--foreground-muted)]"><XCircle className="h-3 w-3" /> missing</span>;
+    if (raw == null || raw === "") return <span className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--foreground-muted)]"><XCircle className="h-3 w-3" /> {t("sealed.missing")}</span>;
     if (hash) return <span className="inline-flex items-center gap-1 font-mono text-[11px]">{shortHash(raw)}<CopyButton text={String(raw)} /></span>;
     return <span className="text-[11px]">{String(raw)}</span>;
   };
   return (
     <div className={`${card} overflow-hidden`}>
-      <p className="border-b border-[var(--border)] px-3 py-2 text-xs font-semibold">Sealed metadata comparison (audit-grade)</p>
+      <p className="border-b border-[var(--border)] px-3 py-2 text-xs font-semibold">{t("sealed.title")}</p>
       <div className="divide-y divide-[var(--border)]">
         {rows.map((r) => {
           const av = a?.[r.key]; const bv = b?.[r.key];
@@ -160,12 +167,12 @@ function SealedCompareTable({ a, b }: { a: Record<string, any> | null; b: Record
               <span className={muted}>{r.label}</span>
               <span className="break-all text-[var(--foreground)]">{cell(a, r.key, r.hash)}</span>
               <span className="break-all text-[var(--foreground)]">{cell(b, r.key, r.hash)}</span>
-              <span className={`text-[10px] font-semibold ${changed ? "text-warning-text" : muted}`}>{changed ? "changed" : "same"}</span>
+              <span className={`text-[10px] font-semibold ${changed ? "text-warning-text" : muted}`}>{changed ? t("sealed.changed") : t("sealed.same")}</span>
             </div>
           );
         })}
         <div className="grid grid-cols-[1.4fr_1fr_1fr_auto] items-center gap-2 px-3 py-1.5 text-xs">
-          <span className={muted}>Evidence links / audit events</span>
+          <span className={muted}>{t("sealed.evidenceLinksAuditEvents")}</span>
           <span className="text-[11px] text-[var(--foreground)]">{a?.evidence_links?.length ?? 0} / {a?.audit_events?.count ?? 0}</span>
           <span className="text-[11px] text-[var(--foreground)]">{b?.evidence_links?.length ?? 0} / {b?.audit_events?.count ?? 0}</span>
           <span className={`text-[10px] ${muted}`}>—</span>
@@ -175,6 +182,7 @@ function SealedCompareTable({ a, b }: { a: Record<string, any> | null; b: Record
   );
 }
 function DiffViewer({ promptId, versions }: { promptId: string; versions: PromptVersion[] }) {
+  const t = useTranslations("govPrompt");
   const [aId, setAId] = useState<string>("");
   const [bId, setBId] = useState<string>("");
   const [a, setA] = useState<PromptVersion | null>(null);
@@ -197,20 +205,20 @@ function DiffViewer({ promptId, versions }: { promptId: string; versions: Prompt
       promptGovApi.sealedHistory(bId).catch(() => null),
     ])
       .then(([va, vb, ha, hb]) => { setA(va); setB(vb); setSa(ha); setSb(hb); })
-      .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load versions"))
+      .catch((e) => setErr(e instanceof Error ? e.message : t("diff.loadFailed")))
       .finally(() => setBusy(false));
   }, [promptId, aId, bId]);
 
-  if (versions.length < 2) return <Empty msg="Need at least two versions to diff." />;
+  if (versions.length < 2) return <Empty msg={t("diff.needTwoVersions")} />;
   const sel = "rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs";
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={muted}>Base (A)</span>
+        <span className={muted}>{t("diff.base")}</span>
         <select className={sel} value={aId} onChange={(e) => setAId(e.target.value)}>
           {versions.map((v) => <option key={v.id} value={v.id}>v{v.version_number} · {v.id.slice(0, 8)}</option>)}
         </select>
-        <span className={muted}>Compare (B)</span>
+        <span className={muted}>{t("diff.compare")}</span>
         <select className={sel} value={bId} onChange={(e) => setBId(e.target.value)}>
           {versions.map((v) => <option key={v.id} value={v.id}>v{v.version_number} · {v.id.slice(0, 8)}</option>)}
         </select>
@@ -219,21 +227,21 @@ function DiffViewer({ promptId, versions }: { promptId: string; versions: Prompt
       {busy ? <Spinner /> : a && b && (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <Field k="A body hash" v={a.body_hash ? `${a.body_hash.slice(0, 16)}…` : "—"} />
-            <Field k="B body hash" v={b.body_hash ? `${b.body_hash.slice(0, 16)}…` : "—"} />
+            <Field k={t("diff.aBodyHash")} v={a.body_hash ? `${a.body_hash.slice(0, 16)}…` : "—"} />
+            <Field k={t("diff.bBodyHash")} v={b.body_hash ? `${b.body_hash.slice(0, 16)}…` : "—"} />
           </div>
           <div>
-            <p className={`mb-1 text-xs ${muted}`}>Body diff</p>
+            <p className={`mb-1 text-xs ${muted}`}>{t("diff.bodyDiff")}</p>
             <pre className="max-h-72 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 font-mono text-xs">
               {lineDiff(a.body || "", b.body || "").map((r, i) => (
                 <div key={i} className={r.type === "add" ? "text-success-text" : r.type === "del" ? "text-error-text" : muted}>
-                  {r.type === "add" ? "+ " : r.type === "del" ? "- " : "  "}{r.text}
+                  {r.type === "add" ? "+ " : r.type === "del" ? "- " : "  "}{r.type === "same" ? t("diff.identicalBody") : r.text}
                 </div>
               ))}
             </pre>
           </div>
           <div>
-            <p className={`mb-1 text-xs ${muted}`}>Variable diff (A → B)</p>
+            <p className={`mb-1 text-xs ${muted}`}>{t("diff.variableDiff")}</p>
             <div className="grid grid-cols-2 gap-3">
               <pre className="max-h-40 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 font-mono text-[11px]">{JSON.stringify(a.variables_json ?? {}, null, 2)}</pre>
               <pre className="max-h-40 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 font-mono text-[11px]">{JSON.stringify(b.variables_json ?? {}, null, 2)}</pre>
@@ -248,6 +256,7 @@ function DiffViewer({ promptId, versions }: { promptId: string; versions: Prompt
 
 // ─── Governance Receipt Viewer ───────────────────────────────────────────────
 function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; versionId: string | null; role: string | null }) {
+  const t = useTranslations("govPrompt");
   const [snap, setSnap] = useState<Record<string, any> | null>(null);
   const [evidence, setEvidence] = useState<any[]>([]);
   const [threeKey, setThreeKey] = useState<Record<string, any> | null>(null);
@@ -267,11 +276,11 @@ function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; version
     }
     Promise.all(tasks)
       .then((res) => { setSnap(res[0]); setEvidence(Array.isArray(res[1]) ? res[1] : []); setThreeKey(res[2] ?? null); setSod(res[3] ?? null); })
-      .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load governance receipt"))
+      .catch((e) => setErr(e instanceof Error ? e.message : t("receipt.loadFailed")))
       .finally(() => setBusy(false));
   }, [prompt.id, versionId, role]);
 
-  if (busy) return <Spinner label="Loading governance receipt…" />;
+  if (busy) return <Spinner label={t("receipt.loading")} />;
   if (err) return <ErrorNote msg={err} />;
 
   const receiptLink = evidence.find((e) => String(e.event_type || "").includes("governance_receipt"));
@@ -282,19 +291,19 @@ function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; version
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Field k="Prompt ID" v={prompt.id.slice(0, 12) + "…"} />
-        <Field k="Version ID" v={versionId ? versionId.slice(0, 12) + "…" : "—"} />
-        <Field k="Receipt hash" v={receiptLink?.evidence_hash ? <span className="inline-flex items-center gap-1">{`${String(receiptLink.evidence_hash).slice(0, 16)}…`}<CopyButton text={String(receiptLink.evidence_hash)} /></span> : "not generated"} />
-        <Field k="Constraint Shadow hash" v={(() => { const h = receiptLink?.metadata?.constraint_shadow_hash || snap?.constraint_shadow_hash; return h ? <span className="inline-flex items-center gap-1">{`${String(h).slice(0, 16)}…`}<CopyButton text={String(h)} /></span> : "—"; })()} />
-        <Field k="PDI / evaluation" v={snap?.pdi_score ?? gov?.pdiScore ?? snap?.defensibility ?? "—"} />
-        <Field k="Evidence link" v={receiptLink ? "captured" : "—"} />
+        <Field k={t("receipt.promptId")} v={prompt.id.slice(0, 12) + "…"} />
+        <Field k={t("receipt.versionId")} v={versionId ? versionId.slice(0, 12) + "…" : "—"} />
+        <Field k={t("receipt.receiptHash")} v={receiptLink?.evidence_hash ? <span className="inline-flex items-center gap-1">{`${String(receiptLink.evidence_hash).slice(0, 16)}…`}<CopyButton text={String(receiptLink.evidence_hash)} /></span> : t("receipt.notGenerated")} />
+        <Field k={t("receipt.constraintShadowHash")} v={(() => { const h = receiptLink?.metadata?.constraint_shadow_hash || snap?.constraint_shadow_hash; return h ? <span className="inline-flex items-center gap-1">{`${String(h).slice(0, 16)}…`}<CopyButton text={String(h)} /></span> : "—"; })()} />
+        <Field k={t("receipt.pdiEvaluation")} v={snap?.pdi_score ?? gov?.pdiScore ?? snap?.defensibility ?? "—"} />
+        <Field k={t("receipt.evidenceLink")} v={receiptLink ? t("receipt.captured") : "—"} />
       </div>
 
       <div className={`${card} p-3`}>
-        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold"><KeyRound className="h-3.5 w-3.5" /> Three-Key & Separation of Duties</p>
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold"><KeyRound className="h-3.5 w-3.5" /> {t("receipt.threeKeySod")}</p>
         <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="flex items-center gap-2"><PassFail ok={Boolean(threeKey?.completed)} /> Three-Key {threeKey ? `(${threeKey.approvedCount ?? 0}/${threeKey.keysRequired ?? 3})` : "(n/a)"}</div>
-          <div className="flex items-center gap-2"><PassFail ok={sod ? Boolean(sod.allowed) : true} /> Separation of Duties {sod ? (sod.allowed ? "passed" : "VIOLATION") : "(n/a)"}</div>
+          <div className="flex items-center gap-2"><PassFail ok={Boolean(threeKey?.completed)} /> {t("receipt.threeKey")} {threeKey ? `(${threeKey.approvedCount ?? 0}/${threeKey.keysRequired ?? 3})` : t("receipt.na")}</div>
+          <div className="flex items-center gap-2"><PassFail ok={sod ? Boolean(sod.allowed) : true} /> {t("receipt.sod")} {sod ? (sod.allowed ? t("receipt.passed") : t("receipt.violation")) : t("receipt.na")}</div>
         </div>
         {Array.isArray(threeKey?.keys) && (
           <div className="mt-2 space-y-1">
@@ -308,8 +317,8 @@ function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; version
       </div>
 
       <div className={`${card} p-3`}>
-        <p className="mb-2 text-xs font-semibold">Evidence chain ({evidence.length})</p>
-        {evidence.length === 0 ? <Empty msg="No evidence links yet." /> : (
+        <p className="mb-2 text-xs font-semibold">{t("receipt.evidenceChain", { count: String(evidence.length) })}</p>
+        {evidence.length === 0 ? <Empty msg={t("receipt.noEvidence")} /> : (
           <div className="max-h-56 space-y-1 overflow-auto">
             {evidence.slice(0, 50).map((e, i) => (
               <div key={i} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface)] px-2 py-1 text-[11px]">
@@ -319,7 +328,7 @@ function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; version
             ))}
           </div>
         )}
-        <p className={`mt-2 text-[11px] ${muted}`}>Export state: {exportLink ? "exported" : "not exported"} · runtime governed executions: {runtime.runtime_trace_count ?? "—"}</p>
+        <p className={`mt-2 text-[11px] ${muted}`}>{t("receipt.exportState", { state: exportLink ? t("receipt.exported") : t("receipt.notExported"), count: String(runtime.runtime_trace_count ?? "—") })}</p>
       </div>
     </div>
   );
@@ -327,6 +336,7 @@ function ReceiptViewer({ prompt, versionId, role }: { prompt: PromptRow; version
 
 // ─── Commissioning ───────────────────────────────────────────────────────────
 function CommissioningPanel({ promptId }: { promptId: string }) {
+  const t = useTranslations("govPrompt");
   const [pf, setPf] = useState<PreflightResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [committing, setCommitting] = useState(false);
@@ -336,7 +346,7 @@ function CommissioningPanel({ promptId }: { promptId: string }) {
   const runPreflight = useCallback(async () => {
     setBusy(true); setErr(null); setNotice(null);
     try { setPf(await promptGovApi.commissionPreflight(promptId)); }
-    catch (e) { setErr(e instanceof Error ? e.message : "Preflight failed"); }
+    catch (e) { setErr(e instanceof Error ? e.message : t("commission.preflightFailed")); }
     finally { setBusy(false); }
   }, [promptId]);
 
@@ -346,9 +356,9 @@ function CommissioningPanel({ promptId }: { promptId: string }) {
     setCommitting(true); setErr(null); setNotice(null);
     try {
       const r = await promptGovApi.commission(promptId, "Commissioned via Governance Center");
-      setNotice(`Commissioned (${r?.status || "ok"}${r?.receiptId ? ` · receipt ${r.receiptId}` : ""}).`);
+      setNotice(t("commission.notice", { status: r?.status || "ok", receipt: r?.receiptId ? t("commission.receiptSuffix", { id: String(r.receiptId) }) : "" }));
       await runPreflight();
-    } catch (e) { setErr(e instanceof Error ? e.message : "Commissioning blocked by backend governance"); }
+    } catch (e) { setErr(e instanceof Error ? e.message : t("commission.blocked")); }
     finally { setCommitting(false); }
   };
 
@@ -360,7 +370,7 @@ function CommissioningPanel({ promptId }: { promptId: string }) {
         <>
           <div className={`flex items-center gap-2 ${card} p-3`}>
             <ReadyBadge ready={pf.canCommission} />
-            <span className="text-sm font-semibold">{pf.canCommission ? "All governance checks passed" : "Governance checks failing"}</span>
+            <span className="text-sm font-semibold">{pf.canCommission ? t("commission.allPassed") : t("commission.failing")}</span>
           </div>
           <div className="space-y-1">
             {pf.checks.map((c, i) => (
@@ -375,11 +385,11 @@ function CommissioningPanel({ promptId }: { promptId: string }) {
             disabled={!pf.canCommission || committing}
             className="inline-flex items-center gap-2 rounded-xl bg-success-text px-4 py-2 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Commission prompt
+            {committing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} {t("commission.button")}
           </button>
-          <p className={`text-[11px] ${muted}`}>The action is gated server-side; this button cannot bypass backend preflight/fail-closed enforcement.</p>
+          <p className={`text-[11px] ${muted}`}>{t("commission.gatedNote")}</p>
         </>
-      ) : <Empty msg="No preflight result." />}
+      ) : <Empty msg={t("commission.noPreflight")} />}
     </div>
   );
 }
@@ -395,6 +405,7 @@ function eventTone(t: string): string {
   return "text-[var(--foreground)]";
 }
 function AuditReconstruction({ promptId }: { promptId: string }) {
+  const t = useTranslations("govPrompt");
   const [events, setEvents] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -417,17 +428,17 @@ function AuditReconstruction({ promptId }: { promptId: string }) {
         .filter((e) => e.ts)
         .sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
       setEvents(all);
-    }).catch((e) => setErr(e instanceof Error ? e.message : "Failed to reconstruct audit timeline"))
+    }).catch((e) => setErr(e instanceof Error ? e.message : t("audit.loadFailed")))
       .finally(() => setBusy(false));
   }, [promptId]);
 
-  if (busy) return <Spinner label="Reconstructing lifecycle timeline…" />;
+  if (busy) return <Spinner label={t("audit.loading")} />;
   if (err) return <ErrorNote msg={err} />;
-  if (events.length === 0) return <Empty msg="No audit/runtime/evidence events recorded for this prompt." />;
+  if (events.length === 0) return <Empty msg={t("audit.empty")} />;
 
   return (
     <div className="space-y-1">
-      <p className={`mb-2 text-[11px] ${muted}`}>Chronological: draft → review → approve → deploy → commission → active → rollback/retire, with governance blocks, receipts, governed executions, and evidence exports.</p>
+      <p className={`mb-2 text-[11px] ${muted}`}>{t("audit.chronological")}</p>
       {events.map((e, i) => (
         <div key={i} className="flex items-start gap-3 rounded-xl bg-[var(--surface)] p-2 text-xs">
           <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${e.src === "runtime" ? "bg-info-text" : e.src === "evidence" ? "bg-warning-text" : "bg-[var(--border)]"}`} />
@@ -452,6 +463,7 @@ export function PromptGovernanceCenter({
   initialPromptId?: string;
   initialVersionId?: string;
 } = {}) {
+  const t = useTranslations("govPrompt");
   const { role } = useRoleContext();
   const [prompts, setPrompts] = useState<PromptRow[]>([]);
   const [promptId, setPromptId] = useState<string>("");
@@ -486,7 +498,7 @@ export function PromptGovernanceCenter({
         const initial = targetPrompt && list.some((p) => p.id === targetPrompt) ? targetPrompt : list[0]?.id || "";
         if (initial) setPromptId(initial);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "Unable to load prompts"))
+      .catch((e) => setError(e instanceof Error ? e.message : t("center.loadPromptsFailed")))
       .finally(() => setLoading(false));
   }, []);
 
@@ -511,7 +523,7 @@ export function PromptGovernanceCenter({
         pendingVersionRef.current = null;
         setVersionId(cur);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "Unable to load prompt detail"));
+      .catch((e) => setError(e instanceof Error ? e.message : t("center.loadDetailFailed")));
   }, [promptId]);
 
   useEffect(() => {
@@ -519,7 +531,7 @@ export function PromptGovernanceCenter({
     promptGovApi.getVersion(promptId, versionId).then(setVersion).catch(() => setVersion(null));
   }, [promptId, versionId]);
 
-  if (loading) return <Spinner label="Loading Prompt Governance…" />;
+  if (loading) return <Spinner label={t("center.loading")} />;
 
   const sel = "rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs";
   return (
@@ -527,11 +539,11 @@ export function PromptGovernanceCenter({
       {!embedded && (
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-[var(--foreground)]">Prompt Governance Center</h1>
-            <p className={`text-sm ${muted}`}>Prompt-as-Code, version diffs, governance receipts, commissioning, and audit reconstruction.</p>
+            <h1 className="text-xl font-bold text-[var(--foreground)]">{t("center.title")}</h1>
+            <p className={`text-sm ${muted}`}>{t("center.subtitle")}</p>
           </div>
           <a href="/agents/prompts" className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs ${muted} hover:text-[var(--foreground)]`}>
-            <ArrowLeft className="h-3.5 w-3.5" /> Prompt Registry
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("center.promptRegistry")}
           </a>
         </div>
       )}
@@ -540,7 +552,7 @@ export function PromptGovernanceCenter({
 
       <div className="flex flex-wrap items-center gap-2">
         <select className={sel} value={promptId} onChange={(e) => setPromptId(e.target.value)}>
-          {prompts.length === 0 && <option value="">No prompts</option>}
+          {prompts.length === 0 && <option value="">{t("center.noPrompts")}</option>}
           {prompts.map((p) => <option key={p.id} value={p.id}>{p.name}{p.use_case_key ? ` · ${p.use_case_key}` : ""}</option>)}
         </select>
         {versions.length > 0 && (
@@ -557,13 +569,13 @@ export function PromptGovernanceCenter({
             onClick={() => setView(v.id)}
             className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition ${view === v.id ? "border-info-border text-[var(--foreground)]" : `border-transparent ${muted} hover:text-[var(--foreground)]`}`}
           >
-            {v.icon} {v.label}
+            {v.icon} {t(`views.${v.id}`)}
           </button>
         ))}
       </div>
 
       <div className={`${card} p-4`}>
-        {!prompt ? <Empty msg="Select a prompt to begin." /> : (
+        {!prompt ? <Empty msg={t("center.selectToBegin")} /> : (
           <>
             {view === "code" && <PromptAsCode prompt={prompt} version={version} />}
             {view === "diff" && <DiffViewer promptId={prompt.id} versions={versions} />}

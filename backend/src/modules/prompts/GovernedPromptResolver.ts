@@ -103,7 +103,7 @@ const PRODUCTION_READY = ['production_active', 'commissioned'];
 // The implementation is in-process (matches existing lockStore usage) and is
 // read-only. A DB-backed implementation can be added later without changing
 // this contract — the function shape is stable.
-function detectActiveFreeze(workspaceId: string): ActiveFreeze | null {
+export function detectActiveFreeze(workspaceId: string): ActiveFreeze | null {
   type LockLike = {
     id: string;
     level: string;

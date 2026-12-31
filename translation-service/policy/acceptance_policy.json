@@ -1,0 +1,195 @@
+{
+  "_about": "Translation acceptance policy v2 (2026-12-27, report section 31). Version-controlled; change only with a recorded reason. Grades are LOCAL (Claude, non-native) sample estimates from report sections 30.5/30.6/30.13, n=30 per sample (about +/-12-17 points), NOT human review. No machine-drafted string is production-eligible under this policy: production needs human_reviewed entries in the translation memory (tm/), plus specialist sign-off for the high-risk categories.",
+  "version": 2,
+  "grade_scale": {
+    "A": 0.05,
+    "B": 0.12,
+    "C": 0.25,
+    "D": 1.0
+  },
+  "batch_acceptance": {
+    "description": "A NEW machine batch (new model, new locale, or previously QE-blocked drafts) is merged for local preview only if a random sample of at least min_n entries has at most max_meaning_errors meaning errors (grade A) AND no error in a high-risk category. The previous 25% (grade C) bar was rejected by the user on 2026-12-27.",
+    "min_n": 30,
+    "max_meaning_errors": 1,
+    "max_high_risk_errors": 0
+  },
+  "high_risk_preview": {
+    "description": "Strings in a high-risk category are shown in local preview only for locales whose sample grade is in allowed_grades. Otherwise they fall back to English and are queued for native and specialist review (docs/i18n-fx/review-queue/).",
+    "allowed_grades": [
+      "A",
+      "B"
+    ]
+  },
+  "high_risk_categories": {
+    "financial": {
+      "namespaces": [
+        "adminBilling",
+        "currency",
+        "displayCurrency",
+        "finance"
+      ],
+      "pattern": "\\b(billing|billed|invoices?|payments?|refunds?|charged?|charges|credit card|subscriptions?|budgets?|spend|spent|prices?|pricing|costs?|tax|VAT|exchange rates?|currenc(y|ies)|payouts?|overage|overcharge)\\b",
+      "review": "native reviewer + finance sign-off"
+    },
+    "legal_privacy": {
+      "namespaces": [
+        "govLegal",
+        "adminPrivacy"
+      ],
+      "pattern": "\\b(privacy|consent|GDPR|CCPA|terms of service|legal|retention|personal data|data subject|lawful|liabilit(y|ies)|compliance)\\b",
+      "review": "native reviewer + legal/privacy sign-off"
+    },
+    "security_access": {
+      "namespaces": [
+        "adminSecurity",
+        "authUpdatePassword",
+        "authReset"
+      ],
+      "pattern": "\\b(passwords?|MFA|2FA|two-factor|API keys?|secrets?|tokens?|encryption|encrypted|permissions?|revoke[ds]?|grant(ed)? access|security|credentials?)\\b",
+      "review": "native reviewer + security sign-off"
+    },
+    "destructive_ops": {
+      "namespaces": [
+        "agentKillSwitch"
+      ],
+      "pattern": "\\b(delete[ds]?|deleting|permanently|irreversible|cannot be undone|can't be undone|kill switch|emergency|suspend(ed)?|terminate[ds]?|purge[ds]?|wipe[ds]?|disconnect(ed)?|halt(ed)?)\\b",
+      "review": "native reviewer + operations owner"
+    }
+  },
+  "overlays": {
+    "es-MX": "es-ES",
+    "fr-CA": "fr-FR",
+    "fr-SN": "fr-FR",
+    "ar-MA": "ar-SA"
+  },
+  "locale_grades": {
+    "en-US": {
+      "grade": "SOURCE"
+    },
+    "en-GB": {
+      "grade": "A",
+      "sample": "0/30",
+      "ref": "30.6"
+    },
+    "es-ES": {
+      "grade": "C",
+      "sample": "4/30",
+      "ref": "30.6"
+    },
+    "fr-FR": {
+      "grade": "C",
+      "sample": "4/30",
+      "ref": "30.6"
+    },
+    "de-DE": {
+      "grade": "C",
+      "sample": "6/30",
+      "ref": "30.6"
+    },
+    "pt-BR": {
+      "grade": "B",
+      "sample": "2/30",
+      "ref": "30.6"
+    },
+    "ar-SA": {
+      "grade": "B",
+      "sample": "3/30",
+      "ref": "30.6"
+    },
+    "hi-IN": {
+      "grade": "C",
+      "sample": "4/30",
+      "ref": "30.6"
+    },
+    "ja-JP": {
+      "grade": "C",
+      "sample": "7/30",
+      "ref": "30.6"
+    },
+    "zh-Hans-CN": {
+      "grade": "C",
+      "sample": "15/60 pooled",
+      "ref": "30.6"
+    },
+    "pt-PT": {
+      "grade": "B",
+      "sample": "3/30",
+      "ref": "30.6"
+    },
+    "it-IT": {
+      "grade": "A",
+      "sample": "1/30",
+      "ref": "30.6"
+    },
+    "nl-NL": {
+      "grade": "C",
+      "sample": "5/30",
+      "ref": "30.6"
+    },
+    "ko-KR": {
+      "grade": "UNGRADED",
+      "sample": "no catalogue entries",
+      "ref": "30.13"
+    },
+    "zh-Hant-TW": {
+      "grade": "D",
+      "sample": "13/30 (derived)",
+      "ref": "30.6/30.13"
+    },
+    "sw-KE": {
+      "grade": "D",
+      "sample": "23/41 pooled (14/30 in 30.6 + 9/11 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "id-ID": {
+      "grade": "B",
+      "sample": "2/30",
+      "ref": "30.6"
+    },
+    "tr-TR": {
+      "grade": "C",
+      "sample": "4/30",
+      "ref": "30.6"
+    },
+    "bn-BD": {
+      "grade": "C",
+      "sample": "8/52 pooled (5/30 in 30.6 + 3/22 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "vi-VN": {
+      "grade": "C",
+      "sample": "9/49 pooled (5/30 in 30.6 + 4/19 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "th-TH": {
+      "grade": "D",
+      "sample": "13/47 pooled (5/30 in 30.6 + 8/17 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "pl-PL": {
+      "grade": "D",
+      "sample": "15/55 pooled (7/30 in 30.6 + 8/25 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "ru-RU": {
+      "grade": "D",
+      "sample": "14/52 pooled (9/30 in 30.6 + 5/22 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "ms-MY": {
+      "grade": "UNGRADED",
+      "sample": "no catalogue entries (map model 26/30 rejected)",
+      "ref": "30.13"
+    },
+    "ur-PK": {
+      "grade": "C",
+      "sample": "7/42 pooled (5/30 in 30.6 + 2/12 in the report-31 blind benchmark)",
+      "ref": "31"
+    },
+    "fil-PH": {
+      "grade": "D",
+      "sample": "19/49 pooled (9/30 in 30.6 + 10/19 in the report-31 blind benchmark)",
+      "ref": "31"
+    }
+  }
+}

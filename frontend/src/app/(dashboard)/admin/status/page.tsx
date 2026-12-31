@@ -5,6 +5,7 @@ import {
   Activity, Loader2, RefreshCw, Clock,
   Zap, Database, Shield, Globe,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
 
 interface ServiceHealth {
@@ -26,13 +27,13 @@ interface IntegrationHealthData {
   timestamp?: string;
 }
 
-const STATUS_STYLES: Record<string, { label: string; color: string; bg: string; dot: string }> = {
-  success:  { label: "Operational", color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
-  healthy:  { label: "Healthy",     color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
-  ok:       { label: "OK",          color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
-  degraded: { label: "Degraded",    color: "text-warning-text",   bg: "bg-warning-text/10 border-warning-border/20",     dot: "bg-warning-text" },
-  error:    { label: "Error",       color: "text-error-text",    bg: "bg-error-text/10 border-error-border/20",       dot: "bg-error-text" },
-  unknown:  { label: "Unknown",     color: "text-foreground-muted",    bg: "bg-zinc-400/10 border-zinc-400/20",       dot: "bg-zinc-500" },
+const STATUS_STYLES: Record<string, { label: string; labelKey: string; color: string; bg: string; dot: string }> = {
+  success:  { label: "Operational", labelKey: "statusOperational", color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
+  healthy:  { label: "Healthy",     labelKey: "statusHealthy", color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
+  ok:       { label: "OK",          labelKey: "statusOk", color: "text-success-text", bg: "bg-success-text/10 border-success-border/20", dot: "bg-success-text" },
+  degraded: { label: "Degraded",    labelKey: "statusDegraded", color: "text-warning-text",   bg: "bg-warning-text/10 border-warning-border/20",     dot: "bg-warning-text" },
+  error:    { label: "Error",       labelKey: "statusError", color: "text-error-text",    bg: "bg-error-text/10 border-error-border/20",       dot: "bg-error-text" },
+  unknown:  { label: "Unknown",     labelKey: "statusUnknown", color: "text-foreground-muted",    bg: "bg-zinc-400/10 border-zinc-400/20",       dot: "bg-zinc-500" },
 };
 
 function getStyle(status?: string) {
@@ -40,6 +41,7 @@ function getStyle(status?: string) {
 }
 
 export default function SystemStatusPage() {
+  const t = useTranslations("adminStatus");
   const [health, setHealth]           = useState<HealthData | null>(null);
   const [integrations, setIntegrations] = useState<IntegrationHealthData | null>(null);
   const [loading, setLoading]         = useState(true);
@@ -65,10 +67,10 @@ export default function SystemStatusPage() {
   const overallStyle = getStyle(health?.status);
 
   const coreServices = [
-    { name: "API Server",    icon: Zap,      status: health?.status || "unknown", detail: health?.environment || "production" },
-    { name: "Database",      icon: Database, status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Postgres" },
-    { name: "Auth Service",  icon: Shield,   status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Auth" },
-    { name: "Storage",       icon: Globe,    status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Storage" },
+    { name: t("svcApiServer"),    icon: Zap,      status: health?.status || "unknown", detail: health?.environment || "production" },
+    { name: t("svcDatabase"),      icon: Database, status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Postgres" },
+    { name: t("svcAuthService"),  icon: Shield,   status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Auth" },
+    { name: t("svcStorage"),       icon: Globe,    status: health?.status === "success" ? "healthy" : "unknown", detail: "Supabase Storage" },
   ];
 
   return (
@@ -77,9 +79,9 @@ export default function SystemStatusPage() {
         <div>
           <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
             <Activity className="w-8 h-8 text-info-text" />
-            System Status
+            {t("title")}
           </h1>
-          <p className="text-foreground-muted mt-1 text-sm">Real-time health of all platform services and integrations.</p>
+          <p className="text-foreground-muted mt-1 text-sm">{t("subtitle")}</p>
         </div>
         <button
           onClick={load}
@@ -87,7 +89,7 @@ export default function SystemStatusPage() {
           className="flex items-center gap-2 px-4 py-2 bg-surface-hover hover:bg-surface-hover text-foreground-muted rounded-xl text-sm font-medium transition-colors disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-          Refresh
+          {t("refresh")}
         </button>
       </div>
 
@@ -97,7 +99,7 @@ export default function SystemStatusPage() {
           <span className={`w-3 h-3 rounded-full shrink-0 ${overallStyle.dot} animate-pulse`} />
           <div className="flex-1">
             <p className={`font-bold ${overallStyle.color}`}>
-              {health.status === "success" ? "All Systems Operational" : "System Issues Detected"}
+              {health.status === "success" ? t("allOperational") : t("issuesDetected")}
             </p>
             {health.message && <p className="text-xs text-foreground-muted mt-0.5">{health.message}</p>}
           </div>
@@ -113,7 +115,7 @@ export default function SystemStatusPage() {
       {/* Core Services */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
         <div className="px-6 py-5 border-b border-border">
-          <h2 className="font-bold text-foreground">Core Services</h2>
+          <h2 className="font-bold text-foreground">{t("coreServices")}</h2>
         </div>
         <div className="divide-y divide-border">
           {loading ? (
@@ -133,7 +135,7 @@ export default function SystemStatusPage() {
                 </div>
                 <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${s.bg} ${s.color}`}>
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} />
-                  {s.label}
+                  {t(s.labelKey)}
                 </div>
               </div>
             );
@@ -145,11 +147,11 @@ export default function SystemStatusPage() {
       {integrations && (
         <div className="bg-card border border-border rounded-3xl overflow-hidden">
           <div className="px-6 py-5 border-b border-border">
-            <h2 className="font-bold text-foreground">Integration Health</h2>
+            <h2 className="font-bold text-foreground">{t("integrationHealth")}</h2>
           </div>
           <div className="divide-y divide-border">
             {(!integrations.services || integrations.services.length === 0) ? (
-              <p className="px-6 py-8 text-center text-foreground-muted text-sm">No integration data available</p>
+              <p className="px-6 py-8 text-center text-foreground-muted text-sm">{t("noIntegrationData")}</p>
             ) : integrations.services.map((svc, i) => {
               const s = getStyle(svc.status);
               return (
@@ -164,7 +166,7 @@ export default function SystemStatusPage() {
                     )}
                     <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${s.bg} ${s.color}`}>
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.dot}`} />
-                      {s.label}
+                      {t(s.labelKey)}
                     </div>
                   </div>
                 </div>
@@ -178,13 +180,13 @@ export default function SystemStatusPage() {
       {health && (
         <div className="bg-card border border-border rounded-3xl overflow-hidden">
           <div className="px-6 py-5 border-b border-border">
-            <h2 className="font-bold text-foreground">Environment</h2>
+            <h2 className="font-bold text-foreground">{t("environmentTitle")}</h2>
           </div>
           <div className="divide-y divide-border">
             {[
-              { label: "Environment",   value: health.environment || "production" },
-              { label: "Last Checked",  value: lastChecked?.toLocaleString() || "—" },
-              { label: "API Timestamp", value: health.timestamp ? new Date(health.timestamp).toLocaleString() : "—" },
+              { label: t("environment"),   value: health.environment || "production" },
+              { label: t("lastChecked"),  value: lastChecked?.toLocaleString() || "—" },
+              { label: t("apiTimestamp"), value: health.timestamp ? new Date(health.timestamp).toLocaleString() : "—" },
             ].map(({ label, value }) => (
               <div key={label} className="px-6 py-4 flex items-center justify-between">
                 <span className="text-foreground-muted text-sm">{label}</span>

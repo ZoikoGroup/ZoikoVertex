@@ -27,16 +27,36 @@ const PG_CFG = {
   database: process.env.PGDATABASE || 'postgres',
 };
 
+// Isolated fixture: every run creates its own throwaway database on the
+// configured server, seeds only the tables the checks need, and drops it
+// afterwards. The suite never reads or writes an existing database.
+const FIXTURE_DB = `zv_test_phase6_5_${process.pid}_${Date.now()}`;
+
 describe('verification-script bug fixes', () => {
   let c: Client;
+  let admin: Client;
 
   beforeAll(async () => {
-    c = new Client(PG_CFG);
+    admin = new Client(PG_CFG);
+    await admin.connect();
+    await admin.query(`CREATE DATABASE "${FIXTURE_DB}"`);
+    c = new Client({ ...PG_CFG, database: FIXTURE_DB });
     await c.connect();
+    await c.query(`
+      CREATE TABLE public.prompts (id uuid PRIMARY KEY, name text NOT NULL);
+      CREATE TABLE public.prompt_versions (
+        id uuid PRIMARY KEY,
+        prompt_id uuid NOT NULL REFERENCES public.prompts(id),
+        version_number int NOT NULL
+      );`);
   });
 
   afterAll(async () => {
-    await c.end();
+    await c?.end();
+    if (admin) {
+      await admin.query(`DROP DATABASE IF EXISTS "${FIXTURE_DB}"`);
+      await admin.end();
+    }
   });
 
   // ─── Bug 1: verifyGovernance.ts cross-platform spawn ────────────────────

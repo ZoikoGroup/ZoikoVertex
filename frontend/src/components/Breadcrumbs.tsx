@@ -5,59 +5,71 @@ import { ChevronRight, Home } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 import { useDraftGuard } from '@/lib/context/DraftGuardContext';
+import { useTranslations } from 'next-intl';
 
-// Map paths to readable names
+// Map paths to readable names (values are i18n message keys in the "shell" namespace)
 const routeMap: Record<string, string> = {
-  '': 'Dashboard',
-  'superadmin': 'Governance Node',
-  'analytics': 'Analytics',
-  'tickets': 'Support Queue',
-  'operations': 'Operations Feed',
-  'resources': 'Resource Monitoring',
-  'library': 'Media Vault',
-  'projects': 'Projects',
-  'calendar': 'Calendar',
-  'publish': 'Publishing Hub',
-  'queue': 'Review Queue',
-  'quality': 'Quality Assurance',
-  'governance': 'Governance',
-  'rules': 'Approval Rules',
-  'exceptions': 'Exceptions',
-  'agents': 'Agents',
-  'studio': 'Agent Studio',
-  'workflows': 'Workflows',
-  'prompts': 'Prompt Governance',
-  'autonomy': 'Autonomy Controls',
-  'models': 'Model Performance',
-  'knowledge': 'Knowledge Bases',
-  'legal': 'Brand Standards',
-  'policy': 'Policy Center',
-  'risk': 'Risk & Compliance',
-  'audit': 'Audit Trail',
-  'evidence': 'Evidence Vault',
-  'integrations': 'Integrations',
-  'accounts': 'Platform Accounts',
-  'data': 'Data Connectors',
-  'api': 'API & Webhooks',
-  'health': 'Integration Health',
-  'access': 'Access',
-  'team': 'Users & Access',
-  'roles': 'Roles & Permissions',
-  'organization': 'Organization Structure',
-  'units': 'Business Units',
-  'admin': 'Admin',
-  'settings': 'Workspace Settings',
-  'billing': 'Subscription & Usage',
-  'security': 'Security',
-  'privacy': 'Privacy & Data',
-  'notifications': 'Notifications',
-  'status': 'System Status',
-  'support': 'Support',
-  'profile': 'Profile Settings'
+  '': 'crumbDashboard',
+  // Top-level dashboard routes that previously fell through to the raw (English) path segment.
+  // They reuse the already-translated sidebar labels.
+  'dashboard': 'crumbDashboard',
+  'campaigns': 'navCampaigns',
+  'inbox': 'navInboxEngagement',
+  'drafts': 'navDrafts',
+  'returned': 'navReturnedItems',
+  'translations': 'navTranslationDrafts',
+  'validation': 'navValidationDesk',
+  'review-queue': 'crumbReviewQueue',
+  'superadmin': 'crumbGovernanceNode',
+  'analytics': 'crumbAnalytics',
+  'tickets': 'crumbSupportQueue',
+  'operations': 'crumbOperationsFeed',
+  'resources': 'crumbResourceMonitoring',
+  'library': 'crumbMediaVault',
+  'projects': 'crumbProjects',
+  'calendar': 'crumbCalendar',
+  'publish': 'crumbPublishingHub',
+  'queue': 'crumbReviewQueue',
+  'quality': 'crumbQualityAssurance',
+  'governance': 'crumbGovernance',
+  'rules': 'crumbApprovalRules',
+  'exceptions': 'crumbExceptions',
+  'agents': 'crumbAgents',
+  'studio': 'crumbAgentStudio',
+  'workflows': 'crumbWorkflows',
+  'prompts': 'crumbPromptGovernance',
+  'autonomy': 'crumbAutonomyControls',
+  'models': 'crumbModelPerformance',
+  'knowledge': 'crumbKnowledgeBases',
+  'legal': 'crumbBrandStandards',
+  'policy': 'crumbPolicyCenter',
+  'risk': 'crumbRiskCompliance',
+  'audit': 'crumbAuditTrail',
+  'evidence': 'crumbEvidenceVault',
+  'integrations': 'crumbIntegrations',
+  'accounts': 'crumbPlatformAccounts',
+  'data': 'crumbDataConnectors',
+  'api': 'crumbApiWebhooks',
+  'health': 'crumbIntegrationHealth',
+  'access': 'crumbAccess',
+  'team': 'crumbUsersAccess',
+  'roles': 'crumbRolesPermissions',
+  'organization': 'crumbOrganizationStructure',
+  'units': 'crumbBusinessUnits',
+  'admin': 'crumbAdmin',
+  'settings': 'crumbWorkspaceSettings',
+  'billing': 'crumbSubscriptionUsage',
+  'security': 'crumbSecurity',
+  'privacy': 'crumbPrivacyData',
+  'notifications': 'crumbNotifications',
+  'status': 'crumbSystemStatus',
+  'support': 'crumbSupport',
+  'profile': 'crumbProfileSettings'
 };
 
 export default function Breadcrumbs() {
   const pathname = usePathname();
+  const t = useTranslations('shell');
   const { isDirty, requestNavigation } = useDraftGuard();
 
   const handleHomeClick = (e: React.MouseEvent) => {
@@ -77,21 +89,21 @@ export default function Breadcrumbs() {
       <nav className="flex items-center text-sm font-medium">
         <div className="flex items-center text-[var(--foreground)] px-2 py-1 rounded-md bg-[var(--surface-hover)]">
           <Home className="w-4 h-4 mr-2" />
-          Dashboard
+          {t('crumbDashboard')}
         </div>
       </nav>
     );
   }
 
   return (
-    <nav className="flex items-center text-sm" aria-label="Breadcrumb">
+    <nav className="flex items-center text-sm" aria-label={t('breadcrumbAriaLabel')}>
       <ol className="flex items-center gap-1">
         <li>
           <Link
             href="/dashboard"
             onClick={handleHomeClick}
             className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] p-1.5 rounded-md transition-colors flex items-center"
-            title="Dashboard"
+            title={t('crumbDashboard')}
           >
             <Home className="w-4 h-4" />
           </Link>
@@ -100,7 +112,7 @@ export default function Breadcrumbs() {
         {(() => {
           const lastSegment = segments[segments.length - 1];
           const isId = /^[0-9a-fA-F-]{36}$|^\d+$/.test(lastSegment);
-          const name = isId ? 'Details' : (routeMap[lastSegment] || lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1));
+          const name = isId ? t('crumbDetails') : (routeMap[lastSegment] ? t(routeMap[lastSegment]) : lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1));
           return (
             <React.Fragment key={lastSegment}>
               <li className="text-[var(--border)]">
@@ -108,7 +120,7 @@ export default function Breadcrumbs() {
               </li>
               <li>
                 <span
-                  className="text-[var(--foreground)] font-semibold px-2 py-1 bg-[var(--surface-hover)] rounded-md"
+                  className="text-[var(--foreground)] font-semibold px-2 py-1 bg-[var(--surface-hover)] rounded-md whitespace-nowrap"
                   aria-current="page"
                 >
                   {name}

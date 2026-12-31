@@ -12,6 +12,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 
 interface Ticket {
   id: string;
@@ -31,6 +32,7 @@ interface Ticket {
 }
 
 export default function SupportInbox() {
+  const t = useTranslations('superAdminTickets');
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +75,7 @@ export default function SupportInbox() {
           setError(result.error);
         }
       } catch (err) {
-        setError('Failed to load tickets');
+        setError(t('loadFailed'));
       } finally {
         setLoading(false);
       }
@@ -100,16 +102,16 @@ export default function SupportInbox() {
         <div>
           <h1 className="text-xl font-semibold text-[var(--foreground)] flex items-center gap-2.5">
             <MessageSquare className="w-5 h-5 text-[var(--accent)]" />
-            {showLog ? 'Resolved Log' : 'Support Inbox'}
+            {showLog ? t('titleResolved') : t('titleInbox')}
           </h1>
           <p className="text-sm text-[var(--foreground-muted)] mt-0.5">
             {showLog
-              ? 'Resolved tickets from the last 6 months'
-              : `Manage user queries`
+              ? t('subtitleResolved')
+              : t('subtitleInbox')
             }
             {!showLog && activeTickets.length > 0 && (
               <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-medium">
-                {activeTickets.length} active
+                {t('activeCount', { count: String(activeTickets.length) })}
               </span>
             )}
           </p>
@@ -120,7 +122,7 @@ export default function SupportInbox() {
               onClick={() => setShowFilter(!showFilter)}
               className="px-3 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-md text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors flex items-center gap-1.5"
             >
-              <Filter className="w-3.5 h-3.5" /> {priorityFilter ? `Priority: ${priorityFilter}` : 'Filter'}
+              <Filter className="w-3.5 h-3.5" /> {priorityFilter ? t('priorityLabel', { priority: t(`priority_${priorityFilter}`) }) : t('filter')}
             </button>
             {showFilter && (
               <div className="absolute right-0 top-full mt-1 w-40 bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-lg z-10 py-1">
@@ -132,7 +134,7 @@ export default function SupportInbox() {
                       priorityFilter === p ? 'text-[var(--accent)] font-medium' : 'text-[var(--foreground-muted)]'
                     }`}
                   >
-                    {p}
+                    {t(`priority_${p}`)}
                   </button>
                 ))}
                 {priorityFilter && (
@@ -140,7 +142,7 @@ export default function SupportInbox() {
                     onClick={() => { setPriorityFilter(null); setShowFilter(false); }}
                     className="w-full text-left px-3 py-1.5 text-xs text-[var(--foreground-muted)] border-t border-[var(--border)] mt-1 pt-1 hover:text-[var(--foreground)]"
                   >
-                    Clear filter
+                    {t('clearFilter')}
                   </button>
                 )}
               </div>
@@ -155,7 +157,7 @@ export default function SupportInbox() {
             }`}
           >
             <Archive className="w-3.5 h-3.5" />
-            {showLog ? 'Active Queue' : `Log (${resolvedTickets.length})`}
+            {showLog ? t('activeQueue') : t('logCount', { count: String(resolvedTickets.length) })}
           </button>
         </div>
       </div>
@@ -171,19 +173,19 @@ export default function SupportInbox() {
       {loading ? (
         <div className="py-16 text-center">
           <Loader2 className="w-5 h-5 text-[var(--foreground-muted)] animate-spin mx-auto mb-3" />
-          <p className="text-sm text-[var(--foreground-muted)]">Loading tickets...</p>
+          <p className="text-sm text-[var(--foreground-muted)]">{t('loading')}</p>
         </div>
       ) : displayedTickets.length === 0 ? (
         /* Empty state */
         <div className="py-16 text-center border border-dashed border-[var(--border)] rounded-lg">
           <CheckCircle2 className="w-10 h-10 text-[var(--foreground-muted)] mx-auto mb-3 opacity-40" />
           <h3 className="text-sm font-medium text-[var(--foreground-muted)]">
-            {showLog ? 'No resolved tickets' : 'Inbox is empty'}
+            {showLog ? t('emptyResolvedTitle') : t('emptyInboxTitle')}
           </h3>
           <p className="text-xs text-[var(--foreground-muted)] opacity-60 mt-1">
             {showLog
-              ? 'No tickets have been resolved in the last 6 months.'
-              : 'All queries have been addressed.'
+              ? t('emptyResolvedBody')
+              : t('emptyInboxBody')
             }
           </p>
         </div>
@@ -202,7 +204,7 @@ export default function SupportInbox() {
                         ? 'bg-warning-bg text-warning-text'
                         : 'bg-success-bg text-success-text'
                   }`}>
-                    {ticket.status === 'IN_PROGRESS' ? 'IN PROGRESS' : ticket.status}
+                    {ticket.status === 'IN_PROGRESS' ? t('statusInProgress') : ticket.status === 'OPEN' ? t('statusOpen') : ticket.status === 'RESOLVED' ? t('statusResolved') : ticket.status}
                   </span>
                   <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
                     (ticket.urgency || '').includes('Critical')
@@ -250,14 +252,14 @@ export default function SupportInbox() {
                             onClick={() => updateStatus(ticket.id, 'IN_PROGRESS')}
                             className="px-2.5 py-1 bg-[var(--background)] hover:bg-[var(--surface-hover)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] hover:text-warning-text transition-colors flex items-center gap-1"
                           >
-                            <Clock className="w-3 h-3" /> In Progress
+                            <Clock className="w-3 h-3" /> {t('markInProgress')}
                           </button>
                         )}
                         <button
                           onClick={() => updateStatus(ticket.id, 'RESOLVED')}
                           className="px-2.5 py-1 bg-[var(--background)] hover:bg-[var(--surface-hover)] border border-[var(--border)] rounded text-xs text-[var(--foreground-muted)] hover:text-success-text dark:hover:text-success-text transition-colors flex items-center gap-1"
                         >
-                          <CheckCircle2 className="w-3 h-3" /> Resolve
+                          <CheckCircle2 className="w-3 h-3" /> {t('resolve')}
                         </button>
                       </>
                     )}

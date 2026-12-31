@@ -14,6 +14,7 @@ import {
   Minus,
   Layers,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface SlaExposure {
   breached: number;
@@ -67,6 +68,7 @@ interface SafetyOverviewDTO {
 }
 
 export default function SafetyOverviewPage() {
+  const t = useTranslations("govSafety");
   // State
   const [data, setData] = useState<SafetyOverviewDTO | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,11 +95,11 @@ export default function SafetyOverviewPage() {
         setData(res.data);
         setErrorState(null);
       } else {
-        setErrorState("Could not fetch overview metrics. Invalid API response.");
+        setErrorState(t("invalidResponse"));
       }
     } catch (err) {
       console.error(err);
-      setErrorState("Safety API connection failed. Defaulting to hold-for-review.");
+      setErrorState(t("connectionFailed"));
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -121,10 +123,10 @@ export default function SafetyOverviewPage() {
       if (res.success) {
         setMfaSent(true);
       } else {
-        setModalError(res.error || "Failed to send MFA code.");
+        setModalError(res.error || t("mfaSendFailed"));
       }
     } catch (err: any) {
-      setModalError(err.message || "Failed to send MFA code.");
+      setModalError(err.message || t("mfaSendFailed"));
     } finally {
       setSendingMfa(false);
     }
@@ -135,7 +137,7 @@ export default function SafetyOverviewPage() {
     e.preventDefault();
     setModalError(null);
     if (!pauseReason || pauseReason.trim().length < 10) {
-      setModalError("Please provide a justification reason (minimum 10 characters).");
+      setModalError(t("reasonTooShort"));
       return;
     }
 
@@ -156,10 +158,10 @@ export default function SafetyOverviewPage() {
         setMfaSent(false);
         fetchOverview();
       } else {
-        setModalError(res.error || "Emergency action failed.");
+        setModalError(res.error || t("actionFailed"));
       }
     } catch (err: any) {
-      setModalError(err.message || "Failed to submit emergency control.");
+      setModalError(err.message || t("submitFailed"));
     } finally {
       setSubmittingPause(false);
     }
@@ -170,11 +172,11 @@ export default function SafetyOverviewPage() {
     try {
       const res = await api.post("/api/safety/actions/review-critical-queue", {});
       if (res.success) {
-        setInfoMessage("Review session initiated. Action logged to audit trail.");
+        setInfoMessage(t("reviewInitiated"));
         setTimeout(() => setInfoMessage(null), 5000);
       }
     } catch (err) {
-      setInfoMessage("Review session initiation failed.");
+      setInfoMessage(t("reviewFailed"));
       setTimeout(() => setInfoMessage(null), 5000);
     }
   };
@@ -183,7 +185,7 @@ export default function SafetyOverviewPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-8">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-warning-text mb-4"></div>
-        <p className="text-foreground-muted font-medium tracking-wide">Assembling safety telemetry...</p>
+        <p className="text-foreground-muted font-medium tracking-wide">{t("loading")}</p>
       </div>
     );
   }
@@ -217,22 +219,22 @@ export default function SafetyOverviewPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="hidden sm:flex items-center gap-3">
             <span className="text-xs font-mono px-2 py-0.5 bg-surface border border-border rounded text-foreground-muted">
-              Tenant: <span className="text-foreground font-bold">{data?.tenant_id}</span>
+              {t("tenant")} <span className="text-foreground font-bold">{data?.tenant_id}</span>
             </span>
             <span className="text-xs font-mono px-2 py-0.5 bg-surface border border-border rounded text-foreground-muted">
-              Workspace: <span className="text-foreground font-bold">{data?.workspace_id?.substring(0, 8)}</span>
+              {t("workspace")} <span className="text-foreground font-bold">{data?.workspace_id?.substring(0, 8)}</span>
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-foreground-muted">Posture:</span>
+              <span className="text-[10px] text-foreground-muted">{t("postureLabel")}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full border font-black uppercase ${getStatusColor(data?.posture_status || "healthy")}`}>
                 {data?.posture_status}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-foreground-muted">Mode:</span>
+              <span className="text-[10px] text-foreground-muted">{t("modeLabel")}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full border font-black uppercase ${
                 isEmergencyPaused 
                   ? "text-error-text border-error-border bg-error-bg animate-pulse" 
@@ -244,14 +246,14 @@ export default function SafetyOverviewPage() {
               </span>
             </div>
             <button onClick={handleReviewCriticalQueue} className="text-[10px] font-bold text-warning-text bg-warning-bg hover:brightness-110 border border-warning-border px-2.5 py-1 rounded">
-              Holds: {data?.critical_holds_count ?? 0}
+              {t("holds", { count: String(data?.critical_holds_count ?? 0) })}
             </button>
             <button onClick={() => setIsPauseModalOpen(true)}
               className={`text-[10px] font-bold px-2.5 py-1 rounded flex items-center gap-1.5 ${
                 isEmergencyPaused ? "bg-success-text hover:brightness-110 text-white" : "bg-error-text hover:brightness-110 text-white"
               }`}>
               <Power className="w-3 h-3" />
-              {isEmergencyPaused ? "Resume" : "Pause"}
+              {isEmergencyPaused ? t("resume") : t("pause")}
             </button>
           </div>
         </div>
@@ -267,7 +269,7 @@ export default function SafetyOverviewPage() {
       {isDegraded && (
         <div className="bg-error-bg border-b border-error-border text-error-text py-1.5 px-4 text-center text-xs font-semibold flex items-center justify-center gap-1 animate-pulse">
           <AlertOctagon className="w-3 h-3" />
-           <span>SAFETY LAYER DEGRADED — All operations locked. Fail-closed mode.</span>
+           <span>{t("degradedBanner")}</span>
         </div>
       )}
 
@@ -278,15 +280,15 @@ export default function SafetyOverviewPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <Layers className="w-6 h-6 text-warning-text shrink-0" />
-            <h1 className="text-xl font-extrabold text-foreground">Safety Layer Overview</h1>
+            <h1 className="text-xl font-extrabold text-foreground">{t("title")}</h1>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <button onClick={() => fetchOverview(true)} className="p-2 bg-surface hover:bg-surface-hover border border-border rounded-lg" aria-label="Refresh">
+            <button onClick={() => fetchOverview(true)} className="p-2 bg-surface hover:bg-surface-hover border border-border rounded-lg" aria-label={t("refresh")}>
               <RefreshCw className={`w-4 h-4 text-foreground ${isRefreshing ? "animate-spin" : ""}`} />
             </button>
             <button onClick={handleReviewCriticalQueue} className="px-4 py-2 bg-warning-text hover:brightness-110 text-black font-extrabold rounded-lg text-xs">
-              Review Critical Queue
+              {t("reviewCriticalQueue")}
             </button>
           </div>
         </div>
@@ -295,7 +297,7 @@ export default function SafetyOverviewPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-surface border border-border rounded-xl p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Posture</p>
+              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("posture")}</p>
               <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${getStatusColor(data?.posture_status || "healthy")}`}>
                 {data?.posture_status}
               </span>
@@ -309,7 +311,7 @@ export default function SafetyOverviewPage() {
 
           <div className="bg-surface border border-border rounded-xl p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Critical Holds</p>
+              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("criticalHolds")}</p>
               <ShieldAlert className="w-4 h-4 text-foreground-muted" />
             </div>
             <h3 className={`text-3xl font-black mt-2 ${data?.critical_holds_count && data.critical_holds_count > 0 ? "text-error-text" : "text-foreground"}`}>
@@ -319,7 +321,7 @@ export default function SafetyOverviewPage() {
 
           <div className="bg-surface border border-border rounded-xl p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Agent Health</p>
+              <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">{t("agentHealth")}</p>
               <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${getStatusColor(data?.agent_safety_health || "healthy")}`}>
                 {data?.agent_safety_health}
               </span>
@@ -332,13 +334,13 @@ export default function SafetyOverviewPage() {
         <div className="space-y-3">
           <h2 className="text-base font-bold text-foreground flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-warning-text" />
-            Live Safety Queue
+            {t("liveQueue")}
           </h2>
 
           <div className="bg-surface border border-border rounded-xl flex flex-col h-[360px] overflow-hidden">
             <div className="p-3 border-b border-border flex justify-between items-center">
-              <span className="text-xs font-bold text-foreground">Telemetry Stream</span>
-              <span className="text-[10px] text-foreground-muted">Sorted by criticality & recency</span>
+              <span className="text-xs font-bold text-foreground">{t("telemetryStream")}</span>
+              <span className="text-[10px] text-foreground-muted">{t("sortedBy")}</span>
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -355,7 +357,7 @@ export default function SafetyOverviewPage() {
                           {decision.risk_level}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[9px] text-foreground-muted font-bold">Score: {decision.risk_score}</span>
+                          <span className="text-[9px] text-foreground-muted font-bold">{t("score", { score: String(decision.risk_score) })}</span>
                           <span className={`w-2 h-2 rounded-full ${decision.status === 'GOVERNANCE_BLOCKED' ? 'bg-error-text animate-pulse' : 'bg-warning-text'}`} />
                         </div>
                       </div>
@@ -368,7 +370,7 @@ export default function SafetyOverviewPage() {
                   ))
                 ) : (
                   <div className="text-center py-10 text-xs text-foreground-muted font-mono">
-                    No material holds active. Workspace operations stable.
+                    {t("noHolds")}
                   </div>
                 )}
               </div>
@@ -380,7 +382,7 @@ export default function SafetyOverviewPage() {
           <div className="bg-surface border border-border rounded-xl p-4">
             <h3 className="text-base font-bold text-foreground mb-3 flex items-center gap-2">
               <Activity className="w-4 h-4 text-warning-text" />
-              Top Rule Hits
+              {t("topRuleHits")}
             </h3>
             <div className="space-y-2">
               {data?.top_rule_hits.map((rule) => (
@@ -419,8 +421,8 @@ export default function SafetyOverviewPage() {
       {/* Footer Strip */}
       <footer className="mt-12 border-t border-border bg-background py-4 text-xs text-foreground-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center gap-4 font-mono">
-          <span>Last Evaluated: <strong className="text-foreground-muted">{data?.evaluated_at ? new Date(data.evaluated_at).toLocaleTimeString() : "Pending"}</strong></span>
-          <span>Evidence Chain: <strong className={data?.evidence_chain_health === "verified" ? "text-success-text" : "text-error-text"}>{data?.evidence_chain_health?.toUpperCase()}</strong></span>
+          <span>{t("lastEvaluated")} <strong className="text-foreground-muted">{data?.evaluated_at ? new Date(data.evaluated_at).toLocaleTimeString() : t("pending")}</strong></span>
+          <span>{t("evidenceChain")} <strong className={data?.evidence_chain_health === "verified" ? "text-success-text" : "text-error-text"}>{data?.evidence_chain_health?.toUpperCase()}</strong></span>
         </div>
       </footer>
 
@@ -430,22 +432,22 @@ export default function SafetyOverviewPage() {
           <div className="bg-surface border border-border w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
             <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
               <Power className="w-5 h-5 text-error-text" />
-              {isEmergencyPaused ? "Deactivate Emergency Pause" : "Request Emergency Pause"}
+              {isEmergencyPaused ? t("deactivatePause") : t("requestPause")}
             </h3>
             
             <p className="text-foreground-muted text-xs mt-2 leading-relaxed">
               {isEmergencyPaused 
-                ? "Resuming workspace publishing requires explicit justification and token re-verification."
-                : "You are initiating a global pause. This will halt all scheduled content publishing and agent operations immediately."}
+                ? t("resumeDesc")
+                : t("pauseDesc")}
             </p>
 
             <form onSubmit={handleEmergencyPauseSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs text-foreground-muted font-bold mb-1.5">Justification Reason *</label>
+                <label className="block text-xs text-foreground-muted font-bold mb-1.5">{t("justificationLabel")}</label>
                 <textarea
                   value={pauseReason}
                   onChange={(e) => setPauseReason(e.target.value)}
-                  placeholder="Describe why this change is being requested (minimum 10 characters)..."
+                  placeholder={t("justificationPlaceholder")}
                   className="w-full h-24 bg-background border border-border focus:border-border rounded-xl p-3 text-xs text-foreground placeholder-foreground-muted focus:outline-none resize-none"
                   required
                 />
@@ -453,9 +455,9 @@ export default function SafetyOverviewPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs text-foreground-muted font-bold">MFA Verification Code *</label>
+                  <label className="block text-xs text-foreground-muted font-bold">{t("mfaLabel")}</label>
                   {mfaSent && (
-                    <span className="text-[9px] text-success-text">Code sent to your email</span>
+                    <span className="text-[9px] text-success-text">{t("codeSent")}</span>
                   )}
                 </div>
                 {!mfaSent ? (
@@ -465,14 +467,14 @@ export default function SafetyOverviewPage() {
                     disabled={sendingMfa}
                     className="w-full bg-warning-text hover:brightness-110 disabled:bg-neutral-700 text-foreground font-bold rounded-xl px-4 py-2.5 text-xs transition-colors"
                   >
-                    {sendingMfa ? "Sending..." : "Send MFA Code to Email"}
+                    {sendingMfa ? t("sending") : t("sendMfa")}
                   </button>
                 ) : (
                   <input
                     type="text"
                     value={mfaCode}
                     onChange={(e) => setMfaCode(e.target.value)}
-                    placeholder="Enter 6-digit code"
+                    placeholder={t("mfaPlaceholder")}
                     maxLength={6}
                     className="w-full bg-background border border-border focus:border-border rounded-xl px-4 py-2.5 text-sm text-center text-foreground tracking-widest focus:outline-none"
                     required
@@ -497,7 +499,7 @@ export default function SafetyOverviewPage() {
                   }}
                   className="px-4 py-2 bg-surface border border-border hover:bg-neutral-800 text-foreground rounded-xl text-xs font-bold transition-colors"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   type="submit"
@@ -508,7 +510,7 @@ export default function SafetyOverviewPage() {
                       : "bg-error-text hover:brightness-110 shadow-error-text/20"
                   }`}
                 >
-                  {submittingPause ? "Processing..." : isEmergencyPaused ? "Resume Operations" : "Confirm Pause"}
+                  {submittingPause ? t("processing") : isEmergencyPaused ? t("resumeOperations") : t("confirmPause")}
                 </button>
               </div>
             </form>

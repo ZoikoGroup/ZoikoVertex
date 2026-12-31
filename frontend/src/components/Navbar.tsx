@@ -4,35 +4,36 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 const LANDING = "https://zoikovertex.com";
 
 const PLATFORM_ITEMS = [
-  { label: "Overview", desc: "Platform architecture\nand capabilities", href: `${LANDING}/platform` },
-  { label: "Architecture", desc: "Governed execution\ninfrastructure layers", href: `${LANDING}/platform#architecture` },
-  { label: "Command Center", desc: "Executive performance\ndashboard", href: `${LANDING}/platform#command-center` },
-  { label: "AI Workflow\nOrchestration", desc: "Cross-channel\nexecution control", href: `${LANDING}/platform#ai-workflow` },
-  { label: "Audit Engine", desc: "Immutable decision\nledger", href: `${LANDING}/platform#audit-engine` },
-  { label: "Integrations", desc: "Connect your existing\nstack", href: `${LANDING}/platform#integrations` },
-  { label: "Platform Security", desc: "SOC 2, ISO 27001, zero-\ntrust", href: `${LANDING}/platform#security` },
+  { label: "Overview", labelKey: "platformOverviewLabel", desc: "Platform architecture\nand capabilities", descKey: "platformOverviewDesc", href: `${LANDING}/platform` },
+  { label: "Architecture", labelKey: "platformArchitectureLabel", desc: "Governed execution\ninfrastructure layers", descKey: "platformArchitectureDesc", href: `${LANDING}/platform#architecture` },
+  { label: "Command Center", labelKey: "platformCommandCenterLabel", desc: "Executive performance\ndashboard", descKey: "platformCommandCenterDesc", href: `${LANDING}/platform#command-center` },
+  { label: "AI Workflow\nOrchestration", labelKey: "platformAIWorkflowOrchestrationLabel", desc: "Cross-channel\nexecution control", descKey: "platformAIWorkflowOrchestrationDesc", href: `${LANDING}/platform#ai-workflow` },
+  { label: "Audit Engine", labelKey: "platformAuditEngineLabel", desc: "Immutable decision\nledger", descKey: "platformAuditEngineDesc", href: `${LANDING}/platform#audit-engine` },
+  { label: "Integrations", labelKey: "platformIntegrationsLabel", desc: "Connect your existing\nstack", descKey: "platformIntegrationsDesc", href: `${LANDING}/platform#integrations` },
+  { label: "Platform Security", labelKey: "platformPlatformSecurityLabel", desc: "SOC 2, ISO 27001, zero-\ntrust", descKey: "platformPlatformSecurityDesc", href: `${LANDING}/platform#security` },
 ];
 
 const SOLUTION_ITEMS = [
-  { label: "Overview", desc: "All solutions\nat a glance", href: `${LANDING}/solution` },
-  { label: "Enterprise\nGovernance", desc: "Controlled AI\nfor large teams", href: `${LANDING}/solution#governance` },
-  { label: "Brand\nCompliance", desc: "Policy-bound\ncontent execution", href: `${LANDING}/solution#brand` },
-  { label: "Agency\nWorkflows", desc: "Multi-client\nisolation & control", href: `${LANDING}/solution#agency` },
-  { label: "Regulated\nIndustries", desc: "Audit-ready\nfor finance & legal", href: `${LANDING}/solution#regulated` },
-  { label: "Marketing\nOps Teams", desc: "Approval gates\nand evidence trails", href: `${LANDING}/solution#marketing-ops` },
+  { label: "Overview", labelKey: "solutionOverviewLabel", desc: "All solutions\nat a glance", descKey: "solutionOverviewDesc", href: `${LANDING}/solution` },
+  { label: "Enterprise\nGovernance", labelKey: "solutionEnterpriseGovernanceLabel", desc: "Controlled AI\nfor large teams", descKey: "solutionEnterpriseGovernanceDesc", href: `${LANDING}/solution#governance` },
+  { label: "Brand\nCompliance", labelKey: "solutionBrandComplianceLabel", desc: "Policy-bound\ncontent execution", descKey: "solutionBrandComplianceDesc", href: `${LANDING}/solution#brand` },
+  { label: "Agency\nWorkflows", labelKey: "solutionAgencyWorkflowsLabel", desc: "Multi-client\nisolation & control", descKey: "solutionAgencyWorkflowsDesc", href: `${LANDING}/solution#agency` },
+  { label: "Regulated\nIndustries", labelKey: "solutionRegulatedIndustriesLabel", desc: "Audit-ready\nfor finance & legal", descKey: "solutionRegulatedIndustriesDesc", href: `${LANDING}/solution#regulated` },
+  { label: "Marketing\nOps Teams", labelKey: "solutionMarketingOpsTeamsLabel", desc: "Approval gates\nand evidence trails", descKey: "solutionMarketingOpsTeamsDesc", href: `${LANDING}/solution#marketing-ops` },
 ];
 
 const NAV_ITEMS = [
-  { label: "Platform", hasDropdown: true, href: `${LANDING}/platform` },
-  { label: "AI Agents", hasDropdown: false, href: `${LANDING}/ai-agents` },
-  { label: "Solutions", hasDropdown: true, href: `${LANDING}/solution` },
-  { label: "Resources", hasDropdown: false, href: `${LANDING}/resources-hub` },
-  { label: "About Us", hasDropdown: false, href: `${LANDING}/about` },
-  { label: "Pricing", hasDropdown: false, href: `${LANDING}/pricing` },
+  { label: "Platform", labelKey: "navPlatform", hasDropdown: true, href: `${LANDING}/platform` },
+  { label: "AI Agents", labelKey: "navAIAgents", hasDropdown: false, href: `${LANDING}/ai-agents` },
+  { label: "Solutions", labelKey: "navSolutions", hasDropdown: true, href: `${LANDING}/solution` },
+  { label: "Resources", labelKey: "navResources", hasDropdown: false, href: `${LANDING}/resources-hub` },
+  { label: "About Us", labelKey: "navAboutUs", hasDropdown: false, href: `${LANDING}/about` },
+  { label: "Pricing", labelKey: "navPricing", hasDropdown: false, href: `${LANDING}/pricing` },
 ];
 
 function IconBox({ children }: { children: React.ReactNode }) {
@@ -55,6 +56,7 @@ function PlaceholderIcon() {
 }
 
 function DropdownMenu({ items, viewAllLabel, viewAllHref, title }: { items: typeof PLATFORM_ITEMS; viewAllLabel: string; viewAllHref: string; title: string }) {
+  const t = useTranslations("widgets");
   return (
     <div style={{ position: "absolute", left: -120, top: 45, width: items.length > 5 ? 680 : 620, background: "#152238", border: "1px solid rgba(32,231,242,0.12)", borderRadius: 14, boxShadow: "0px 0px 0px 1px rgba(32,231,242,0.05), 0px 20px 60px 0px rgba(0,0,0,0.55)", zIndex: 100, overflow: "hidden" }}>
       <div style={{ height: 44, background: "rgba(32,231,242,0.04)", borderBottom: "0.8px solid rgba(32,231,242,0.12)", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px" }}>
@@ -69,8 +71,8 @@ function DropdownMenu({ items, viewAllLabel, viewAllHref, title }: { items: type
           <Link key={item.label} href={item.href} style={{ textDecoration: "none" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 10.8 }}>
               <IconBox><PlaceholderIcon /></IconBox>
-              <span style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontWeight: 600, fontSize: 13, lineHeight: "15.6px", color: "#FFFFFF", whiteSpace: "pre-line" }}>{item.label}</span>
-              <span style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontWeight: 300, fontSize: 11.8, lineHeight: "17.17px", color: "#5E7A92", whiteSpace: "pre-line" }}>{item.desc}</span>
+              <span style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontWeight: 600, fontSize: 13, lineHeight: "15.6px", color: "#FFFFFF", whiteSpace: "pre-line" }}>{t(item.labelKey)}</span>
+              <span style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontWeight: 300, fontSize: 11.8, lineHeight: "17.17px", color: "#5E7A92", whiteSpace: "pre-line" }}>{t(item.descKey)}</span>
             </div>
           </Link>
         ))}
@@ -84,6 +86,7 @@ function DropdownMenu({ items, viewAllLabel, viewAllHref, title }: { items: type
 const _SHOW_ROUTES = ['/privacy', '/terms'];
 const _AUTH_ROUTES = ['/login', '/signup', '/signin', '/reset-password', '/auth/update-password'];
 export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
+  const t = useTranslations("widgets");
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,7 +147,7 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
                     onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
                     onMouseLeave={(e) => (e.currentTarget.style.color = openMenu === item.label ? "#FFFFFF" : "#A9B8C7")}
                   >
-                    {item.label}{chevron}
+                    {t(item.labelKey)}{chevron}
                   </button>
                 ) : (
                   <Link
@@ -153,15 +156,15 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
                     onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
                     onMouseLeave={(e) => (e.currentTarget.style.color = "#A9B8C7")}
                   >
-                    {item.label}{item.hasDropdown && chevron}
+                    {t(item.labelKey)}{item.hasDropdown && chevron}
                   </Link>
                 )}
 
                 {openMenu === item.label && item.label === "Platform" && (
-                  <DropdownMenu items={PLATFORM_ITEMS} title="Platform" viewAllLabel="Platform Overview →" viewAllHref={`${LANDING}/platform`} />
+                  <DropdownMenu items={PLATFORM_ITEMS} title={t("navPlatform")} viewAllLabel={t("navPlatformOverview")} viewAllHref={`${LANDING}/platform`} />
                 )}
                 {openMenu === item.label && item.label === "Solutions" && (
-                  <DropdownMenu items={SOLUTION_ITEMS} title="Solutions" viewAllLabel="View All Solutions →" viewAllHref={`${LANDING}/solution`} />
+                  <DropdownMenu items={SOLUTION_ITEMS} title={t("navSolutions")} viewAllLabel={t("navViewAllSolutions")} viewAllHref={`${LANDING}/solution`} />
                 )}
               </div>
             );
@@ -176,7 +179,7 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
             onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "#A9B8C7")}
           >
-            Sign in
+            {t("navSignIn")}
           </Link>
           <Link
             href={`${LANDING}/request-demo`}
@@ -184,7 +187,7 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
             onMouseEnter={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.6)")}
             onMouseLeave={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)")}
           >
-            Request a Demo
+            {t("navRequestDemo")}
           </Link>
           <Link
             href="/signup"
@@ -192,7 +195,7 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
             onMouseEnter={(e) => (e.currentTarget.style.background = "#4AECF5")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "#20E7F2")}
           >
-            Get Started
+            {t("navGetStarted")}
           </Link>
         </div>
 
@@ -202,11 +205,11 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
             href="/signup"
             style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: 13, color: "#000000", background: "#20E7F2", padding: "8px 18px", borderRadius: 24, textDecoration: "none", whiteSpace: "nowrap" }}
           >
-            Get Started
+            {t("navGetStarted")}
           </Link>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("navCloseMenu") : t("navOpenMenu")}
             style={{ padding: 6, background: "none", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, cursor: "pointer", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center" }}
           >
             {mobileOpen ? (
@@ -228,7 +231,7 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
               onClick={() => setMobileOpen(false)}
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 0", fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", fontSize: 15, fontWeight: 500, color: "#A9B8C7", textDecoration: "none", borderBottom: i < NAV_ITEMS.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none" }}
             >
-              {item.label}
+              {t(item.labelKey)}
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="#A9B8C7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
           ))}
@@ -238,14 +241,14 @@ export default function Navbar({ forceShow = false }: { forceShow?: boolean }) {
               onClick={() => setMobileOpen(false)}
               style={{ display: "block", textAlign: "center", padding: "12px 24px", fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", color: "#A9B8C7", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 24, fontSize: 14, textDecoration: "none" }}
             >
-              Sign in
+              {t("navSignIn")}
             </Link>
             <Link
               href="/signup"
               onClick={() => setMobileOpen(false)}
               style={{ display: "block", textAlign: "center", padding: "12px 24px", fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", color: "#000", background: "#20E7F2", borderRadius: 24, fontSize: 14, fontWeight: 700, textDecoration: "none" }}
             >
-              Get Started
+              {t("navGetStarted")}
             </Link>
           </div>
         </div>

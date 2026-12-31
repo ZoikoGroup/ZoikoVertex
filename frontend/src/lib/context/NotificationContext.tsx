@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { api } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 
 export type NotificationCategory = 'SYSTEM' | 'WORKFLOW' | 'SECURITY' | 'SOCIAL';
 export type NotificationPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -99,8 +100,8 @@ function typeToCategory(t: string): NotificationCategory {
   return 'SYSTEM';
 }
 
-function typeToActions(n: any): NotificationAction[] | undefined {
-  if (n.link) return [{ label: 'View Details', href: n.link, primary: true }];
+function typeToActions(n: any, viewDetailsLabel = 'View Details'): NotificationAction[] | undefined {
+  if (n.link) return [{ label: viewDetailsLabel, href: n.link, primary: true }];
   return undefined;
 }
 
@@ -112,7 +113,12 @@ function typeToPriority(t: string, cat: string): NotificationPriority {
   return 'LOW';
 }
 
-export function formatNotification(n: any): Notification {
+/**
+ * `viewDetailsLabel` is the localized label for the default "View Details" action
+ * (pass t('ctx.notifViewDetails')); it defaults to the English text. Don't pass this
+ * function straight to Array.map — map's index argument would land here.
+ */
+export function formatNotification(n: any, viewDetailsLabel?: string): Notification {
   const isRejection = n.type === 'POST_REJECTED';
   const category = n.category || (isRejection ? 'SECURITY' : typeToCategory(n.type || ''));
   const priority = n.priority || (isRejection ? 'URGENT' : typeToPriority(n.type || '', n.sub_type || ''));
@@ -122,13 +128,14 @@ export function formatNotification(n: any): Notification {
     timestamp: new Date(n.created_at || n.timestamp),
     category,
     priority,
-    actions: n.actions || typeToActions(n),
+    actions: n.actions || typeToActions(n, typeof viewDetailsLabel === 'string' ? viewDetailsLabel : undefined),
     // Tag so the panel can render the red rejection card (red heading + white reason).
     metadata: isRejection ? { ...(n.metadata || {}), kind: 'POST_REJECTED' } : n.metadata,
   };
 }
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('ctx');
   const [state, dispatch] = useReducer(notificationReducer, {
     notifications: [],
     loading: true,
@@ -136,11 +143,14 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     adminLoading: false,
   });
 
+  // A plain string: stable across renders, changes only when the locale does.
+  const viewDetailsLabel = t('notifViewDetails');
+
   const fetchNotifications = useCallback(async () => {
     try {
       const response = await api.get('/api/v1/notifications');
       if (response.success) {
-        const formatted = (response.data || []).map(formatNotification);
+        const formatted = (response.data || []).map((n: any) => formatNotification(n, viewDetailsLabel));
         dispatch({ type: 'SET_NOTIFICATIONS', payload: formatted });
       } else {
         dispatch({ type: 'SET_LOADING', payload: false });
@@ -149,7 +159,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       console.warn("Failed to fetch notifications:", err);
       dispatch({ type: 'SET_LOADING', payload: false });
     }
-  }, []);
+  }, [viewDetailsLabel]);
 
   const fetchAdminNotifications = useCallback(async () => {
     try {
@@ -157,7 +167,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const response = await api.get('/api/v1/notifications/admin/workspace');
       if (response.success) {
         const formatted = (response.data || []).map((n: any) => ({
-          ...formatNotification(n),
+          ...formatNotification(n, viewDetailsLabel),
           user: n.users ? { id: n.users.id, full_name: n.users.full_name, email: n.users.email, role: n.users.role } : undefined,
         }));
         dispatch({ type: 'SET_ADMIN_NOTIFICATIONS', payload: formatted });
@@ -168,7 +178,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       console.warn("Failed to fetch admin notifications:", err);
       dispatch({ type: 'SET_ADMIN_LOADING', payload: false });
     }
-  }, []);
+  }, [viewDetailsLabel]);
 
   useEffect(() => {
     fetchNotifications();
@@ -238,44 +248,44 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               if (newRow.status === 'REJECTED') {
                 // Red rejection card: red heading + white reason (the reviewer's input).
                 addNotification({
-                  title: 'Your post has been rejected',
+                  title: t('notifPostRejectedTitle'),
                   message: newRow.feedback?.trim()
                     ? newRow.feedback.trim()
-                    : 'A reviewer rejected this post. No reason was provided.',
+                    : t('notifPostRejectedNoReason'),
                   category: 'SECURITY',
                   priority: 'URGENT',
                   metadata: { kind: 'POST_REJECTED' },
                   actions: [
-                    { label: 'View Details', href: `/governance/reviews?item=${newRow.id}`, primary: true }
+                    { label: t('notifViewDetails'), href: `/governance/reviews?item=${newRow.id}`, primary: true }
                   ]
                 });
               } else {
                 addNotification({
-                  title: `Workflow Update: ${newRow.status}`,
-                  message: `Your post "${newRow.title || 'Untitled'}" was moved to ${newRow.status}.`,
+                  title: t('notifWorkflowUpdateTitle', { status: newRow.status }),
+                  message: t('notifWorkflowUpdateMessage', { title: newRow.title || t('notifUntitled'), status: newRow.status }),
                   category: 'WORKFLOW',
                   priority: newRow.status === 'RETURNED' ? 'HIGH' : 'MEDIUM',
                   actions: [
-                    { label: 'View Details', href: `/governance/reviews?item=${newRow.id}`, primary: true }
+                    { label: t('notifViewDetails'), href: `/governance/reviews?item=${newRow.id}`, primary: true }
                   ]
                 });
               }
 
               if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-                const title = newRow.status === 'REJECTED' ? 'Your post has been rejected' : `Post ${newRow.status}`;
+                const title = newRow.status === 'REJECTED' ? t('notifPostRejectedTitle') : t('notifOsPostStatus', { status: newRow.status });
                 const body = newRow.status === 'RETURNED'
-                  ? `Revision requested: "${newRow.feedback || 'Please check comments'}"`
+                  ? t('notifOsRevisionRequested', { feedback: newRow.feedback || t('notifOsCheckComments') })
                   : newRow.status === 'REJECTED'
-                    ? (newRow.feedback?.trim() ? `Reason: ${newRow.feedback.trim()}` : 'Your post has been rejected.')
-                    : `Your post has been ${newRow.status.toLowerCase()}.`;
+                    ? (newRow.feedback?.trim() ? t('notifOsReason', { reason: newRow.feedback.trim() }) : t('notifOsRejectedBody'))
+                    : t('notifOsPostHasBeen', { status: newRow.status.toLowerCase() });
                 new Notification(title, { body, icon: '/favicon.ico' });
               }
             }
 
             if (newRow.status === 'PENDING_MANAGER' || newRow.status === 'PENDING_ADMIN') {
               if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-                new Notification('New Action Required', {
-                  body: `A post is now ${newRow.status.replace('_', ' ')}.`,
+                new Notification(t('notifOsActionRequiredTitle'), {
+                  body: t('notifOsPostNow', { status: newRow.status.replace('_', ' ') }),
                   icon: '/favicon.ico',
                 });
               }
@@ -288,7 +298,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [addNotification]);
+  }, [addNotification, t]);
 
   return (
     <NotificationContext.Provider value={{ state, dispatch, addNotification, removeNotification, markAsRead, markAllRead, clearAll, fetchAdminNotifications }}>

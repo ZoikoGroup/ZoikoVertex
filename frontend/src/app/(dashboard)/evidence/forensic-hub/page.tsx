@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useRoles } from "@/lib/hooks/useRoles";
+import { useLocale, useTranslations } from "next-intl";
 import { Fingerprint, AlertTriangle, Search, X, ChevronRight, Lock, RefreshCw, Plus } from "lucide-react";
 
 interface ForensicCase {
@@ -37,14 +38,16 @@ const TYPE_LABEL: Record<string, string> = {
   operational_failure: "Ops Failure", chain_integrity_alert: "Chain Issue",
 };
 
-function fmt(ts: string) {
-  try { return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+function fmt(ts: string, locale: string = "en-US") {
+  try { return new Date(ts).toLocaleDateString(locale, { month: "short", day: "numeric" }); }
   catch { return "—"; }
 }
 
 interface Member { id: string; full_name: string; email: string; }
 
 export default function ForensicHubPage() {
+  const t = useTranslations("evidForensic");
+  const locale = useLocale();
   const { hasRole, isLoading: rolesLoading } = useRoles();
   const router = useRouter();
   const [cases, setCases] = useState<ForensicCase[]>([]);
@@ -61,7 +64,7 @@ export default function ForensicHubPage() {
       const payload = { ...createForm, owner_user_id: createForm.owner_user_id || undefined };
       const res = await api.post("/api/forensic/cases", payload);
       if (res.success) { setShowCreate(false); setCreateForm({ case_type: "", title: "", severity: "medium", owner_user_id: "" }); fetchData(); }
-    } catch (e: any) { setError(e?.message || "Create failed"); }
+    } catch (e: any) { setError(e?.message || t("createFailed")); }
   };
 
   const fetchData = async () => {
@@ -69,7 +72,7 @@ export default function ForensicHubPage() {
     try {
       const res = await api.get("/api/forensic/cases");
       if (res.success) { setCases(res.data); }
-    } catch (e: any) { setError(e?.message || "Failed to load"); }
+    } catch (e: any) { setError(e?.message || t("failedToLoad")); }
     setLoading(false);
   };
 
@@ -84,7 +87,7 @@ export default function ForensicHubPage() {
   useEffect(() => {
     api.get(`/api/forensic/cases?${new URLSearchParams(search ? { search } : {}).toString()}`)
       .then(res => { if (res.success) setCases(res.data); })
-      .catch((e: any) => setError(e?.message || "Search failed"));
+      .catch((e: any) => setError(e?.message || t("searchFailed")));
   }, [search]);
 
   const sorted = [...cases].sort((a, b) => {
@@ -95,9 +98,9 @@ export default function ForensicHubPage() {
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
-  if (rolesLoading) return <div className="p-8 text-foreground-muted">Loading...</div>;
+  if (rolesLoading) return <div className="p-8 text-foreground-muted">{t("loadingDots")}</div>;
   if (!hasRole(["ADMIN", "WORKSPACE_OWNER", "GOVERNANCE_ADMIN", "AUDITOR", "COMPLIANCE_REVIEWER", "SECURITY_ADMIN"])) {
-    return <div className="p-8 text-red-400">Unauthorized.</div>;
+    return <div className="p-8 text-red-400">{t("unauthorized")}</div>;
   }
 
   return (
@@ -114,17 +117,17 @@ export default function ForensicHubPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
-            <Fingerprint className="w-5 h-5 text-amber-400" /> Investigations
+            <Fingerprint className="w-5 h-5 text-amber-400" /> {t("title")}
           </h1>
-          <p className="text-xs text-foreground-muted mt-0.5">Open cases that need attention</p>
+          <p className="text-xs text-foreground-muted mt-0.5">{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setShowCreate(!showCreate)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-lg hover:brightness-110">
-            <Plus className="w-3.5 h-3.5" /> New Case
+            <Plus className="w-3.5 h-3.5" /> {t("newCase")}
           </button>
           <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:bg-surface-hover text-foreground-muted">
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            <RefreshCw className="w-3.5 h-3.5" /> {t("refresh")}
           </button>
         </div>
       </div>
@@ -132,24 +135,24 @@ export default function ForensicHubPage() {
       {/* Create Form */}
       {showCreate && (
         <div className="bg-surface border border-border rounded-xl p-4 mb-4 space-y-2.5">
-          <h3 className="text-sm font-medium text-foreground">New Investigation</h3>
+          <h3 className="text-sm font-medium text-foreground">{t("newInvestigation")}</h3>
           <select value={createForm.case_type} onChange={e => setCreateForm(p => ({ ...p, case_type: e.target.value }))}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground">
-            <option value="">Type of case…</option>
-            {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <option value="">{t("typeOfCase")}</option>
+            {Object.entries(TYPE_LABEL).map(([k]) => <option key={k} value={k}>{t(`type_${k}`)}</option>)}
           </select>
-          <input placeholder="Case title" value={createForm.title} onChange={e => setCreateForm(p => ({ ...p, title: e.target.value }))}
+          <input placeholder={t("phCaseTitle")} value={createForm.title} onChange={e => setCreateForm(p => ({ ...p, title: e.target.value }))}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
           <select value={createForm.severity} onChange={e => setCreateForm(p => ({ ...p, severity: e.target.value }))}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground">
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
+            <option value="low">{t("sevLow")}</option>
+            <option value="medium">{t("sevMedium")}</option>
+            <option value="high">{t("sevHigh")}</option>
+            <option value="critical">{t("sevCritical")}</option>
           </select>
           <select value={createForm.owner_user_id} onChange={e => setCreateForm(p => ({ ...p, owner_user_id: e.target.value }))}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground">
-            <option value="">Assign owner (optional — defaults to you)</option>
+            <option value="">{t("assignOwner")}</option>
             {members.map(m => (
               <option key={m.id} value={m.id}>{m.full_name} — {m.email}</option>
             ))}
@@ -157,11 +160,11 @@ export default function ForensicHubPage() {
           <div className="flex gap-2 pt-1">
             <button onClick={handleCreate}
               className="px-3 py-1.5 text-xs bg-amber-500 text-black rounded-lg font-medium hover:brightness-110">
-              Create
+              {t("create")}
             </button>
             <button onClick={() => setShowCreate(false)}
               className="px-3 py-1.5 text-xs text-foreground-muted hover:text-foreground">
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -171,14 +174,14 @@ export default function ForensicHubPage() {
       {sorted.some(c => c.severity === "critical" && c.status !== "closed") && (
         <div className="mb-4 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
-          <p className="text-xs text-red-400">Critical cases require immediate attention</p>
+          <p className="text-xs text-red-400">{t("criticalAlert")}</p>
         </div>
       )}
 
       {/* Search */}
       <div className="relative mb-4 max-w-xs">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground-muted" />
-        <input placeholder="Search cases…" value={search} onChange={e => setSearch(e.target.value)}
+        <input placeholder={t("phSearch")} value={search} onChange={e => setSearch(e.target.value)}
           className="w-full bg-surface border border-border rounded-lg pl-9 pr-3 py-1.5 text-xs text-foreground" />
         {search && (
           <button onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2">
@@ -190,11 +193,11 @@ export default function ForensicHubPage() {
       {/* Case List */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-foreground-muted text-sm">Loading…</div>
+          <div className="p-8 text-center text-foreground-muted text-sm">{t("loading")}</div>
         ) : sorted.length === 0 ? (
           <div className="p-12 text-center">
             <Fingerprint className="w-10 h-10 mx-auto mb-3 text-foreground-muted opacity-30" />
-            <p className="text-sm text-foreground-muted">No cases found</p>
+            <p className="text-sm text-foreground-muted">{t("noCases")}</p>
           </div>
         ) : (
           <div>
@@ -218,17 +221,17 @@ export default function ForensicHubPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xs text-foreground-muted">{TYPE_LABEL[c.case_type] || c.case_type}</span>
+                    <span className="text-xs text-foreground-muted">{TYPE_LABEL[c.case_type] ? t(`type_${c.case_type}`) : c.case_type}</span>
                     <span className="text-[10px] text-foreground-muted">·</span>
                     <span className={`text-[10px] ${
                       c.status === "closed" ? "text-green-400" :
                       c.status === "escalated" || c.status === "legal_hold" ? "text-amber-400" :
                       "text-foreground-muted"
                     }`}>
-                      {STATUS_LABEL[c.status] || c.status}
+                      {STATUS_LABEL[c.status] ? t(`status_${c.status}`) : c.status}
                     </span>
                     <span className="text-[10px] text-foreground-muted">·</span>
-                    <span className="text-[10px] text-foreground-muted">{fmt(c.created_at)}</span>
+                    <span className="text-[10px] text-foreground-muted">{fmt(c.created_at, locale)}</span>
                     {c.legal_hold_active && <Lock className="w-3 h-3 text-amber-400" />}
                   </div>
                 </div>

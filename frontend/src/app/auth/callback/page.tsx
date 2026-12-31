@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
+import { useTranslations } from "next-intl";
+import { localizeServerError } from "@/lib/i18nfx/serverErrors";
 
 export default function AuthCallbackPage() {
+  const t = useTranslations("authCallback");
   const router = useRouter();
   const [step, setStep]     = useState<"loading" | "otp" | "verified">("loading");
   const [email, setEmail]   = useState("");
@@ -91,7 +94,7 @@ export default function AuthCallbackPage() {
 
   const handleVerify = async () => {
     const code = otp.join("");
-    if (code.length !== 6) { setError("Enter the full 6-digit code"); return; }
+    if (code.length !== 6) { setError(t("enterFullCode")); return; }
     setLoading(true);
     setError("");
     try {
@@ -124,10 +127,10 @@ export default function AuthCallbackPage() {
           document.cookie = "zv_otp_verified=1; path=/; SameSite=Lax; max-age=3600";
           window.location.href = "/onboarding";
       } else {
-        setError(res.error || "Verification failed");
+        setError(localizeServerError(res.error) || t("verificationFailed"));
       }
     } catch {
-      setError("Network error");
+      setError(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -154,7 +157,7 @@ export default function AuthCallbackPage() {
     return (
       <div className="min-h-screen bg-[#09090b] flex flex-col items-center justify-center gap-4">
         <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-cyan-400 animate-spin" />
-        <p className="text-white/40 text-sm">Signing you in&hellip;</p>
+        <p className="text-white/40 text-sm">{t("signingIn")}</p>
       </div>
     );
   }
@@ -180,21 +183,21 @@ export default function AuthCallbackPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
           <div style={{ width: "20px", height: "1px", background: "#20E7F2" }} />
           <span style={{ fontSize: "10px", fontWeight: "600", letterSpacing: "2px", color: "#20E7F2", textTransform: "uppercase" }}>
-            Verify your email
+            {t("eyebrow")}
           </span>
           <div style={{ width: "20px", height: "1px", background: "#20E7F2" }} />
         </div>
 
         {/* Title */}
         <h2 style={{ fontSize: "26px", fontWeight: "700", color: "#f1f5f9", margin: "0 0 14px", letterSpacing: "-0.3px" }}>
-          {step === "verified" ? "Email verified!" : "Check your inbox"}
+          {step === "verified" ? t("verifiedTitle") : t("checkInbox")}
         </h2>
 
         {/* Subtitle */}
         <p style={{ fontSize: "12.5px", color: "#64748b", textAlign: "center", lineHeight: "1.6", margin: "0 0 26px" }}>
           {step === "verified"
-            ? "You're all set. Redirecting you now…"
-            : <>We sent a 6-digit verification code to<br /><span style={{ color: "#cbd5e1", fontWeight: "500" }}>{email}</span></>}
+            ? t("verifiedBody")
+            : <>{t("sentCodeTo")}<br /><span style={{ color: "#cbd5e1", fontWeight: "500" }}>{email}</span></>}
         </p>
 
         {step !== "verified" && (
@@ -241,15 +244,15 @@ export default function AuthCallbackPage() {
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-7" stroke={otp.join("").length === 6 ? "#0a1628" : "#64748b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>Verify and continue</>
+                <><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-7" stroke={otp.join("").length === 6 ? "#0a1628" : "#64748b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>{t("verifyContinue")}</>
               )}
             </button>
 
             {/* Resend */}
             <p style={{ fontSize: "12px", color: "#475569", margin: "0 0 24px" }}>
-              Didn&apos;t receive it?{" "}
+              {t("didntReceive")}{" "}
               <span onClick={handleResend} style={{ color: resent ? "#20E7F2" : "#38bdf8", cursor: "pointer", fontWeight: "500" }}>
-                {resent ? "Code sent!" : "Resend code"}
+                {resent ? t("codeSent") : t("resendCode")}
               </span>
             </p>
 
@@ -260,7 +263,7 @@ export default function AuthCallbackPage() {
               document.cookie = "zv_otp_verified=; path=/; SameSite=Lax; max-age=0";
               window.location.href = "/signup";
             }} style={{ fontSize: "12px", color: "#475569", cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(71,85,105,0.3)" }}>
-              Use a different email
+              {t("differentEmail")}
             </span>
           </>
         )}

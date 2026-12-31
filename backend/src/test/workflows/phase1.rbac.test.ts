@@ -73,7 +73,8 @@ function buildPattern(method: string, path: string): RegExp {
 
 describe('Phase 1 — Workflow RBAC route guards', () => {
   it('defines workflowView guard with correct roles', () => {
-    expect(src).toContain("const workflowView = requireRole('ADMIN', 'WORKSPACE_OWNER', 'AGENT_ARCHITECT', 'AGENT_OPERATOR', 'SUPERADMIN')");
+    // Bug 63 (2a2e5f20): AGENT_OPERATOR was intentionally removed from Workflows.
+    expect(src).toContain("const workflowView = requireRole('ADMIN', 'WORKSPACE_OWNER', 'AGENT_ARCHITECT', 'SUPERADMIN')");
   });
 
   it('defines workflowWrite guard with correct roles', () => {

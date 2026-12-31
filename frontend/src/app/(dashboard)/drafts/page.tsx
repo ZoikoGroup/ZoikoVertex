@@ -27,6 +27,7 @@ import { supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
+import { useLocale, useTranslations } from "next-intl";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 interface Draft {
@@ -49,29 +50,29 @@ interface Draft {
 }
 
 // ── Format helpers ─────────────────────────────────────────────────────────
-function timeAgo(dateStr: string): string {
+function timeAgo(t: ReturnType<typeof useTranslations>, dateStr: string, locale: string = "en-US"): string {
   const now = Date.now();
   const then = new Date(dateStr).getTime();
   const diff = now - then;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t("justNow");
+  if (mins < 60) return t("minutesAgo", { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("hoursAgo", { n: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  if (days < 7) return t("daysAgo", { n: days });
+  return new Date(dateStr).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
   });
 }
 
-function getCaptionPreview(draft: Draft): string {
+function getCaptionPreview(t: ReturnType<typeof useTranslations>, draft: Draft): string {
   if (draft.universal_caption) return draft.universal_caption.slice(0, 120);
   const platformCaps = Object.values(draft.platform_captions).filter(Boolean);
   if (platformCaps.length > 0) return platformCaps[0].slice(0, 120);
   if (draft.topic) return draft.topic.slice(0, 120);
-  return "No content yet";
+  return t("noContentYet");
 }
 
 function getPlatformNames(draft: Draft): string[] {
@@ -97,9 +98,11 @@ function DraftCard({
   selectionActive: boolean;
   onToggleSelect: (id: string) => void;
 }) {
+  const t = useTranslations("draftsPage");
+  const locale = useLocale();
   const hasMedia = draft.media_urls && draft.media_urls.length > 0;
   const platforms = getPlatformNames(draft);
-  const caption = getCaptionPreview(draft);
+  const caption = getCaptionPreview(t, draft);
   const hasImage =
     hasMedia &&
     (!draft.media_type || draft.media_type === "image");
@@ -114,13 +117,13 @@ function DraftCard({
         className={`absolute top-2 left-2 z-10 flex items-center justify-center w-7 h-7 rounded-lg bg-black/55 backdrop-blur-sm cursor-pointer transition-opacity ${
           selected || selectionActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
         }`}
-        title={selected ? "Deselect draft" : "Select draft"}
+        title={selected ? t("deselectDraft") : t("selectDraft")}
       >
         <input
           type="checkbox"
           checked={selected}
           onChange={() => onToggleSelect(draft.id)}
-          aria-label={`Select draft ${draft.title || draft.topic || "Untitled Draft"}`}
+          aria-label={t("selectDraftAria", { name: draft.title || draft.topic || t("untitledDraft") })}
           className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
         />
       </label>
@@ -149,7 +152,7 @@ function DraftCard({
             <div className="relative w-full h-full">
               <Image
                 src={draft.media_urls[0]}
-                alt="preview"
+                alt={t("previewAlt")}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
@@ -164,7 +167,7 @@ function DraftCard({
           {hasVideo && (
             <span className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1">
               <Video className="w-3 h-3" />
-              Video
+              {t("video")}
             </span>
           )}
         </div>
@@ -176,7 +179,7 @@ function DraftCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-bold text-[var(--foreground)] truncate">
-              {draft.title || draft.topic || "Untitled Draft"}
+              {draft.title || draft.topic || t("untitledDraft")}
             </h3>
             {draft.title && draft.topic && (
               <p className="text-[10px] text-[var(--foreground-muted)] truncate mt-0.5">
@@ -220,7 +223,7 @@ function DraftCard({
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1">
               <span className="text-[9px] text-[var(--foreground-muted)] uppercase tracking-wider font-bold">
-                Viral
+                {t("viral")}
               </span>
               <div className="w-16 h-1.5 bg-[var(--surface)] rounded-full overflow-hidden">
                 <div
@@ -236,20 +239,20 @@ function DraftCard({
         <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/50">
           <div className="flex items-center gap-2 text-[10px] text-[var(--foreground-muted)]">
             <Clock className="w-3 h-3" />
-            <span>{timeAgo(draft.updated_at)}</span>
+            <span>{timeAgo(t, draft.updated_at, locale)}</span>
           </div>
 
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={() => onLoadIntoPublisher(draft)}
-              title="Open in Publisher"
+              title={t("openInPublisher")}
               className="w-7 h-7 flex items-center justify-center rounded-lg bg-info-text/10 text-info-text hover:bg-info-text/20 transition-all"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onDelete(draft.id)}
-              title="Delete draft"
+              title={t("deleteDraft")}
               className="w-7 h-7 flex items-center justify-center rounded-lg bg-error-text/10 text-error-text hover:bg-error-text/20 transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -263,6 +266,7 @@ function DraftCard({
 
 // ── DraftsPage ─────────────────────────────────────────────────────────────
 export default function DraftsPage() {
+  const t = useTranslations("draftsPage");
   const router = useRouter();
   const { role } = useRoleContext();
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -316,12 +320,12 @@ export default function DraftsPage() {
       const result = await api.delete(`/api/v1/drafts/${id}`);
       if (result.success) {
         setDrafts((prev) => prev.filter((d) => d.id !== id));
-        setMessage({ type: "success", text: "Draft deleted" });
+        setMessage({ type: "success", text: t("draftDeleted") });
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to delete draft" });
+        setMessage({ type: "error", text: result.error || t("deleteDraftFailed") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to delete draft" });
+      setMessage({ type: "error", text: t("deleteDraftFailed") });
     }
   };
 
@@ -342,7 +346,7 @@ export default function DraftsPage() {
     try {
       const result = await api.post("/api/v1/drafts/bulk-delete", { ids });
       if (!result.success) {
-        setMessage({ type: "error", text: result.error || "Failed to delete drafts" });
+        setMessage({ type: "error", text: result.error || t("deleteDraftsFailed") });
         return;
       }
       const deleted: string[] = result.deleted || [];
@@ -351,18 +355,20 @@ export default function DraftsPage() {
       setDrafts((prev) => prev.filter((d) => !deletedSet.has(d.id)));
       setSelectedIds((prev) => new Set([...prev].filter((id) => !deletedSet.has(id))));
       if (skipped.length === 0) {
-        setMessage({ type: "success", text: `Deleted ${deleted.length} draft${deleted.length !== 1 ? "s" : ""}` });
+        setMessage({ type: "success", text: t("deletedCount", { n: deleted.length }) });
       } else {
         const notAllowed = skipped.filter((s) => s.reason === "not_authorized").length;
         setMessage({
           type: deleted.length > 0 ? "success" : "error",
-          text: `Deleted ${deleted.length} draft${deleted.length !== 1 ? "s" : ""}. ${skipped.length} could not be deleted${
-            notAllowed ? ` (${notAllowed} belong to other users)` : ""
-          }.`,
+          text: t("deletedPartial", {
+            n: deleted.length,
+            skipped: skipped.length,
+            extra: notAllowed ? t("belongToOthers", { n: notAllowed }) : "",
+          }),
         });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to delete drafts" });
+      setMessage({ type: "error", text: t("deleteDraftsFailed") });
     } finally {
       setBulkDeleting(false);
       setConfirmBulkDelete(false);
@@ -423,7 +429,7 @@ export default function DraftsPage() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)] space-y-4">
         <div className="w-10 h-10 border-4 border-info-border border-t-transparent rounded-full animate-spin" />
         <p className="text-sm font-bold uppercase tracking-widest animate-pulse">
-          Loading drafts...
+          {t("loading")}
         </p>
       </div>
     );
@@ -439,10 +445,10 @@ export default function DraftsPage() {
           </div>
           <div>
             <h1 className="text-3xl font-bold text-[var(--foreground)] tracking-tight">
-              Drafts
+              {t("title")}
             </h1>
             <p className="text-[var(--foreground-muted)] text-sm mt-1 font-medium">
-              {activeDrafts.length} saved draft{activeDrafts.length !== 1 ? "s" : ""}
+              {t("savedCount", { n: activeDrafts.length })}
             </p>
           </div>
         </div>
@@ -455,7 +461,7 @@ export default function DraftsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search drafts..."
+              placeholder={t("searchPlaceholder")}
               className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border transition-colors"
             />
           </div>
@@ -465,7 +471,7 @@ export default function DraftsPage() {
             className="flex items-center gap-2 px-4 py-2.5 bg-info-text text-foreground rounded-xl text-xs font-bold hover:bg-info-text transition-all"
           >
             <FileText className="w-4 h-4" />
-            New Post
+            {t("newPost")}
           </Link>
         </div>
       </div>
@@ -495,19 +501,19 @@ export default function DraftsPage() {
             <Edit3 className="w-8 h-8 text-[var(--foreground-muted)] opacity-40" />
           </div>
           <h3 className="text-lg font-bold text-[var(--foreground)]">
-            {searchQuery ? "No drafts match your search" : "No drafts yet"}
+            {searchQuery ? t("noMatch") : t("noDrafts")}
           </h3>
           <p className="text-sm text-[var(--foreground-muted)] mt-1 max-w-md">
             {searchQuery
-              ? "Try a different search term."
-              : "Save your work-in-progress posts from the Publishing Hub and come back to them later."}
+              ? t("tryDifferent")
+              : t("emptyHint")}
           </p>
           {!searchQuery && (
             <Link
               href="/publish"
               className="mt-6 px-6 py-3 bg-info-text text-foreground rounded-xl text-sm font-bold hover:bg-info-text transition-all"
             >
-              Go to Publishing Hub
+              {t("goToHub")}
             </Link>
           )}
         </div>
@@ -526,14 +532,14 @@ export default function DraftsPage() {
                     type="checkbox"
                     checked={allVisibleSelected}
                     onChange={toggleSelectAll}
-                    aria-label="Select all drafts"
+                    aria-label={t("selectAllAria")}
                     className="w-4 h-4 accent-[var(--info-text)] cursor-pointer"
                   />
                   <span className="text-sm font-semibold text-[var(--foreground)]">
-                    Select all ({visibleIds.length})
+                    {t("selectAll", { n: visibleIds.length })}
                   </span>
                   <span className="text-xs text-[var(--foreground-muted)]">
-                    {visibleSelectedIds.length} selected
+                    {t("selectedCount", { n: visibleSelectedIds.length })}
                   </span>
                 </label>
                 <div className="flex items-center gap-2">
@@ -542,7 +548,7 @@ export default function DraftsPage() {
                       onClick={() => setSelectedIds(new Set())}
                       className="px-3 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] rounded-lg transition-colors"
                     >
-                      Clear selection
+                      {t("clearSelection")}
                     </button>
                     <button
                       type="button"
@@ -551,7 +557,7 @@ export default function DraftsPage() {
                       className="flex items-center gap-2 px-3 py-1.5 bg-error-text/10 border border-error-border/30 text-error-text text-xs font-bold rounded-lg hover:bg-error-text/20 transition-all disabled:opacity-50"
                     >
                       {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                      Delete selected ({visibleSelectedIds.length})
+                      {t("deleteSelected", { n: visibleSelectedIds.length })}
                     </button>
                 </div>
               </div>
@@ -575,13 +581,13 @@ export default function DraftsPage() {
           <ConfirmActionModal
             open={confirmBulkDelete}
             variant="danger"
-            title={`Delete ${visibleSelectedIds.length} draft${visibleSelectedIds.length !== 1 ? "s" : ""}?`}
+            title={t("confirmTitle", { n: visibleSelectedIds.length })}
             message={
               allVisibleSelected && !searchQuery
-                ? "All your drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone."
-                : "The selected drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone."
+                ? t("confirmAll")
+                : t("confirmSelected")
             }
-            confirmLabel={`Delete ${visibleSelectedIds.length}`}
+            confirmLabel={t("confirmLabel", { n: visibleSelectedIds.length })}
             loading={bulkDeleting}
             onConfirm={() => handleBulkDelete(visibleSelectedIds)}
             onCancel={() => setConfirmBulkDelete(false)}

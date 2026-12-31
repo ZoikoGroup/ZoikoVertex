@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Bell, CheckCheck, Trash2, Loader2, AlertCircle, Info, Shield, Workflow, MessageSquare, ExternalLink, X, Clock, Filter } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useNotifications, formatNotification } from "@/lib/context/NotificationContext";
 import type { NotificationCategory } from "@/lib/context/NotificationContext";
 
@@ -20,6 +21,10 @@ const PRIORITY_COLORS: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
+  const t = useTranslations("adminNotifications");
+  const tCtx = useTranslations("ctx");
+  const viewDetailsLabel = tCtx("notifViewDetails");
+  const locale = useLocale();
   const { state, dispatch, markAsRead, markAllRead, clearAll } = useNotifications();
   const [activeCategory, setActiveCategory] = useState<NotificationCategory | "ALL">("ALL");
   const [loading, setLoading] = useState(true);
@@ -33,13 +38,13 @@ export default function NotificationsPage() {
           // Use the shared formatter — raw rows carry `body`/`type`, not the
           // `message`/`category`/`priority` shape the UI renders. Dispatching
           // raw rows wiped messages and broke the category filters.
-          dispatch({ type: "SET_NOTIFICATIONS", payload: (res.data || []).map(formatNotification) });
+          dispatch({ type: "SET_NOTIFICATIONS", payload: (res.data || []).map((n: any) => formatNotification(n, viewDetailsLabel)) });
         }
       } catch { /* silent */ }
       finally { setLoading(false) }
     };
     fetch();
-  }, [dispatch]);
+  }, [dispatch, viewDetailsLabel]);
 
   const notifications = state.notifications;
   const filtered = activeCategory === "ALL"
@@ -70,11 +75,11 @@ export default function NotificationsPage() {
             <Bell className="w-5 h-5 text-foreground-muted" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Notifications</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">{t("title")}</h1>
             <p className="text-sm text-foreground-muted mt-0.5">
               {unread.length > 0
-                ? `${unread.length} unread notification${unread.length !== 1 ? "s" : ""}`
-                : "All caught up"}
+                ? t("unreadCount", { n: unread.length, count: String(unread.length) })
+                : t("allCaughtUp")}
             </p>
           </div>
         </div>
@@ -85,8 +90,8 @@ export default function NotificationsPage() {
             className="flex items-center gap-1.5 px-3 py-2 bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-foreground-muted rounded-xl text-xs font-medium transition-colors"
           >
             <CheckCheck className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Mark All Read</span>
-            <span className="sm:hidden">Read All</span>
+            <span className="hidden sm:inline">{t("markAllRead")}</span>
+            <span className="sm:hidden">{t("readAll")}</span>
           </button>
           <button
             onClick={handleClearAll}
@@ -94,8 +99,8 @@ export default function NotificationsPage() {
             className="flex items-center gap-1.5 px-3 py-2 bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed text-foreground-muted rounded-xl text-xs font-medium transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Clear All</span>
-            <span className="sm:hidden">Clear</span>
+            <span className="hidden sm:inline">{t("clearAll")}</span>
+            <span className="sm:hidden">{t("clear")}</span>
           </button>
         </div>
       </div>
@@ -110,7 +115,7 @@ export default function NotificationsPage() {
               : "bg-card text-foreground-muted border-border hover:border-border"
           }`}
         >
-          All ({notifications.length})
+          {t("allFilter", { count: String(notifications.length) })}
         </button>
         {(Object.entries(CATEGORY_CONFIG) as [NotificationCategory, typeof CATEGORY_CONFIG[NotificationCategory]][]).map(([key, config]) => (
           <button
@@ -123,7 +128,7 @@ export default function NotificationsPage() {
             }`}
           >
             <config.icon className="w-3.5 h-3.5" />
-            {config.label}
+            {t(`cat_${key}`)}
             {categoryCounts[key] > 0 && <span className="opacity-60">({categoryCounts[key]})</span>}
           </button>
         ))}
@@ -133,16 +138,16 @@ export default function NotificationsPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 text-foreground-muted">
           <Loader2 className="w-6 h-6 animate-spin mb-3" />
-          <p className="text-sm">Loading notifications...</p>
+          <p className="text-sm">{t("loading")}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-foreground-muted">
           <Bell className="w-10 h-10 mb-3 opacity-40" />
-          <p className="text-sm font-medium">No notifications</p>
+          <p className="text-sm font-medium">{t("emptyTitle")}</p>
           <p className="text-xs mt-1">
             {activeCategory === "ALL"
-              ? "You're all caught up!"
-              : `No ${CATEGORY_CONFIG[activeCategory]?.label.toLowerCase()} notifications`}
+              ? t("emptyAll")
+              : t(`emptyCategory_${activeCategory}`)}
           </p>
         </div>
       ) : (
@@ -189,12 +194,12 @@ export default function NotificationsPage() {
                     </span>
                     <span className="flex items-center gap-1 text-[10px] text-foreground-muted">
                       <Clock className="w-3 h-3" />
-                      {new Date(notif.timestamp).toLocaleDateString("en-US", {
+                      {new Date(notif.timestamp).toLocaleDateString(locale, {
                         month: "short", day: "numeric",
                         ...(new Date(notif.timestamp).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
                       })}
                       {" "}
-                      {new Date(notif.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                      {new Date(notif.timestamp).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}
                     </span>
                     {notif.actions?.map((action, i) => (
                       <a
@@ -219,7 +224,7 @@ export default function NotificationsPage() {
                     <button
                       onClick={() => markAsRead(notif.id)}
                       className="p-1.5 text-foreground-muted hover:text-blue-500 transition-colors rounded-lg hover:bg-surface-hover"
-                      title="Mark as read"
+                      title={t("markAsRead")}
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                     </button>

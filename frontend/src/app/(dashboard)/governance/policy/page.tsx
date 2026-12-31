@@ -15,6 +15,7 @@ import {
   Lock,
   Globe
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const POLICY_TIERS = [
   {
@@ -47,6 +48,7 @@ const POLICY_TIERS = [
 ];
 
 export default function PolicyPage() {
+  const t = useTranslations("govPolicy");
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700">
       
@@ -55,15 +57,15 @@ export default function PolicyPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] flex items-center gap-3">
             <Scale className="w-8 h-8 text-info-text" />
-            Policy Center
+            {t("title")}
           </h1>
           <p className="text-[var(--foreground-muted)] mt-1">
-            Define the legal and ethical guardrails that govern your autonomous workforce.
+            {t("subtitle")}
           </p>
         </div>
         <button className="flex items-center gap-2 bg-info-text hover:bg-info-text text-foreground px-5 py-2.5 rounded-xl font-semibold transition-all shadow-lg shadow-info-bg active:scale-95 group">
           <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-          Create Policy Tier
+          {t("createTier")}
         </button>
       </div>
 
@@ -73,11 +75,11 @@ export default function PolicyPage() {
           <AlertOctagon className="w-6 h-6" />
         </div>
         <div className="flex-1">
-          <h3 className="text-sm font-bold text-warning-text">Pending Policy Review</h3>
-          <p className="text-xs text-warning-text/70 mt-1">3 agents are currently operating under &quot;Experimental&quot; policies while handling production data. This exceeds the recommended risk threshold.</p>
+          <h3 className="text-sm font-bold text-warning-text">{t("pendingReview")}</h3>
+          <p className="text-xs text-warning-text/70 mt-1">{t("pendingReviewBody")}</p>
         </div>
         <button className="px-4 py-2 bg-warning-text text-foreground rounded-xl text-xs font-bold hover:bg-warning-text transition-all self-center">
-          REVIEW RISK
+          {t("reviewRisk")}
         </button>
       </div>
 
@@ -96,39 +98,39 @@ export default function PolicyPage() {
                 tier.status === 'ACTIVE' ? 'bg-success-bg text-success-text border-success-border' : 
                 'bg-warning-bg text-warning-text border-warning-border'
               }`}>
-                {tier.status}
+                {t(`status.${tier.status}`)}
               </span>
             </div>
 
             <div>
-              <h3 className="text-xl font-bold group-hover:text-info-text transition-colors">{tier.name}</h3>
-              <p className="text-xs text-[var(--foreground-muted)] mt-2 leading-relaxed">{tier.description}</p>
+              <h3 className="text-xl font-bold group-hover:text-info-text transition-colors">{t(`tiers.${tier.id}.name`)}</h3>
+              <p className="text-xs text-[var(--foreground-muted)] mt-2 leading-relaxed">{t(`tiers.${tier.id}.description`)}</p>
             </div>
 
             <div className="flex items-center gap-6 pt-2 border-t border-[var(--card-border)] border-dashed">
               <div className="flex flex-col">
                 <span className="text-sm font-black">{tier.agents}</span>
-                <span className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-tight">Agents</span>
+                <span className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-tight">{t("agents")}</span>
               </div>
               <div className="flex flex-col text-error-text">
                 <span className="text-sm font-black">{tier.violations}</span>
-                <span className="text-[10px] font-bold uppercase tracking-tight">Violations</span>
+                <span className="text-[10px] font-bold uppercase tracking-tight">{t("violations")}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <span className="text-[10px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">Active Rules</span>
+              <span className="text-[10px] font-black text-[var(--foreground-muted)] uppercase tracking-widest">{t("activeRules")}</span>
               <div className="flex flex-wrap gap-2">
                 {tier.rules.map((rule, i) => (
                   <span key={i} className="px-2 py-1 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-[10px] font-bold text-[var(--foreground-muted)]">
-                    {rule}
+                    {t(`tiers.${tier.id}.rules.${i}`)}
                   </span>
                 ))}
               </div>
             </div>
 
             <button className="w-full py-3 bg-[var(--surface)] hover:bg-info-text hover:text-white rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-2 group-hover:bg-info-bg group-hover:text-info-text group-hover:border group-hover:border-info-border">
-              CONFIGURE TIER
+              {t("configureTier")}
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -140,11 +142,11 @@ export default function PolicyPage() {
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)] flex items-center gap-2">
             <Zap className="w-4 h-4" />
-            Governance Inheritance Tree
+            {t("inheritanceTree")}
           </h3>
           <div className="flex items-center gap-2 text-[10px] font-bold text-success-text">
             <CheckCircle className="w-3 h-3" />
-            SYSTEM WIDE COMPLIANCE: 94.2%
+            {t("systemCompliance")}
           </div>
         </div>
 
@@ -156,8 +158,8 @@ export default function PolicyPage() {
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold">Immutability Lock</h4>
-                  <p className="text-[10px] text-[var(--foreground-muted)]">Core governance rules cannot be overridden by individual agents.</p>
+                  <h4 className="text-sm font-bold">{t("immutabilityLock")}</h4>
+                  <p className="text-[10px] text-[var(--foreground-muted)]">{t("immutabilityLockDesc")}</p>
                 </div>
               </div>
               <div className="w-full h-2 bg-info-bg rounded-full overflow-hidden">
@@ -171,8 +173,8 @@ export default function PolicyPage() {
                   <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold">Regional Adaptation</h4>
-                  <p className="text-[10px] text-[var(--foreground-muted)]">Automatic policy adjustment based on detected execution market.</p>
+                  <h4 className="text-sm font-bold">{t("regionalAdaptation")}</h4>
+                  <p className="text-[10px] text-[var(--foreground-muted)]">{t("regionalAdaptationDesc")}</p>
                 </div>
               </div>
               <div className="w-full h-2 bg-success-bg rounded-full overflow-hidden">
@@ -184,12 +186,12 @@ export default function PolicyPage() {
           <div className="flex flex-col justify-center space-y-4 p-8 bg-[var(--surface)]/30 rounded-3xl border border-[var(--card-border)] border-dashed text-center">
             <Info className="w-8 h-8 text-[var(--foreground-muted)] mx-auto opacity-20" />
             <div>
-              <h4 className="font-bold text-sm">Policy Inheritance Visualizer</h4>
-              <p className="text-xs text-[var(--foreground-muted)] mt-1">The inheritance tree will be available in Phase 6 for mapping agent clusters to compliance tiers.</p>
+              <h4 className="font-bold text-sm">{t("visualizer")}</h4>
+              <p className="text-xs text-[var(--foreground-muted)] mt-1">{t("visualizerDesc")}</p>
             </div>
             <div className="pt-2">
               <span className="px-3 py-1 bg-[var(--surface)] text-[9px] font-black uppercase tracking-widest rounded-lg border border-[var(--border)]">
-                Coming in Phase 6
+                {t("comingPhase6")}
               </span>
             </div>
           </div>

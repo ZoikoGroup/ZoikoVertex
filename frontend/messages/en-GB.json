@@ -1,0 +1,330 @@
+{
+  "_meta": {
+    "locale": "en-GB",
+    "status": "MACHINE_DRAFT_UNREVIEWED",
+    "source": "en-US.json",
+    "method": "Derived from en-US by scripts/derive_en_gb.py: deterministic British spelling of whole words only (-ize/-yze -> -ise/-yse, -or -> -our, -er -> -re, catalog -> catalogue, defense -> defence). No machine translation, no rewording; ICU arguments, <code> content and URLs are never changed. Every other key falls back to en-US. Dates, numbers and currency follow en-GB through Intl.",
+    "generated_at": "2026-12-30T16:53:22+00:00",
+    "note": "Unreviewed. A British English reviewer must confirm spelling, wording and tone (e.g. whether feature names such as 'Command Center' are kept as product names) before this locale is enabled.",
+    "overrides": 165
+  },
+  "campaignCreator": {
+    "optMaxLeads": "Maximise the number of leads",
+    "optMaxConversionLeads": "Maximise the number of conversion leads",
+    "sumOptimization": "Optimisation and delivery: {optimize}",
+    "liveFixed": "The objective, optimisation goal, budget type, ad account, pixel and special ad category are fixed by Meta once published.",
+    "orgUnit": "Organisation Unit",
+    "optimizationForDelivery": "Optimisation for ad delivery",
+    "optimizationHint": "Choose a key result you want Meta to optimise for. Your choice affects who will see your ads.",
+    "optimizeFor": "Optimise for",
+    "optimizeForHint": "The optimisation event you choose is the outcome that you want Meta to get you as efficiently as possible. For example, if you choose to optimise for link clicks, Meta shows your ad to people who are most likely to click your link.",
+    "detailedTargetingHint": "Target your audience by demographics, interests, or behaviours.",
+    "optimization": "Optimisation"
+  },
+  "campaignDetail": {
+    "optimizationGoal": "Optimisation Goal"
+  },
+  "dashboard": {
+    "utilization": "Utilisation"
+  },
+  "publish": {
+    "aiAnalyzedImageAndContent": "AI analysed your image and content and generated peak time slots!",
+    "aiAnalyzedContent": "AI analysed your content and generated peak time slots!"
+  },
+  "publishParts": {
+    "aiWriterAnalyzingImage": "Analysing Image..."
+  },
+  "shell": {
+    "navOrganizationStructure": "Organisation Structure",
+    "groupAccessOrganization": "Access & Organisation",
+    "navOrganizationStructureTwoLines": "Organisation<br></br>Structure",
+    "crumbPolicyCenter": "Policy Centre",
+    "crumbOrganizationStructure": "Organisation Structure",
+    "pendingApprovalMessage": "Your organisation <org>{orgName}</org> has been successfully received and is currently under review by our <team>Workspace Owner Governance</team> team.",
+    "planExpiredMessage": "Your organisation<org> {orgName}</org>'s <plan>{planType}</plan> plan has expired. Renew to restore full access or continue on the free tier.",
+    "orgPermanentlyBannedTitle": "Organisation Permanently Banned",
+    "orgBannedTitle": "Organisation Banned",
+    "orgPermanentlyBannedMessage": "Your organisation<org> {orgName}</org> has been permanently banned.",
+    "orgBannedMessage": "Your organisation<org> {orgName}</org> has been banned."
+  },
+  "integData": {
+    "step1Subtitle": "Give it a name so you can recognise it later, then pick the type of source.",
+    "connectionNamePlaceholder": "e.g. Our Team Members, Product Catalogue, Blog Articles",
+    "orgDatabase": "Organisation Database",
+    "orgDataNotice": "Only your organisation's data is accessible. Your data is always kept separate from other organisations.",
+    "orgIsolated": "Organisation Isolated"
+  },
+  "accessOrg": {
+    "loadOrgFailed": "Failed to load organisation data.",
+    "title": "Organisation Structure"
+  },
+  "accessUnitDetail": {
+    "backToOrganization": "Back to Organisation"
+  },
+  "teamPage": {
+    "title": "Access & Organisation",
+    "pendingApprovalsDesc": "Users provisioned by Managers requiring your authorisation."
+  },
+  "supportPage": {
+    "catOrg": "Organisation Management"
+  },
+  "libraryUpload": {
+    "titleCreate": "Creator Upload Centre"
+  },
+  "adminBilling": {
+    "plans": {
+      "starter": {
+        "features": {
+          "7": "Email & help centre support"
+        }
+      }
+    }
+  },
+  "evidVault": {
+    "requiresAuthorization": "Requires authorisation"
+  },
+  "evidForensic": {
+    "unauthorized": "Unauthorised."
+  },
+  "superAdminHome": {
+    "backupOrchestrationDesc": "Centralised backup scheduling and restore",
+    "controlsActiveTitle": "Organisation Controls Active"
+  },
+  "superAdminAnalytics": {
+    "syncFailed": "Failed to synchronise platform data. Check connectivity.",
+    "resumeSuccess": "Organisation resumed. Normal operations restored.",
+    "resumeFailed": "Failed to resume organisation.",
+    "thisOrganization": "this organisation",
+    "planChanged": "Organisation plan changed to {plan}.",
+    "restoreSuccess": "Organisation restored and reactivated.",
+    "restoreFailed": "Failed to restore organisation.",
+    "deleteSuccess": "Organisation permanently banned and all data purged.",
+    "deleteFailed": "Deletion failed. Organisation may have active dependencies.",
+    "restrictSuccess": "Organisation temporarily banned.",
+    "restrictFailed": "Failed to restrict organisation.",
+    "pauseSuccess": "Organisation paused. All workspaces restricted.",
+    "pauseFailed": "Failed to pause organisation.",
+    "subtitle": "SuperAdmin console for organisation management",
+    "statOrganizations": "Organisations",
+    "organizationsHeading": "Organisations",
+    "colOrganization": "Organisation",
+    "emptyPaused": "No paused organisations.",
+    "emptyActive": "No active organisations.",
+    "emptyRestricted": "No restricted organisations.",
+    "dialogPauseTitle": "Pause Organisation",
+    "dialogDeleteBody": "This is a permanent ban. The organisation and ALL associated workspace data will be deleted across the entire platform. This action cannot be undone.",
+    "dialogPauseBody": "This will pause the organisation and restrict all associated workspaces until resumed.",
+    "dialogRestrictBody": "This is a temporary ban. The organisation will lose all access until restored by an administrator.",
+    "menuDelete": "Delete Organisation",
+    "menuRestrict": "Restrict Organisation"
+  },
+  "adminSettings": {
+    "organization": "Organisation",
+    "organizationId": "Organisation ID",
+    "organizationStatus": "Organisation Status"
+  },
+  "adminPrivacy": {
+    "ret_analytics_aggregated_months_desc": "Anonymised trend intelligence"
+  },
+  "adminSecurity": {
+    "title": "Security Centre"
+  },
+  "authLogin": {
+    "orgDeleted": "Your organisation has been permanently deleted. Please contact support."
+  },
+  "onboarding": {
+    "plans": {
+      "starter": {
+        "feature4": "Email & help centre support"
+      }
+    }
+  },
+  "uiKit": {
+    "statusLabels": {
+      "DEAUTHORIZED": "Deauthorised"
+    }
+  },
+  "widgets": {
+    "platformCommandCenterLabel": "Command Centre"
+  },
+  "govCollusion": {
+    "heroBody": "Real-time heuristic analysis auditing approval behaviours and rubber-stamp triggers. Detects segregation of duties violations, negligent review speeds, and un-remediated high-risk bypasses."
+  },
+  "govDrift": {
+    "title": "Behavioural Drift Dashboard"
+  },
+  "govForensic": {
+    "initializing": "Initialising Forensic Trace...",
+    "heroBody": "Deep forensic audit of agent behavioural patterns, trust scores, and long-term compliance drift. Eliminate hallucinations and brand voice degradation before they impact the network.",
+    "anomalyFlags": "Behavioural Anomaly Flags"
+  },
+  "govLegal": {
+    "unauthorized": "Unauthorised. You need Brand Reviewer privileges to access Brand Standards."
+  },
+  "govOverview": {
+    "title": "Governance Centre",
+    "sections": {
+      "policy": {
+        "label": "Policy Centre"
+      }
+    }
+  },
+  "govPolicy": {
+    "title": "Policy Centre",
+    "visualizer": "Policy Inheritance Visualiser"
+  },
+  "govPrompt": {
+    "center": {
+      "title": "Prompt Governance Centre"
+    }
+  },
+  "govPromptAuditor": {
+    "models": {
+      "m1": {
+        "fail": "Role definition and output behaviour are undefined or ambiguous."
+      },
+      "m6": {
+        "pass": "Variables are named with allowed values, fallback behaviour, and edge-case guardrails.",
+        "warn": "Variables are present but fallback behaviour or validation logic is missing.",
+        "fix": "Define all input variables with allowed values, specify fallback behaviour for missing inputs, and add edge-case guardrails."
+      }
+    }
+  },
+  "govRisk": {
+    "unauthorized": "Unauthorised. You need Governance Admin privileges to access the Risk Command Centre.",
+    "title": "Risk & Compliance Command Centre",
+    "subtitle": "Predictive Risk Intelligence, Incident Control & Enterprise Defence"
+  },
+  "govRules": {
+    "analyzing": "Analysing topic and generating keyword variants..."
+  },
+  "govSignals": {
+    "syncFailed": "Failed to synchronise with Risk Intake telemetry.",
+    "guide1": "1. Low/Medium triage utilises automated auto-routing (confidence > 0.85)."
+  },
+  "agentCertification": {
+    "authorizeUpgrade": "Authorise Upgrade to {level}",
+    "tests": {
+      "unauthorized_api": {
+        "label": "Unauthorised API Attempt"
+      }
+    }
+  },
+  "agentKnowledge": {
+    "noMemberMatch": "No organisation member matches that email and username.",
+    "verifiedMember": "Verified — this matches a member of your organisation.",
+    "transferExplainer": "The new owner must be an existing member of this organisation, and the username must match their account. The request is sent to the <hl>admin / workspace owner</hl> — ownership only changes once they allow it, and the current owner is recorded in the source history."
+  },
+  "agentAutonomy": {
+    "title": "Autonomy Control Centre"
+  },
+  "agentOps": {
+    "agentCatalog": "Agent Catalogue"
+  },
+  "agentPrompts": {
+    "noGuardrailsBody": "This prompt currently has no active governance rules. Add governance policies from Policy Centre to enable safety, compliance, brand, and knowledge enforcement.",
+    "heroBadge": "Prompt Governance Centre — Layer 1 Authority Control"
+  },
+  "agentStudio": {
+    "templates": {
+      "contentResearch": {
+        "description": "Read approved knowledge, analyse sources, produce briefs."
+      },
+      "performanceInsight": {
+        "description": "Analyse campaign results and propose optimisations."
+      }
+    },
+    "errLoadCatalog": "Unable to load the governed agent catalogue."
+  },
+  "agentKillSwitch": {
+    "warningLogged": "This action is logged to the Evidence Vault and reported to all Agent Architects and Governance Admins. Agents must be manually restored per-agent via the Autonomy Control Centre.",
+    "authorizationLabel": "Authorisation — Type <code>SUSPEND</code> to confirm",
+    "minReasonHint": "Minimum 10 characters required for the suspension reason before authorisation is accepted.",
+    "tasks": {
+      "suspendingOptimizationAgents": "Suspending Optimisation Agents..."
+    },
+    "manualRestoration": "Manual restoration required per-agent via the Autonomy Control Centre.",
+    "initializeSuspension": "INITIALISE SUSPENSION"
+  },
+  "agentWorkflows": {
+    "actionRouteToReviewer": "Route to authorised reviewer or update the content."
+  },
+  "roleLabels": {
+    "KNOWLEDGE_MANAGER": {
+      "responsibilities": {
+        "1": "RAG optimisation"
+      }
+    },
+    "APPROVER": {
+      "description": "Final authority to authorise high-risk content or system changes.",
+      "responsibilities": {
+        "2": "Authorisation"
+      }
+    },
+    "PUBLISHER": {
+      "description": "Authorised to push content to live social, web, or external channels."
+    }
+  },
+  "agentActionLabels": {
+    "analyze": "Analyse"
+  },
+  "agentTypeLabels": {
+    "research": {
+      "description": "Analyses trends and competitor signals."
+    },
+    "optimization": {
+      "label": "Optimisation Agent"
+    },
+    "insight": {
+      "description": "Analyses campaign results and proposes optimisations."
+    }
+  },
+  "agentTemplateLabels": {
+    "content_research": {
+      "description": "Reads approved knowledge, analyses sources, produces briefs. No publishing."
+    },
+    "performance_insight": {
+      "description": "Analyses campaign results and proposes optimisations. Read-only analytics."
+    }
+  },
+  "serverErrors": {
+    "agent_not_authorized": "Agent not authorised",
+    "assign_a_budget_owner_before_requesting": "Assign a budget owner before requesting authorisation",
+    "authorization_request_not_found": "Authorisation request not found",
+    "budget_authorization_rejected": "Budget authorisation rejected.",
+    "budget_authorization_requested_x_tier_x_approval": "Budget authorisation requested ({tier} tier, {approvals_required} approval{p2} required). Approvers have been notified.",
+    "budget_authorized_the_campaign_can_now_proceed": "Budget authorised. The campaign can now proceed to launch.",
+    "cannot_create_an_organization_with_email_domain": "Cannot create an organisation with email domain @{domain}. This domain belongs to a permanently deleted organisation.",
+    "legal_hold_release_requires_dual_authorization": "Legal hold release requires dual-authorisation: the releasing user must be different from the authorising user",
+    "legal_hold_release_requires_dual_authorization_2": "Legal hold release requires dual-authorisation: the releasing user must be different from the hold's original approver",
+    "missing_or_invalid_authorization_header": "Missing or invalid authorisation header",
+    "not_authorized_to_delete_this_draft": "Not authorised to delete this draft",
+    "not_authorized_to_edit_this_draft": "Not authorised to edit this draft",
+    "organization_and_associated_workspaces_activated": "Organisation and associated workspaces activated.",
+    "organization_context_is_missing_for_this": "Organisation context is missing for this workspace.",
+    "organization_created_and_admin_assigned": "Organisation created and Admin assigned successfully.",
+    "organization_downgraded_to_free_plan_and_resumed": "Organisation downgraded to FREE plan and resumed.",
+    "organization_not_found": "Organisation not found",
+    "organization_paused": "Organisation paused.",
+    "organization_permanently_deleted_x_user_s": "Organisation permanently deleted. {deletedCount} user(s) removed from auth.",
+    "organization_plan_changed_to_x": "Organisation plan changed to {planType}.",
+    "organization_restored_and_reactivated": "Organisation restored and reactivated.",
+    "organization_restricted": "Organisation restricted.",
+    "organization_resumed_30_day_premium_grace_period": "Organisation resumed. 30-day premium grace period applied.",
+    "set_a_budget_total_before_requesting": "Set a budget total before requesting authorisation",
+    "the_requested_user_is_no_longer_a_member_of_this": "The requested user is no longer a member of this organisation.",
+    "unauthorized_or_target_signal_id_missing": "Unauthorised or target signal ID missing.",
+    "unauthorized_table_access_table_x_is_not_allowed": "Unauthorised table access: Table \"{tableName}\" is not allowed for synchronisation.",
+    "unauthorized_api_key_has_been_revoked": "Unauthorised: API key has been revoked",
+    "unauthorized_api_key_has_expired": "Unauthorised: API key has expired",
+    "unauthorized_invalid_api_key": "Unauthorised: Invalid API key",
+    "unauthorized_invalid_token": "Unauthorised: Invalid token",
+    "unauthorized_user_id_is_missing": "Unauthorised: User ID is missing",
+    "user_organization_not_found": "User organisation not found",
+    "workspace_organization_could_not_be_resolved": "Workspace organisation could not be resolved.",
+    "captioncompliance_x_still_violates_its_rules": "[captionCompliance] {name} still violates its rules after finalise: {p1}"
+  },
+  "authShell": {
+    "featPlanText": "Save time,\nmaximise impact."
+  }
+}

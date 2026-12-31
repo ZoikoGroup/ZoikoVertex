@@ -1,0 +1,37 @@
+/*
+ * Script fallbacks (ZV-ENG-I18N-FX-001). The Latin brand fonts have no Arabic
+ * or Devanagari glyphs; without these the browser picks an arbitrary system
+ * font (or tofu). Browsers fall back per glyph, so Latin text keeps the brand
+ * fonts and only Arabic/Devanagari characters use Noto Sans (SIL OFL 1.1).
+ * One element selector more specific than globals.css, so the order in which
+ * the CSS chunks load does not matter; utility classes (.font-*) still win.
+ */
+html body {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto-devanagari), var(--font-noto-bengali), var(--font-noto-thai), sans-serif;
+}
+
+html :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-bricolage), "Bricolage Grotesque", var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto-devanagari), var(--font-noto-bengali), var(--font-noto-thai), sans-serif;
+}
+
+/* Running text in Arabic/Hindi needs taller lines for marks above and below the
+   baseline. Zero specificity: any Tailwind leading-* class still wins. */
+:where(p, li, blockquote, textarea):where(:lang(ar), :lang(he), :lang(hi)) {
+  line-height: 1.7;
+}
+
+/*
+ * WCAG 2.2 AA colour contrast (1.4.3) for the i18n/FX components, measured in
+ * Chrome with axe-core (frontend/scripts/i18nfx-a11y). In the light theme the
+ * platform tokens fall just short at small text sizes: white on --accent
+ * #6366f1 is 4.46:1, --accent #6366f1 on #f9f9fa is 4.24:1 and
+ * --foreground-muted #71717a on #f4f4f5 is 4.39:1 (4.5:1 required). These
+ * overrides apply ONLY inside .zv-i18nfx; the platform tokens are unchanged
+ * (a platform-wide change is the Design owner's decision, report §24).
+ * The dark theme already passes with the platform tokens.
+ */
+html:not(.dark) .zv-i18nfx {
+  --accent: #4f46e5;            /* white on it: 6.3:1; on #f9f9fa: 6.0:1 */
+  --foreground-muted: #5f5f68;  /* on #f4f4f5: 5.9:1 */
+  --warning-text: #b45309;      /* on #f9f9fa: 4.9:1 */
+}

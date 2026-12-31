@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { AlertCircle, Loader2, CheckCircle, XCircle, Clock, User, Shield, Key } from 'lucide-react';
 
@@ -20,16 +21,17 @@ interface Quorum {
   pending_roles: string[];
 }
 
-const DECISION_STYLES: Record<string, { bg: string; label: string }> = {
-  approved:       { bg: 'bg-success-text/10 border-success-border/20 text-success-text', label: 'Approved' },
-  rejected:       { bg: 'bg-error-text/10 border-error-border/20 text-error-text',      label: 'Rejected' },
-  pending:        { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Pending' },
-  abstained:      { bg: 'bg-gray-500/10 border-gray-500/20 text-gray-400',         label: 'Abstained' },
-  needs_revision: { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Needs Revision' },
-  returned:       { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Returned' },
+const DECISION_STYLES: Record<string, { bg: string; label: string; labelKey: string }> = {
+  approved:       { bg: 'bg-success-text/10 border-success-border/20 text-success-text', label: 'Approved', labelKey: 'decisionApproved' },
+  rejected:       { bg: 'bg-error-text/10 border-error-border/20 text-error-text',      label: 'Rejected', labelKey: 'decisionRejected' },
+  pending:        { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Pending', labelKey: 'decisionPending' },
+  abstained:      { bg: 'bg-gray-500/10 border-gray-500/20 text-gray-400',         label: 'Abstained', labelKey: 'decisionAbstained' },
+  needs_revision: { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Needs Revision', labelKey: 'decisionNeedsRevision' },
+  returned:       { bg: 'bg-warning-text/10 border-warning-border/20 text-warning-text',     label: 'Returned', labelKey: 'decisionReturned' },
 };
 
 export default function ApprovalChainPanel({ versionId }: { versionId: string | null }) {
+  const t = useTranslations('agentWorkflowPanels');
   const [keys, setKeys] = useState<KeyEntry[]>([]);
   const [quorum, setQuorum] = useState<Quorum | null>(null);
   const [loading, setLoading] = useState(false);
@@ -45,20 +47,20 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
         api.getThreeKeyQuorum(versionId),
       ]);
       if (chainRes?.success) setKeys(chainRes.data || []);
-      else setError(chainRes?.error || 'Failed to load approval chain');
+      else setError(chainRes?.error || t('approvalLoadFailed'));
       if (quorumRes?.success) setQuorum(quorumRes.data);
     } catch {
-      setError('Failed to load approval chain');
+      setError(t('approvalLoadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [versionId]);
+  }, [versionId, t]);
 
   useEffect(() => { fetchChain(); }, [fetchChain]);
 
   if (loading) return (
     <div className="p-6 text-center text-xs text-[var(--text-muted)]">
-      <Loader2 className="w-4 h-4 animate-spin mx-auto mb-2" />Loading approval chain…
+      <Loader2 className="w-4 h-4 animate-spin mx-auto mb-2" />{t('approvalLoading')}
     </div>
   );
 
@@ -70,7 +72,7 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
 
   if (!keys.length && !quorum) return (
     <div className="p-4 rounded-xl border border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
-      No Three-Key approval chain configured for this workflow version.
+      {t('approvalEmpty')}
     </div>
   );
 
@@ -84,13 +86,13 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
       {/* Header badges */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] text-xs text-[var(--text-primary)]">
-          <Key className="w-3.5 h-3.5" />{quorum?.total || keys.length} Keys Required
+          <Key className="w-3.5 h-3.5" />{t('keysRequired', { count: quorum?.total || keys.length })}
         </span>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] text-xs text-[var(--text-primary)]">
-          <CheckCircle className="w-3.5 h-3.5 text-success-text" />{completed} Completed
+          <CheckCircle className="w-3.5 h-3.5 text-success-text" />{t('keysCompleted', { count: completed })}
         </span>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] text-xs text-[var(--text-primary)]">
-          <Clock className="w-3.5 h-3.5 text-warning-text" />{required - completed} Pending
+          <Clock className="w-3.5 h-3.5 text-warning-text" />{t('keysPending', { count: required - completed })}
         </span>
       </div>
 
@@ -98,9 +100,9 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
       {required > 0 && (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/10 p-3">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold text-[var(--text-primary)]">Quorum</span>
+            <span className="text-xs font-semibold text-[var(--text-primary)]">{t('quorum')}</span>
             <span className={`text-xs font-bold ${isComplete ? 'text-success-text' : 'text-warning-text'}`}>
-              {pct}%{isComplete ? ' — Complete' : ' — Incomplete'}
+              {isComplete ? t('quorumPctComplete', { pct }) : t('quorumPctIncomplete', { pct })}
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-[var(--surface-hover)]/40 overflow-hidden">
@@ -121,7 +123,7 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
               </div>
               <span className={`inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase border shrink-0 ${style.bg}`}>
                 {entry.decision === 'approved' ? <CheckCircle className="w-3 h-3 mr-1" /> : entry.decision === 'rejected' ? <XCircle className="w-3 h-3 mr-1" /> : null}
-                {style.label}
+                {t(style.labelKey)}
               </span>
             </div>
             {entry.approver_name && (
@@ -142,7 +144,7 @@ export default function ApprovalChainPanel({ versionId }: { versionId: string | 
       {quorum && (
         <div className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold ${isComplete ? 'bg-success-text/10 border-success-border/20 text-success-text' : 'bg-warning-text/10 border-warning-border/20 text-warning-text'}`}>
           {isComplete ? <CheckCircle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
-          {isComplete ? 'Quorum Met — All required approvals received.' : `Quorum Not Met — ${required - completed} more approval${required - completed !== 1 ? 's' : ''} needed.`}
+          {isComplete ? t('quorumMet') : t('quorumNotMet', { count: required - completed })}
         </div>
       )}
     </div>

@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const TOTAL_SECONDS = 120;
 
+// Message keys (namespace "widgets"): setupTip1..setupTip6
 const TIPS = [
-  "Configuring your workspace permissions…",
-  "Setting up governance defaults…",
-  "Preparing your brand channels…",
-  "Activating your analytics layer…",
-  "Finalising your team structure…",
-  "Almost there…",
+  "setupTip1",
+  "setupTip2",
+  "setupTip3",
+  "setupTip4",
+  "setupTip5",
+  "setupTip6",
 ];
 
 /* Gear SVG — drawn with teeth as polygon points */
@@ -117,6 +119,7 @@ function SmallGear({ size = 44, className = "" }: { size?: number; className?: s
 }
 
 export default function WorkspaceSetupScreen() {
+  const t = useTranslations("widgets");
   const [remaining, setRemaining] = useState(TOTAL_SECONDS);
   const [tipIdx,    setTipIdx]    = useState(0);
   const startRef = useRef<number>(0);
@@ -368,8 +371,8 @@ export default function WorkspaceSetupScreen() {
               lineHeight:1.2,
             }}>
               {overtime
-                ? "Still building your workspace…"
-                : <span>Building your workspace<span className="zv-ellipsis" /></span>
+                ? t("setupStillBuilding")
+                : <span>{t("setupBuilding")}<span className="zv-ellipsis" /></span>
               }
             </h2>
 
@@ -379,13 +382,14 @@ export default function WorkspaceSetupScreen() {
               className="zv-tip-text"
               style={{ fontSize:13, color:"#71717a", margin:0, minHeight:20 }}
             >
-              {overtime ? "Taking a little longer than usual — please wait." : TIPS[tipIdx]}
+              {overtime ? t("setupTakingLonger") : t(TIPS[tipIdx])}
             </p>
           </div>
 
           {/* ── Status dots row ── */}
           <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:24 }}>
             {["Auth", "DB", "Roles", "Channels", "Ready"].map((label, i) => {
+              const stepLabelKey = `setupStep${label}`;
               const done = progress > (i + 1) / 6;
               return (
                 <div key={label} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
@@ -396,7 +400,7 @@ export default function WorkspaceSetupScreen() {
                     transition:"background 0.5s, box-shadow 0.5s",
                     animation: !done ? `zv-dot-pulse 1.4s ease-in-out ${i * 0.28}s infinite` : "none",
                   }} />
-                  <span style={{ fontSize:9, color: done ? "#52525b" : "#3f3f46", fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{label}</span>
+                  <span style={{ fontSize:9, color: done ? "#52525b" : "#3f3f46", fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{t(stepLabelKey)}</span>
                 </div>
               );
             })}
@@ -406,7 +410,7 @@ export default function WorkspaceSetupScreen() {
           <div style={{ width:280 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
               <span style={{ fontSize:11, color:"#52525b", fontWeight:600, letterSpacing:"0.04em", textTransform:"uppercase" }}>
-                {overtime ? "Waiting…" : "Setting up"}
+                {overtime ? t("setupWaiting") : t("setupSettingUp")}
               </span>
               <span style={{
                 fontSize:13, fontWeight:800,
@@ -433,8 +437,8 @@ export default function WorkspaceSetupScreen() {
 
             <p style={{ fontSize:11, color:"#3f3f46", marginTop:10, textAlign:"center", lineHeight:1.6 }}>
               {overtime
-                ? "Your dashboard will open automatically once ready."
-                : "Your dashboard opens automatically — usually under 2 minutes."}
+                ? t("setupOpensOnceReady")
+                : t("setupOpensUsually")}
             </p>
           </div>
 

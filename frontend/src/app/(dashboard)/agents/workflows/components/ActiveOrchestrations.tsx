@@ -1,16 +1,18 @@
 "use client";
 
 import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { GitMerge, Loader2, Clock, CheckCircle2, AlertCircle, XCircle, Pause, Copy, Check } from 'lucide-react';
 import { isKbAgentOff } from '@/lib/agentSwitch';
 
 function CopyBtn({ text }: { text: string }) {
+  const t = useTranslations('agentWorkflows');
   const [copied, setCopied] = useState(false);
   return (
     <button
       onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
       className="p-1 hover:bg-surface-hover rounded text--(--text-muted) hover:text-(--text-primary) transition-colors shrink-0"
-      title="Copy ID"
+      title={t('copyId')}
     >
       {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
     </button>
@@ -85,24 +87,39 @@ const STATUS_MAP: Record<string, { cls: string; icon: React.ReactNode }> = {
   },
 };
 
+// Values are message keys in the "agentWorkflows" namespace ('—' is rendered as-is).
 const NEXT_STEP_MAP: Record<string, string> = {
-  'In Progress': 'Monitor',
-  Processing: 'Monitor',
-  Pending: 'Queue for Review',
-  Scheduled: 'Publishes at its scheduled time',
-  Waiting: 'Awaiting Approval',
-  Blocked: 'Resolve Block',
-  Paused: 'Resume',
+  'In Progress': 'nextStepMonitor',
+  Processing: 'nextStepMonitor',
+  Pending: 'nextStepQueueForReview',
+  Scheduled: 'nextStepScheduled',
+  Waiting: 'nextStepAwaitingApproval',
+  Blocked: 'nextStepResolveBlock',
+  Paused: 'nextStepResume',
   Completed: '—',
-  Failed: 'Review & Retry',
+  Failed: 'nextStepReviewRetry',
+};
+
+// Display-label keys for the (English) status values used as logic keys above.
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  'In Progress': 'statusInProgress',
+  Processing: 'statusProcessing',
+  Pending: 'statusPending',
+  Scheduled: 'statusScheduled',
+  Waiting: 'statusWaiting',
+  Blocked: 'statusBlocked',
+  Paused: 'statusPaused',
+  Completed: 'statusCompleted',
+  Failed: 'statusFailed',
 };
 
 const StatusBadge = ({ status }: { status: string }) => {
+  const t = useTranslations('agentWorkflows');
   const style = STATUS_MAP[status] ?? { cls: 'bg-gray-500/10 text-gray-400 border-gray-500/20', icon: null };
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${style.cls}`}>
       {style.icon}
-      {status}
+      {STATUS_LABEL_KEYS[status] ? t(STATUS_LABEL_KEYS[status]) : status}
     </span>
   );
 };
@@ -127,6 +144,7 @@ export default function ActiveOrchestrations({
   onActionComplete?: () => void;
   onRowClick?: (run: Orchestration) => void;
 }) {
+  const t = useTranslations('agentWorkflows');
   if (!data) {
     return <div className="h-64 animate-pulse bg-[var(--surface)] rounded-2xl" />;
   }
@@ -140,16 +158,16 @@ export default function ActiveOrchestrations({
             <GitMerge className="w-5 h-5 text-info-text" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">Active Workflows</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">{t('activeWorkflowsTitle')}</h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Real-time workflow instance monitoring
+              {t('activeWorkflowsSubtitle')}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-xs text-success-text font-medium">
             <span className="w-2 h-2 bg-success-text rounded-full animate-pulse" />
-            Live
+            {t('live')}
           </div>
         </div>
       </div>
@@ -159,21 +177,21 @@ export default function ActiveOrchestrations({
         <table className="w-full text-sm text-left">
           <thead className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] border-b border-[var(--border)] bg-[var(--surface-hover)]/20 sticky top-0 z-10">
             <tr>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Name</th>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Status</th>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Next Step</th>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Risk Score</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colName')}</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colStatus')}</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colNextStep')}</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colRiskScore')}</th>
 
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Prompt</th>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Knowledge Base Source</th>
-              <th className="px-5 py-3 font-medium bg-[var(--surface)]">Time</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colPrompt')}</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colKnowledgeBaseSource')}</th>
+              <th className="px-5 py-3 font-medium bg-[var(--surface)]">{t('colTime')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
             {data.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-5 py-12 text-center text-sm text-[var(--text-muted)]">
-                  No active workflow instances. When workflows run, instances appear here in real time.
+                  {t('noActiveInstances')}
                 </td>
               </tr>
             )}
@@ -201,7 +219,7 @@ export default function ActiveOrchestrations({
                 </td>
                 <td className="px-5 py-4">
                   <span className="text-xs text-[var(--text-secondary)] font-medium">
-                    {orch.nextStep || NEXT_STEP_MAP[orch.status] || '—'}
+                    {orch.nextStep || (NEXT_STEP_MAP[orch.status] && NEXT_STEP_MAP[orch.status] !== '—' ? t(NEXT_STEP_MAP[orch.status]) : NEXT_STEP_MAP[orch.status]) || '—'}
                   </span>
                 </td>
                 <td className="px-5 py-4">
@@ -220,7 +238,7 @@ export default function ActiveOrchestrations({
                   <span className="text-xs text-[var(--text-secondary)] max-w-[140px] block truncate">
                     {orch.knowledgeBaseSource
                       || (isKbAgentOff(orch.validationAgents)
-                        ? <span className="italic text-warning-text">KB agent off</span>
+                        ? <span className="italic text-warning-text">{t('kbAgentOff')}</span>
                         : '—')}
                   </span>
                 </td>

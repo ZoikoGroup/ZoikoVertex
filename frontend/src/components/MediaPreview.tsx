@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ImageOff, Maximize2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface MediaPreviewProps {
   src?: string | null;
@@ -18,7 +19,7 @@ interface MediaPreviewProps {
 
 export function MediaPreview({
   src,
-  alt = "Media",
+  alt,
   className = "",
   type = "image",
   fit = "cover",
@@ -28,6 +29,7 @@ export function MediaPreview({
   playsInline = false,
   expandable = false,
 }: MediaPreviewProps) {
+  const t = useTranslations("widgets");
   const [errored, setErrored] = useState(false);
   const [lightbox, setLightbox] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -57,7 +59,7 @@ export function MediaPreview({
     return (
       <div className={`flex flex-col items-center justify-center gap-2 bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] ${className}`}>
         <ImageOff className="w-6 h-6 opacity-40" />
-        <span className="text-xs opacity-50 font-medium">No media preview</span>
+        <span className="text-xs opacity-50 font-medium">{t("mediaNoPreview")}</span>
       </div>
     );
   }
@@ -66,7 +68,7 @@ export function MediaPreview({
     return (
       <div className={`flex flex-col items-center justify-center gap-2 bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] ${className}`}>
         <ImageOff className="w-6 h-6 opacity-40" />
-        <span className="text-xs opacity-50 font-medium">Preview unavailable</span>
+        <span className="text-xs opacity-50 font-medium">{t("mediaPreviewUnavailable")}</span>
       </div>
     );
   }
@@ -91,7 +93,7 @@ export function MediaPreview({
               type="button"
               onClick={handleExpand}
               className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover/mediaprev:opacity-100 transition-opacity hover:bg-black/80 z-10"
-              title="View full size"
+              title={t("mediaViewFullSize")}
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -117,7 +119,7 @@ export function MediaPreview({
               type="button"
               className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
               onClick={() => setLightbox(false)}
-              title="Close"
+              title={t("mediaClose")}
             >
               <X className="w-5 h-5" />
             </button>
@@ -132,7 +134,7 @@ export function MediaPreview({
     <img
       key={src}
       src={src}
-      alt={alt}
+      alt={alt ?? t("mediaAlt")}
       className={`${className} object-${fit}`}
       onError={() => setErrored(true)}
     />

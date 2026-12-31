@@ -1,0 +1,595 @@
+{
+ "source_keys": 8242,
+ "source_array_keys": 7,
+ "locales": {
+  "ar-MA": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 0,
+   "missing": 8242,
+   "coverage_pct": 0.0,
+   "missing_by_reason": {
+    "never drafted": 8242
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 0,
+    "missing": 8242,
+    "coverage_pct": 0.0
+   }
+  },
+  "ar-SA": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7958,
+   "missing": 284,
+   "coverage_pct": 96.6,
+   "missing_by_reason": {
+    "automated audit": 140,
+    "local review": 76,
+    "never drafted": 29,
+    "drafter check": 19,
+    "same as rejected output": 11,
+    "QE gate": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6980,
+    "missing": 1262,
+    "coverage_pct": 84.7
+   }
+  },
+  "bn-BD": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6431,
+   "missing": 1811,
+   "coverage_pct": 78.0,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 812,
+    "QE gate": 720,
+    "never drafted": 155,
+    "drafter check": 84,
+    "automated audit": 25,
+    "local review": 15
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 5237,
+    "missing": 3005,
+    "coverage_pct": 63.5
+   }
+  },
+  "de-DE": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7076,
+   "missing": 1166,
+   "coverage_pct": 85.9,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 905,
+    "never drafted": 153,
+    "automated audit": 39,
+    "local review": 27,
+    "same as rejected output": 19,
+    "drafter check": 17,
+    "QE gate": 6
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6212,
+    "missing": 2030,
+    "coverage_pct": 75.4
+   }
+  },
+  "es-ES": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7054,
+   "missing": 1188,
+   "coverage_pct": 85.6,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 916,
+    "never drafted": 154,
+    "automated audit": 47,
+    "same as rejected output": 26,
+    "local review": 24,
+    "drafter check": 17,
+    "QE gate": 4
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6208,
+    "missing": 2034,
+    "coverage_pct": 75.3
+   }
+  },
+  "es-MX": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 5,
+   "missing": 8237,
+   "coverage_pct": 0.1,
+   "missing_by_reason": {
+    "never drafted": 8237
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 0,
+    "missing": 8242,
+    "coverage_pct": 0.0
+   }
+  },
+  "fil-PH": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6401,
+   "missing": 1841,
+   "coverage_pct": 77.7,
+   "missing_by_reason": {
+    "QE gate": 812,
+    "risk policy (high-risk, grade C/D)": 780,
+    "never drafted": 153,
+    "drafter check": 48,
+    "local review": 28,
+    "automated audit": 20
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 5085,
+    "missing": 3157,
+    "coverage_pct": 61.7
+   }
+  },
+  "fr-CA": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 10,
+   "missing": 8232,
+   "coverage_pct": 0.1,
+   "missing_by_reason": {
+    "never drafted": 8232
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 0,
+    "missing": 8242,
+    "coverage_pct": 0.0
+   }
+  },
+  "fr-FR": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7073,
+   "missing": 1169,
+   "coverage_pct": 85.8,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 910,
+    "never drafted": 155,
+    "local review": 34,
+    "automated audit": 29,
+    "same as rejected output": 17,
+    "drafter check": 16,
+    "QE gate": 8
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6231,
+    "missing": 2011,
+    "coverage_pct": 75.6
+   }
+  },
+  "fr-SN": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 0,
+   "missing": 8242,
+   "coverage_pct": 0.0,
+   "missing_by_reason": {
+    "never drafted": 8242
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 0,
+    "missing": 8242,
+    "coverage_pct": 0.0
+   }
+  },
+  "he-IL": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6525,
+   "missing": 1717,
+   "coverage_pct": 79.2,
+   "missing_by_reason": {
+    "never drafted": 1142,
+    "automated audit": 343,
+    "drafter check": 223,
+    "local review": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6525,
+    "missing": 1717,
+    "coverage_pct": 79.2
+   }
+  },
+  "hi-IN": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6998,
+   "missing": 1244,
+   "coverage_pct": 84.9,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 896,
+    "never drafted": 156,
+    "local review": 86,
+    "automated audit": 52,
+    "QE gate": 38,
+    "drafter check": 8,
+    "same as rejected output": 8
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6138,
+    "missing": 2104,
+    "coverage_pct": 74.5
+   }
+  },
+  "id-ID": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 8141,
+   "missing": 101,
+   "coverage_pct": 98.8,
+   "missing_by_reason": {
+    "drafter check": 31,
+    "automated audit": 27,
+    "never drafted": 18,
+    "QE gate": 17,
+    "local review": 8
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 7178,
+    "missing": 1064,
+    "coverage_pct": 87.1
+   }
+  },
+  "it-IT": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 8127,
+   "missing": 115,
+   "coverage_pct": 98.6,
+   "missing_by_reason": {
+    "drafter check": 41,
+    "automated audit": 28,
+    "never drafted": 24,
+    "QE gate": 15,
+    "local review": 7
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 7165,
+    "missing": 1077,
+    "coverage_pct": 86.9
+   }
+  },
+  "ja-JP": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6985,
+   "missing": 1257,
+   "coverage_pct": 84.7,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 900,
+    "never drafted": 156,
+    "QE gate": 63,
+    "automated audit": 62,
+    "drafter check": 39,
+    "local review": 28,
+    "same as rejected output": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6125,
+    "missing": 2117,
+    "coverage_pct": 74.3
+   }
+  },
+  "ko-KR": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 2605,
+   "missing": 5637,
+   "coverage_pct": 31.6,
+   "missing_by_reason": {
+    "never drafted": 5631,
+    "local review": 5,
+    "automated audit": 1
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 175,
+    "missing": 8067,
+    "coverage_pct": 2.1
+   }
+  },
+  "ms-MY": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 2606,
+   "missing": 5636,
+   "coverage_pct": 31.6,
+   "missing_by_reason": {
+    "never drafted": 5631,
+    "local review": 5
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 175,
+    "missing": 8067,
+    "coverage_pct": 2.1
+   }
+  },
+  "nl-NL": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7058,
+   "missing": 1184,
+   "coverage_pct": 85.6,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 904,
+    "never drafted": 162,
+    "automated audit": 46,
+    "local review": 26,
+    "drafter check": 23,
+    "same as rejected output": 19,
+    "QE gate": 4
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6219,
+    "missing": 2023,
+    "coverage_pct": 75.5
+   }
+  },
+  "pl-PL": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6582,
+   "missing": 1660,
+   "coverage_pct": 79.9,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 832,
+    "QE gate": 454,
+    "never drafted": 158,
+    "drafter check": 147,
+    "automated audit": 54,
+    "local review": 15
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 5518,
+    "missing": 2724,
+    "coverage_pct": 66.9
+   }
+  },
+  "pt-BR": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 8100,
+   "missing": 142,
+   "coverage_pct": 98.3,
+   "missing_by_reason": {
+    "automated audit": 52,
+    "same as rejected output": 29,
+    "local review": 24,
+    "drafter check": 19,
+    "never drafted": 17,
+    "QE gate": 1
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 7112,
+    "missing": 1130,
+    "coverage_pct": 86.3
+   }
+  },
+  "pt-PT": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7409,
+   "missing": 833,
+   "coverage_pct": 89.9,
+   "missing_by_reason": {
+    "automated audit": 478,
+    "same as rejected output": 294,
+    "drafter check": 24,
+    "never drafted": 24,
+    "local review": 12,
+    "QE gate": 1
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6128,
+    "missing": 2114,
+    "coverage_pct": 74.4
+   }
+  },
+  "ru-RU": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6507,
+   "missing": 1735,
+   "coverage_pct": 78.9,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 829,
+    "QE gate": 627,
+    "never drafted": 154,
+    "drafter check": 52,
+    "automated audit": 44,
+    "local review": 29
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 5345,
+    "missing": 2897,
+    "coverage_pct": 64.9
+   }
+  },
+  "sv-SE": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7059,
+   "missing": 1183,
+   "coverage_pct": 85.6,
+   "missing_by_reason": {
+    "never drafted": 1142,
+    "drafter check": 24,
+    "automated audit": 17
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 7059,
+    "missing": 1183,
+    "coverage_pct": 85.6
+   }
+  },
+  "sw-KE": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 4042,
+   "missing": 4200,
+   "coverage_pct": 49.0,
+   "missing_by_reason": {
+    "QE gate": 3508,
+    "risk policy (high-risk, grade C/D)": 313,
+    "never drafted": 271,
+    "local review": 59,
+    "drafter check": 40,
+    "automated audit": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 2288,
+    "missing": 5954,
+    "coverage_pct": 27.8
+   }
+  },
+  "th-TH": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 5704,
+   "missing": 2538,
+   "coverage_pct": 69.2,
+   "missing_by_reason": {
+    "QE gate": 1614,
+    "risk policy (high-risk, grade C/D)": 651,
+    "never drafted": 169,
+    "drafter check": 54,
+    "automated audit": 28,
+    "local review": 22
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 4162,
+    "missing": 4080,
+    "coverage_pct": 50.5
+   }
+  },
+  "tr-TR": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7064,
+   "missing": 1178,
+   "coverage_pct": 85.7,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 912,
+    "never drafted": 159,
+    "drafter check": 41,
+    "automated audit": 35,
+    "QE gate": 22,
+    "local review": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6240,
+    "missing": 2002,
+    "coverage_pct": 75.7
+   }
+  },
+  "uk-UA": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6770,
+   "missing": 1472,
+   "coverage_pct": 82.1,
+   "missing_by_reason": {
+    "never drafted": 1142,
+    "drafter check": 176,
+    "automated audit": 152,
+    "local review": 2
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6770,
+    "missing": 1472,
+    "coverage_pct": 82.1
+   }
+  },
+  "ur-PK": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 4963,
+   "missing": 3279,
+   "coverage_pct": 60.2,
+   "missing_by_reason": {
+    "QE gate": 2092,
+    "risk policy (high-risk, grade C/D)": 551,
+    "automated audit": 380,
+    "never drafted": 152,
+    "drafter check": 84,
+    "local review": 20
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 3345,
+    "missing": 4897,
+    "coverage_pct": 40.6
+   }
+  },
+  "vi-VN": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6062,
+   "missing": 2180,
+   "coverage_pct": 73.6,
+   "missing_by_reason": {
+    "QE gate": 1207,
+    "risk policy (high-risk, grade C/D)": 769,
+    "never drafted": 157,
+    "drafter check": 20,
+    "local review": 18,
+    "automated audit": 9
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 4692,
+    "missing": 3550,
+    "coverage_pct": 56.9
+   }
+  },
+  "zh-Hans-CN": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 7034,
+   "missing": 1208,
+   "coverage_pct": 85.3,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 903,
+    "never drafted": 157,
+    "automated audit": 70,
+    "local review": 45,
+    "QE gate": 27,
+    "drafter check": 4,
+    "same as rejected output": 2
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6127,
+    "missing": 2115,
+    "coverage_pct": 74.3
+   }
+  },
+  "zh-Hant-TW": {
+   "status": "MACHINE_DRAFT_UNREVIEWED",
+   "translated": 6984,
+   "missing": 1258,
+   "coverage_pct": 84.7,
+   "missing_by_reason": {
+    "risk policy (high-risk, grade C/D)": 901,
+    "never drafted": 301,
+    "automated audit": 55,
+    "local review": 1
+   },
+   "array_keys_translated": 0,
+   "before": {
+    "translated": 6127,
+    "missing": 2115,
+    "coverage_pct": 74.3
+   }
+  }
+ }
+}

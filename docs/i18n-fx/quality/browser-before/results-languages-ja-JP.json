@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T05:00:42.832Z",
+  "languages": {
+    "ja-JP": {
+      "/dashboard": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "ソーシャル・パフォーマンス",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 19,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "洞察力と ROI",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "受信箱",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "社会出版者",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 19,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 20,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "翻訳用ドラフト",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "Access & Organization",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 20,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "ロールとユニット",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 23,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "エージェント・スタジオ",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "エージェント操作",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "統治体",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "画質監査",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "監査検索",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 849,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "ワークスペースの設定",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 19,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "通知",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "共通メディアライブラリ",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "検証デスク",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "復習のキュー",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "ja-JP",
+        "dir": "ltr",
+        "title": "ドラフト",
+        "sidebarSample": [
+          "ダッシュボード",
+          "ダッシュボード",
+          "リソースモニタリング",
+          "リソースモニタリング"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Engine",
+          "Media Vault",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Approval Rules",
+          "Review Queue",
+          "Prompt Governance",
+          "Audit Trail"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T05:03:01.913Z"
+}

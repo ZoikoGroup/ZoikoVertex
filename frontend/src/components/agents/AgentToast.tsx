@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle2, PowerOff, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export type AgentToastTone = "success" | "warning" | "error";
 
@@ -34,6 +35,7 @@ export default function AgentToast({
   onClose: () => void;
   duration?: number;
 }) {
+  const tCommon = useTranslations("common");
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -84,7 +86,7 @@ export default function AgentToast({
           <button
             type="button"
             onClick={dismiss}
-            aria-label="Dismiss notification"
+            aria-label={tCommon("dismissNotification")}
             className="-mr-1 -mt-0.5 shrink-0 rounded-md p-1 text-[var(--foreground-muted)] transition hover:bg-[var(--background)] hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60"
           >
             <X className="h-4 w-4" />

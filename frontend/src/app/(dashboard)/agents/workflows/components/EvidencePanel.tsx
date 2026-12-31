@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { AlertCircle, Loader2, CheckCircle, XCircle, FileText, Shield, Clock, Hash, User, ExternalLink, Download, Bell } from 'lucide-react';
 
@@ -30,6 +31,7 @@ const BUNDLE_STYLES: Record<string, string> = {
 };
 
 export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }: { instanceId?: string | null; workflowId?: string | null; onShowEvidence?: (evidence: EvidenceData) => void }) {
+  const t = useTranslations('agentWorkflowPanels');
   const [evidence, setEvidence] = useState<EvidenceData | null>(null);
   const [list, setList] = useState<EvidenceData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -59,10 +61,10 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
           setEvidence(Array.isArray(res.data) ? res.data[0] : res.data);
           if (Array.isArray(res.data)) setList(res.data);
         }
-      } else setError(res?.error || 'Failed to load evidence');
-    } catch { setError('Failed to load evidence'); }
+      } else setError(res?.error || t('evidenceLoadFailed'));
+    } catch { setError(t('evidenceLoadFailed')); }
     finally { setLoading(false); }
-  }, [resolvedId]);
+  }, [resolvedId, t]);
 
   useEffect(() => { resolveInstance(); }, [resolveInstance]);
   useEffect(() => { fetchEvidence(); }, [fetchEvidence]);
@@ -117,7 +119,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
 
   if (loading) return (
     <div className="p-6 text-center text-xs text-[var(--text-muted)]">
-      <Loader2 className="w-4 h-4 animate-spin mx-auto mb-2" />Loading evidence…
+      <Loader2 className="w-4 h-4 animate-spin mx-auto mb-2" />{t('evidenceLoading')}
     </div>
   );
 
@@ -129,7 +131,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
 
   if (!evidence) return (
     <div className="p-4 rounded-xl border border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
-      No evidence bundles found for this workflow instance.
+      {t('evidenceEmpty')}
     </div>
   );
 
@@ -138,7 +140,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Evidence Bundles</p>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">{t('evidenceTitle')}</p>
         <span className={`inline-flex items-center px-2.5 py-0.5 rounded border text-[10px] font-bold uppercase ${bundleStyle}`}>
           <FileText className="w-3 h-3 mr-1" />{evidence.bundle_type}
         </span>
@@ -160,10 +162,10 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
             </span>
             <button onClick={verifyIntegrity} disabled={integrityStatus === 'checking'}
               className="ml-auto text-[10px] font-semibold text-sky-400 hover:text-sky-300 disabled:opacity-50">
-              {integrityStatus === 'idle' && 'Verify'}
-              {integrityStatus === 'checking' && 'Verifying…'}
-              {integrityStatus === 'valid' && <span className="text-success-text"><CheckCircle className="w-3 h-3 inline mr-0.5" />Valid</span>}
-              {integrityStatus === 'tampered' && <span className="text-error-text"><XCircle className="w-3 h-3 inline mr-0.5" />Tampered</span>}
+              {integrityStatus === 'idle' && t('verify')}
+              {integrityStatus === 'checking' && t('verifying')}
+              {integrityStatus === 'valid' && <span className="text-success-text"><CheckCircle className="w-3 h-3 inline mr-0.5" />{t('integrityValid')}</span>}
+              {integrityStatus === 'tampered' && <span className="text-error-text"><XCircle className="w-3 h-3 inline mr-0.5" />{t('integrityTampered')}</span>}
             </button>
           </div>
         )}
@@ -175,19 +177,19 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
 
       {/* Context info */}
       <div className="grid grid-cols-2 gap-2">
-        {evidence.workflow_id && <MiniBox label="Workflow ID" value={evidence.workflow_id} />}
-        {evidence.version_id && <MiniBox label="Version ID" value={evidence.version_id} />}
-        {evidence.workspace_id && <MiniBox label="Workspace ID" value={evidence.workspace_id} />}
+        {evidence.workflow_id && <MiniBox label={t('workflowIdLabel')} value={evidence.workflow_id} />}
+        {evidence.version_id && <MiniBox label={t('versionIdLabel')} value={evidence.version_id} />}
+        {evidence.workspace_id && <MiniBox label={t('workspaceIdLabel')} value={evidence.workspace_id} />}
       </div>
 
       {/* Snapshots */}
-      {evidence.input_snapshot && <SnapshotSection title="Input Snapshot" data={evidence.input_snapshot} />}
-      {evidence.output_snapshot && <SnapshotSection title="Output Snapshot" data={evidence.output_snapshot} />}
+      {evidence.input_snapshot && <SnapshotSection title={t('inputSnapshot')} data={evidence.input_snapshot} />}
+      {evidence.output_snapshot && <SnapshotSection title={t('outputSnapshot')} data={evidence.output_snapshot} />}
 
       {/* Policy results */}
       {evidence.policy_results && evidence.policy_results.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">Policy Results</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{t('policyResults')}</p>
           <div className="space-y-1">
             {evidence.policy_results.map((p, i) => (
               <div key={i} className="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-hover)]/20">
@@ -203,7 +205,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
       {/* Approval state */}
       {evidence.approval_state && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">Approval State</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{t('approvalState')}</p>
           <pre className="text-[10px] text-[var(--text-muted)] font-mono bg-[var(--surface-hover)]/20 rounded-xl p-3 overflow-x-auto">
             {JSON.stringify(evidence.approval_state, null, 2)}
           </pre>
@@ -211,20 +213,20 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
       )}
 
       {/* Errors/warnings/blocks */}
-      {evidence.errors && evidence.errors.length > 0 && <StatusSection title="Errors" items={evidence.errors} color="rose" />}
-      {evidence.warnings && evidence.warnings.length > 0 && <StatusSection title="Warnings" items={evidence.warnings} color="amber" />}
-      {evidence.blocks && evidence.blocks.length > 0 && <StatusSection title="Blocks" items={evidence.blocks} color="rose" />}
+      {evidence.errors && evidence.errors.length > 0 && <StatusSection title={t('sectionErrors')} items={evidence.errors} color="rose" />}
+      {evidence.warnings && evidence.warnings.length > 0 && <StatusSection title={t('sectionWarnings')} items={evidence.warnings} color="amber" />}
+      {evidence.blocks && evidence.blocks.length > 0 && <StatusSection title={t('sectionBlocks')} items={evidence.blocks} color="rose" />}
 
       {/* Export buttons */}
       {(evidence?.workflow_id || workflowId) && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">Export Evidence</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{t('exportEvidence')}</p>
           <div className="flex flex-wrap gap-1.5">
             {[
-              { key: 'json', label: 'JSON', type: 'json' as const },
-              { key: 'csv', label: 'Approvals CSV', type: 'csv' as const },
-              { key: 'timeline', label: 'Timeline CSV', type: 'timeline' as const },
-              { key: 'pdf', label: 'PDF Ready', type: 'pdf' as const },
+              { key: 'json', label: t('exportJson'), type: 'json' as const },
+              { key: 'csv', label: t('exportApprovalsCsv'), type: 'csv' as const },
+              { key: 'timeline', label: t('exportTimelineCsv'), type: 'timeline' as const },
+              { key: 'pdf', label: t('exportPdfReady'), type: 'pdf' as const },
             ].map(({ key, label, type }) => (
               <button
                 key={key}
@@ -243,7 +245,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
       {/* Additional bundles */}
       {list.length > 1 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">All Bundles ({list.length})</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{t('allBundles', { count: list.length })}</p>
           {list.map((b, i) => (
             <button key={i} onClick={() => setEvidence(b)}
               className={`w-full text-left flex items-center gap-2 p-2 rounded-lg border text-xs transition-colors ${b.evidence_ref === evidence.evidence_ref ? 'border-sky-500/30 bg-sky-500/10' : 'border-[var(--border)] hover:bg-[var(--surface-hover)]/20'}`}>
@@ -258,7 +260,7 @@ export default function EvidencePanel({ instanceId, workflowId, onShowEvidence }
       {onShowEvidence && evidence && (
         <button onClick={() => onShowEvidence?.(evidence)}
           className="flex items-center gap-2 text-xs text-sky-400 hover:text-sky-300 font-semibold">
-          <ExternalLink className="w-3.5 h-3.5" />View Full Evidence
+          <ExternalLink className="w-3.5 h-3.5" />{t('viewFullEvidence')}
         </button>
       )}
     </div>

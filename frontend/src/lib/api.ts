@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { localizeServerError } from "./i18nfx/serverErrors";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "";
 
@@ -6,7 +7,7 @@ type AuthResolution =
   | { ok: true; headers: Record<string, string> }
   | { ok: false; reason: "NO_SESSION" | "REFRESH_FAILED"; detail?: string };
 
-async function resolveAuth(): Promise<AuthResolution> {
+export async function resolveAuth(): Promise<AuthResolution> {
   try {
     const {
       data: { session },
@@ -57,7 +58,7 @@ function authExpiredResponse(reason: "NO_SESSION" | "REFRESH_FAILED") {
       : "You are signed out. Please log in to continue.";
   return {
     success: false,
-    error: message,
+    error: localizeServerError(message),
     status: 401,
     code: "AUTH_EXPIRED",
     data: { error: { code: "AUTH_EXPIRED", message } },
@@ -74,7 +75,9 @@ async function safeFetch(url: string, init?: RequestInit): Promise<Response> {
       err,
     );
     throw new Error(
-      "Connection to backend failed. Please ensure the backend server is running and accessible.",
+      localizeServerError(
+        "Connection to backend failed. Please ensure the backend server is running and accessible.",
+      ),
     );
   }
 }
@@ -91,7 +94,8 @@ async function apiError(response: Response, endpoint: string, method: string) {
         `${method} ${endpoint} failed`;
   return {
     success: false,
-    error: errorMessage,
+    // Shown in the active locale when it is a known backend message; `data` stays the raw body.
+    error: localizeServerError(errorMessage),
     status: response.status,
     data: errorData,
   };

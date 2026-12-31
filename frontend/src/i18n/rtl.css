@@ -1,0 +1,37 @@
+/*
+ * Right-to-left presentation fixes (ZV-ENG-I18N-FX-001). Every rule is scoped
+ * to html[dir="rtl"], so left-to-right locales (en-US, hi-IN) are unaffected.
+ *
+ * 1. Mixed-direction text. Many screens still show untranslated English (and
+ *    user content such as campaign names) inside an RTL page. With the page's
+ *    RTL base direction, trailing punctuation jumps to the wrong end
+ *    (".Governed AI marketing", "?Forgot password"). `unicode-bidi: plaintext`
+ *    gives each text block the direction of its own first strong character,
+ *    as dir="auto" does: Arabic text stays RTL; English text is laid out LTR.
+ *    :where() keeps specificity at zero, so a component can still override.
+ *    Catalogue rule (tested in rtl.test.ts): an ar-SA string must not start
+ *    with a Latin letter, or it would be laid out LTR.
+ *
+ * 2. Directional icons. Lucide icons that mean "forward/back/next/previous"
+ *    point the wrong way in RTL. They are mirrored here. Add the class
+ *    `rtl-no-flip` to an icon whose direction is physical, not logical.
+ *    Tailwind 4 `rotate-*`, `scale-*` and `translate-*` use their own CSS
+ *    properties, so they compose with this transform rather than replace it.
+ */
+
+html[dir="rtl"] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, label, legend,
+  figcaption, blockquote, caption, th, td, summary, button, a, span, option) {
+  unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] :where(
+  svg.lucide-arrow-left, svg.lucide-arrow-right,
+  svg.lucide-chevron-left, svg.lucide-chevron-right,
+  svg.lucide-chevrons-left, svg.lucide-chevrons-right,
+  svg.lucide-arrow-up-right, svg.lucide-arrow-up-left,
+  svg.lucide-arrow-down-right, svg.lucide-arrow-down-left,
+  svg.lucide-move-left, svg.lucide-move-right,
+  svg.lucide-send, svg.lucide-reply, svg.lucide-log-out, svg.lucide-log-in
+):not(.rtl-no-flip) {
+  transform: scaleX(-1);
+}

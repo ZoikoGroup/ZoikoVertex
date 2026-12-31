@@ -1,0 +1,123 @@
+{
+  "generated_at": "20261223T150514Z",
+  "host": "local dev (macOS arm64, CPU)",
+  "beam": "4",
+  "note": "Automatic metrics only. Not a release gate on their own; human review and COMET pending.",
+  "results": [
+    {
+      "pair": "en->ar",
+      "model_id": "opus-mt-en-ar",
+      "license": "Apache-2.0",
+      "revision": "03087980e8ce753d64b3248ed0a912444545b840",
+      "dataset": "FLORES-200 devtest (first 100)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "RUN",
+      "n": 100,
+      "device": "cpu",
+      "bleu": 24.16,
+      "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+      "chrf_pp": 53.0,
+      "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.5.1",
+      "latency_ms_per_sentence_mean": 898.7,
+      "latency_ms_per_sentence_p95": 1948.5,
+      "wall_seconds": 90.0,
+      "samples": [
+        {
+          "src": "\"We now have 4-month-old mice that are non-diabetic that used to be diabetic,\" he added.",
+          "ref": "أضاف قائلاً، \"لدينا الآن فئران تبلغ من العمر 4 أشهر التي كانت تعاني في السابق من مرض السكري، ولكنها لم تعد تعاني منه الآن.",
+          "hyp": "\"لدينا الآن فئران عمرها 4 أشهر غير مصابة بالسكري\" أضاف."
+        },
+        {
+          "src": "Dr. Ehud Ur, professor of medicine at Dalhousie University in Halifax, Nova Scotia and chair of the clinical and scientific division of the Canadian Diabetes Association cautioned that the research is still in its early days.",
+          "ref": "نبه الدكتور إيهود أور -أستاذ الطب في جامعة دالهوزي في هاليفاكس، نوفا سكوتيا ورئيس الشعبة الطبية والعلمية في الجمعية الكندية للسكري- إلى أن البحث لا يزال في أيامه الأولى.",
+          "hyp": "وحذر الدكتور إيهود أور، أستاذ الطب في جامعة دالهوسي في هاليفاكس، نوفا سكوتيا، ورئيس القسم السريري والعلمي للرابطة الكندية لمرضى السكري، من أن البحث لا يزال في أيامه الأولى."
+        },
+        {
+          "src": "Like some other experts, he is skeptical about whether diabetes can be cured, noting that these findings have no relevance to people who already have Type 1 diabetes.",
+          "ref": "مثل باقي الخبراء الآخرين، فهو متشكك فيما إذا كان يمكن علاج السكري، مع ملاحظة أن هذه النتائج ليس لها علاقة بالناس الذي لديهم السكري من النوع الأول سابقاً.",
+          "hyp": "فهو ، شأنه شأن بعض الخبراء الآخرين ، متشكك في ما اذا كان من الممكن علاج مرض السكري ، مشيرا الى ان هذه النتائج لا علاقة لها بالناس الذين يعانون من مرض السكري من النوع ١."
+        },
+        {
+          "src": "On Monday, Sara Danius, permanent secretary of the Nobel Committee for Literature at the Swedish Academy, publicly announced during a radio program on Sveriges Radio in Sweden the committee, unable to reach Bob Dylan directly about winning the 2016 Nobel Prize in Literature, had abandoned its efforts to reach him.",
+          "ref": "في يوم الإثنين ، أعلنت سارة دانيوس -السكرتيرة الدائمة للجنة نوبل للأدب في الأكاديمية السويدية- على الملأ خلال برنامج إذاعي على راديو السويد في السويد، أن اللجنة -التي لم تتمكن من الوصول مباشرة إلى بوب ديلان بشأن الفوز بجائزة نوبل في الأدب لعام 2016- قد تخلت عن جهودها للوصول إليه.",
+          "hyp": "وفي يوم الاثنين، أعلنت سارا دانيوس، الأمينة الدائمة للجنة نوبل للأدب في الأكاديمية السويدية، خلال برنامج إذاعي على إذاعة سفريغز في السويد، أن اللجنة، التي لم تتمكن من الاتصال ببوب ديلان مباشرة بشأن الفوز بجائزة نوبل للأدب لعام 2016، قد تخلت عن جهودها للوصول إليه."
+        },
+        {
+          "src": "Danius said, \"Right now we are doing nothing. I have called and sent emails to his closest collaborator and received very friendly replies. For now, that is certainly enough.\"",
+          "ref": "قال دانيوس \"لن نقوم الآن بفعل أي شيء. لقد قمت بالاتصال وإرسال رسائل بريد إلكتروني إلى أقرب المتعاونين معه وحصلت على ردود لطيفة جداً. هذا يكفي في الوقت الحالي بالطبع\".",
+          "hyp": "قال دانيوس: \"الآن نحن لا نفعل شيئا. لقد اتصلت وأرسلت رسائل الكترونية لأقرب متعاون له واستلمت ردودا ودية جدا. في الوقت الحالي، هذا يكفي بالتأكيد.\""
+        }
+      ]
+    },
+    {
+      "pair": "ar->en",
+      "model_id": "opus-mt-ar-en",
+      "license": "Apache-2.0",
+      "revision": "c5b2a50db78d6be98ae207223f8d4f63bc7a0ff1",
+      "dataset": "FLORES-200 devtest (first 100)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "RUN",
+      "n": 100,
+      "device": "cpu",
+      "bleu": 31.47,
+      "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+      "chrf_pp": 59.17,
+      "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.5.1",
+      "latency_ms_per_sentence_mean": 773.5,
+      "latency_ms_per_sentence_p95": 980.1,
+      "wall_seconds": 77.4,
+      "samples": [
+        {
+          "src": "أضاف قائلاً، \"لدينا الآن فئران تبلغ من العمر 4 أشهر التي كانت تعاني في السابق من مرض السكري، ولكنها لم تعد تعاني منه الآن.",
+          "ref": "\"We now have 4-month-old mice that are non-diabetic that used to be diabetic,\" he added.",
+          "hyp": "He added: \"We now have 4-month-old rats who previously suffered from diabetes, but are no longer suffering from it."
+        },
+        {
+          "src": "نبه الدكتور إيهود أور -أستاذ الطب في جامعة دالهوزي في هاليفاكس، نوفا سكوتيا ورئيس الشعبة الطبية والعلمية في الجمعية الكندية للسكري- إلى أن البحث لا يزال في أيامه الأولى.",
+          "ref": "Dr. Ehud Ur, professor of medicine at Dalhousie University in Halifax, Nova Scotia and chair of the clinical and scientific division of the Canadian Diabetes Association cautioned that the research is still in its early days.",
+          "hyp": "Dr. Ehud Orr - Professor of Medicine at Dalhousie University in Halifax, Nova Scotia and Head of the Medical and Scientific Division of the Canadian Sugar Society - warned that the research was still in its early days."
+        },
+        {
+          "src": "مثل باقي الخبراء الآخرين، فهو متشكك فيما إذا كان يمكن علاج السكري، مع ملاحظة أن هذه النتائج ليس لها علاقة بالناس الذي لديهم السكري من النوع الأول سابقاً.",
+          "ref": "Like some other experts, he is skeptical about whether diabetes can be cured, noting that these findings have no relevance to people who already have Type 1 diabetes.",
+          "hyp": "Like other experts, he's skeptical about whether diabetes can be treated, noting that these results have nothing to do with people who already have type I diabetes."
+        },
+        {
+          "src": "في يوم الإثنين ، أعلنت سارة دانيوس -السكرتيرة الدائمة للجنة نوبل للأدب في الأكاديمية السويدية- على الملأ خلال برنامج إذاعي على راديو السويد في السويد، أن اللجنة -التي لم تتمكن من الوصول مباشرة إلى بوب ديلان بشأن الفوز بجائزة نوبل في الأدب لعام 2016- قد تخلت عن جهودها للوصول إليه.",
+          "ref": "On Monday, Sara Danius, permanent secretary of the Nobel Committee for Literature at the Swedish Academy, publicly announced during a radio program on Sveriges Radio in Sweden the committee, unable to reach Bob Dylan directly about winning the 2016 Nobel Prize in Literature, had abandoned its efforts to reach him.",
+          "hyp": "On Monday, the Permanent Secretary of the Nobel Committee for Literature of the Swedish Academy, Sarah Danios, announced publicly during a radio programme on Swedish Radio in Sweden that the Committee, which had not been able to reach Bob Dylan directly about winning the Nobel Prize in literature in 2016, had abandoned its efforts to reach him."
+        },
+        {
+          "src": "قال دانيوس \"لن نقوم الآن بفعل أي شيء. لقد قمت بالاتصال وإرسال رسائل بريد إلكتروني إلى أقرب المتعاونين معه وحصلت على ردود لطيفة جداً. هذا يكفي في الوقت الحالي بالطبع\".",
+          "ref": "Danius said, \"Right now we are doing nothing. I have called and sent emails to his closest collaborator and received very friendly replies. For now, that is certainly enough.\"",
+          "hyp": "Danielus said, \"We're not going to do anything right now. I've called and sent e-mails to his closest collaborators, and I've got very nice answers. That's enough for now, of course.\""
+        }
+      ]
+    },
+    {
+      "pair": "en->hi",
+      "model_id": "indictrans2-en-indic-dist-200m",
+      "license": "MIT",
+      "revision": null,
+      "dataset": "FLORES-200 devtest (first 100)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "NOT_RUN",
+      "reason": "model not installed/enabled on this host"
+    },
+    {
+      "pair": "hi->en",
+      "model_id": "indictrans2-indic-en-dist-200m",
+      "license": "MIT",
+      "revision": null,
+      "dataset": "FLORES-200 devtest (first 100)",
+      "comet": "PENDING (wmt22-comet-da not installed)",
+      "human_review": "PENDING",
+      "status": "NOT_RUN",
+      "reason": "model not installed/enabled on this host"
+    }
+  ],
+  "dataset_license": "FLORES-200 (NLLB Team, Meta AI), CC-BY-SA-4.0; the few sample sentences below are under that license."
+}

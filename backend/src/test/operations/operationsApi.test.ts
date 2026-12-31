@@ -61,7 +61,7 @@ describe('Operations API endpoint coverage', () => {
   });
 
   it('protects all operations endpoints with requireOperationsAccess mount-level guard', () => {
-    expect(src).toContain("app.use('/api/v1/operations', authenticate, requireOperationsAccess)");
+    expect(src).toContain("app.use('/api/v1/operations', authenticate, agentOpsGuard, requireOperationsAccess)");
   });
 
   it('demonstrates evidence export is permission-gated', () => {
@@ -183,15 +183,27 @@ describe('LIVE agent operations route verification', () => {
     expect(livePageContent).not.toContain('JSON.stringify(payload');
   });
 
+  // UI text may live in the page or, once localized, in the en-US catalogue that the page
+  // reads by key (frontend/messages/en-US.json, namespace agentOps). Either way the same
+  // English text must reach the screen.
+  const uiText = (literal: string, key: string) => {
+    if (livePageContent.includes(literal)) return true;
+    const cat = JSON.parse(readFileSync(resolve(__dirname, '../../../../frontend/messages/en-US.json'), 'utf8'));
+    const [ns, k] = key.split('.');
+    return typeof cat[ns]?.[k] === 'string' && cat[ns][k].includes(literal.replace(/"/g, ''))
+      && livePageContent.includes(`"${k}"`);
+  };
+
   it('live page uses api.exportOutputSnapshot (server endpoint, not local txt)', () => {
     expect(livePageContent).toContain('api.exportOutputSnapshot');
     expect(livePageContent).toContain('requireReason');
-    expect(livePageContent).toContain('"Export Snapshot"');
+    expect(uiText('"Export Snapshot"', 'agentOps.exportSnapshot')).toBe(true);
   });
 
   it('live page enforces minimum reason length (8 chars)', () => {
-    expect(livePageContent).toContain('8 characters');
+    expect(uiText('8 characters', 'agentOps.minimum8Chars')).toBe(true);
     expect(livePageContent).toContain('requireReason');
+    expect(livePageContent).toContain('reason.trim().length < 8');   // the check itself
   });
 
   it('live page has deep-links for workflow, agent studio, and evidence vault', () => {

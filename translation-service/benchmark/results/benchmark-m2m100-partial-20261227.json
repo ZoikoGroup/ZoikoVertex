@@ -1,0 +1,51 @@
+{
+  "generated_at": "20261227T2200Z",
+  "host": "local dev (macOS arm64, CPU, 8 GB RAM, heavy swap)",
+  "beam": "4",
+  "note": "PARTIAL. Automatic metrics only, n=40 (FLORES-200 devtest, first 40). The run stopped with HTTP 503 (request timeout under memory pressure) during en->fil; en->fil, en->sw, en->ru were NOT run. Values copied from the run log. Not a release gate; the decision in report 31 rests on the blind UI-string review.",
+  "dataset_license": "FLORES-200 (NLLB Team, Meta AI), CC-BY-SA-4.0; tarball sha256 b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+  "results": [
+    {
+      "pair": "en->ko",
+      "model_id": "m2m100-418m",
+      "license": "MIT",
+      "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+      "weights": "fp16 safetensors, computed in fp32",
+      "n": 40,
+      "status": "RUN",
+      "bleu": 16.1,
+      "bleu_tokenize": "flores200",
+      "chrf_pp": 28.96
+    },
+    {
+      "pair": "en->ms",
+      "model_id": "m2m100-418m",
+      "license": "MIT",
+      "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+      "weights": "fp16 safetensors, computed in fp32",
+      "n": 40,
+      "status": "RUN",
+      "bleu": 33.72,
+      "bleu_tokenize": "13a",
+      "chrf_pp": 60.66
+    },
+    {
+      "pair": "en->fil",
+      "model_id": "m2m100-418m",
+      "status": "NOT_RUN",
+      "reason": "HTTP 503 timeout under memory pressure"
+    },
+    {
+      "pair": "en->sw",
+      "model_id": "m2m100-418m",
+      "status": "NOT_RUN",
+      "reason": "stopped after en->fil failure"
+    },
+    {
+      "pair": "en->ru",
+      "model_id": "m2m100-418m",
+      "status": "NOT_RUN",
+      "reason": "stopped after en->fil failure"
+    }
+  ]
+}

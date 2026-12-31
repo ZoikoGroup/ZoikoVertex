@@ -4,6 +4,7 @@ import {
   Video, Image as ImageIcon, Film, Zap, BookOpen, Pin,
 } from 'lucide-react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 // ── Exported types ─────────────────────────────────────────────────────────────
 
@@ -412,6 +413,83 @@ const PLATFORM_META: Record<string, { label: string; color: string; Icon: React.
   },
 };
 
+// ── Display-text translation (render-time only; exported data above stays English) ──
+
+const FORMAT_LABEL_KEYS: Record<string, string> = {
+  'Post': 'formatLabelPost',
+  'Reel': 'formatLabelReel',
+  'Story': 'formatLabelStory',
+  'Video': 'formatLabelVideo',
+  'Short': 'formatLabelShort',
+  'Tweet': 'formatLabelTweet',
+  'Pin': 'formatLabelPin',
+  'Idea Pin': 'formatLabelIdeaPin',
+};
+
+const FORMAT_HINT_KEYS: Record<string, string> = {
+  'Up to 10 images or 1 video in feed': 'formatHintInstagramPost',
+  'Single vertical video 3–90s, full-screen': 'formatHintInstagramReel',
+  '1 image or video, expires 24h — no caption': 'formatHintInstagramStory',
+  'Standard Facebook post with image or video': 'formatHintFacebookPost',
+  'Vertical video up to 90s in Reels tab': 'formatHintFacebookReel',
+  '1 image or video up to 20s, expires 24h — no caption': 'formatHintFacebookStory',
+  'Standard YouTube upload': 'formatHintYoutubeVideo',
+  'Vertical video ≤ 3 minutes': 'formatHintYoutubeShort',
+  '1 video (≤140s) or up to 4 images': 'formatHintTwitterTweet',
+  'Image or video post to your LinkedIn feed': 'formatHintLinkedinPost',
+  'Text, image, or video thread': 'formatHintThreadsPost',
+  'Standard image or video pin': 'formatHintPinterestPin',
+  'Story-format multi-page pin — no caption': 'formatHintPinterestIdea',
+};
+
+const FORMAT_REASON_KEYS: Record<string, string> = {
+  'Reels require video — images not supported': 'reasonReelsRequireVideoNoImages',
+  'Reels prefer vertical 9:16 — will be cropped': 'reasonReelsPreferVerticalCropped',
+  'Minimum 3 seconds required': 'reasonMinimum3Seconds',
+  'Stories display best in vertical 9:16': 'reasonStoriesBestVertical',
+  'Facebook Reels require video': 'reasonFacebookReelsRequireVideo',
+  'Reels prefer vertical 9:16': 'reasonReelsPreferVertical',
+  'YouTube only accepts video': 'reasonYoutubeOnlyVideo',
+  'Shorts require vertical video': 'reasonShortsRequireVerticalVideo',
+  'Shorts work best with vertical 9:16': 'reasonShortsBestVertical',
+  'X accepts up to 4 images per tweet': 'reasonXMax4Images',
+  'X accepts only 1 video per tweet': 'reasonXOnly1Video',
+  'LinkedIn video minimum is 3s': 'reasonLinkedinMin3s',
+  'Pinterest video minimum is 4s': 'reasonPinterestMin4s',
+};
+
+// Suffixes of `${fmtDur(duration)} — <suffix>` reasons
+const FORMAT_REASON_LIMIT_KEYS: Record<string, string> = {
+  'feed video max is 60s': 'limitFeedVideoMax60s',
+  'Reels max is 90s': 'limitReelsMax90s',
+  'Story clips to 60s': 'limitStoryClips60s',
+  'Facebook video max is 4h': 'limitFacebookVideoMax4h',
+  'Facebook Reels max is 90s': 'limitFacebookReelsMax90s',
+  'Facebook Story clips to 20s': 'limitFacebookStoryClips20s',
+  'Shorts max is 3 min': 'limitShortsMax3min',
+  'X max is 2m 20s': 'limitXMax2m20s',
+  'LinkedIn video max is 10 min': 'limitLinkedinVideoMax10min',
+  'Threads max is 5 min': 'limitThreadsMax5min',
+  'Pinterest max is 15 min': 'limitPinterestMax15min',
+  'Idea Pin video max is 60s': 'limitIdeaPinVideoMax60s',
+};
+
+function useFormatText() {
+  const t = useTranslations('publishParts');
+  return {
+    label: (def: FormatDef) => (FORMAT_LABEL_KEYS[def.label] ? t(FORMAT_LABEL_KEYS[def.label]) : def.label),
+    hint: (def: FormatDef) => (FORMAT_HINT_KEYS[def.hint] ? t(FORMAT_HINT_KEYS[def.hint]) : def.hint),
+    reason: (reason: string) => {
+      if (FORMAT_REASON_KEYS[reason]) return t(FORMAT_REASON_KEYS[reason]);
+      const m = /^(.+?) — (.+)$/.exec(reason);
+      if (m && FORMAT_REASON_LIMIT_KEYS[m[2]]) {
+        return t('reasonDurationLimit', { duration: m[1], limit: t(FORMAT_REASON_LIMIT_KEYS[m[2]]) });
+      }
+      return reason;
+    },
+  };
+}
+
 // ── Format icon helper ─────────────────────────────────────────────────────────
 
 function FmtIcon({ icon, className }: { icon: FormatDef['icon']; className?: string }) {
@@ -437,6 +515,8 @@ function FormatChip({
   reason?: string;
   onToggle: () => void;
 }) {
+  const t = useTranslations('publishParts');
+  const fx = useFormatText();
   const isBlocked = status === 'blocked';
   const isWarning = status === 'warning';
 
@@ -445,7 +525,7 @@ function FormatChip({
       type="button"
       disabled={isBlocked}
       onClick={onToggle}
-      title={reason ?? def.hint}
+      title={reason != null ? fx.reason(reason) : fx.hint(def)}
       className={[
         'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all relative',
         isBlocked
@@ -460,9 +540,9 @@ function FormatChip({
       ].join(' ')}
     >
       <FmtIcon icon={def.icon} className="w-3 h-3" />
-      {def.label}
+      {fx.label(def)}
       {def.noCaption && !isBlocked && (
-        <span className="ml-0.5 text-[8px] opacity-70 font-medium">no caption</span>
+        <span className="ml-0.5 text-[8px] opacity-70 font-medium">{t('formatNoCaption')}</span>
       )}
       {isWarning && !isBlocked && (
         <AlertTriangle className="w-2.5 h-2.5 ml-0.5" />
@@ -497,6 +577,8 @@ function PlatformDropdown({
   selectedFormats: string[];
   onFormatsChange?: (formats: string[]) => void;
 }) {
+  const t = useTranslations('publishParts');
+  const fx = useFormatText();
   const [open, setOpen] = useState(false);
   const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
   const ref = useRef<HTMLDivElement>(null);
@@ -584,18 +666,18 @@ function PlatformDropdown({
                     : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground-muted)]',
                 ].join(' ')}
               >
-                {fmtDefs.find(d => d.value === fmt)?.label ?? fmt}
+                {a ? fx.label(a.def) : fmt}
               </span>
             );
           })}
 
           {hasAnyWarning && !allBlocked && (
             <span className="text-[10px] text-warning-text flex items-center gap-0.5">
-              <AlertTriangle className="w-3 h-3" /> Limited
+              <AlertTriangle className="w-3 h-3" /> {t('platformLimited')}
             </span>
           )}
           {allBlocked && (
-            <span className="text-[10px] text-error-text font-semibold">Unsupported media</span>
+            <span className="text-[10px] text-error-text font-semibold">{t('platformUnsupportedMedia')}</span>
           )}
 
           {selectedInPlatform.map(acc => (
@@ -620,7 +702,7 @@ function PlatformDropdown({
         {/* Count + chevron */}
         <div className="flex items-center gap-1.5 shrink-0">
           {accounts.length === 0 && !allBlocked && (
-            <span className="text-[10px] text-[var(--foreground-muted)]">No accounts</span>
+            <span className="text-[10px] text-[var(--foreground-muted)]">{t('platformNoAccounts')}</span>
           )}
           {accounts.length > 0 && (
             <span className="text-[10px] text-[var(--foreground-muted)]">
@@ -641,7 +723,7 @@ function PlatformDropdown({
           {firstWarningReason && (
             <div className="px-3 py-2 bg-warning-text/8 border-b border-warning-border/20 flex items-start gap-2">
               <AlertTriangle className="w-3.5 h-3.5 text-warning-text mt-0.5 shrink-0" />
-              <p className="text-[10px] text-warning-text leading-relaxed">{firstWarningReason}</p>
+              <p className="text-[10px] text-warning-text leading-relaxed">{fx.reason(firstWarningReason)}</p>
             </div>
           )}
 
@@ -651,7 +733,7 @@ function PlatformDropdown({
               <div className="flex items-center gap-1.5 mb-2.5">
                 <Zap className="w-3 h-3 text-warning-text" />
                 <p className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                  Format — Select all that apply
+                  {t('platformFormatHeading')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -670,13 +752,13 @@ function PlatformDropdown({
               {effectiveFormats.every(fmt => fmtDefs.find(d => d.value === fmt)?.noCaption) && (
                 <p className="text-[9px] text-warning-text/80 mt-2 italic flex items-center gap-1">
                   <AlertTriangle className="w-2.5 h-2.5" />
-                  All selected formats ignore captions — your description won&apos;t be shown
+                  {t('platformAllFormatsNoCaption')}
                 </p>
               )}
               {effectiveFormats.some(fmt => fmtDefs.find(d => d.value === fmt)?.noCaption) &&
                !effectiveFormats.every(fmt => fmtDefs.find(d => d.value === fmt)?.noCaption) && (
                 <p className="text-[9px] text-[var(--foreground-muted)] mt-2 italic">
-                  Caption goes to non-story formats. Story/Idea Pin receives no caption.
+                  {t('platformMixedCaptionNote')}
                 </p>
               )}
             </div>
@@ -688,10 +770,10 @@ function PlatformDropdown({
               {formatAnalysis.map(({ def, status, reason }) => (
                 <div key={def.value} className="flex items-center gap-2">
                   <FmtIcon icon={def.icon} className="w-3 h-3 text-[var(--foreground-muted)]" />
-                  <span className="text-[10px] text-[var(--foreground-muted)]">{def.hint}</span>
+                  <span className="text-[10px] text-[var(--foreground-muted)]">{fx.hint(def)}</span>
                   {status === 'warning' && reason && (
                     <span className="text-[9px] text-warning-text flex items-center gap-0.5">
-                      <AlertTriangle className="w-2.5 h-2.5" />{reason}
+                      <AlertTriangle className="w-2.5 h-2.5" />{fx.reason(reason)}
                     </span>
                   )}
                 </div>
@@ -738,9 +820,9 @@ function PlatformDropdown({
             </div>
           ) : (
             <div className="px-3 py-4 text-center">
-              <p className="text-xs text-[var(--foreground-muted)] mb-2">No {meta.label} accounts connected.</p>
+              <p className="text-xs text-[var(--foreground-muted)] mb-2">{t('platformNoAccountsConnected', { platform: meta.label })}</p>
               <a href="/accounts" className="inline-flex items-center gap-1 text-xs text-info-text font-semibold hover:underline">
-                <Plus className="w-3 h-3" /> Connect account
+                <Plus className="w-3 h-3" /> {t('platformConnectAccount')}
               </a>
             </div>
           )}
@@ -763,6 +845,7 @@ const PlatformSelector: React.FC<PlatformSelectorProps> = ({
   platformPostTypes = {},
   onPostTypeChange,
 }) => {
+  const t = useTranslations('publishParts');
   const platformsList = ['facebook', 'instagram', 'linkedin', 'twitter', 'threads', 'pinterest', 'youtube'];
 
   return (
@@ -770,15 +853,15 @@ const PlatformSelector: React.FC<PlatformSelectorProps> = ({
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
           <Globe className="w-4 h-4 text-info-text" />
-          Post To
+          {t('platformPostTo')}
         </h2>
         <div className="flex items-center gap-3">
           <span className="text-[10px] bg-[var(--surface)] text-[var(--foreground-muted)] px-2 py-1 rounded font-bold uppercase tracking-wider">
-            {selectedAccountIds.length} selected
+            {t('platformSelectedCount', { count: selectedAccountIds.length })}
           </span>
           {userRole?.toUpperCase() !== 'CREATOR' && (
             <a href="/accounts" className="text-[10px] text-info-text font-bold uppercase hover:underline">
-              Manage
+              {t('platformManage')}
             </a>
           )}
         </div>

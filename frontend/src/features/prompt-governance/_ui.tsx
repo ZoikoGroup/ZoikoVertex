@@ -1,14 +1,16 @@
 "use client";
 
 import { Loader2, XCircle, CheckCircle2, ShieldOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const card = "rounded-2xl border border-[var(--border)] bg-[var(--card)]";
 const muted = "text-[var(--foreground-muted)]";
 
 export function Spinner({ label }: { label?: string }) {
+  const t = useTranslations("govPrompt");
   return (
     <div className={`flex items-center gap-2 p-6 text-sm ${muted}`}>
-      <Loader2 className="h-4 w-4 animate-spin" /> {label || "Loading…"}
+      <Loader2 className="h-4 w-4 animate-spin" /> {label || t("loading")}
     </div>
   );
 }
@@ -26,10 +28,10 @@ export function Empty({ msg }: { msg: string }) {
 }
 
 export function PermissionDenied() {
+  const t = useTranslations("govPrompt");
   return (
     <div className="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text">
-      You don&rsquo;t have permission to view this Prompt Governance data. Ask a
-      Governance Admin or Agent Architect.
+      {t("permissionDenied")}
     </div>
   );
 }
@@ -81,26 +83,23 @@ export function CardSection({
  * cross-model evaluation is NOT running, but Phase 1–5 governance is.
  */
 export function ValidationDisabled({ scope }: { scope: "evaluation" | "adversarial" | "drift" }) {
+  const t = useTranslations("govPrompt");
   const scopeLabel =
     scope === "adversarial"
-      ? "Real adversarial testing"
+      ? t("scopeAdversarial")
       : scope === "evaluation"
-        ? "Real cross-model evaluation"
-        : "Real model validation";
+        ? t("scopeEvaluation")
+        : t("scopeModelValidation");
   return (
     <div className="rounded-xl border border-info-border bg-info-bg p-3 text-sm text-info-text">
       <div className="flex items-center gap-2 font-semibold">
-        <ShieldOff className="h-4 w-4" /> Validation Disabled
+        <ShieldOff className="h-4 w-4" /> {t("validationDisabled")}
       </div>
       <p className={`mt-1 text-xs ${muted}`}>
-        {scopeLabel} is not running. No real model validation was performed against
-        this workspace. Governance core (approval, deployment, commissioning,
-        receipts, shadows, audit) remains fully active.
+        {t("validationNotRunning", { scope: scopeLabel })}
       </p>
       <p className={`mt-1 text-[10px] ${muted}`}>
-        Set <code>ENABLE_REAL_MODEL_VALIDATION=true</code> on the API server and
-        provide at least one of <code>GEMINI_API_KEY</code> or <code>GROQ_API_KEY</code> to
-        enable real Gemini/Groq validation.
+        {t.rich("validationEnableHint", { code: (chunks) => <code>{chunks}</code> })}
       </p>
     </div>
   );

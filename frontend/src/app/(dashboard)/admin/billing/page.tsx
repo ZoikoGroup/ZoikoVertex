@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { useRoleContext } from "@/lib/context/RoleContext";
 import ConfirmActionModal from "@/components/ConfirmActionModal";
 
@@ -156,6 +157,7 @@ const PLAN_ID_TO_DB: Record<string, string> = {
 };
 
 export default function BillingPage() {
+  const t = useTranslations("adminBilling");
   const { refresh: refreshRole } = useRoleContext();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -316,12 +318,12 @@ export default function BillingPage() {
         api.post('/api/v1/billing/deposit/sync-session', { session_id: sessionId })
           .then(r => {
             if (r.success && r.data?.credited) {
-              showToast(`Payment received! $${r.data.amount} is processing and will be available within 48 hours.`, "success");
+              showToast(t("toastPaymentReceivedAmount", { amount: `$${r.data.amount}` }), "success");
               if (r.data?.receipt_url) {
                 window.open(r.data.receipt_url, '_blank', 'noopener');
               }
             } else {
-              showToast("Payment received — credits will appear shortly.", "success");
+              showToast(t("toastPaymentReceivedShortly"), "success");
             }
             // Refresh wallet + transactions
             return api.get('/api/v1/billing/wallet');
@@ -332,12 +334,12 @@ export default function BillingPage() {
               setTransactions(walletRes.data?.transactions || []);
             }
           })
-          .catch(() => showToast("Payment received — refresh to see your balance.", "success"));
+          .catch(() => showToast(t("toastPaymentReceivedRefresh"), "success"));
       } else {
-        showToast("Payment received! Credits are processing and will be available within 48 hours.", "success");
+        showToast(t("toastPaymentReceivedProcessing"), "success");
       }
     } else if (deposit === "cancelled") {
-      showToast("Deposit cancelled -- no charge was made.", "error");
+      showToast(t("toastDepositCancelled"), "error");
     }
 
     if (card === "added") {
@@ -348,7 +350,7 @@ export default function BillingPage() {
           try {
             await api.post('/api/v1/billing/payment-methods/sync-session', { session_id: sessionId });
           } catch {
-            showToast("Card added but could not sync — refresh the page if card doesn't appear.", "error");
+            showToast(t("toastCardSyncFailed"), "error");
             return;
           }
         }
@@ -358,18 +360,18 @@ export default function BillingPage() {
         } catch { /* non-fatal — cards will show on next load */ }
       };
       syncAndRefresh();
-      showToast("Card saved successfully!", "success");
+      showToast(t("toastCardSaved"), "success");
     } else if (card === "cancelled") {
-      showToast("Card setup cancelled.", "error");
+      showToast(t("toastCardSetupCancelled"), "error");
     }
   }, [searchParams, router, wallet]);  
 
   // Deposit: calculate fees
   const handleCalculateFees = async () => {
     const val = parseFloat(depositAmount);
-    if (!val || val <= 0)    { setDepositError("Enter a valid amount"); return; }
-    if (val < 10)            { setDepositError("Minimum deposit is $10"); return; }
-    if (val > 100_000)       { setDepositError("Maximum deposit is $100,000"); return; }
+    if (!val || val <= 0)    { setDepositError(t("errEnterValidAmount")); return; }
+    if (val < 10)            { setDepositError(t("errMinDeposit", { amount: "$10" })); return; }
+    if (val > 100_000)       { setDepositError(t("errMaxDeposit", { amount: "$100,000" })); return; }
     setLoadingFees(true); setDepositError(null);
     try {
       const r = await api.post("/api/v1/billing/fees", { amount: val, currency: wallet.currency || "USD" });
@@ -377,7 +379,7 @@ export default function BillingPage() {
       setDepositStep("fees");
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setDepositError(msg || "Failed to calculate fees");
+      setDepositError(msg || t("errCalculateFees"));
     } finally { setLoadingFees(false); }
   };
 
@@ -406,9 +408,9 @@ export default function BillingPage() {
       }
 
       // Fallback: no session URL and no error (shouldn't happen)
-      setDepositError("Could not start payment session. Please try again.");
+      setDepositError(t("errStartPaymentSession"));
     } catch (e: unknown) {
-      setDepositError(e instanceof Error ? e.message : "Failed to create payment session");
+      setDepositError(e instanceof Error ? e.message : t("errCreatePaymentSession"));
     } finally { setDepositing(false); }
   };
 
@@ -418,9 +420,9 @@ export default function BillingPage() {
   const activePlan = PLANS.find(p => p.id === (activePlanId ?? 'starter')) || PLANS[0];
   const ActiveIcon = activePlan.icon;
   const activePlanPrice =
-    activePlan.price === null ? "Custom pricing"
-    : activePlan.price === 0  ? "Free"
-    : `$${activePlan.price}${activePlan.period}`;
+    activePlan.price === null ? t("customPricing")
+    : activePlan.price === 0  ? t("free")
+    : `$${activePlan.price}${t(`plans.${activePlan.id}.period`)}`;
 
   const [showTopUpModal, setShowTopUpModal] = useState(false);
   const [updatingAutoTopup, setUpdatingAutoTopup] = useState(false);
@@ -445,10 +447,10 @@ export default function BillingPage() {
     setOverchargeLoading(true);
     try {
       await api.patch('/api/v1/billing/overcharge', { overcharge_enabled: newVal });
-      showToast(`Overcharge ${newVal ? 'enabled' : 'disabled'}`, 'success');
+      showToast(newVal ? t("toastOverchargeEnabled") : t("toastOverchargeDisabled"), 'success');
     } catch {
       setOverchargeEnabled(!newVal);
-      showToast('Failed to update overcharge setting', 'error');
+      showToast(t("toastOverchargeFailed"), 'error');
     } finally {
       setOverchargeLoading(false);
     }
@@ -462,35 +464,35 @@ export default function BillingPage() {
         window.location.assign(r.data.url);
       } else {
         // Show the server's reason (e.g. payments unavailable) instead of a generic message.
-        setCardError(r.error || "Could not open card setup. Please try again.");
+        setCardError(r.error || t("errOpenCardSetup"));
       }
-    } catch { setCardError("Failed to start card setup."); }
+    } catch { setCardError(t("errStartCardSetup")); }
     finally { setAddingCard(false); }
   };
 
   const handleDeleteCard = async (pmId: string) => {
     const card = cards.find(c => c.id === pmId);
     if (cards.length === 1) {
-      showToast("You must have at least one card on file.", "error");
+      showToast(t("toastNeedOneCard"), "error");
       return;
     }
     if (card?.is_default) {
-      showToast("Set another card as default before removing this one.", "error");
+      showToast(t("toastSetAnotherDefault"), "error");
       return;
     }
     try {
       await api.delete(`/api/v1/billing/payment-methods/${pmId}`);
       setCards(prev => prev.filter(c => c.id !== pmId));
-      showToast("Card removed", "success");
-    } catch { showToast("Failed to remove card", "error"); }
+      showToast(t("toastCardRemoved"), "success");
+    } catch { showToast(t("toastCardRemoveFailed"), "error"); }
   };
 
   const handleSetDefaultCard = async (pmId: string) => {
     try {
       await api.post(`/api/v1/billing/payment-methods/${pmId}/default`, {});
       setCards(prev => prev.map(c => ({ ...c, is_default: c.id === pmId })));
-      showToast("Default card updated", "success");
-    } catch { showToast("Failed to update default card", "error"); }
+      showToast(t("toastDefaultCardUpdated"), "success");
+    } catch { showToast(t("toastDefaultCardFailed"), "error"); }
   };
 
   const handleSubscribe = async (planId: string) => {
@@ -504,8 +506,8 @@ export default function BillingPage() {
         await api.patch('/api/v1/admin/plan', { plan_type: 'STARTER' });
         setActivePlanId('starter');
         setShowUpgradeModal(false);
-        showToast('Downgraded to Starter plan.', 'success');
-      } catch { showToast('Failed to change plan.', 'error'); }
+        showToast(t("toastDowngradedStarter"), 'success');
+      } catch { showToast(t("errChangePlan"), 'error'); }
       finally { setChangingPlan(null); }
       return;
     }
@@ -533,13 +535,13 @@ export default function BillingPage() {
         setPlanRenewalDate(r.data?.renewal_date || null);
         setUpgradeConfirm(null);
         setShowUpgradeModal(false);
-        showToast(`Upgraded to ${upgradeConfirm.planName}! Your card has been charged.`, 'success');
+        showToast(t("toastUpgraded", { plan: upgradeConfirm.planName }), 'success');
       } else {
-        setSubscribeError(r.error || 'Subscription failed. Please try again.');
+        setSubscribeError(r.error || t("errSubscriptionFailed"));
       }
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setSubscribeError(msg || 'Subscription failed. Please try again.');
+      setSubscribeError(msg || t("errSubscriptionFailed"));
     } finally { setSubscribing(false); }
   };
 
@@ -552,9 +554,9 @@ export default function BillingPage() {
       const r = await api.post('/api/v1/billing/cancel-subscription', {});
       if (r.success) {
         setSubscription(prev => prev ? { ...prev, cancel_at_period_end: true } : null);
-        showToast(`Subscription cancelled -- active until ${new Date(r.data?.cancels_at).toLocaleDateString()}`, "success");
+        showToast(t("toastSubscriptionCancelled", { date: new Date(r.data?.cancels_at).toLocaleDateString() }), "success");
       }
-    } catch { showToast("Failed to cancel subscription", "error"); }
+    } catch { showToast(t("toastCancelSubscriptionFailed"), "error"); }
     finally { setShowCancelSub(false); }
   };
 
@@ -566,16 +568,16 @@ export default function BillingPage() {
     try {
       const res = await api.patch('/api/v1/admin/plan', { plan_type: dbPlan });
       if (res?.success === false) {
-        setPlanMessage({ type: 'error', text: res.error || 'Failed to change plan.' });
+        setPlanMessage({ type: 'error', text: res.error || t("errChangePlan") });
       } else {
         setActivePlanId(planId);
-        setPlanMessage({ type: 'success', text: `Plan updated to ${PLANS.find(p => p.id === planId)?.name ?? planId}!` });
+        setPlanMessage({ type: 'success', text: t("planUpdated", { plan: PLANS.find(p => p.id === planId)?.name ?? planId }) });
         // Bust the RoleContext cache so the new plan is reflected immediately everywhere
         await refreshRole();
         setTimeout(() => setShowUpgradeModal(false), 1200);
       }
     } catch {
-      setPlanMessage({ type: 'error', text: 'Something went wrong. Please try again.' });
+      setPlanMessage({ type: 'error', text: t("errSomethingWrong") });
     } finally {
       setChangingPlan(null);
     }
@@ -589,18 +591,18 @@ export default function BillingPage() {
       const r = await api.post('/api/v1/billing/trial/start', {});
       if (r.success) {
         setActivePlanId('growth');
-        showToast(r.data?.message || 'Trial started. Your card will be charged after 14 days unless you cancel.', 'success');
+        showToast(r.data?.message || t("toastTrialStartedCardCharged"), 'success');
         await refreshRole();
       } else if ((r as { card_required?: boolean; data?: { card_required?: boolean } }).card_required || r.data?.card_required) {
         // No card on file — send the user to Stripe to add one, then they start the trial.
-        showToast('Add a card to start your free trial. You will not be charged today.', 'success');
+        showToast(t("toastAddCardForTrial"), 'success');
         await handleAddCard();
       } else {
-        setSubscribeError(r.error || 'Could not start the trial. Please try again.');
+        setSubscribeError(r.error || t("errStartTrial"));
       }
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setSubscribeError(msg || 'Could not start the trial. Please try again.');
+      setSubscribeError(msg || t("errStartTrial"));
     } finally {
       setTrialStarting(false);
     }
@@ -625,8 +627,8 @@ export default function BillingPage() {
     <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-24">
       {/* â"€â"€ Header â"€â"€ */}
       <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Billing & Administration</h1>
-        <p className="text-sm text-foreground-muted">Manage your workspace plan, platform usage, and credits.</p>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-foreground-muted">{t("subtitle")}</p>
       </div>
 
       {/* â"€â"€ Tabs â"€â"€ */}
@@ -637,7 +639,7 @@ export default function BillingPage() {
             activeTab === "credits" ? "border-white text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
           }`}
         >
-          Credits
+          {t("tabCredits")}
         </button>
         <button 
           onClick={() => {
@@ -653,7 +655,7 @@ export default function BillingPage() {
             activeTab === "billing" ? "border-white text-foreground" : "border-transparent text-foreground-muted hover:text-foreground-muted"
           }`}
         >
-          Billing & Usage
+          {t("tabBillingUsage")}
         </button>
       </div>
 
@@ -666,8 +668,8 @@ export default function BillingPage() {
                 <svg viewBox="0 0 16 16" fill="none" className="w-4 h-4" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v4M8 11h.01"/></svg>
               </div>
               <div>
-                <p className="text-sm font-medium text-foreground">Overcharge is disabled</p>
-                <p className="text-xs text-foreground-muted mt-0.5">Enable overcharge in <button type="button" onClick={() => setActiveTab("billing")} className="underline hover:text-foreground transition-colors">Billing &amp; Usage</button> to allow wallet charges for extra AI tokens and additional storage.</p>
+                <p className="text-sm font-medium text-foreground">{t("overchargeDisabledTitle")}</p>
+                <p className="text-xs text-foreground-muted mt-0.5">{t.rich("overchargeDisabledBody", { link: (chunks) => <button type="button" onClick={() => setActiveTab("billing")} className="underline hover:text-foreground transition-colors">{chunks}</button> })}</p>
               </div>
             </div>
           )}
@@ -676,7 +678,7 @@ export default function BillingPage() {
             {/* Balance Card */}
             <div className="bg-card border border-border rounded-xl p-6 flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-medium text-foreground-muted mb-2">Available Balance</h3>
+                <h3 className="text-sm font-medium text-foreground-muted mb-2">{t("availableBalance")}</h3>
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-semibold text-foreground">
                     {loadingWallet ? "--" : fmtCurrency(wallet.available_balance ?? wallet.balance, wallet.currency)}
@@ -686,7 +688,7 @@ export default function BillingPage() {
                 {(wallet.processing_balance ?? 0) > 0 && (
                   <div className="flex items-center gap-1.5 mt-2 text-xs text-warning-text">
                     <Clock className="w-3 h-3" />
-                    <span>{fmtCurrency(wallet.processing_balance!, wallet.currency)} processing -- available within 48h</span>
+                    <span>{t("processingWithin48h", { amount: fmtCurrency(wallet.processing_balance!, wallet.currency) })}</span>
                   </div>
                 )}
               </div>
@@ -694,7 +696,7 @@ export default function BillingPage() {
                 <button type="button"
                   onClick={() => { setShowTopUpModal(true); resetDeposit(); }}
                   className="w-full flex items-center justify-center gap-2 py-2.5 bg-white text-black hover:bg-zinc-200 text-sm font-medium rounded-lg transition-colors">
-                  <Plus className="w-4 h-4" />Add Credits
+                  <Plus className="w-4 h-4" />{t("addCredits")}
                 </button>
               </div>
             </div>
@@ -702,7 +704,7 @@ export default function BillingPage() {
             {/* Auto Top-up Settings */}
             <div className="bg-card border border-border rounded-xl p-6">
               <div className="flex items-center justify-between gap-4 mb-4">
-                <h3 className="text-sm font-medium text-foreground">Auto Top-up</h3>
+                <h3 className="text-sm font-medium text-foreground">{t("autoTopup")}</h3>
                 <button
                   type="button"
                   role="switch"
@@ -722,7 +724,7 @@ export default function BillingPage() {
               {wallet.auto_topup_enabled ? (
                 <div className="space-y-4 mt-4 pt-4 border-t border-border">
                   <div>
-                    <label className="block text-xs font-medium text-foreground-muted mb-1">When balance falls below</label>
+                    <label className="block text-xs font-medium text-foreground-muted mb-1">{t("whenBalanceBelow")}</label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-muted">$</span>
                       <input
@@ -736,7 +738,7 @@ export default function BillingPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-foreground-muted mb-1">Auto-recharge with</label>
+                    <label className="block text-xs font-medium text-foreground-muted mb-1">{t("autoRechargeWith")}</label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-muted">$</span>
                       <input
@@ -752,20 +754,20 @@ export default function BillingPage() {
                 </div>
               ) : (
                 <p className="text-xs text-foreground-muted leading-relaxed">
-                  Never run out of funds. We will automatically recharge your balance when it falls below your threshold.
+                  {t("autoTopupHint")}
                 </p>
               )}
             </div>
 
             {/* Quick Stats or Instructions */}
             <div className="bg-card border border-border rounded-xl p-6">
-              <h3 className="text-sm font-medium text-foreground mb-4">How Credits Work</h3>
+              <h3 className="text-sm font-medium text-foreground mb-4">{t("howCreditsWork")}</h3>
               <p className="text-sm text-foreground-muted leading-relaxed mb-4">
-                Credits fund your active campaigns and execution channels. Your balance is drawn down automatically as campaigns accrue spend. 
+                {t("howCreditsWorkBody")}
               </p>
               <div className="flex items-center gap-2 mt-4 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-foreground-muted" />
-                <span className="text-foreground-muted">Funds are non-refundable.</span>
+                <span className="text-foreground-muted">{t("fundsNonRefundable")}</span>
               </div>
             </div>
           </div>
@@ -773,13 +775,13 @@ export default function BillingPage() {
           {/* Transactions Table */}
           <div className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="p-5 border-b border-border flex items-center justify-between">
-              <h3 className="text-sm font-medium text-foreground">Transaction History</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("transactionHistory")}</h3>
               <button type="button"
                 onClick={handleDownloadCSV}
                 disabled={transactions.length === 0}
                 className="text-xs font-medium text-foreground-muted hover:text-foreground transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <Download className="w-3.5 h-3.5" /> Download CSV
+                <Download className="w-3.5 h-3.5" /> {t("downloadCsv")}
               </button>
             </div>
             
@@ -787,11 +789,11 @@ export default function BillingPage() {
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="bg-card text-foreground-muted">
                   <tr>
-                    <th className="px-3 sm:px-5 py-3 font-medium">Date</th>
-                    <th className="px-3 sm:px-5 py-3 font-medium">Description</th>
-                    <th className="px-3 sm:px-5 py-3 font-medium">Status</th>
-                    <th className="px-3 sm:px-5 py-3 font-medium text-right">Credits</th>
-                    <th className="px-3 sm:px-5 py-3 font-medium text-right">Receipt</th>
+                    <th className="px-3 sm:px-5 py-3 font-medium">{t("colDate")}</th>
+                    <th className="px-3 sm:px-5 py-3 font-medium">{t("colDescription")}</th>
+                    <th className="px-3 sm:px-5 py-3 font-medium">{t("colStatus")}</th>
+                    <th className="px-3 sm:px-5 py-3 font-medium text-right">{t("colCredits")}</th>
+                    <th className="px-3 sm:px-5 py-3 font-medium text-right">{t("colReceipt")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-border text-foreground-muted">
@@ -799,13 +801,13 @@ export default function BillingPage() {
                     <tr>
                       <td colSpan={5} className="px-3 sm:px-5 py-8 text-center text-foreground-muted">
                         <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-                        Loading transactions...
+                        {t("loadingTransactions")}
                       </td>
                     </tr>
                   ) : transactions.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-3 sm:px-5 py-8 text-center text-foreground-muted">
-                        No transactions yet. Add credits to get started.
+                        {t("noTransactions")}
                       </td>
                     </tr>
                   ) : (
@@ -814,36 +816,36 @@ export default function BillingPage() {
                         <td className="px-3 sm:px-5 py-3 whitespace-nowrap text-foreground-muted text-xs sm:text-sm">
                           <div>{new Date(tx.created_at).toLocaleDateString()}</div>
                           {tx.status === "PROCESSING" && tx.available_at && (
-                            <div className="text-[10px] text-warning-text">Avail. {new Date(tx.available_at).toLocaleDateString()}</div>
+                            <div className="text-[10px] text-warning-text">{t("availableOn", { date: new Date(tx.available_at).toLocaleDateString() })}</div>
                           )}
                         </td>
                         <td className="px-3 sm:px-5 py-3 text-xs sm:text-sm max-w-[140px] sm:max-w-none">
                           <div className="truncate">{tx.description}</div>
                           {tx.stripe_fee && tx.stripe_fee > 0 && (
-                            <div className="text-[10px] text-foreground-muted">Fee: ${Number(tx.stripe_fee).toFixed(2)}</div>
+                            <div className="text-[10px] text-foreground-muted">{t("feeLabel")} ${Number(tx.stripe_fee).toFixed(2)}</div>
                           )}
                         </td>
                         <td className="px-3 sm:px-5 py-3">
                           {tx.status === "PROCESSING" && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-warning-bg text-warning-text border border-warning-border">
-                              <Clock className="w-2.5 h-2.5" />PROC.
+                              <Clock className="w-2.5 h-2.5" />{t("badgeProcessing")}
                             </span>
                           )}
                           {(tx.status === "AVAILABLE" || tx.status === "COMPLETED" || !tx.status) && tx.type === "CREDIT" && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success-border">
-                              <CheckCircle2 className="w-2.5 h-2.5" />OK
+                              <CheckCircle2 className="w-2.5 h-2.5" />{t("badgeOk")}
                             </span>
                           )}
                           {tx.type === "DEBIT" && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface-hover text-foreground-muted border border-border">
-                              SPENT
+                              {t("badgeSpent")}
                             </span>
                           )}
                         </td>
                         <td className={`px-3 sm:px-5 py-3 text-right font-medium text-xs sm:text-sm ${tx.type === 'CREDIT' ? 'text-foreground' : 'text-foreground-muted'}`}>
                           <div>{tx.type === 'CREDIT' ? '+' : '-'}{fmtCurrency(tx.net_amount ?? tx.amount, tx.currency || wallet.currency)}</div>
                           {tx.gross_amount && tx.gross_amount !== (tx.net_amount ?? tx.amount) && (
-                            <div className="text-[10px] text-foreground-muted hidden sm:block">Charged: {fmtCurrency(tx.gross_amount, tx.currency || wallet.currency)}</div>
+                            <div className="text-[10px] text-foreground-muted hidden sm:block">{t("chargedLabel")} {fmtCurrency(tx.gross_amount, tx.currency || wallet.currency)}</div>
                           )}
                         </td>
                         <td className="px-3 sm:px-5 py-3 text-right">
@@ -853,9 +855,9 @@ export default function BillingPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-xs text-foreground-muted hover:text-foreground transition-colors"
-                              title="View receipt"
+                              title={t("viewReceipt")}
                             >
-                              <FileText className="w-3 h-3" /><span className="hidden sm:inline">Receipt</span>
+                              <FileText className="w-3 h-3" /><span className="hidden sm:inline">{t("colReceipt")}</span>
                             </a>
                           )}
                         </td>
@@ -877,8 +879,8 @@ export default function BillingPage() {
           <div className="bg-card/50 border border-border rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-medium text-foreground">Enable Overcharge</h3>
-                <p className="text-xs text-foreground-muted mt-0.5 leading-relaxed">Allow usage beyond your plan quota — extra AI tokens and additional storage are charged from your wallet.</p>
+                <h3 className="text-sm font-medium text-foreground">{t("enableOvercharge")}</h3>
+                <p className="text-xs text-foreground-muted mt-0.5 leading-relaxed">{t("enableOverchargeHint")}</p>
               </div>
               <button
                 type="button"
@@ -897,11 +899,11 @@ export default function BillingPage() {
             </div>
             {overchargeEnabled ? (
               <div className="bg-warning-bg border border-warning-border rounded-lg p-4 text-xs text-warning-text space-y-1">
-                <p className="font-medium">Overcharge active</p>
-                <p>Extra AI token usage and additional storage beyond your plan quota will be charged from your wallet. Campaign spend is handled separately through connected ad accounts.</p>
+                <p className="font-medium">{t("overchargeActive")}</p>
+                <p>{t("overchargeActiveBody")}</p>
               </div>
             ) : (
-              <p className="text-xs text-foreground-muted">When disabled, AI features and extra storage stop once your monthly quota is reached. No wallet charges apply. Enable to add credits and prevent service interruptions.</p>
+              <p className="text-xs text-foreground-muted">{t("overchargeDisabledHint")}</p>
             )}
           </div>
 
@@ -927,29 +929,29 @@ export default function BillingPage() {
                     <div>
                       <div className="flex items-center gap-3 flex-wrap">
                         <h2 className="text-lg font-semibold text-foreground">{activePlan.name}</h2>
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-surface-hover text-foreground-muted border border-border uppercase tracking-wider">Active</span>
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-surface-hover text-foreground-muted border border-border uppercase tracking-wider">{t("active")}</span>
                         <span className="text-sm font-semibold text-foreground">{activePlanPrice}</span>
                         {activePlan.annual && (
-                          <span className="text-xs text-foreground-muted">(${activePlan.annual}/mo billed annually)</span>
+                          <span className="text-xs text-foreground-muted">{t("billedAnnually", { amount: `$${activePlan.annual}` })}</span>
                         )}
                         {planRenewalDate && (
                           <span className="flex items-center gap-1 text-xs text-foreground-muted">
                             <Clock className="w-3 h-3" />
-                            Renews {new Date(planRenewalDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            {t("renews", { date: new Date(planRenewalDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) })}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-foreground-muted mt-1">{activePlan.desc}</p>
+                      <p className="text-sm text-foreground-muted mt-1">{t(`plans.${activePlan.id}.desc`)}</p>
                     </div>
                   </div>
 
                   {/* Stat chips */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
                     {[
-                      { label: "Included Users",    value: PLAN_STATS[activePlan.id]?.users    ?? "--" },
-                      { label: "Social Profiles",   value: PLAN_STATS[activePlan.id]?.profiles ?? "--" },
-                      { label: "Brands/Workspaces", value: PLAN_STATS[activePlan.id]?.brands   ?? "--" },
-                      { label: "AI Agents",         value: PLAN_STATS[activePlan.id]?.agents   ?? "--" },
+                      { label: t("statIncludedUsers"),    value: PLAN_STATS[activePlan.id] ? t(`planStats.${activePlan.id}.users`)    : "--" },
+                      { label: t("statSocialProfiles"),   value: PLAN_STATS[activePlan.id] ? t(`planStats.${activePlan.id}.profiles`) : "--" },
+                      { label: t("statBrandsWorkspaces"), value: PLAN_STATS[activePlan.id] ? t(`planStats.${activePlan.id}.brands`)   : "--" },
+                      { label: t("statAiAgents"),         value: PLAN_STATS[activePlan.id] ? t(`planStats.${activePlan.id}.agents`)   : "--" },
                     ].map(stat => (
                       <div key={stat.label} className="bg-surface-hover rounded-lg px-3 py-2.5 border border-border overflow-hidden">
                         <p className="text-[10px] text-foreground-muted uppercase tracking-wide leading-tight break-words mb-1">{stat.label}</p>
@@ -963,7 +965,7 @@ export default function BillingPage() {
                     {activePlan.features.map((f, i) => (
                       <div key={i} className="flex items-start gap-2 text-xs text-foreground-muted">
                         <CheckCircle2 className="w-3.5 h-3.5 text-foreground-muted shrink-0 mt-0.5" />
-                        <span>{f}</span>
+                        <span>{t(`plans.${activePlan.id}.features.${i}`)}</span>
                       </div>
                     ))}
                   </div>
@@ -972,7 +974,7 @@ export default function BillingPage() {
                   {activePlan.limits.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
                       {activePlan.limits.map((l, i) => (
-                        <span key={i} className="text-[10px] px-2 py-1 rounded bg-surface border border-border text-foreground-muted">{l}</span>
+                        <span key={i} className="text-[10px] px-2 py-1 rounded bg-surface border border-border text-foreground-muted">{t(`plans.${activePlan.id}.limits.${i}`)}</span>
                       ))}
                     </div>
                   )}
@@ -988,30 +990,30 @@ export default function BillingPage() {
                       className="px-5 py-2.5 w-full bg-white/10 border border-border text-foreground hover:bg-surface-hover text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {trialStarting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                      Start 14-day Growth Trial
+                      {t("startTrial")}
                     </button>
                   )}
                   {activePlan.id === 'starter' && (
                     <p className="text-[10px] text-foreground-muted md:text-right leading-snug">
-                      Card required. Free for 14 days, then $299/month — cancel anytime before the trial ends and you will not be charged.
+                      {t("trialCardRequiredNote", { price: "$299" })}
                     </p>
                   )}
                   <button
                     onClick={() => setShowUpgradeModal(true)}
                     className="px-5 py-2.5 w-full bg-white text-black hover:bg-zinc-200 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
                   >
-                    {activePlan.id === 'corporate' ? 'Manage Plan' : 'Upgrade Plan'}
+                    {activePlan.id === 'corporate' ? t("managePlan") : t("upgradePlan")}
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                   {subscription && !subscription.cancel_at_period_end && activePlan.id !== 'starter' && (
                     <button type="button" onClick={handleCancelSubscription}
                       className="text-xs text-foreground-muted hover:text-error-text transition-colors w-full text-center">
-                      Cancel subscription
+                      {t("cancelSubscriptionLink")}
                     </button>
                   )}
                   {subscription?.cancel_at_period_end && (
                     <p className="text-xs text-warning-text text-center">
-                      Cancels {new Date(subscription.current_period_end).toLocaleDateString()}
+                      {t("cancelsOn", { date: new Date(subscription.current_period_end).toLocaleDateString() })}
                     </p>
                   )}
                   {subscribeError && (
@@ -1027,7 +1029,7 @@ export default function BillingPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-foreground-muted" />
-              <h3 className="text-sm font-medium text-foreground">Current Usage</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("currentUsage")}</h3>
               {loadingUsage && <Loader2 className="w-3.5 h-3.5 text-foreground-muted animate-spin ml-2" />}
             </div>
             
@@ -1038,18 +1040,18 @@ export default function BillingPage() {
                 { key: "STORAGE_MB",      icon: Database, label: "Knowledge Storage", unit: "MB",       fmt: (v: number) => v.toFixed(1) },
                 { key: "CONTENT_POSTS",   icon: FileText, label: "Content Published", unit: "posts",    fmt: (v: number) => v.toLocaleString() },
                 { key: "AGENT_RUNS",      icon: Activity, label: "Agent Runs",        unit: "runs",     fmt: (v: number) => v.toLocaleString() },
-              ].map(({ key, icon: Icon, label, unit, fmt }) => (
+              ].map(({ key, icon: Icon, fmt }) => (
                 <div key={key} className="bg-card border border-border rounded-xl p-5">
                   <div className="flex items-center gap-2 mb-3">
                     <Icon className="w-4 h-4 text-foreground-muted" />
-                    <span className="text-sm font-medium text-foreground-muted">{label}</span>
+                    <span className="text-sm font-medium text-foreground-muted">{t(`usage.${key}.label`)}</span>
                   </div>
                   <p className="text-2xl font-semibold text-foreground">
                     {loadingUsage ? "--" : fmt(summary[key]?.quantity || 0)}
                   </p>
-                  <p className="text-xs text-foreground-muted mt-1">{unit} this period</p>
+                  <p className="text-xs text-foreground-muted mt-1">{t(`usage.${key}.thisPeriod`)}</p>
                   {summary[key]?.cost > 0 && (
-                    <p className="text-[11px] text-foreground-muted mt-0.5">${summary[key].cost.toFixed(4)} cost</p>
+                    <p className="text-[11px] text-foreground-muted mt-0.5">{t("costSuffix", { amount: `$${summary[key].cost.toFixed(4)}` })}</p>
                   )}
                 </div>
               ))}
@@ -1060,26 +1062,26 @@ export default function BillingPage() {
           <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-border">
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-foreground-muted" />
-              <h3 className="text-sm font-medium text-foreground">Payment History</h3>
+              <h3 className="text-sm font-medium text-foreground">{t("paymentHistory")}</h3>
               {loadingInvoices && <Loader2 className="w-3.5 h-3.5 text-foreground-muted animate-spin" />}
             </div>
 
             {invoices.length === 0 && !loadingInvoices ? (
               <div className="bg-card border border-border rounded-xl p-8 text-center">
                 <FileText className="w-8 h-8 text-foreground-muted mx-auto mb-3" />
-                <p className="text-sm font-medium text-foreground-muted">No invoices yet</p>
-                <p className="text-xs text-foreground-muted mt-1">Plan subscription invoices will appear here after your first billing cycle.</p>
+                <p className="text-sm font-medium text-foreground-muted">{t("noInvoices")}</p>
+                <p className="text-xs text-foreground-muted mt-1">{t("noInvoicesHint")}</p>
               </div>
             ) : (
               <div className="bg-card border border-border rounded-xl overflow-x-auto">
                 <table className="w-full min-w-[480px] text-sm">
                   <thead>
                     <tr className="border-b border-border">
-                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">Date</th>
-                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">Description</th>
-                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">Status</th>
-                      <th className="px-3 sm:px-5 py-3 text-right text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">Amount</th>
-                      <th className="px-3 sm:px-5 py-3 text-right text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">Invoice</th>
+                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">{t("colDate")}</th>
+                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">{t("colDescription")}</th>
+                      <th className="px-3 sm:px-5 py-3 text-left text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">{t("colStatus")}</th>
+                      <th className="px-3 sm:px-5 py-3 text-right text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">{t("colAmount")}</th>
+                      <th className="px-3 sm:px-5 py-3 text-right text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">{t("colInvoice")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 dark:divide-border">
@@ -1089,7 +1091,7 @@ export default function BillingPage() {
                           {new Date(inv.created * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </td>
                         <td className="px-3 sm:px-5 py-3 text-foreground-muted text-xs sm:text-sm max-w-[120px] sm:max-w-none">
-                          <span className="truncate block">{inv.description || 'Subscription'}</span>
+                          <span className="truncate block">{inv.description || t("subscriptionFallback")}</span>
                         </td>
                         <td className="px-3 sm:px-5 py-3">
                           <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded border ${
@@ -1108,7 +1110,7 @@ export default function BillingPage() {
                           {inv.hosted_url && (
                             <a href={inv.hosted_url} target="_blank" rel="noopener noreferrer"
                               className="text-xs text-foreground-muted hover:text-foreground transition-colors flex items-center gap-1 justify-end">
-                              <Download className="w-3 h-3" /> View
+                              <Download className="w-3 h-3" /> {t("view")}
                             </a>
                           )}
                         </td>
@@ -1125,21 +1127,21 @@ export default function BillingPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-foreground-muted" />
-                <h3 className="text-sm font-medium text-foreground">Payment Methods</h3>
+                <h3 className="text-sm font-medium text-foreground">{t("paymentMethods")}</h3>
                 {cardsLoading && <Loader2 className="w-3.5 h-3.5 text-foreground-muted animate-spin" />}
               </div>
               <button type="button" onClick={handleAddCard} disabled={addingCard}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-xs font-semibold rounded-lg transition-colors disabled:opacity-40">
                 {addingCard ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-                Add Card
+                {t("addCard")}
               </button>
             </div>
             {cardError && <p className="text-xs text-error-text flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5" />{cardError}</p>}
             {cards.length === 0 ? (
               <div className="bg-card border border-border rounded-xl p-6 text-center">
                 <CreditCard className="w-7 h-7 text-foreground-muted mx-auto mb-2" />
-                <p className="text-sm text-foreground-muted">No cards saved yet</p>
-                <p className="text-xs text-foreground-muted mt-1">Add a card to enable automatic top-ups and faster deposits.</p>
+                <p className="text-sm text-foreground-muted">{t("noCards")}</p>
+                <p className="text-xs text-foreground-muted mt-1">{t("noCardsHint")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -1157,16 +1159,16 @@ export default function BillingPage() {
                         </div>
                         <div>
                           <p className="text-sm text-foreground font-medium capitalize">{card.brand} &bull;&bull;&bull;&bull; {card.last4}</p>
-                          <p className="text-xs text-foreground-muted">Expires {card.exp_month}/{card.exp_year}</p>
+                          <p className="text-xs text-foreground-muted">{t("expires", { month: String(card.exp_month), year: String(card.exp_year) })}</p>
                         </div>
                         {card.is_default && (
-                          <span className="text-[10px] px-2 py-0.5 bg-white/10 text-foreground border border-white/20 rounded uppercase tracking-wider font-semibold">Default</span>
+                          <span className="text-[10px] px-2 py-0.5 bg-white/10 text-foreground border border-white/20 rounded uppercase tracking-wider font-semibold">{t("default")}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-1">
                         {!card.is_default && (
                           <button type="button" onClick={() => handleSetDefaultCard(card.id)}
-                            className="p-1.5 text-foreground-muted hover:text-warning-text transition-colors" title="Set as default">
+                            className="p-1.5 text-foreground-muted hover:text-warning-text transition-colors" title={t("setAsDefault")}>
                             <Star className="w-3.5 h-3.5" />
                           </button>
                         )}
@@ -1174,7 +1176,7 @@ export default function BillingPage() {
                           onClick={() => handleDeleteCard(card.id)}
                           disabled={!canDelete}
                           className={`p-1.5 transition-colors ${canDelete ? 'text-foreground-muted hover:text-error-text' : 'text-foreground-muted cursor-not-allowed'}`}
-                          title={!canDelete ? (card.is_default ? 'Set another card as default first' : 'Must keep at least one card') : 'Remove card'}>
+                          title={!canDelete ? (card.is_default ? t("titleSetAnotherDefaultFirst") : t("titleKeepOneCard")) : t("titleRemoveCard")}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1195,20 +1197,20 @@ export default function BillingPage() {
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => { setUpgradeConfirm(null); setSubscribeError(null); }} />
           <div className="relative z-10 w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-foreground">Confirm Upgrade</h3>
+              <h3 className="text-base font-semibold text-foreground">{t("confirmUpgrade")}</h3>
               <button type="button" onClick={() => { setUpgradeConfirm(null); setSubscribeError(null); }} className="p-1.5 text-foreground-muted hover:text-foreground transition-colors"><X className="w-4 h-4" /></button>
             </div>
 
             {/* Plan summary */}
             <div className="p-4 bg-surface border border-border rounded-xl space-y-1">
               <p className="text-sm font-semibold text-foreground">{upgradeConfirm.planName}</p>
-              <p className="text-2xl font-bold text-foreground">${upgradeConfirm.price}<span className="text-sm font-normal text-foreground-muted"> / month</span></p>
-              <p className="text-xs text-foreground-muted">Billed monthly, cancel anytime</p>
+              <p className="text-2xl font-bold text-foreground">${upgradeConfirm.price}<span className="text-sm font-normal text-foreground-muted"> {t("perMonth")}</span></p>
+              <p className="text-xs text-foreground-muted">{t("billedMonthly")}</p>
             </div>
 
             {/* Payment method */}
             <div>
-              <p className="text-xs font-semibold text-foreground-muted uppercase tracking-widest mb-2">Payment Method</p>
+              <p className="text-xs font-semibold text-foreground-muted uppercase tracking-widest mb-2">{t("paymentMethod")}</p>
               {cards.length > 0 ? (
                 <div className="space-y-2">
                   {cards.map(card => (
@@ -1221,25 +1223,25 @@ export default function BillingPage() {
                       <CreditCard className="w-4 h-4 text-foreground-muted shrink-0" />
                       <div className="flex-1">
                         <p className="text-sm text-foreground capitalize">{card.brand} &bull;&bull;&bull;&bull; {card.last4}</p>
-                        <p className="text-xs text-foreground-muted">Expires {card.exp_month}/{card.exp_year}</p>
+                        <p className="text-xs text-foreground-muted">{t("expires", { month: String(card.exp_month), year: String(card.exp_year) })}</p>
                       </div>
-                      {card.is_default && <span className="text-[10px] text-foreground-muted bg-surface-hover px-2 py-0.5 rounded border border-border">Default</span>}
+                      {card.is_default && <span className="text-[10px] text-foreground-muted bg-surface-hover px-2 py-0.5 rounded border border-border">{t("default")}</span>}
                     </div>
                   ))}
                   <button type="button" onClick={() => { setUpgradeConfirm(null); handleAddCard(); }}
                     className="w-full py-2 text-xs text-foreground-muted hover:text-foreground border border-dashed border-border hover:border-border rounded-xl transition-colors flex items-center justify-center gap-1.5">
-                    <Plus className="w-3 h-3" /> Use a different card
+                    <Plus className="w-3 h-3" /> {t("useDifferentCard")}
                   </button>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div className="p-3 bg-warning-text/10 border border-warning-border/20 rounded-xl text-xs text-warning-text flex items-start gap-2">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    No card on file. Add a card to continue.
+                    {t("noCardOnFile")}
                   </div>
                   <button type="button" onClick={() => { setUpgradeConfirm(null); handleAddCard(); }}
                     className="w-full py-2.5 bg-white text-zinc-900 text-sm font-semibold rounded-xl hover:bg-zinc-100 flex items-center justify-center gap-2">
-                    <Plus className="w-4 h-4" /> Add Payment Card
+                    <Plus className="w-4 h-4" /> {t("addPaymentCard")}
                   </button>
                 </div>
               )}
@@ -1253,7 +1255,7 @@ export default function BillingPage() {
               <button type="button" onClick={confirmSubscribe} disabled={subscribing}
                 className="w-full py-3 bg-white hover:bg-zinc-100 disabled:opacity-40 text-zinc-900 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2">
                 {subscribing ? <Loader2 className="w-4 h-4 animate-spin" /> : <DollarSign className="w-4 h-4" />}
-                {subscribing ? 'Processing...' : `Confirm & Pay $${upgradeConfirm.price}/mo`}
+                {subscribing ? t("processing") : t("confirmAndPay", { amount: `$${upgradeConfirm.price}` })}
               </button>
             )}
           </div>
@@ -1287,9 +1289,9 @@ export default function BillingPage() {
                   <ArrowDownCircle className="w-4 h-4 text-success-text" />
                 </div>
                 <h2 className="text-base font-semibold text-foreground">
-                  {depositStep === "amount"  && "Add Credits"}
-                  {depositStep === "fees"    && "Review Fees"}
-                  {depositStep === "confirm" && "Confirm Deposit"}
+                  {depositStep === "amount"  && t("addCredits")}
+                  {depositStep === "fees"    && t("reviewFees")}
+                  {depositStep === "confirm" && t("confirmDeposit")}
                 </h2>
               </div>
               <button type="button" onClick={() => { setShowTopUpModal(false); resetDeposit(); }} className="p-2 text-foreground-muted hover:text-foreground hover:bg-surface-hover rounded-lg transition-colors">
@@ -1304,7 +1306,7 @@ export default function BillingPage() {
                 <>
                   <div>
                     <label className="block text-xs font-medium text-foreground-muted mb-2">
-                      How much do you want in your wallet?
+                      {t("howMuchWallet")}
                     </label>
                     <div className="relative">
                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground-muted font-bold text-lg">$</span>
@@ -1317,7 +1319,7 @@ export default function BillingPage() {
                         autoFocus
                       />
                     </div>
-                    <p className="text-[11px] text-foreground-muted mt-1.5">Minimum $10 · Maximum $100,000</p>
+                    <p className="text-[11px] text-foreground-muted mt-1.5">{t("depositLimits", { min: "$10", max: "$100,000" })}</p>
                   </div>
                   {/* Quick amounts */}
                   <div className="grid grid-cols-4 gap-2">
@@ -1335,13 +1337,13 @@ export default function BillingPage() {
                   </div>
                   <div className="p-3 bg-blue-500/5 border border-blue-500/15 rounded-xl flex items-start gap-2">
                     <Info className="w-3.5 h-3.5 text-blue-400 mt-0.5 shrink-0" />
-                    <p className="text-xs text-blue-300">Stripe processing fees (2.9% + $0.30) will be shown on the next screen.</p>
+                    <p className="text-xs text-blue-300">{t("stripeFeesNotice", { fee: "2.9% + $0.30" })}</p>
                   </div>
                   {depositError && <p className="text-xs text-error-text flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5" />{depositError}</p>}
                   <button type="button" onClick={handleCalculateFees} disabled={!depositAmount || loadingFees}
                     className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-bold rounded-xl disabled:opacity-40 transition-all">
                     {loadingFees && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Calculate Total
+                    {t("calculateTotal")}
                   </button>
                 </>
               )}
@@ -1350,7 +1352,7 @@ export default function BillingPage() {
               {depositStep === "fees" && fees && (
                 <>
                   <div className="p-4 bg-surface border border-border rounded-xl space-y-3">
-                    <p className="text-[11px] font-bold text-foreground-muted uppercase tracking-widest">Fee Breakdown</p>
+                    <p className="text-[11px] font-bold text-foreground-muted uppercase tracking-widest">{t("feeBreakdown")}</p>
                     {fees.breakdown.map((line, i) => (
                       <div key={i} className={`flex items-center justify-between ${line.is_total ? "pt-3 border-t border-border" : ""}`}>
                         <span className={`text-sm ${line.is_total ? "text-foreground font-bold" : "text-foreground-muted"}`}>{line.label}</span>
@@ -1371,8 +1373,8 @@ export default function BillingPage() {
                     </div>
                   </div>
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => setDepositStep("amount")} className="flex-1 py-2.5 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-sm font-semibold rounded-xl">Back</button>
-                    <button type="button" onClick={() => setDepositStep("confirm")} className="flex-1 py-2.5 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-bold rounded-xl">Proceed</button>
+                    <button type="button" onClick={() => setDepositStep("amount")} className="flex-1 py-2.5 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-sm font-semibold rounded-xl">{t("back")}</button>
+                    <button type="button" onClick={() => setDepositStep("confirm")} className="flex-1 py-2.5 bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-bold rounded-xl">{t("proceed")}</button>
                   </div>
                 </>
               )}
@@ -1381,9 +1383,9 @@ export default function BillingPage() {
               {depositStep === "confirm" && fees && (
                 <>
                   <div className="p-5 bg-success-text/5 border border-success-border/20 rounded-xl text-center">
-                    <p className="text-xs text-foreground-muted mb-1">Total charge to your card</p>
+                    <p className="text-xs text-foreground-muted mb-1">{t("totalChargeToCard")}</p>
                     <p className="text-4xl font-bold text-foreground">{fmtCurrency(fees.total_charge, fees.currency)}</p>
-                    <p className="text-sm text-success-text mt-1">{fmtCurrency(fees.net_credits, fees.currency)} campaign credits</p>
+                    <p className="text-sm text-success-text mt-1">{t("campaignCredits", { amount: fmtCurrency(fees.net_credits, fees.currency) })}</p>
                   </div>
                   <label className="flex items-start gap-3 p-4 bg-surface border border-border rounded-xl cursor-pointer group"
                     onClick={() => setConfirmed(!confirmed)}>
@@ -1391,22 +1393,24 @@ export default function BillingPage() {
                       {confirmed && <CheckCircle2 className="w-3.5 h-3.5 text-zinc-900" />}
                     </div>
                     <span className="text-xs text-foreground-muted leading-relaxed">
-                      I understand this deposit of <strong className="text-foreground">{fmtCurrency(fees.total_charge, fees.currency)}</strong> is{" "}
-                      <strong className="text-error-text">non-refundable</strong> and can only be used for{" "}
-                      <strong className="text-foreground">campaign ad spend</strong> within ZoikoVertex.
+                      {t.rich("depositAcknowledgement", {
+                        amount: fmtCurrency(fees.total_charge, fees.currency),
+                        strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+                        warn: (chunks) => <strong className="text-error-text">{chunks}</strong>,
+                      })}
                     </span>
                   </label>
                   <div className="flex items-center gap-2 p-3 bg-surface border border-border rounded-xl">
                     <Shield className="w-3.5 h-3.5 text-foreground-muted shrink-0" />
-                    <p className="text-xs text-foreground-muted">Redirects to Stripe&apos;s secure checkout. Credits appear as Processing for up to 48h, then Available.</p>
+                    <p className="text-xs text-foreground-muted">{t("stripeRedirectNotice")}</p>
                   </div>
                   {depositError && <p className="text-xs text-error-text flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5" />{depositError}</p>}
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => setDepositStep("fees")} className="flex-1 py-2.5 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-sm font-semibold rounded-xl">Back</button>
+                    <button type="button" onClick={() => setDepositStep("fees")} className="flex-1 py-2.5 bg-surface-hover hover:bg-surface-hover text-foreground-muted text-sm font-semibold rounded-xl">{t("back")}</button>
                     <button type="button" onClick={handleConfirmDeposit} disabled={!confirmed || depositing}
                       className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-success-text hover:bg-success-text disabled:opacity-40 text-foreground text-sm font-bold rounded-xl transition-all">
                       {depositing ? <Loader2 className="w-4 h-4 animate-spin" /> : <DollarSign className="w-4 h-4" />}
-                      {depositing ? "Redirecting..." : `Pay ${fmtCurrency(fees.total_charge, fees.currency)}`}
+                      {depositing ? t("redirecting") : t("payAmount", { amount: fmtCurrency(fees.total_charge, fees.currency) })}
                     </button>
                   </div>
                 </>
@@ -1427,7 +1431,7 @@ export default function BillingPage() {
           />
           <div className="relative z-10 w-full sm:max-w-5xl bg-card border-t sm:border-t-0 sm:border-l border-border h-[92vh] sm:h-full mt-auto sm:mt-0 overflow-y-auto shadow-2xl rounded-t-2xl sm:rounded-none">
             <div className="sticky top-0 z-20 bg-card/80 backdrop-blur-md border-b border-border p-4 sm:p-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-foreground">Change subscription plan</h2>
+              <h2 className="text-xl font-semibold text-foreground">{t("changePlanTitle")}</h2>
               <button
                 onClick={() => setShowUpgradeModal(false)}
                 className="p-2 text-foreground-muted hover:text-foreground hover:bg-surface-hover rounded-lg transition-colors">
@@ -1460,25 +1464,25 @@ export default function BillingPage() {
                     <Icon className="w-6 h-6 text-foreground-muted mb-4" />
                     <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
                     <p className="text-2xl font-bold text-foreground mt-2">
-                      {plan.price !== null && plan.price > 0 ? `$${plan.price}` : plan.price === 0 ? "Free" : "Custom"}
+                      {plan.price !== null && plan.price > 0 ? `$${plan.price}` : plan.price === 0 ? t("free") : t("custom")}
                       <span className="text-sm font-normal text-foreground-muted">
-                        {plan.price !== null && plan.price > 0 ? plan.period : ""}
+                        {plan.price !== null && plan.price > 0 ? t(`plans.${plan.id}.period`) : ""}
                       </span>
                     </p>
-                    <p className="text-xs text-foreground-muted mt-3 min-h-[48px]">{plan.desc}</p>
+                    <p className="text-xs text-foreground-muted mt-3 min-h-[48px]">{t(`plans.${plan.id}.desc`)}</p>
 
                     <ul className="mt-6 mb-6 space-y-3 flex-1">
                       {plan.features.slice(0, 4).map((f, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs text-foreground-muted">
                           <CheckCircle2 className="w-3.5 h-3.5 text-foreground-muted shrink-0 mt-0.5" />
-                          <span>{f}</span>
+                          <span>{t(`plans.${plan.id}.features.${i}`)}</span>
                         </li>
                       ))}
                     </ul>
 
                     {isActive ? (
                       <button type="button" disabled className="w-full py-2.5 rounded-lg text-sm font-medium bg-surface-hover text-foreground-muted cursor-not-allowed">
-                        Current Plan
+                        {t("currentPlan")}
                       </button>
                     ) : plan.id === 'corporate' ? (
                       <button type="button"
@@ -1491,7 +1495,7 @@ export default function BillingPage() {
                           );
                         }}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium bg-white text-black hover:bg-zinc-200 transition-colors">
-                        Contact Sales <ArrowUpRight className="w-3.5 h-3.5" />
+                        {t("contactSales")} <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
                     ) : (
                       <div className="space-y-2">
@@ -1502,13 +1506,13 @@ export default function BillingPage() {
                           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium bg-white text-black hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {(subscribing && !isChanging) || isChanging ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                          {isChanging ? 'Switching...' : subscribing ? 'Processing...' : (activePlanId && PLANS.findIndex(p=>p.id===plan.id) < PLANS.findIndex(p=>p.id===activePlanId) ? 'Downgrade' : 'Upgrade')}
+                          {isChanging ? t("switching") : subscribing ? t("processing") : (activePlanId && PLANS.findIndex(p=>p.id===plan.id) < PLANS.findIndex(p=>p.id===activePlanId) ? t("downgrade") : t("upgrade"))}
                         </button>
                         {plan.id !== 'starter' && cards.length === 0 && (
-                          <p className="text-[10px] text-warning-text text-center">Add a card first to subscribe</p>
+                          <p className="text-[10px] text-warning-text text-center">{t("addCardFirst")}</p>
                         )}
                         {plan.id !== 'starter' && cards.length > 0 && (
-                          <p className="text-[10px] text-foreground-muted text-center">Charged to your default card</p>
+                          <p className="text-[10px] text-foreground-muted text-center">{t("chargedToDefaultCard")}</p>
                         )}
                       </div>
                     )}
@@ -1524,9 +1528,9 @@ export default function BillingPage() {
       <ConfirmActionModal
         open={showCancelSub}
         variant="warning"
-        title="Cancel Subscription"
-        message="Cancel subscription? Your plan stays active until the renewal date."
-        confirmLabel="Cancel Subscription"
+        title={t("cancelSubscriptionTitle")}
+        message={t("cancelSubscriptionMessage")}
+        confirmLabel={t("cancelSubscriptionTitle")}
         onConfirm={confirmCancelSubscription}
         onCancel={() => setShowCancelSub(false)}
       />

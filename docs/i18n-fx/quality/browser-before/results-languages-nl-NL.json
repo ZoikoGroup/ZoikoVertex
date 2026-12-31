@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T04:08:15.572Z",
+  "languages": {
+    "nl-NL": {
+      "/dashboard": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Sociale prestaties",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 16,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 15,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Inzichten & ROI",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 15,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Postvak IN",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 18,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Social Publisher",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 27,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Vertaalontwerpen",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 15,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Toegang & organisatie",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 15,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Functies en eenheden",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 26,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Agent Studio",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 19,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Agent Operations",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 16,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Bestuurscentrum",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Kwaliteitscontrole",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 16,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Auditspoor",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 609,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Werkbladinstellingen",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 16,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Kennisgevingen",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 15,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Gemeenschappelijke mediabibliotheek",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Validatiebalie",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 20,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Recensiewachtrij",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 16,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "nl-NL",
+        "dir": "ltr",
+        "title": "Concepten",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Toezicht op de middelen",
+          "Toezicht op de middelen"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 14,
+        "englishSample": [
+          "Dashboard",
+          "Campaigns",
+          "Inbox & Engagement",
+          "Publishing Hub",
+          "Translation Drafts",
+          "Review Queue",
+          "Agent Studio",
+          "Agent Operations"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:10:23.244Z"
+}

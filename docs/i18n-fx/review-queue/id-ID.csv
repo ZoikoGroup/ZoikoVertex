@@ -1,0 +1,12 @@
+﻿item_id,locale,categories,source_en,required_review,translation,reviewer_id,reviewer_qualification,review_date
+displayCurrency.suggestAccept,id-ID,financial,Use {code},native reviewer + finance sign-off,,,,
+adminBilling.toastTrialStarted,id-ID,financial,Trial started — no card required. You will not be charged automatically.,native reviewer + finance sign-off,,,,
+adminBilling.errStartTrial,id-ID,financial,Could not start the trial. Please try again.,native reviewer + finance sign-off,,,,
+adminBilling.autoTopupHint,id-ID,financial,Never run out of funds. We will automatically recharge your balance when it falls below your threshold.,native reviewer + finance sign-off,,,,
+adminBilling.depositAcknowledgement,id-ID,financial,I understand this deposit of <strong>{amount}</strong> is <warn>non-refundable</warn> and can only be used for <strong>campaign ad spend</strong> within ZoikoVertex.,native reviewer + finance sign-off,,,,
+draftsPage.confirmAll,id-ID,destructive_ops,All your drafts will be permanently deleted. Media in the Media Vault is kept. This can't be undone.,native reviewer + operations owner,,,,
+widgets.navPricing,id-ID,financial,Pricing,native reviewer + finance sign-off,,,,
+serverErrors.budget_authorization_requested_x_tier_x_approval,id-ID,financial,"Budget authorization requested ({tier} tier, {approvals_required} approval{p2} required). Approvers have been notified.",native reviewer + finance sign-off,,,,
+serverErrors.emergency_pause_x_successfully_operations,id-ID,destructive_ops,Emergency pause {p0} successfully. Operations suspended.,native reviewer + operations owner,,,,
+serverErrors.no_credits_remaining_top_up_your_wallet_to,id-ID,financial,"No credits remaining. Top up your wallet to resume services, or wait until your billing cycle resets.",native reviewer + finance sign-off,,,,
+serverErrors.this_knowledge_base_is_still_used_by_x_data,id-ID,destructive_ops,This knowledge base is still used by {length} data connector(s){p1}. Point those connectors to another knowledge base or delete them first.,native reviewer + operations owner,,,,

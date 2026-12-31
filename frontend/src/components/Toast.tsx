@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 type ToastType = 'success' | 'error';
 
@@ -14,6 +15,7 @@ interface ToastProps {
 }
 
 export default function Toast({ message, type, onClose, duration = 4500 }: ToastProps) {
+  const t = useTranslations('shell');
   const [visible, setVisible] = useState(false);
   // Render into document.body via a portal so the toast escapes any parent
   // stacking context (e.g. the page-transition wrapper) — otherwise the sticky
@@ -57,7 +59,7 @@ export default function Toast({ message, type, onClose, duration = 4500 }: Toast
       <button
         onClick={dismiss}
         className="shrink-0 opacity-50 hover:opacity-100 transition-opacity mt-0.5"
-        aria-label="Close notification"
+        aria-label={t('closeNotification')}
       >
         <X className={`w-3.5 h-3.5 ${isSuccess ? 'text-[var(--toast-success-text)]' : 'text-[var(--toast-error-text)]'}`} />
       </button>

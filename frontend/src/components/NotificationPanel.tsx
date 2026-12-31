@@ -5,12 +5,22 @@ import { Bell, X, Check, Clock, AlertCircle, ShieldAlert, ArrowRight } from "luc
 import { useNotifications, NotificationCategory, NotificationPriority } from "@/lib/context/NotificationContext";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
 
 type Tab = 'ALL' | 'UNREAD' | 'WORKFLOW';
+
+const TAB_LABEL_KEYS: Record<Tab, string> = {
+  ALL: 'notificationsTabAll',
+  UNREAD: 'notificationsTabUnread',
+  WORKFLOW: 'notificationsTabWorkflow',
+};
 
 export default function NotificationPanel() {
   const { state, removeNotification, markAsRead, markAllRead, clearAll } = useNotifications();
   const router = useRouter();
+  const t = useTranslations("shell");
+  const lf = useLocaleFormat();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('ALL');
 
@@ -63,7 +73,7 @@ export default function NotificationPanel() {
     <div className="relative" ref={containerRef}>
       <button
         onClick={togglePanel}
-        aria-label="Notifications"
+        aria-label={t("notifications")}
         className="relative text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors p-2 rounded-full hover:bg-[var(--surface-hover)]"
       >
         <Bell className="w-5 h-5" />
@@ -81,14 +91,14 @@ export default function NotificationPanel() {
             {/* Header */}
             <div className="px-5 py-4 border-b border-[var(--border)] bg-[var(--surface-hover)]/40 backdrop-blur-md">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-bold text-[var(--foreground)] tracking-tight">Notifications</h3>
+                <h3 className="text-base font-bold text-[var(--foreground)] tracking-tight">{t("notifications")}</h3>
                 <div className="flex gap-3 items-center">
                   <button
                     onClick={markAllRead}
                     className="text-[10px] text-[var(--info-text)] hover:brightness-110 font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
                     disabled={unreadCount === 0}
                   >
-                    Mark all read
+                    {t("markAllRead")}
                   </button>
                   <div className="w-px h-3 bg-[var(--border)]" />
                   <button
@@ -96,7 +106,7 @@ export default function NotificationPanel() {
                     className="text-[10px] text-[var(--error-text)] hover:brightness-110 font-bold uppercase tracking-wider transition-colors disabled:opacity-50"
                     disabled={state.notifications.length === 0}
                   >
-                    Clear
+                    {t("clearNotifications")}
                   </button>
                 </div>
               </div>
@@ -113,7 +123,7 @@ export default function NotificationPanel() {
                         : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                     }`}
                   >
-                    {tab.charAt(0) + tab.slice(1).toLowerCase()}
+                    {t(TAB_LABEL_KEYS[tab])}
                     {tab === 'UNREAD' && unreadCount > 0 && (
                       <span className="ml-1.5 bg-[var(--accent)] text-[var(--accent-foreground)] px-1.5 py-0.5 rounded-full text-[9px]">{unreadCount}</span>
                     )}
@@ -129,8 +139,8 @@ export default function NotificationPanel() {
                   <div className="w-16 h-16 bg-[var(--info-bg)] rounded-2xl flex items-center justify-center mx-auto mb-4 border-[var(--info-border)]">
                     <Bell className="w-8 h-8 text-[var(--info-text)]/40" />
                   </div>
-                  <p className="text-base font-semibold text-[var(--foreground)] mb-1">All caught up!</p>
-                  <p className="text-xs text-[var(--foreground-muted)]">No notifications in this category.</p>
+                  <p className="text-base font-semibold text-[var(--foreground)] mb-1">{t("allCaughtUp")}</p>
+                  <p className="text-xs text-[var(--foreground-muted)]">{t("noNotificationsInCategory")}</p>
                 </div>
               ) : (
                 filteredNotifications.map((notif, index) => {
@@ -153,7 +163,7 @@ export default function NotificationPanel() {
                             {notif.title}
                           </p>
                           <span className="text-[10px] text-[var(--foreground-muted)] font-medium whitespace-nowrap">
-                            {notif.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {lf.time(notif.timestamp, { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
 
@@ -225,7 +235,7 @@ export default function NotificationPanel() {
                           removeNotification(notif.id);
                         }}
                         className="absolute top-4 right-4 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-[var(--error-bg)] text-[var(--foreground-muted)] hover:text-[var(--error-text)] transition-all shadow-sm bg-[var(--surface)]"
-                        aria-label="Remove notification"
+                        aria-label={t("removeNotification")}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -238,7 +248,7 @@ export default function NotificationPanel() {
             {/* Footer */}
             <div className="px-5 py-3 border-t border-[var(--border)] text-center bg-[var(--surface-hover)]/40 backdrop-blur-md">
               <Link href="/admin/notifications" onClick={() => setIsOpen(false)} className="text-[11px] text-[var(--foreground-muted)] hover:text-[var(--accent)] transition-colors font-bold uppercase tracking-widest flex items-center justify-center gap-1 group">
-                View full history
+                {t("viewFullHistory")}
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>

@@ -2,10 +2,12 @@
 
 import { ShieldAlert, Loader2, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 
 export default function PendingApproval({ orgName }: { orgName?: string }) {
   const router = useRouter();
+  const t = useTranslations("shell");
   const handleLogout = async () => {
     await supabase.auth.signOut();
     router.replace("/login");
@@ -20,14 +22,15 @@ export default function PendingApproval({ orgName }: { orgName?: string }) {
         </div>
 
         <h1 className="text-2xl font-bold text-[var(--foreground)] mb-4 tracking-tight">
-          Account Pending Approval
+          {t("accountPendingApproval")}
         </h1>
 
         <p className="text-[var(--foreground-muted)] text-sm leading-relaxed mb-10">
-          Your organization{" "}
-          <span className="text-[var(--foreground)] font-semibold">{orgName || "registration"}</span>{" "}
-          has been successfully received and is currently under review by our{" "}
-          <span className="text-[var(--info-text)] font-semibold">Workspace Owner Governance</span> team.
+          {t.rich("pendingApprovalMessage", {
+            orgName: orgName || t("pendingApprovalOrgFallback"),
+            org: (chunks) => <span className="text-[var(--foreground)] font-semibold">{chunks}</span>,
+            team: (chunks) => <span className="text-[var(--info-text)] font-semibold">{chunks}</span>,
+          })}
         </p>
 
         <div className="space-y-3">
@@ -37,9 +40,9 @@ export default function PendingApproval({ orgName }: { orgName?: string }) {
             </div>
             <div>
               <p className="text-[10px] font-black text-[var(--info-text)] uppercase tracking-widest mb-0.5">
-                Current Status
+                {t("currentStatus")}
               </p>
-              <p className="text-sm font-bold text-[var(--foreground)]">Validation in Progress</p>
+              <p className="text-sm font-bold text-[var(--foreground)]">{t("validationInProgress")}</p>
             </div>
           </div>
 
@@ -48,12 +51,12 @@ export default function PendingApproval({ orgName }: { orgName?: string }) {
             className="w-full h-[52px] flex items-center justify-center gap-3 bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] hover:border-[var(--card-border)] rounded-2xl transition-all duration-200 font-bold text-sm"
           >
             <LogOut className="w-4 h-4" />
-            Sign Out
+            {t("signOut")}
           </button>
         </div>
 
         <p className="mt-10 text-[11px] font-bold text-[var(--foreground-muted)] uppercase tracking-[0.2em] opacity-50">
-          ZoikoVertex Enterprise Protocol
+          {t("enterpriseProtocolFooter")}
         </p>
       </div>
     </div>

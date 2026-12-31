@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Archive, Package, Lock, Plus, X, RefreshCw, AlertTriangle,
   Gavel, Unlock,
@@ -11,9 +12,9 @@ import {
 type TabId = "items" | "holds" | "packages";
 
 const TABS = [
-  { id: "items" as TabId, label: "Evidence", icon: Archive },
-  { id: "holds" as TabId, label: "Legal Holds", icon: Lock },
-  { id: "packages" as TabId, label: "Packages", icon: Package },
+  { id: "items" as TabId, label: "Evidence", labelKey: "tabEvidence", icon: Archive },
+  { id: "holds" as TabId, label: "Legal Holds", labelKey: "tabLegalHolds", icon: Lock },
+  { id: "packages" as TabId, label: "Packages", labelKey: "tabPackages", icon: Package },
 ];
 
 const STATE_STYLE: Record<string, string> = {
@@ -24,12 +25,14 @@ const STATE_STYLE: Record<string, string> = {
   quarantined: "text-orange-400 bg-orange-500/10",
 };
 
-function fmt(ts: string) {
-  try { return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+function fmt(ts: string, locale: string = "en-US") {
+  try { return new Date(ts).toLocaleDateString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
   catch { return "—"; }
 }
 
 export default function EvidenceVaultPage() {
+  const t = useTranslations("evidVault");
+  const locale = useLocale();
   const router = useRouter();
   const [tab, setTab] = useState<TabId>("items");
   const [error, setError] = useState<string | null>(null);
@@ -105,32 +108,32 @@ export default function EvidenceVaultPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
         <div>
           <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
-            <Archive className="w-5 h-5 text-foreground-muted" /> Evidence Vault
+            <Archive className="w-5 h-5 text-foreground-muted" /> {t("title")}
           </h1>
-          <p className="text-xs text-foreground-muted mt-0.5">Preserved evidence, legal holds, and export-ready packages</p>
+          <p className="text-xs text-foreground-muted mt-0.5">{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {tab === "items" && (
             <button onClick={() => setShowPreserve(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Plus className="w-3.5 h-3.5" /> Preserve
+              <Plus className="w-3.5 h-3.5" /> {t("preserve")}
             </button>
           )}
           {tab === "holds" && (
             <button onClick={() => setShowApplyHold(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-red-600 text-white rounded-lg hover:bg-red-700">
-              <Plus className="w-3.5 h-3.5" /> Apply Hold
+              <Plus className="w-3.5 h-3.5" /> {t("applyHold")}
             </button>
           )}
           {tab === "packages" && (
             <button onClick={() => setShowCreatePkg(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Plus className="w-3.5 h-3.5" /> New Package
+              <Plus className="w-3.5 h-3.5" /> {t("newPackage")}
             </button>
           )}
           <button onClick={() => { if (tab === "items") fetchItems(); else if (tab === "holds") fetchHolds(); else fetchPackages(); }}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:bg-surface-hover text-foreground-muted">
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            <RefreshCw className="w-3.5 h-3.5" /> {t("refresh")}
           </button>
         </div>
       </div>
@@ -145,12 +148,12 @@ export default function EvidenceVaultPage() {
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-border mb-5 overflow-x-auto">
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+        {TABS.map(tb => (
+          <button key={tb.id} onClick={() => setTab(tb.id)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-xs border-b-2 transition-colors ${
-              tab === t.id ? "text-blue-400 border-blue-500" : "text-foreground-muted border-transparent hover:text-foreground"
+              tab === tb.id ? "text-blue-400 border-blue-500" : "text-foreground-muted border-transparent hover:text-foreground"
             }`}>
-            <t.icon className="w-3.5 h-3.5" /> {t.label}
+            <tb.icon className="w-3.5 h-3.5" /> {t(tb.labelKey)}
           </button>
         ))}
       </div>
@@ -161,23 +164,23 @@ export default function EvidenceVaultPage() {
           <div className="flex items-center gap-2 mb-4 flex-wrap">
             <select value={sourceFilter} onChange={e => setSourceFilter(e.target.value)}
               className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground">
-              <option value="">All sources</option>
-              <option value="audit_event">Audit Event</option>
-              <option value="forensic_case">Forensic Case</option>
-              <option value="ai_output">AI Output</option>
-              <option value="social_payload">Social Post</option>
+              <option value="">{t("allSources")}</option>
+              <option value="audit_event">{t("srcAuditEvent")}</option>
+              <option value="forensic_case">{t("srcForensicCase")}</option>
+              <option value="ai_output">{t("srcAiOutput")}</option>
+              <option value="social_payload">{t("srcSocialPost")}</option>
             </select>
             <select value={stateFilter} onChange={e => setStateFilter(e.target.value)}
               className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground">
-              <option value="">All states</option>
-              <option value="preserved">Preserved</option>
-              <option value="sealed">Sealed</option>
-              <option value="legal_hold">Legal Hold</option>
+              <option value="">{t("allStates")}</option>
+              <option value="preserved">{t("statePreserved")}</option>
+              <option value="sealed">{t("stateSealed")}</option>
+              <option value="legal_hold">{t("stateLegalHold")}</option>
             </select>
             {(sourceFilter || stateFilter) && (
               <button onClick={() => { setSourceFilter(""); setStateFilter(""); }}
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-foreground-muted hover:text-foreground">
-                <X className="w-3 h-3" /> Clear
+                <X className="w-3 h-3" /> {t("clear")}
               </button>
             )}
           </div>
@@ -187,20 +190,20 @@ export default function EvidenceVaultPage() {
               <table className="w-full text-xs min-w-[640px]">
                 <thead>
                   <tr className="border-b border-border text-foreground-muted bg-surface-hover">
-                    <th className="text-left p-3 font-medium">Evidence</th>
-                    <th className="text-left p-3 font-medium">Source</th>
-                    <th className="text-left p-3 font-medium">Status</th>
-                    <th className="text-left p-3 font-medium">Reason</th>
-                    <th className="text-left p-3 font-medium">Date</th>
+                    <th className="text-left p-3 font-medium">{t("colEvidence")}</th>
+                    <th className="text-left p-3 font-medium">{t("colSource")}</th>
+                    <th className="text-left p-3 font-medium">{t("colStatus")}</th>
+                    <th className="text-left p-3 font-medium">{t("colReason")}</th>
+                    <th className="text-left p-3 font-medium">{t("colDate")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {itemsLoading ? (
-                    <tr><td colSpan={5} className="p-8 text-center text-foreground-muted">Loading…</td></tr>
+                    <tr><td colSpan={5} className="p-8 text-center text-foreground-muted">{t("loading")}</td></tr>
                   ) : items.length === 0 ? (
                     <tr><td colSpan={5} className="p-10 text-center text-foreground-muted">
                       <Archive className="w-7 h-7 mx-auto mb-2 opacity-30" />
-                      <p>No evidence preserved yet</p>
+                      <p>{t("noEvidence")}</p>
                     </td></tr>
                   ) : (
                     items.map((item: any) => (
@@ -211,7 +214,7 @@ export default function EvidenceVaultPage() {
                           <span className="font-mono font-medium text-foreground text-[11px]">
                             {item.source_id ? item.source_id.substring(0, 8) : item.id?.substring(0, 8) || "—"}
                           </span>
-                          <span className="block text-[10px] text-foreground-muted mt-0.5">{item.evidence_type?.replace(/_/g, " ") || "evidence item"}</span>
+                          <span className="block text-[10px] text-foreground-muted mt-0.5">{item.evidence_type?.replace(/_/g, " ") || t("evidenceItem")}</span>
                         </td>
                         <td className="p-3 text-foreground-muted text-[11px]">{item.source_type?.replace(/_/g, " ")}</td>
                         <td className="p-3">
@@ -221,7 +224,7 @@ export default function EvidenceVaultPage() {
                           {item.legal_hold && <Lock className="w-3 h-3 text-red-400 inline ml-1" />}
                         </td>
                         <td className="p-3 text-foreground-muted text-[11px] max-w-[200px] truncate" title={item.preservation_reason}>{item.preservation_reason || "—"}</td>
-                        <td className="p-3 text-foreground-muted text-[11px]">{fmt(item.created_at)}</td>
+                        <td className="p-3 text-foreground-muted text-[11px]">{fmt(item.created_at, locale)}</td>
                       </tr>
                     ))
                   )}
@@ -238,9 +241,9 @@ export default function EvidenceVaultPage() {
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3 mb-4">
             {[
-              { label: "Active", value: holds.filter((h: any) => !h.released).length, color: "text-red-400" },
-              { label: "Pending Review", value: holds.filter((h: any) => !h.released && h.review_date && new Date(h.review_date) <= new Date()).length, color: "text-amber-400" },
-              { label: "Released", value: holds.filter((h: any) => h.released).length, color: "text-green-400" },
+              { label: t("statActive"), value: holds.filter((h: any) => !h.released).length, color: "text-red-400" },
+              { label: t("statPendingReview"), value: holds.filter((h: any) => !h.released && h.review_date && new Date(h.review_date) <= new Date()).length, color: "text-amber-400" },
+              { label: t("statReleased"), value: holds.filter((h: any) => h.released).length, color: "text-green-400" },
             ].map(s => (
               <div key={s.label} className="bg-surface border border-border rounded-xl p-4 text-center">
                 <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
@@ -254,22 +257,22 @@ export default function EvidenceVaultPage() {
               <table className="w-full text-xs min-w-[640px]">
                 <thead>
                   <tr className="border-b border-border text-foreground-muted bg-surface-hover">
-                    <th className="text-left p-3 font-medium">Matter</th>
-                    <th className="text-left p-3 font-medium">Scope</th>
-                    <th className="text-left p-3 font-medium">Reason</th>
-                    <th className="text-left p-3 font-medium">Effective</th>
-                    <th className="text-left p-3 font-medium">Review</th>
-                    <th className="text-left p-3 font-medium">Status</th>
+                    <th className="text-left p-3 font-medium">{t("colMatter")}</th>
+                    <th className="text-left p-3 font-medium">{t("colScope")}</th>
+                    <th className="text-left p-3 font-medium">{t("colReason")}</th>
+                    <th className="text-left p-3 font-medium">{t("colEffective")}</th>
+                    <th className="text-left p-3 font-medium">{t("colReview")}</th>
+                    <th className="text-left p-3 font-medium">{t("colStatus")}</th>
                     <th className="p-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {holdsLoading ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-foreground-muted">Loading…</td></tr>
+                    <tr><td colSpan={7} className="p-8 text-center text-foreground-muted">{t("loading")}</td></tr>
                   ) : holds.length === 0 ? (
                     <tr><td colSpan={7} className="p-10 text-center text-foreground-muted">
                       <Lock className="w-7 h-7 mx-auto mb-2 opacity-30" />
-                      <p>No legal holds</p>
+                      <p>{t("noHolds")}</p>
                     </td></tr>
                   ) : (
                     holds.map((hold: any) => {
@@ -279,32 +282,32 @@ export default function EvidenceVaultPage() {
                           <td className="p-3 font-mono text-[11px] text-foreground">{hold.matter_ref}</td>
                           <td className="p-3 text-foreground-muted text-[11px]">{hold.scope_type}{hold.scope_id ? ` • ${hold.scope_id.substring(0, 8)}…` : ""}</td>
                           <td className="p-3 text-foreground-muted text-[11px] max-w-[200px] truncate" title={hold.reason}>{hold.reason}</td>
-                          <td className="p-3 text-foreground-muted text-[11px]">{fmt(hold.effective_date)}</td>
+                          <td className="p-3 text-foreground-muted text-[11px]">{fmt(hold.effective_date, locale)}</td>
                           <td className="p-3 text-foreground-muted text-[11px]">
                             {hold.review_date ? (
-                              <span className={isOverdue ? "text-amber-400" : ""}>{fmt(hold.review_date)}</span>
+                              <span className={isOverdue ? "text-amber-400" : ""}>{fmt(hold.review_date, locale)}</span>
                             ) : "—"}
                           </td>
                           <td className="p-3">
                             {hold.released
-                              ? <span className="flex items-center gap-1 text-green-400 text-[11px]"><Unlock className="w-3 h-3" /> Released</span>
-                              : <span className="flex items-center gap-1 text-red-400 text-[11px]"><Lock className="w-3 h-3" /> Active</span>
+                              ? <span className="flex items-center gap-1 text-green-400 text-[11px]"><Unlock className="w-3 h-3" /> {t("released")}</span>
+                              : <span className="flex items-center gap-1 text-red-400 text-[11px]"><Lock className="w-3 h-3" /> {t("active")}</span>
                             }
                           </td>
                           <td className="p-3 flex items-center gap-1.5">
                             {!hold.released && (
                               <button onClick={(e) => { e.stopPropagation(); setReleaseTarget(hold); }}
                                 className="px-2 py-1 text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded hover:bg-amber-500/20">
-                                Release
+                                {t("release")}
                               </button>
                             )}
                             <button onClick={async (e) => {
                               e.stopPropagation();
-                              if (!confirm(`Delete hold "${hold.matter_ref}"? This cannot be undone.`)) return;
+                              if (!confirm(t("confirmDeleteHold", { matter: hold.matter_ref }))) return;
                               await api.delete(`/api/evidence-vault/holds/${hold.hold_id}`);
                               fetchHolds();
                             }} className="px-2 py-1 text-[10px] text-red-400 bg-red-500/10 border border-red-500/20 rounded hover:bg-red-500/20">
-                              Delete
+                              {t("delete")}
                             </button>
                           </td>
                         </tr>
@@ -325,20 +328,20 @@ export default function EvidenceVaultPage() {
             <table className="w-full text-xs min-w-[540px]">
               <thead>
                 <tr className="border-b border-border text-foreground-muted bg-surface-hover">
-                  <th className="text-left p-3 font-medium">Title</th>
-                  <th className="text-left p-3 font-medium">Type</th>
-                  <th className="text-left p-3 font-medium">Status</th>
-                  <th className="text-left p-3 font-medium">Items</th>
-                  <th className="text-left p-3 font-medium">Created</th>
+                  <th className="text-left p-3 font-medium">{t("colTitle")}</th>
+                  <th className="text-left p-3 font-medium">{t("colType")}</th>
+                  <th className="text-left p-3 font-medium">{t("colStatus")}</th>
+                  <th className="text-left p-3 font-medium">{t("colItems")}</th>
+                  <th className="text-left p-3 font-medium">{t("colCreated")}</th>
                 </tr>
               </thead>
               <tbody>
                 {pkgLoading ? (
-                  <tr><td colSpan={5} className="p-8 text-center text-foreground-muted">Loading…</td></tr>
+                  <tr><td colSpan={5} className="p-8 text-center text-foreground-muted">{t("loading")}</td></tr>
                 ) : packages.length === 0 ? (
                   <tr><td colSpan={5} className="p-10 text-center text-foreground-muted">
                     <Package className="w-7 h-7 mx-auto mb-2 opacity-30" />
-                    <p>No packages yet</p>
+                    <p>{t("noPackages")}</p>
                   </td></tr>
                 ) : (
                   packages.map((pkg: any) => (
@@ -353,7 +356,7 @@ export default function EvidenceVaultPage() {
                         }`}>{pkg.status}</span>
                       </td>
                       <td className="p-3 text-foreground-muted text-[11px]">{pkg.item_count ?? "—"}</td>
-                      <td className="p-3 text-foreground-muted text-[11px]">{fmt(pkg.created_at)}</td>
+                      <td className="p-3 text-foreground-muted text-[11px]">{fmt(pkg.created_at, locale)}</td>
                     </tr>
                   ))
                 )}
@@ -389,6 +392,7 @@ function ModalShell({ title, icon: Icon, onClose, children }: { title: string; i
 
 // ─── Preserve Modal ──────────────────────────────────────────────────────────
 function PreserveModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("evidVault");
   const [sourceType, setSourceType] = useState("audit_event");
   const [sourceId, setSourceId] = useState("");
   const [reason, setReason] = useState("");
@@ -396,46 +400,46 @@ function PreserveModal({ onClose, onDone }: { onClose: () => void; onDone: () =>
   const [error, setError] = useState<string | null>(null);
 
   async function handle() {
-    if (!sourceId || !reason) { setError("Source ID and reason are required"); return; }
+    if (!sourceId || !reason) { setError(t("errSourceReasonRequired")); return; }
     setSaving(true);
     try {
       const res = await api.post("/api/evidence-vault/items/preserve", {
         source_type: sourceType, source_id: sourceId, source_system: "audit_trail",
         preservation_reason: reason, retention_class: "standard", risk_level: "medium",
       });
-      if (res.success) onDone(); else setError(res.error || "Failed");
+      if (res.success) onDone(); else setError(res.error || t("failed"));
     } catch (e: any) { setError(e.message); }
     finally { setSaving(false); }
   }
 
   return (
-    <ModalShell title="Preserve Evidence" icon={Archive} onClose={onClose}>
+    <ModalShell title={t("preserveEvidence")} icon={Archive} onClose={onClose}>
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Source</label>
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelSource")}</label>
           <select value={sourceType} onChange={e => setSourceType(e.target.value)}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground">
-            <option value="audit_event">Audit Event</option>
-            <option value="forensic_case">Forensic Case</option>
-            <option value="ai_output">AI Output</option>
-            <option value="social_payload">Social Post</option>
+            <option value="audit_event">{t("srcAuditEvent")}</option>
+            <option value="forensic_case">{t("srcForensicCase")}</option>
+            <option value="ai_output">{t("srcAiOutput")}</option>
+            <option value="social_payload">{t("srcSocialPost")}</option>
           </select>
         </div>
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Source ID <span className="text-red-400">*</span></label>
-          <input value={sourceId} onChange={e => setSourceId(e.target.value)} placeholder="ID of the item to preserve"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelSourceId")} <span className="text-red-400">*</span></label>
+          <input value={sourceId} onChange={e => setSourceId(e.target.value)} placeholder={t("phSourceId")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Why preserve this? <span className="text-red-400">*</span></label>
-          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder="e.g. Regulatory audit, legal dispute, policy violation"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelWhyPreserve")} <span className="text-red-400">*</span></label>
+          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder={t("phWhyPreserve")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">Cancel</button>
+          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">{t("cancel")}</button>
           <button onClick={handle} disabled={saving} className="px-3 py-2 text-xs text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-            {saving ? "Preserving…" : "Preserve"}
+            {saving ? t("preserving") : t("preserve")}
           </button>
         </div>
       </div>
@@ -445,6 +449,7 @@ function PreserveModal({ onClose, onDone }: { onClose: () => void; onDone: () =>
 
 // ─── Apply Hold Modal ────────────────────────────────────────────────────────
 function ApplyHoldModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("evidVault");
   const [matterRef, setMatterRef] = useState("");
   const [reason, setReason] = useState("");
   const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().split("T")[0]);
@@ -452,41 +457,41 @@ function ApplyHoldModal({ onClose, onDone }: { onClose: () => void; onDone: () =
   const [error, setError] = useState<string | null>(null);
 
   async function handle() {
-    if (!matterRef || !reason) { setError("Matter reference and reason are required"); return; }
+    if (!matterRef || !reason) { setError(t("errMatterReasonRequired")); return; }
     setSaving(true);
     try {
       const res = await api.post("/api/evidence-vault/holds", {
         matter_ref: matterRef, reason, scope_type: "item",
         effective_date: effectiveDate,
       });
-      if (res.success) onDone(); else setError(res.error || "Failed");
+      if (res.success) onDone(); else setError(res.error || t("failed"));
     } catch (e: any) { setError(e.message); }
     finally { setSaving(false); }
   }
 
   return (
-    <ModalShell title="Apply Legal Hold" icon={Gavel} onClose={onClose}>
+    <ModalShell title={t("applyLegalHold")} icon={Gavel} onClose={onClose}>
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Matter Reference <span className="text-red-400">*</span></label>
-          <input value={matterRef} onChange={e => setMatterRef(e.target.value)} placeholder="e.g. LEGAL-2026-001"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelMatterRef")} <span className="text-red-400">*</span></label>
+          <input value={matterRef} onChange={e => setMatterRef(e.target.value)} placeholder={t("phMatterRef")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Reason <span className="text-red-400">*</span></label>
-          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder="Legal basis for the hold"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelReason")} <span className="text-red-400">*</span></label>
+          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder={t("phHoldReason")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Effective Date</label>
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelEffectiveDate")}</label>
           <input type="date" value={effectiveDate} onChange={e => setEffectiveDate(e.target.value)}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">Cancel</button>
+          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">{t("cancel")}</button>
           <button onClick={handle} disabled={saving} className="px-3 py-2 text-xs text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
-            {saving ? "Applying…" : "Apply Hold"}
+            {saving ? t("applying") : t("applyHold")}
           </button>
         </div>
       </div>
@@ -496,44 +501,45 @@ function ApplyHoldModal({ onClose, onDone }: { onClose: () => void; onDone: () =
 
 // ─── Release Hold Modal ──────────────────────────────────────────────────────
 function ReleaseHoldModal({ hold, onClose, onDone }: { hold: any; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("evidVault");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handle() {
-    if (!reason) { setError("Release reason is required"); return; }
+    if (!reason) { setError(t("errReleaseReasonRequired")); return; }
     setSaving(true);
     try {
       const res = await api.post(`/api/evidence-vault/holds/${hold.id}/release`, { reason });
-      if (res.success) onDone(); else setError(res.error || "Failed");
+      if (res.success) onDone(); else setError(res.error || t("failed"));
     } catch (e: any) { setError(e.message); }
     finally { setSaving(false); }
   }
 
   return (
-    <ModalShell title="Release Legal Hold" icon={Unlock} onClose={onClose}>
+    <ModalShell title={t("releaseLegalHold")} icon={Unlock} onClose={onClose}>
       <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg mb-4 text-xs text-amber-400 flex items-start gap-2">
         <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
         <div>
-          <p className="font-medium">Requires authorization</p>
-          <p className="text-amber-500 mt-0.5">Releasing a hold is a permanent action that is immutably logged.</p>
+          <p className="font-medium">{t("requiresAuthorization")}</p>
+          <p className="text-amber-500 mt-0.5">{t("releaseWarning")}</p>
         </div>
       </div>
       <div className="p-3 bg-surface-hover rounded-lg mb-3 text-xs space-y-1">
-        <div className="flex gap-2"><span className="text-foreground-muted">Matter:</span><span className="text-foreground font-mono">{hold.matter_ref}</span></div>
-        <div className="flex gap-2"><span className="text-foreground-muted">Hold ID:</span><span className="text-foreground font-mono">{hold.hold_id}</span></div>
+        <div className="flex gap-2"><span className="text-foreground-muted">{t("matterLabel")}</span><span className="text-foreground font-mono">{hold.matter_ref}</span></div>
+        <div className="flex gap-2"><span className="text-foreground-muted">{t("holdIdLabel")}</span><span className="text-foreground font-mono">{hold.hold_id}</span></div>
       </div>
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Release Reason <span className="text-red-400">*</span></label>
-          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder="Why is this hold being released?"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelReleaseReason")} <span className="text-red-400">*</span></label>
+          <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} placeholder={t("phReleaseReason")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">Cancel</button>
+          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">{t("cancel")}</button>
           <button onClick={handle} disabled={saving} className="px-3 py-2 text-xs text-white bg-amber-600 rounded-lg hover:bg-amber-700 disabled:opacity-50">
-            {saving ? "Releasing…" : "Confirm Release"}
+            {saving ? t("releasing") : t("confirmRelease")}
           </button>
         </div>
       </div>
@@ -543,45 +549,46 @@ function ReleaseHoldModal({ hold, onClose, onDone }: { hold: any; onClose: () =>
 
 // ─── Create Package Modal ────────────────────────────────────────────────────
 function CreatePkgModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const t = useTranslations("evidVault");
   const [pkgType, setPkgType] = useState("regulatory_response");
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handle() {
-    if (!title.trim()) { setError("Title is required"); return; }
+    if (!title.trim()) { setError(t("errTitleRequired")); return; }
     setSaving(true);
     try {
       const res = await api.post("/api/evidence-vault/packages", { package_type: pkgType, title });
-      if (res.success) onDone(); else setError(res.error || "Failed");
+      if (res.success) onDone(); else setError(res.error || t("failed"));
     } catch (e: any) { setError(e.message); }
     finally { setSaving(false); }
   }
 
   return (
-    <ModalShell title="New Package" icon={Package} onClose={onClose}>
+    <ModalShell title={t("newPackage")} icon={Package} onClose={onClose}>
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Type</label>
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelType")}</label>
           <select value={pkgType} onChange={e => setPkgType(e.target.value)}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground">
-            <option value="regulatory_response">Regulatory Response</option>
-            <option value="litigation_hold">Litigation</option>
-            <option value="customer_assurance">Customer Assurance</option>
-            <option value="board_executive">Board Report</option>
-            <option value="security_incident">Security Incident</option>
+            <option value="regulatory_response">{t("pkgRegulatory")}</option>
+            <option value="litigation_hold">{t("pkgLitigation")}</option>
+            <option value="customer_assurance">{t("pkgCustomerAssurance")}</option>
+            <option value="board_executive">{t("pkgBoard")}</option>
+            <option value="security_incident">{t("pkgSecurityIncident")}</option>
           </select>
         </div>
         <div>
-          <label className="text-xs text-foreground-muted mb-1 block">Title <span className="text-red-400">*</span></label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Q2 Regulatory Response"
+          <label className="text-xs text-foreground-muted mb-1 block">{t("labelTitle")} <span className="text-red-400">*</span></label>
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder={t("phPkgTitle")}
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground" />
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">Cancel</button>
+          <button onClick={onClose} className="px-3 py-2 text-xs text-foreground-muted bg-surface-hover rounded-lg border border-border">{t("cancel")}</button>
           <button onClick={handle} disabled={saving} className="px-3 py-2 text-xs text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-            {saving ? "Creating…" : "Create"}
+            {saving ? t("creating") : t("create")}
           </button>
         </div>
       </div>

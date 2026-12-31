@@ -12,6 +12,9 @@ import {
   ThumbsUp, ThumbsDown, Settings, Edit3, FileSearch,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLocale, useTranslations } from "next-intl";
+
+type AuditT = (key: string, values?: Record<string, string | number>) => string;
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -122,32 +125,32 @@ const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatDate(d?: string): string {
+function formatDate(d?: string, locale: string = "en-US"): string {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return new Date(d).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function formatShortDate(d?: string): string {
+function formatShortDate(d?: string, locale: string = "en-US"): string {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(d).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-function timeAgo(d: string): string {
+function timeAgo(d: string, t: AuditT): string {
   const diff = Date.now() - new Date(d).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return t("justNow");
+  if (m < 60) return t("minutesAgo", { n: String(m) });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return t("hoursAgo", { n: String(h) });
+  return t("daysAgo", { n: String(Math.floor(h / 24)) });
 }
 
-function getScoreBand(score: number): { label: string; color: string } {
-  if (score >= 90) return { label: "Excellent", color: "text-success-text" };
-  if (score >= 75) return { label: "Acceptable", color: "text-info-text" };
-  if (score >= 60) return { label: "Needs Improvement", color: "text-warning-text" };
-  if (score >= 40) return { label: "Poor", color: "text-warning-text" };
-  return { label: "Critical Failure", color: "text-error-text" };
+function getScoreBand(score: number): { label: string; color: string; key: string } {
+  if (score >= 90) return { label: "Excellent", color: "text-success-text", key: "excellent" };
+  if (score >= 75) return { label: "Acceptable", color: "text-info-text", key: "acceptable" };
+  if (score >= 60) return { label: "Needs Improvement", color: "text-warning-text", key: "needsImprovement" };
+  if (score >= 40) return { label: "Poor", color: "text-warning-text", key: "poor" };
+  return { label: "Critical Failure", color: "text-error-text", key: "criticalFailure" };
 }
 
 function TooltipBtn({ disabled, tooltip, children }: { disabled: boolean; tooltip: string; children: React.ReactNode }) {
@@ -166,6 +169,8 @@ function TooltipBtn({ disabled, tooltip, children }: { disabled: boolean; toolti
 // ─── Main Page ──────────────────────────────────────────────────────────────────
 
 export default function QualityAuditPage() {
+  const t = useTranslations("govAudit");
+  const locale = useLocale();
   const [items, setItems] = useState<AuditItem[]>([]);
   const [stats, setStats] = useState<AuditStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -203,7 +208,7 @@ export default function QualityAuditPage() {
         else if (data.length === 0) setSelectedItem(null);
       }
       if (statsRes.success) setStats(statsRes.data as AuditStats);
-    } catch { setError("Quality Audit could not be loaded. Try again."); }
+    } catch { setError(t("loadFailed")); }
     finally { setLoading(false); }
   }, [selectedItem]);
 
@@ -240,11 +245,11 @@ export default function QualityAuditPage() {
       const mappedAction = actionMap[action] || action;
       const result = await api.post(`/api/v1/quality-audit/items/${id}/${mappedAction}`, { reason: feedbackText || undefined });
       if (result.success) {
-        setMessage({ type: "success", text: `${action.replace(/_/g, " ")} successful.` });
+        setMessage({ type: "success", text: t("actionSuccess", { action: action.replace(/_/g, " ") }) });
         setFeedbackText("");
         fetchAll(); if (selectedItem) fetchDetails(selectedItem.id);
-      } else setMessage({ type: "error", text: result.error || `Failed to ${action}.` });
-    } catch { setMessage({ type: "error", text: `Failed to ${action}.` }); }
+      } else setMessage({ type: "error", text: result.error || t("actionFailed", { action }) });
+    } catch { setMessage({ type: "error", text: t("actionFailed", { action }) }); }
     finally { setActionLoading(null); }
   };
 
@@ -253,8 +258,8 @@ export default function QualityAuditPage() {
     setActionLoading("add_note");
     try {
       const result = await api.post(`/api/v1/quality-audit/items/${selectedItem.id}/notes`, { note_body: feedbackText });
-      if (result.success) { setMessage({ type: "success", text: "Note added." }); setFeedbackText(""); fetchDetails(selectedItem.id); }
-    } catch { setMessage({ type: "error", text: "Failed to add note." }); }
+      if (result.success) { setMessage({ type: "success", text: t("noteAdded") }); setFeedbackText(""); fetchDetails(selectedItem.id); }
+    } catch { setMessage({ type: "error", text: t("noteFailed") }); }
     finally { setActionLoading(null); }
   };
 
@@ -312,10 +317,10 @@ export default function QualityAuditPage() {
   );
 
   const alerts: { label: string; icon: React.ReactNode; color: string }[] = [];
-  if (defects.some(d => d.severity === "CRITICAL")) alerts.push({ label: "Critical Defects Found", icon: <AlertCircle className="w-3 h-3" />, color: "text-error-text" });
-  if (selectedItem?.published_at && items.some(i => i.published_at)) alerts.push({ label: "Published Mismatch Detected", icon: <AlertTriangle className="w-3 h-3" />, color: "text-warning-text" });
-  if (correctiveActions.some(ca => ca.status === "OPEN" && ca.due_at && new Date(ca.due_at) < new Date())) alerts.push({ label: "Corrective Actions Overdue", icon: <Clock className="w-3 h-3" />, color: "text-warning-text" });
-  if (evidence.length === 0 && selectedItem) alerts.push({ label: "Evidence Missing", icon: <Eye className="w-3 h-3" />, color: "text-info-text" });
+  if (defects.some(d => d.severity === "CRITICAL")) alerts.push({ label: t("alertCriticalDefects"), icon: <AlertCircle className="w-3 h-3" />, color: "text-error-text" });
+  if (selectedItem?.published_at && items.some(i => i.published_at)) alerts.push({ label: t("alertPublishedMismatch"), icon: <AlertTriangle className="w-3 h-3" />, color: "text-warning-text" });
+  if (correctiveActions.some(ca => ca.status === "OPEN" && ca.due_at && new Date(ca.due_at) < new Date())) alerts.push({ label: t("alertOverdue"), icon: <Clock className="w-3 h-3" />, color: "text-warning-text" });
+  if (evidence.length === 0 && selectedItem) alerts.push({ label: t("alertEvidenceMissing"), icon: <Eye className="w-3 h-3" />, color: "text-info-text" });
 
   // ─── Render ───────────────────────────────────────────────────────────────────
 
@@ -324,7 +329,7 @@ export default function QualityAuditPage() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex flex-col items-center py-32 text-[#666] gap-4">
           <div className="w-8 h-8 border-2 border-info-border border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm">Loading Quality Audit…</p>
+          <p className="text-sm">{t("loading")}</p>
         </div>
       </div>
     );
@@ -337,10 +342,10 @@ export default function QualityAuditPage() {
           <div className="w-14 h-14 bg-error-bg rounded-2xl flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-7 h-7 text-error-text" />
           </div>
-          <p className="text-foreground font-semibold mb-2">Failed to Load Quality Audit</p>
+          <p className="text-foreground font-semibold mb-2">{t("loadFailedTitle")}</p>
           <p className="text-[#666] text-sm mb-6">{error}</p>
           <button onClick={fetchAll} className="px-5 py-2.5 bg-info-text hover:brightness-110 text-foreground rounded-xl text-xs font-bold transition-all">
-            Retry
+            {t("retry")}
           </button>
         </div>
       </div>
@@ -352,57 +357,57 @@ export default function QualityAuditPage() {
       {/* ── Header ─────────────────────────────────────────────────────────────── */}
       <div className="mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground mb-1">Quality Audit</h1>
-          <p className="text-[#888] text-sm">Audit content, replies, agent outputs, and workflow decisions for accuracy, brand quality, compliance readiness, review integrity, and publication consistency.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-1">{t("title")}</h1>
+          <p className="text-[#888] text-sm">{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip="Select an audit item first">
+          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip={t("selectItemFirst")}>
             <button disabled={!selectedItem || actionLoading !== null}
               onClick={() => selectedItem && handleAction("start-audit", selectedItem.id)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-info-text hover:brightness-110 text-foreground rounded-lg text-[10px] font-bold transition-all disabled:opacity-40 shadow-lg shadow-info-bg">
-              {actionLoading === "start-audit" ? <RefreshCcw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}Start Audit
+              {actionLoading === "start-audit" ? <RefreshCcw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}{t("startAudit")}
             </button>
           </TooltipBtn>
-          <TooltipBtn disabled={true} tooltip="Generate audit sample from filters or sampling rules">
+          <TooltipBtn disabled={true} tooltip={t("generateSampleTooltip")}>
             <button disabled className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] text-[#555] rounded-lg text-[10px] font-bold transition-all opacity-40">
-              <BarChart2 className="w-3 h-3" />Generate Sample
+              <BarChart2 className="w-3 h-3" />{t("generateSample")}
             </button>
           </TooltipBtn>
-          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip="Select an audit item first">
+          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip={t("selectItemFirst")}>
             <button disabled={!selectedItem || actionLoading !== null}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] text-[#aaa] hover:text-white rounded-lg text-[10px] font-bold transition-all disabled:opacity-40">
-              <UserPlus className="w-3 h-3" />Assign Auditor
+              <UserPlus className="w-3 h-3" />{t("assignAuditor")}
             </button>
           </TooltipBtn>
-          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip="Select an audit item first">
+          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip={t("selectItemFirst")}>
             <button disabled={!selectedItem || actionLoading !== null}
               onClick={async () => {
                 if (!selectedItem) return;
                 setActionLoading("export-findings");
                 const res = await api.post("/api/v1/quality-audit/export/findings", { item_ids: [selectedItem.id] });
-                if (res.success) setMessage({ type: "success", text: "Findings exported." });
-                else setMessage({ type: "error", text: res.error || "Export failed." });
+                if (res.success) setMessage({ type: "success", text: t("findingsExported") });
+                else setMessage({ type: "error", text: res.error || t("exportFailed") });
                 setActionLoading(null);
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] text-[#aaa] hover:text-white rounded-lg text-[10px] font-bold transition-all disabled:opacity-40">
-              <Download className="w-3 h-3" />Export Findings
+              <Download className="w-3 h-3" />{t("exportFindings")}
             </button>
           </TooltipBtn>
-          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip="Select an audit item first">
+          <TooltipBtn disabled={!selectedItem || actionLoading !== null} tooltip={t("selectItemFirst")}>
             <button disabled={!selectedItem || actionLoading !== null}
               onClick={async () => {
                 if (!selectedItem) return;
                 setActionLoading("export-evidence");
                 const res = await api.post("/api/v1/quality-audit/export/evidence", { item_ids: [selectedItem.id] });
-                if (res.success) setMessage({ type: "success", text: "Evidence exported." });
-                else setMessage({ type: "error", text: res.error || "Export failed." });
+                if (res.success) setMessage({ type: "success", text: t("evidenceExported") });
+                else setMessage({ type: "error", text: res.error || t("exportFailed") });
                 setActionLoading(null);
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] text-[#aaa] hover:text-white rounded-lg text-[10px] font-bold transition-all disabled:opacity-40">
-              <Eye className="w-3 h-3" />Export Evidence
+              <Eye className="w-3 h-3" />{t("exportEvidence")}
             </button>
           </TooltipBtn>
-          <TooltipBtn disabled={true} tooltip="Admin only: configure audit settings">
+          <TooltipBtn disabled={true} tooltip={t("settingsTooltip")}>
             <button disabled className="p-2 bg-[var(--card)] border border-[var(--border)] rounded-lg text-[#555] cursor-not-allowed">
               <Settings className="w-3.5 h-3.5" />
             </button>
@@ -430,7 +435,7 @@ export default function QualityAuditPage() {
             <p className="text-lg font-bold text-foreground">
               {m.key === "avg_quality_score" ? (stats ? `${Math.round(stats.avg_quality_score)}` : "—") : String(stats?.[m.key as keyof AuditStats] ?? 0)}
             </p>
-            <p className="text-[10px] text-[#888] font-medium">{m.label}</p>
+            <p className="text-[10px] text-[#888] font-medium">{t(`metrics.${m.key}`)}</p>
           </button>
         ))}
       </div>
@@ -452,14 +457,14 @@ export default function QualityAuditPage() {
           {AUDIT_TABS.map(tab => (
             <button key={tab.key} onClick={() => setActiveTab(tab.key)}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${activeTab === tab.key ? "bg-info-bg text-info-text border border-info-border" : "text-[#666] hover:text-white border border-transparent hover:border-[var(--border)]"}`}>
-              {tab.label}
+              {t(`tabs.${tab.key}`)}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#555]" />
-            <input type="text" placeholder="Search audit items…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            <input type="text" placeholder={t("searchPlaceholder")} value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               className="w-48 pl-8 pr-3 py-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs text-foreground placeholder-[#555] outline-none focus:border-info-border" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)}
@@ -473,26 +478,26 @@ export default function QualityAuditPage() {
       {showFilters && (
         <div className="mb-4 p-3 bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">Filters</h3>
-            <button onClick={() => setFilters({})} className="text-[9px] text-info-text hover:underline font-semibold">Clear All</button>
+            <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">{t("filters")}</h3>
+            <button onClick={() => setFilters({})} className="text-[9px] text-info-text hover:underline font-semibold">{t("clearAll")}</button>
           </div>
           <div className="flex flex-wrap gap-3">
             <select value={filters.itemType || ""} onChange={e => setFilters(f => ({ ...f, itemType: e.target.value || undefined }))}
               className="px-2.5 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-[10px] text-[#aaa] outline-none focus:border-info-border">
-              <option value="">All Types</option>
-              {["Social Post", "Inbox Reply", "Campaign Asset", "Agent Action", "Workflow Output", "Approval Decision", "Validation Override", "Escalation Outcome"].map(t => (
-                <option key={t} value={t}>{t}</option>
+              <option value="">{t("allTypes")}</option>
+              {["Social Post", "Inbox Reply", "Campaign Asset", "Agent Action", "Workflow Output", "Approval Decision", "Validation Override", "Escalation Outcome"].map((ty, i) => (
+                <option key={ty} value={ty}>{t(`itemTypes.${i}`)}</option>
               ))}
             </select>
             <select value={filters.riskLevel || ""} onChange={e => setFilters(f => ({ ...f, riskLevel: e.target.value || undefined }))}
               className="px-2.5 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-[10px] text-[#aaa] outline-none focus:border-info-border">
-              <option value="">All Risk Levels</option>
+              <option value="">{t("allRiskLevels")}</option>
               {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map(r => <option key={r} value={r}>{r}</option>)}
             </select>
             <select value={filters.auditStatus || ""} onChange={e => setFilters(f => ({ ...f, auditStatus: e.target.value || undefined }))}
               className="px-2.5 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-[10px] text-[#aaa] outline-none focus:border-info-border">
-              <option value="">All Statuses</option>
-              {Object.entries(AUDIT_STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              <option value="">{t("allStatuses")}</option>
+              {Object.entries(AUDIT_STATUS_CONFIG).map(([k]) => <option key={k} value={k}>{t(`status.${k}`)}</option>)}
             </select>
           </div>
         </div>
@@ -503,10 +508,10 @@ export default function QualityAuditPage() {
         {/* ═══ Left Panel: Audit Item List ═══ */}
         <div className="xl:col-span-3 space-y-2">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-semibold text-[#666] uppercase tracking-wider">Items ({filteredItems.length})</h2>
+            <h2 className="text-xs font-semibold text-[#666] uppercase tracking-wider">{t("itemsCount", { count: String(filteredItems.length) })}</h2>
             <div className="flex items-center gap-1">
               <button onClick={() => { setBulkMode(!bulkMode); setBulkSelected(new Set()); }}
-                className={`p-1 rounded transition-colors ${bulkMode ? "text-info-text bg-info-bg" : "text-[#555] hover:text-white"}`} title="Toggle bulk selection">
+                className={`p-1 rounded transition-colors ${bulkMode ? "text-info-text bg-info-bg" : "text-[#555] hover:text-white"}`} title={t("toggleBulk")}>
                 <ClipboardList className="w-3.5 h-3.5" />
               </button>
               <button onClick={fetchAll} className="p-1 text-[#555] hover:text-white transition-colors"><RefreshCcw className="w-3.5 h-3.5" /></button>
@@ -514,24 +519,24 @@ export default function QualityAuditPage() {
           </div>
           {bulkMode && bulkSelected.size > 0 && (
             <div className="flex items-center gap-2 p-2.5 bg-info-bg border border-info-border rounded-xl">
-              <span className="text-[10px] text-info-text font-semibold whitespace-nowrap">{bulkSelected.size} selected</span>
+              <span className="text-[10px] text-info-text font-semibold whitespace-nowrap">{t("selectedCount", { count: String(bulkSelected.size) })}</span>
               <div className="flex gap-1 ml-auto">
-                <button onClick={() => { setBulkSelected(new Set()); setBulkMode(false); }} className="px-2 py-1 text-[9px] font-bold text-[#888] hover:text-white rounded-lg hover:bg-white/5 transition-all">Cancel</button>
-                <button onClick={() => setBulkSelected(new Set())} className="px-2 py-1 text-[9px] font-bold text-[#888] hover:text-white rounded-lg hover:bg-white/5 transition-all">Deselect All</button>
-                <button onClick={() => { Array.from(bulkSelected).forEach(id => handleAction("start-audit", id)); setBulkMode(false); setBulkSelected(new Set()); }} className="px-2 py-1 text-[9px] font-bold text-info-text hover:bg-info-bg rounded-lg transition-all">Start Audit</button>
+                <button onClick={() => { setBulkSelected(new Set()); setBulkMode(false); }} className="px-2 py-1 text-[9px] font-bold text-[#888] hover:text-white rounded-lg hover:bg-white/5 transition-all">{t("cancel")}</button>
+                <button onClick={() => setBulkSelected(new Set())} className="px-2 py-1 text-[9px] font-bold text-[#888] hover:text-white rounded-lg hover:bg-white/5 transition-all">{t("deselectAll")}</button>
+                <button onClick={() => { Array.from(bulkSelected).forEach(id => handleAction("start-audit", id)); setBulkMode(false); setBulkSelected(new Set()); }} className="px-2 py-1 text-[9px] font-bold text-info-text hover:bg-info-bg rounded-lg transition-all">{t("startAudit")}</button>
               </div>
             </div>
           )}
           {filteredItems.length === 0 ? (
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center">
-              {activeTab === "assigned_to_me" ? <><UserCheck className="w-6 h-6 text-info-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Assigned Items</p><p className="text-[10px] text-[#666]">Audit items assigned to you will appear here.</p></> :
-               activeTab === "passed" ? <><CheckCircle2 className="w-6 h-6 text-success-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Passed Audits</p><p className="text-[10px] text-[#666]">Items that passed quality audit will appear here.</p></> :
-               activeTab === "failed" ? <><XCircle className="w-6 h-6 text-error-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Failed Audits</p><p className="text-[10px] text-[#666]">Items that failed quality audit will appear here with defect details.</p></> :
-               activeTab === "needs_correction" ? <><AlertTriangle className="w-6 h-6 text-warning-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Corrections Needed</p><p className="text-[10px] text-[#666]">Items requiring corrective action will appear here.</p></> :
-               activeTab === "high_severity" ? <><AlertCircle className="w-6 h-6 text-error-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No High-Severity Defects</p><p className="text-[10px] text-[#666]">Items with Major or Critical defects will appear here.</p></> :
-               activeTab === "published_check" ? <><Send className="w-6 h-6 text-info-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Published Checks</p><p className="text-[10px] text-[#666]">Published and sent items selected for version-matching review will appear here.</p></> :
-               activeTab === "completed" ? <><CheckCircle2 className="w-6 h-6 text-gray-400 mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Completed Audits</p><p className="text-[10px] text-[#666]">Closed and archived audits will appear here.</p></> :
-               <><ShieldCheck className="w-6 h-6 text-success-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">No Items Selected for Audit</p><p className="text-[10px] text-[#666]">Generate a sample or select items from completed workflows to begin quality auditing.</p></>}
+              {activeTab === "assigned_to_me" ? <><UserCheck className="w-6 h-6 text-info-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.assigned.title")}</p><p className="text-[10px] text-[#666]">{t("empty.assigned.desc")}</p></> :
+               activeTab === "passed" ? <><CheckCircle2 className="w-6 h-6 text-success-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.passed.title")}</p><p className="text-[10px] text-[#666]">{t("empty.passed.desc")}</p></> :
+               activeTab === "failed" ? <><XCircle className="w-6 h-6 text-error-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.failed.title")}</p><p className="text-[10px] text-[#666]">{t("empty.failed.desc")}</p></> :
+               activeTab === "needs_correction" ? <><AlertTriangle className="w-6 h-6 text-warning-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.correction.title")}</p><p className="text-[10px] text-[#666]">{t("empty.correction.desc")}</p></> :
+               activeTab === "high_severity" ? <><AlertCircle className="w-6 h-6 text-error-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.highSeverity.title")}</p><p className="text-[10px] text-[#666]">{t("empty.highSeverity.desc")}</p></> :
+               activeTab === "published_check" ? <><Send className="w-6 h-6 text-info-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.published.title")}</p><p className="text-[10px] text-[#666]">{t("empty.published.desc")}</p></> :
+               activeTab === "completed" ? <><CheckCircle2 className="w-6 h-6 text-gray-400 mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.completed.title")}</p><p className="text-[10px] text-[#666]">{t("empty.completed.desc")}</p></> :
+               <><ShieldCheck className="w-6 h-6 text-success-text mx-auto mb-3" /><p className="text-xs text-foreground font-semibold mb-1">{t("empty.default.title")}</p><p className="text-[10px] text-[#666]">{t("empty.default.desc")}</p></>}
             </div>
           ) : (
             <div className="space-y-2 max-h-[calc(100vh-360px)] overflow-y-auto pr-1">
@@ -549,7 +554,7 @@ export default function QualityAuditPage() {
                           </div>
                         )}
                         <span className="text-[#888]">{ITEM_TYPE_ICONS[item.item_type] || <FileText className="w-3.5 h-3.5" />}</span>
-                        <span className="text-[9px] text-[#666] uppercase font-bold">{item.item_type || "Item"}</span>
+                        <span className="text-[9px] text-[#666] uppercase font-bold">{item.item_type || t("item")}</span>
                       </div>
                       <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wider ${RISK_BADGE[item.risk_level] || "bg-gray-500/10 text-gray-400 border-gray-500/20"}`}>
                         {item.risk_level}
@@ -557,13 +562,13 @@ export default function QualityAuditPage() {
                     </div>
                     <p className="text-xs text-[#ccc] line-clamp-2 leading-relaxed mb-2">{item.title}</p>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <span className={`px-1.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider ${AUDIT_STATUS_CONFIG[item.audit_status]?.color || "text-gray-400 bg-gray-500/10 border-gray-500/20"}`}>{AUDIT_STATUS_CONFIG[item.audit_status]?.label || item.audit_status}</span>
+                      <span className={`px-1.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider ${AUDIT_STATUS_CONFIG[item.audit_status]?.color || "text-gray-400 bg-gray-500/10 border-gray-500/20"}`}>{AUDIT_STATUS_CONFIG[item.audit_status] ? t(`status.${item.audit_status}`) : item.audit_status}</span>
                       {item.quality_score !== undefined && <span className={`text-[10px] font-bold ${getScoreBand(item.quality_score).color}`}>{item.quality_score}</span>}
-                      {item.defect_count > 0 && <span className="text-[9px] text-[#555]">{item.defect_count} defects</span>}
+                      {item.defect_count > 0 && <span className="text-[9px] text-[#555]">{t("defectsCount", { count: String(item.defect_count) })}</span>}
                     </div>
                     <div className="flex items-center justify-between text-[10px] text-[#555]">
-                      <span className="flex items-center gap-1"><User className="w-3 h-3" />{item.assigned_auditor || "Unassigned"}</span>
-                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatShortDate(item.submitted_at)}</span>
+                      <span className="flex items-center gap-1"><User className="w-3 h-3" />{item.assigned_auditor || t("unassigned")}</span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatShortDate(item.submitted_at, locale)}</span>
                     </div>
                   </button>
                 );
@@ -579,8 +584,8 @@ export default function QualityAuditPage() {
               <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <ShieldCheck className="w-7 h-7 text-success-text" />
               </div>
-              <p className="text-foreground font-semibold mb-1">Select an Audit Item</p>
-              <p className="text-[#666] text-sm">Choose an item from the audit queue to begin quality review.</p>
+              <p className="text-foreground font-semibold mb-1">{t("selectAuditItem")}</p>
+              <p className="text-[#666] text-sm">{t("chooseItem")}</p>
             </div>
           ) : (
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
@@ -597,12 +602,12 @@ export default function QualityAuditPage() {
                   </div>
                 </div>
                 <span className={`px-2 py-1 rounded border text-[10px] font-bold ${AUDIT_STATUS_CONFIG[selectedItem.audit_status]?.color || ""}`}>
-                  {AUDIT_STATUS_CONFIG[selectedItem.audit_status]?.label || selectedItem.audit_status}
+                  {AUDIT_STATUS_CONFIG[selectedItem.audit_status] ? t(`status.${selectedItem.audit_status}`) : selectedItem.audit_status}
                 </span>
               </div>
               {/* Content Preview */}
               <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3.5 text-sm text-[#ccc] leading-relaxed min-h-[60px]">
-                <p className="text-xs text-[#666] mb-1 font-semibold uppercase tracking-wider">Content Under Review</p>
+                <p className="text-xs text-[#666] mb-1 font-semibold uppercase tracking-wider">{t("contentUnderReview")}</p>
                 <p>{selectedItem.title}</p>
               </div>
               {/* Comparison Tabs */}
@@ -610,22 +615,22 @@ export default function QualityAuditPage() {
                 {COMPARISON_TABS.map(tab => (
                   <button key={tab.key} onClick={() => setActiveComparison(tab.key)}
                     className={`flex items-center gap-1 px-2.5 py-1.5 rounded-t-lg text-[11px] font-bold transition-all whitespace-nowrap ${activeComparison === tab.key ? "bg-[var(--card-hover)] text-info-text border-b-2 border-info-border" : "text-[#666] hover:text-white"}`}>
-                    {tab.icon}{tab.label}
+                    {tab.icon}{t(`compare.${tab.key}`)}
                   </button>
                 ))}
               </div>
               {/* Tab Content */}
               <div className="min-h-[180px]">
-                {activeComparison === "ai_draft" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Sparkles className="w-4 h-4 mb-2 text-info-text" /><p>AI-generated draft preview will appear here when available.</p></div>}
-                {activeComparison === "human_edits" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Edit3 className="w-4 h-4 mb-2 text-info-text" /><p>Human-edited version will appear here when available.</p></div>}
-                {activeComparison === "approved_version" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><CheckCircle2 className="w-4 h-4 mb-2 text-success-text" /><p>Approved version will appear here when available.</p></div>}
-                {activeComparison === "published_version" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Send className="w-4 h-4 mb-2 text-warning-text" /><p>{selectedItem.published_at ? `Published version as of ${formatDate(selectedItem.published_at)}` : "Published/sent version not yet available for this item."}</p></div>}
-                {activeComparison === "validation_results" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><ShieldCheck className="w-4 h-4 mb-2 text-info-text" /><p>Validation results from the Validation Desk will appear here when available.</p></div>}
-                {activeComparison === "approval_history" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><History className="w-4 h-4 mb-2 text-warning-text" /><p>Approval history and approval path details will appear here when available.</p></div>}
+                {activeComparison === "ai_draft" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Sparkles className="w-4 h-4 mb-2 text-info-text" /><p>{t("aiDraftPlaceholder")}</p></div>}
+                {activeComparison === "human_edits" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Edit3 className="w-4 h-4 mb-2 text-info-text" /><p>{t("humanEditsPlaceholder")}</p></div>}
+                {activeComparison === "approved_version" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><CheckCircle2 className="w-4 h-4 mb-2 text-success-text" /><p>{t("approvedPlaceholder")}</p></div>}
+                {activeComparison === "published_version" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><Send className="w-4 h-4 mb-2 text-warning-text" /><p>{selectedItem.published_at ? t("publishedAsOf", { date: formatDate(selectedItem.published_at, locale) }) : t("publishedUnavailable")}</p></div>}
+                {activeComparison === "validation_results" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><ShieldCheck className="w-4 h-4 mb-2 text-info-text" /><p>{t("validationPlaceholder")}</p></div>}
+                {activeComparison === "approval_history" && <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[#888]"><History className="w-4 h-4 mb-2 text-warning-text" /><p>{t("approvalHistoryPlaceholder")}</p></div>}
                 {activeComparison === "audit_findings" && (
                   <div className="space-y-2">
                     {defects.length === 0 ? (
-                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]">No defects logged yet.</div>
+                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]">{t("noDefectsYet")}</div>
                     ) : (
                       defects.map(d => (
                         <div key={d.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3">
@@ -637,11 +642,11 @@ export default function QualityAuditPage() {
                             </div>
                           </div>
                           <p className="text-[11px] text-[#aaa] mb-1">{d.description}</p>
-                          {d.evidence_reference && <p className="text-[10px] text-info-text">Evidence: {d.evidence_reference}</p>}
+                          {d.evidence_reference && <p className="text-[10px] text-info-text">{t("evidenceRef", { ref: String(d.evidence_reference) })}</p>}
                           <div className="flex items-center gap-3 text-[9px] text-[#555] mt-1">
-                            <span>By: {d.created_by}</span>
-                            <span>{timeAgo(d.created_at)}</span>
-                            {d.resolved_at && <span className="text-success-text">Resolved</span>}
+                            <span>{t("byLabel", { name: String(d.created_by) })}</span>
+                            <span>{timeAgo(d.created_at, t)}</span>
+                            {d.resolved_at && <span className="text-success-text">{t("resolved")}</span>}
                           </div>
                         </div>
                       ))
@@ -651,15 +656,15 @@ export default function QualityAuditPage() {
                 {activeComparison === "evidence" && (
                   <div className="space-y-2">
                     {evidence.length === 0 ? (
-                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]"><Eye className="w-4 h-4 mx-auto mb-2 text-[#555]" /><p>No evidence captured yet.</p></div>
+                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]"><Eye className="w-4 h-4 mx-auto mb-2 text-[#555]" /><p>{t("noEvidenceYet")}</p></div>
                     ) : (
                       evidence.map(e => (
                         <div key={e.id} className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3">
                           <div>
                             <span className="text-[11px] text-foreground font-medium">{e.evidence_type}</span>
-                            <p className="text-[10px] text-[#555]">Source: {e.source_module}</p>
+                            <p className="text-[10px] text-[#555]">{t("sourceLabel", { source: String(e.source_module) })}</p>
                           </div>
-                          <span className="text-[9px] text-[#555]">{formatShortDate(e.captured_at)}</span>
+                          <span className="text-[9px] text-[#555]">{formatShortDate(e.captured_at, locale)}</span>
                         </div>
                       ))
                     )}
@@ -668,7 +673,7 @@ export default function QualityAuditPage() {
                 {activeComparison === "corrective_actions" && (
                   <div className="space-y-2">
                     {correctiveActions.length === 0 ? (
-                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]"><Pen className="w-4 h-4 mx-auto mb-2 text-[#555]" /><p>No corrective actions created yet.</p></div>
+                      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 text-center text-[11px] text-[#555]"><Pen className="w-4 h-4 mx-auto mb-2 text-[#555]" /><p>{t("noCorrectiveYet")}</p></div>
                     ) : (
                       correctiveActions.map(ca => (
                         <div key={ca.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3">
@@ -678,8 +683,8 @@ export default function QualityAuditPage() {
                           </div>
                           <p className="text-[10px] text-[#888]">{ca.required_action}</p>
                           <div className="flex items-center gap-3 text-[9px] text-[#555] mt-1">
-                            {ca.owner && <span>Owner: {ca.owner}</span>}
-                            {ca.due_at && <span>Due: {formatShortDate(ca.due_at)}</span>}
+                            {ca.owner && <span>{t("ownerLabel", { owner: String(ca.owner) })}</span>}
+                            {ca.due_at && <span>{t("dueLabel", { date: formatShortDate(ca.due_at, locale) })}</span>}
                           </div>
                         </div>
                       ))
@@ -695,13 +700,13 @@ export default function QualityAuditPage() {
         <div className="xl:col-span-4 space-y-3">
           {!selectedItem ? (
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-12 text-center">
-              <p className="text-[#555] text-xs">Select an item to view audit controls.</p>
+              <p className="text-[#555] text-xs">{t("selectForControls")}</p>
             </div>
           ) : (
             <>
               {/* Scorecard */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
-                <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2">Quality Score</h3>
+                <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2">{t("qualityScore")}</h3>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="relative w-16 h-16">
                     <svg className="w-16 h-16 -rotate-90" viewBox="0 0 72 72">
@@ -713,15 +718,15 @@ export default function QualityAuditPage() {
                     </div>
                   </div>
                   <div>
-                    <p className={`text-sm font-bold ${scoreBand.color}`}>{scoreBand.label}</p>
-                    <p className="text-[10px] text-[#555]">Defects: {defects.length}</p>
-                    <p className="text-[10px] text-[#555]">Corrective: {correctiveActions.filter(c => c.status !== "COMPLETED").length}</p>
+                    <p className={`text-sm font-bold ${scoreBand.color}`}>{t(`scoreBands.${scoreBand.key}`)}</p>
+                    <p className="text-[10px] text-[#555]">{t("defectsLabel", { count: String(defects.length) })}</p>
+                    <p className="text-[10px] text-[#555]">{t("correctiveLabel", { count: String(correctiveActions.filter(c => c.status !== "COMPLETED").length) })}</p>
                   </div>
                 </div>
                 {/* Score categories */}
                  {(["Accuracy", "Brand Voice", "Compliance Readiness", "Source Grounding", "Platform Fit", "Tone and Clarity", "Audience Relevance", "Review Integrity", "Publication Consistency"] as const).map((cat, i) => (
                   <div key={cat} className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[10px] text-[#888] w-28 truncate">{cat}</span>
+                    <span className="text-[10px] text-[#888] w-28 truncate">{t(`categories.${i}`)}</span>
                     <div className="flex-1 h-1.5 bg-[var(--border)] rounded-full overflow-hidden">
                       <div className="h-full rounded-full" style={{ width: `${categoryScores[i].width}%`, backgroundColor: score >= 75 ? "#10b981" : score >= 60 ? "#f59e0b" : "#ef4444" }} />
                     </div>
@@ -732,31 +737,31 @@ export default function QualityAuditPage() {
 
               {/* Audit Actions */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
-                <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2">Audit Actions</h3>
+                <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2">{t("auditActions")}</h3>
                 <div className="grid grid-cols-2 gap-1.5">
                   <TooltipBtn disabled={false} tooltip="">
                     <button onClick={() => handleAction("pass-audit", selectedItem.id)}
                       className="flex items-center justify-center gap-1.5 px-2 py-1.5 bg-success-bg hover:bg-success-text text-success-text hover:text-white border border-success-border rounded-lg text-[10px] font-bold transition-all">
-                      <ThumbsUp className="w-3 h-3" />Pass Audit
+                      <ThumbsUp className="w-3 h-3" />{t("passAudit")}
                     </button>
                   </TooltipBtn>
                   <TooltipBtn disabled={false} tooltip="">
                     <button onClick={() => handleAction("fail-audit", selectedItem.id)}
                       className="flex items-center justify-center gap-1.5 px-2 py-1.5 bg-error-bg hover:bg-error-text text-error-text hover:text-white border border-error-border rounded-lg text-[10px] font-bold transition-all">
-                      <ThumbsDown className="w-3 h-3" />Fail Audit
+                      <ThumbsDown className="w-3 h-3" />{t("failAudit")}
                     </button>
                   </TooltipBtn>
                   <button onClick={() => handleAction("needs-correction", selectedItem.id)}
                     className="flex items-center justify-center gap-1.5 px-2 py-1.5 bg-warning-bg hover:bg-warning-text text-warning-text hover:text-white border border-warning-border rounded-lg text-[10px] font-bold transition-all">
-                    <AlertTriangle className="w-3 h-3" />Needs Correction
+                    <AlertTriangle className="w-3 h-3" />{t("needsCorrection")}
                   </button>
                   <button onClick={() => handleAction("escalate-audit", selectedItem.id)}
                     className="flex items-center justify-center gap-1.5 px-2 py-1.5 bg-error-bg hover:bg-error-text text-error-text hover:text-white border border-error-border rounded-lg text-[10px] font-bold transition-all">
-                    <ArrowUpRight className="w-3 h-3" />Escalate
+                    <ArrowUpRight className="w-3 h-3" />{t("escalate")}
                   </button>
                 </div>
                 {actionLoading && (
-                  <textarea placeholder="Reason (required for fail, correction, escalation)…" value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
+                  <textarea placeholder={t("reasonPlaceholder")} value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
                     className="w-full mt-2 bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2 text-[11px] text-foreground placeholder-[#555] outline-none focus:border-info-border resize-none" rows={2} />
                 )}
               </div>
@@ -764,11 +769,11 @@ export default function QualityAuditPage() {
               {/* Defect Log */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">Defect Log</h3>
-                  <span className="text-[10px] text-[#888]">{defects.length} defects</span>
+                  <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">{t("defectLog")}</h3>
+                  <span className="text-[10px] text-[#888]">{t("defectsCount", { count: String(defects.length) })}</span>
                 </div>
                 {defects.length === 0 ? (
-                  <div className="text-center py-3 text-[#555] text-[11px]">No defects logged.</div>
+                  <div className="text-center py-3 text-[#555] text-[11px]">{t("noDefects")}</div>
                 ) : (
                   <div className="space-y-1.5 max-h-[150px] overflow-y-auto">
                     {defects.map(d => (
@@ -790,11 +795,11 @@ export default function QualityAuditPage() {
               {/* Corrective Actions */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">Corrective Actions</h3>
-                  <span className="text-[10px] text-[#888]">{correctiveActions.length} actions</span>
+                  <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider">{t("correctiveActions")}</h3>
+                  <span className="text-[10px] text-[#888]">{t("actionsCount", { count: String(correctiveActions.length) })}</span>
                 </div>
                 {correctiveActions.length === 0 ? (
-                  <div className="text-center py-3 text-[#555] text-[11px]">No corrective actions created.</div>
+                  <div className="text-center py-3 text-[#555] text-[11px]">{t("noCorrective")}</div>
                 ) : (
                   <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
                     {correctiveActions.map(ca => (
@@ -803,7 +808,7 @@ export default function QualityAuditPage() {
                           <span className="text-[10px] text-foreground font-medium truncate">{ca.title}</span>
                           <span className={`text-[8px] px-1 py-0.5 rounded font-bold ${ca.status === "COMPLETED" ? "text-success-text bg-success-bg" : ca.status === "OVERDUE" ? "text-error-text bg-error-bg" : "text-warning-text bg-warning-bg"}`}>{ca.status}</span>
                         </div>
-                        {ca.due_at && <p className="text-[9px] text-[#555]">Due: {formatShortDate(ca.due_at)}</p>}
+                        {ca.due_at && <p className="text-[9px] text-[#555]">{t("dueLabel", { date: formatShortDate(ca.due_at, locale) })}</p>}
                       </div>
                     ))}
                   </div>
@@ -813,18 +818,18 @@ export default function QualityAuditPage() {
               {/* Audit Notes */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
                 <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <MessageSquare className="w-3 h-3" />Audit Notes
-                  <span className="text-[9px] text-[#555] font-normal normal-case ml-auto">Internal</span>
+                  <MessageSquare className="w-3 h-3" />{t("auditNotes")}
+                  <span className="text-[9px] text-[#555] font-normal normal-case ml-auto">{t("internal")}</span>
                 </h3>
                 {notes.length === 0 ? (
-                  <div className="text-center py-3 text-[#555] text-[11px]">No notes yet.</div>
+                  <div className="text-center py-3 text-[#555] text-[11px]">{t("noNotes")}</div>
                 ) : (
                   <div className="space-y-1.5 max-h-[120px] overflow-y-auto mb-2">
                     {notes.map(n => (
                       <div key={n.id} className="p-2 bg-[var(--surface)] border border-[var(--border)] rounded-lg">
                         <div className="flex items-center justify-between mb-0.5">
                           <span className="text-[10px] font-medium text-foreground">{n.created_by}</span>
-                          <span className="text-[9px] text-[#555]">{timeAgo(n.created_at)}</span>
+                          <span className="text-[9px] text-[#555]">{timeAgo(n.created_at, t)}</span>
                         </div>
                         <p className="text-[10px] text-[#aaa]">{n.note_body}</p>
                       </div>
@@ -832,7 +837,7 @@ export default function QualityAuditPage() {
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <input type="text" placeholder="Add a note…" value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
+                  <input type="text" placeholder={t("addNotePlaceholder")} value={feedbackText} onChange={e => setFeedbackText(e.target.value)}
                     className="flex-1 bg-[var(--surface)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[11px] text-foreground placeholder-[#555] outline-none focus:border-info-border" />
                   <button onClick={handleAddNote} disabled={actionLoading === "add_note" || !feedbackText.trim()}
                     className="px-2.5 py-1.5 bg-info-text hover:brightness-110 text-foreground rounded-lg text-[10px] font-bold transition-all disabled:opacity-40">
@@ -844,10 +849,10 @@ export default function QualityAuditPage() {
               {/* Evidence Trail */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
                 <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Eye className="w-3 h-3" />Evidence Trail
+                  <Eye className="w-3 h-3" />{t("evidenceTrail")}
                 </h3>
                 {evidence.length === 0 ? (
-                  <div className="text-center py-3 text-[#555] text-[11px]">No evidence captured.</div>
+                  <div className="text-center py-3 text-[#555] text-[11px]">{t("noEvidence")}</div>
                 ) : (
                   <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
                     {evidence.map(e => (
@@ -856,7 +861,7 @@ export default function QualityAuditPage() {
                           <span className="text-[10px] text-foreground">{e.evidence_type}</span>
                           <span className="text-[9px] text-[#555]">{e.source_module}</span>
                         </div>
-                        <span className="text-[9px] text-[#555]">{formatShortDate(e.captured_at)}</span>
+                        <span className="text-[9px] text-[#555]">{formatShortDate(e.captured_at, locale)}</span>
                       </div>
                     ))}
                   </div>
@@ -866,10 +871,10 @@ export default function QualityAuditPage() {
               {/* Timeline */}
               <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
                 <h3 className="text-[10px] font-semibold text-[#666] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <History className="w-3 h-3" />Audit Timeline
+                  <History className="w-3 h-3" />{t("auditTimeline")}
                 </h3>
                 {timeline.length === 0 ? (
-                  <div className="text-center py-3 text-[#555] text-[11px]">No timeline events yet.</div>
+                  <div className="text-center py-3 text-[#555] text-[11px]">{t("noTimeline")}</div>
                 ) : (
                   <div className="space-y-1.5 max-h-[150px] overflow-y-auto">
                     {timeline.map(entry => (
@@ -878,9 +883,9 @@ export default function QualityAuditPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className="text-[#ccc] font-medium">{entry.action.replace(/_/g, " ")}</span>
-                            <span className="text-[#555] whitespace-nowrap ml-2">{timeAgo(entry.performed_at)}</span>
+                            <span className="text-[#555] whitespace-nowrap ml-2">{timeAgo(entry.performed_at, t)}</span>
                           </div>
-                          <span className="text-[#555]">by {entry.performed_by}</span>
+                          <span className="text-[#555]">{t("byLower", { name: String(entry.performed_by) })}</span>
                           {entry.previous_value && entry.new_value && <p className="text-[#555]">{entry.previous_value} → {entry.new_value}</p>}
                         </div>
                       </div>

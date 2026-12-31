@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { PackageCheck, Plus, GripVertical } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface MediaPackManagerProps {
   allUrls: string[];
@@ -17,6 +18,7 @@ export default function MediaPackManager({
   selectedUrls,
   onSelectionChange,
 }: MediaPackManagerProps) {
+  const t = useTranslations("publishParts");
   // Items not yet included in the post — show ALL URLs as available so the
   // same file can be added multiple times (e.g. carousel with duplicate images).
   // Unlike the old behavior, we no longer remove already-selected URLs from the
@@ -67,10 +69,14 @@ export default function MediaPackManager({
       <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)] bg-[var(--surface)]/60">
         <div className="flex items-center gap-2">
           <PackageCheck className="w-4 h-4 text-info-text" />
-          <span className="text-sm font-bold text-[var(--foreground)]">Media Pack Manager</span>
+          <span className="text-sm font-bold text-[var(--foreground)]">{t("mediaPackTitle")}</span>
         </div>
         <span className="text-xs text-[var(--foreground-muted)]">
-          <span className="text-[var(--foreground)] font-bold">{selectedUrls.length}</span> / {allUrls.length} in post
+          {t.rich("mediaPackInPostCount", {
+            selected: selectedUrls.length,
+            total: allUrls.length,
+            b: (chunks) => <span className="text-[var(--foreground)] font-bold">{chunks}</span>,
+          })}
         </span>
       </div>
 
@@ -79,11 +85,11 @@ export default function MediaPackManager({
         {/* ── SELECTED (IN POST) — draggable ────────────────────────────── */}
         <div>
           <p className="text-[10px] uppercase font-bold text-[var(--foreground-muted)] tracking-widest mb-3">
-            In Post — drag to reorder · click ✕ to remove
+            {t("mediaPackInPostHeading")}
           </p>
           {selectedUrls.length === 0 ? (
             <p className="text-xs text-[var(--foreground-muted)] italic text-center py-4">
-              No files selected. Add some from the pool below.
+              {t("mediaPackEmpty")}
             </p>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
@@ -104,7 +110,7 @@ export default function MediaPackManager({
                   {fileType === "video" ? (
                     <video src={url} className="w-full h-full object-cover pointer-events-none" />
                   ) : (
-                    <Image src={url} alt={`File ${idx + 1}`} fill className="object-cover pointer-events-none" draggable={false} />
+                    <Image src={url} alt={t("mediaPackFileAlt", { index: idx + 1 })} fill className="object-cover pointer-events-none" draggable={false} />
                   )}
 
                   {/* Order badge */}
@@ -121,14 +127,14 @@ export default function MediaPackManager({
                   <button
                     onClick={() => removeFromPost(idx)}
                     className="absolute top-1 right-1 w-5 h-5 rounded-full bg-error-text text-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:brightness-110 hover:scale-110 shadow z-10 text-[10px] font-black leading-none"
-                    title="Remove from post"
+                    title={t("mediaPackRemoveFromPost")}
                   >
                     ✕
                   </button>
 
                   {/* Bottom overlay */}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                    <p className="text-[8px] text-foreground text-center font-bold">Drag to reorder</p>
+                    <p className="text-[8px] text-foreground text-center font-bold">{t("mediaPackDragToReorder")}</p>
                   </div>
                 </div>
               ))}
@@ -141,7 +147,7 @@ export default function MediaPackManager({
           <div>
             <div className="h-px bg-[var(--border)] mb-4" />
             <p className="text-[10px] uppercase font-bold text-[var(--foreground-muted)] tracking-widest mb-3">
-              Available — click + to add back to post
+              {t("mediaPackAvailableHeading")}
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
               {removedUrls.map((url, idx) => (
@@ -152,14 +158,14 @@ export default function MediaPackManager({
                   {fileType === "video" ? (
                     <video src={url} className="w-full h-full object-cover pointer-events-none" />
                   ) : (
-                    <Image src={url} alt={`Available ${idx + 1}`} fill className="object-cover pointer-events-none" draggable={false} />
+                    <Image src={url} alt={t("mediaPackAvailableAlt", { index: idx + 1 })} fill className="object-cover pointer-events-none" draggable={false} />
                   )}
 
                   {/* + Re-add button */}
                   <button
                     onClick={() => addToPost(url)}
                     className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-all"
-                    title="Add to post"
+                    title={t("mediaPackAddToPost")}
                   >
                     <div className="w-8 h-8 rounded-full bg-success-text text-foreground flex items-center justify-center shadow-lg hover:brightness-110 hover:scale-110 transition-all">
                       <Plus className="w-4 h-4" />
@@ -175,8 +181,11 @@ export default function MediaPackManager({
         <div className="pt-1 border-t border-[var(--border)] flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-success-text" />
           <p className="text-[10px] text-[var(--foreground-muted)]">
-            <span className="text-[var(--foreground)] font-bold">{selectedUrls.length} file{selectedUrls.length !== 1 ? "s" : ""}</span> will be submitted as a carousel post.
-            {removedUrls.length > 0 && <span className="text-[var(--foreground-muted)]"> {removedUrls.length} in available pool.</span>}
+            {t.rich("mediaPackCarouselFooter", {
+              count: selectedUrls.length,
+              b: (chunks) => <span className="text-[var(--foreground)] font-bold">{chunks}</span>,
+            })}
+            {removedUrls.length > 0 && <span className="text-[var(--foreground-muted)]"> {t("mediaPackAvailablePoolCount", { count: removedUrls.length })}</span>}
           </p>
         </div>
       </div>

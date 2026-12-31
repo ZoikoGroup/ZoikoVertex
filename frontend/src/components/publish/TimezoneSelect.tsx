@@ -12,6 +12,10 @@ import {
   type ZoneOption,
 } from "@/lib/timezone";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { useTranslations } from "next-intl";
+
+// Group headers are stable ids (also React keys); their display text is translated.
+const HEADER_KEYS: Record<string, string> = { "Your timezone": "groupYours", Popular: "groupPopular", "All timezones": "groupAll" };
 
 /** Filter the list only after typing pauses this long. */
 const SEARCH_DELAY_MS = 350;
@@ -67,6 +71,7 @@ export default function TimezoneSelect({
   id?: string;
 }) {
   const ownZone = canonicalZone(browserZone || "UTC");
+  const t = useTranslations("timezoneSelect");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<ZoneOption[]>([]);
@@ -186,7 +191,7 @@ export default function TimezoneSelect({
           autoComplete="off"
           spellCheck={false}
           value={open ? query : closedLabel}
-          placeholder="Search city, country or zone (e.g. IST, London)"
+          placeholder={t("searchPlaceholder")}
           onFocus={openList}
           onClick={openList}
           onChange={e => {
@@ -200,7 +205,7 @@ export default function TimezoneSelect({
           {pending && (
             <Loader2
               data-testid="tz-search-pending"
-              aria-label="Searching"
+              aria-label={t("searching")}
               className="w-3.5 h-3.5 text-info-text animate-spin"
             />
           )}
@@ -213,18 +218,18 @@ export default function TimezoneSelect({
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label="Timezones"
+          aria-label={t("listLabel")}
           className="absolute top-full left-0 right-0 mt-1 z-50 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-y-auto py-1"
           style={{ maxHeight: "240px" }}
         >
           {zoneRows.length === 0 && (
             <li role="presentation" className="text-[11px] text-[var(--foreground-muted)] text-center py-5 px-3">
-              No timezone matches &ldquo;{debouncedQuery.trim()}&rdquo;
+              {t("noMatches", { query: debouncedQuery.trim() })}
             </li>
           )}
           {debouncedQuery.trim() && zoneRows.length > 0 && (
             <li role="presentation" className="px-3 pt-1.5 pb-1 text-[9px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-              {zoneRows.length} match{zoneRows.length === 1 ? "" : "es"}
+              {t("matchCount", { count: zoneRows.length })}
             </li>
           )}
           {rows.map(row => {
@@ -235,7 +240,7 @@ export default function TimezoneSelect({
                   role="presentation"
                   className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]"
                 >
-                  {row.label}
+                  {HEADER_KEYS[row.label] ? t(HEADER_KEYS[row.label]) : row.label}
                 </li>
               );
             }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ModalProps {
   open: boolean;
@@ -43,6 +44,7 @@ export function Modal({
   closeOnEscape = true,
   className = "",
 }: ModalProps) {
+  const t = useTranslations("uiKit");
   const previousActiveElement = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const focusableElementsRef = useRef<HTMLElement[]>([]);
@@ -168,7 +170,7 @@ export function Modal({
                     type="button"
                     onClick={onClose}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors"
-                    aria-label="Close"
+                    aria-label={t("modalClose")}
                   >
                     <X className="h-4 w-4" />
                   </button>

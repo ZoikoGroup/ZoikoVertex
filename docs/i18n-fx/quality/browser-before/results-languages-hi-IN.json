@@ -1,0 +1,619 @@
+{
+  "started": "2026-12-26T05:35:48.623Z",
+  "languages": {
+    "hi-IN": {
+      "/dashboard": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "सामाजिक परफ़ॉर्मेंस",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 21,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "इपॉसिटर्स & ROI",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "इनबाक्स",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "सामाजिक प्रकाशक",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 19,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "अनुवाद मसौदा",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "पहुँच & संगठन",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "भूमिका & इकाईयाँ",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 21,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "एजेंट स्टॉथियो",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "एजेंट ऑपरेशन",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "बीच में",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "विशेषता ऑडियोट",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "सुनने योग्य ट्रैल",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 873,
+        "englishFallback": 17,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "कार्यस्थान विन्यास",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 18,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "सूचनाएँ",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "सामान्य मीडिया लाइब्रेरी",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "वेलिडेशन",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "क़तार में समीक्षा करें",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "API & Webhooks",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 19,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "hi-IN",
+        "dir": "ltr",
+        "title": "मसौदा",
+        "sidebarSample": [
+          "डैश बोर्ड",
+          "डैश बोर्ड",
+          "रिसोर्स मॉनीटर",
+          "रिसोर्स मॉनीटर"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 16,
+        "englishSample": [
+          "Media Vault",
+          "Inbox & Engagement",
+          "Accountability Layer",
+          "Approval Rules",
+          "Review Queue",
+          "Authority Layer",
+          "Agent Studio",
+          "Prompt Governance"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T05:37:57.572Z"
+}

@@ -4,15 +4,17 @@ import React from "react";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { ShieldCheck, Bot, FileCheck, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const TRUST_BULLETS = [
-  { icon: ShieldCheck, text: "Role-based access control + immutable audit trail" },
-  { icon: Bot,         text: "AI agents operating inside your policy boundaries" },
-  { icon: FileCheck,   text: "Evidence-grade governance — not bolted on" },
-  { icon: Lock,        text: "GDPR-compatible · SOC 2 readiness in progress" },
+  { icon: ShieldCheck, text: "Role-based access control + immutable audit trail", textKey: "trustRbac" },
+  { icon: Bot,         text: "AI agents operating inside your policy boundaries", textKey: "trustAgents" },
+  { icon: FileCheck,   text: "Evidence-grade governance — not bolted on", textKey: "trustEvidence" },
+  { icon: Lock,        text: "GDPR-compatible · SOC 2 readiness in progress", textKey: "trustCompliance" },
 ];
 
 export default function AuthLayout({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  const t = useTranslations("authLayout");
   return (
     <div className="h-screen bg-[#0C1523] flex flex-col overflow-y-auto">
       <Navbar forceShow />
@@ -35,25 +37,25 @@ export default function AuthLayout({ children, footer }: { children: React.React
             className="text-[36px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white/[88%] mb-6"
             style={{ fontFamily: "var(--font-bricolage), 'Bricolage Grotesque', sans-serif" }}
           >
-            Governed AI marketing.<br />
-            <span className="text-[#20E7F2]">Built for accountability.</span>
+            {t("headline1")}<br />
+            <span className="text-[#20E7F2]">{t("headline2")}</span>
           </h1>
 
           {/* Description */}
           <p className="text-[15px] leading-[1.75] text-white/50 mb-10">
-            Every action governed. Every decision logged.<br />
-            Every output approved before it reaches the<br />
-            outside world.
+            {t("desc1")}<br />
+            {t("desc2")}<br />
+            {t("desc3")}
           </p>
 
           {/* Trust bullets */}
           <div className="space-y-4">
-            {TRUST_BULLETS.map(({ icon: Icon, text }) => (
+            {TRUST_BULLETS.map(({ icon: Icon, text, textKey }) => (
               <div key={text} className="flex items-center gap-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(32,231,242,0.08)] border border-[rgba(32,231,242,0.15)]">
                   <Icon className="h-4 w-4 text-[#20E7F2]" />
                 </div>
-                <span className="text-[14px] text-white/50">{text}</span>
+                <span className="text-[14px] text-white/50">{t(textKey)}</span>
               </div>
             ))}
           </div>

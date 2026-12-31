@@ -37,7 +37,7 @@ import {
   formatOffset,
   formatScheduleTime,
   isValidTimeZone,
-  pastScheduleMessage,
+  pastScheduleParts,
   todayInZone,
   zoneCity,
   zonedWallTimeToUtc,
@@ -81,8 +81,11 @@ const EmojiPicker = dynamic(
 );
 import { useDraftGuard } from "@/lib/context/DraftGuardContext";
 import { api } from "@/lib/api";
-import { mediaSizeError } from "@/lib/uploadLimits";
+import { useMediaSizeError } from "@/lib/i18nfx/useMediaSizeError";
 import { MediaPreview } from "@/components/MediaPreview";
+import TranslateButton from "@/components/tools/TranslateButton";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
 
 /** localStorage key: last timezone picked in "Schedule for Later". */
 const SCHEDULE_TIMEZONE_KEY = "publish.scheduleTimezone";
@@ -125,6 +128,7 @@ function PostPreview({
   carouselIndex: number;
   mediaType?: string;
 }) {
+  const t = useTranslations("publish");
   const [activePlatform, setActivePlatform] = React.useState('');
 
   const selectedAccs = connectedAccounts.filter(a => selectedAccountIds.includes(a.id));
@@ -149,7 +153,7 @@ function PostPreview({
     mediaType === 'video' ||
     !!(src?.match(/\.(mp4|mov|webm|avi|m4v)(\?.*)?$/i));
   const initials     = account?.account_name?.charAt(0)?.toUpperCase() || account?.account_handle?.charAt(0)?.toUpperCase() || '?';
-  const displayName  = account?.account_name || account?.account_handle || 'Your Account';
+  const displayName  = account?.account_name || account?.account_handle || t("previewYourAccount");
   const handle       = account?.account_handle ? `@${account.account_handle}` : '';
 
   // Empty state
@@ -157,8 +161,8 @@ function PostPreview({
     return (
       <div className="flex flex-col items-center justify-center h-full min-h-[240px] text-center py-10 px-4">
         <Eye className="w-8 h-8 text-[var(--foreground-muted)] mb-3 opacity-40" />
-        <p className="text-xs font-semibold text-[var(--foreground-muted)]">Post Preview</p>
-        <p className="text-[11px] text-[var(--foreground-muted)] mt-1 opacity-60">Select a platform to see how your post will look</p>
+        <p className="text-xs font-semibold text-[var(--foreground-muted)]">{t("postPreviewTitle")}</p>
+        <p className="text-[11px] text-[var(--foreground-muted)] mt-1 opacity-60">{t("postPreviewEmpty")}</p>
       </div>
     );
   }
@@ -199,7 +203,7 @@ function PostPreview({
           <div className="relative w-full aspect-video bg-surface">
             <MediaPreview
               src={currentMedia}
-              alt="thumbnail"
+              alt={t("altThumbnail")}
               type={isVideoMedia(currentMedia) ? "video" : "image"}
               className="w-full h-full"
               fit="cover"
@@ -216,9 +220,9 @@ function PostPreview({
           <div className="flex gap-3 p-3">
             <div className="w-9 h-9 rounded-full bg-red-600 flex items-center justify-center text-foreground text-xs font-bold shrink-0">{initials}</div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold leading-snug line-clamp-2">{caption || 'Your video title'}</p>
+              <p className="text-sm font-bold leading-snug line-clamp-2">{caption || t("previewVideoTitlePlaceholder")}</p>
               <p className="text-[11px] text-foreground-muted mt-1">{displayName}</p>
-              <p className="text-[11px] text-foreground-muted">0 views · Just now</p>
+              <p className="text-[11px] text-foreground-muted">{t("previewYoutubeMeta")}</p>
             </div>
             <MoreHorizontal className="w-4 h-4 text-foreground-muted shrink-0 mt-0.5" />
           </div>
@@ -235,7 +239,7 @@ function PostPreview({
           >
             <MediaPreview
               src={currentMedia}
-              alt="pin"
+              alt={t("altPin")}
               type={isVideoMedia(currentMedia) ? "video" : "image"}
               className={isVideoMedia(currentMedia) ? "w-full aspect-video" : "w-full h-full"}
               fit={isVideoMedia(currentMedia) ? "contain" : "cover"}
@@ -246,7 +250,7 @@ function PostPreview({
             />
             {/* Save button overlay */}
             <button className="absolute top-2.5 right-2.5 bg-red-600 text-foreground text-xs font-bold px-3 py-1.5 rounded-full hover:bg-red-700 transition-colors">
-              Save
+              {t("previewPinSave")}
             </button>
           </div>
           {/* Pin caption */}
@@ -278,7 +282,7 @@ function PostPreview({
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm leading-tight">{displayName}</p>
-              <p className="text-[11px] text-foreground-muted">Just now · <Globe className="w-2.5 h-2.5 inline mb-0.5" /></p>
+              <p className="text-[11px] text-foreground-muted">{t("previewJustNow")} <Globe className="w-2.5 h-2.5 inline mb-0.5" /></p>
             </div>
             <MoreHorizontal className="w-4 h-4 text-foreground-muted shrink-0 mt-1" />
           </div>
@@ -341,7 +345,7 @@ function PostPreview({
             <div className="w-full bg-black">
               <MediaPreview
                 src={currentMedia}
-                alt="preview"
+                alt={t("altPreview")}
                 type="video"
                 className="w-full aspect-video"
                 fit="contain"
@@ -356,7 +360,7 @@ function PostPreview({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={currentMedia}
-                alt="preview"
+                alt={t("altPreview")}
                 className="w-full h-auto max-h-[480px] object-contain block"
                 onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
               />
@@ -372,8 +376,8 @@ function PostPreview({
               </svg>
             </div>
             <div className="text-center px-4">
-              <p className="text-xs font-semibold text-[var(--foreground-muted)] opacity-70">No media selected</p>
-              <p className="text-[11px] text-[var(--foreground-muted)] opacity-40 mt-0.5">Add an image or video to preview</p>
+              <p className="text-xs font-semibold text-[var(--foreground-muted)] opacity-70">{t("previewNoMedia")}</p>
+              <p className="text-[11px] text-[var(--foreground-muted)] opacity-40 mt-0.5">{t("previewAddMedia")}</p>
             </div>
           </div>
         )}
@@ -382,13 +386,13 @@ function PostPreview({
         {isFacebook && (
           <>
             <div className="px-3 py-1.5 flex items-center justify-between text-[11px] text-foreground-muted border-b border-zinc-100">
-              <span>👍 Like</span>
-              <span>0 comments · 0 shares</span>
+              <span>👍 {t("previewLike")}</span>
+              <span>{t("previewFacebookCounts")}</span>
             </div>
             <div className="flex divide-x divide-zinc-100">
-              {[['👍', 'Like'], ['💬', 'Comment'], ['↗', 'Share']].map(([icon, label]) => (
+              {[['👍', 'previewLike'], ['💬', 'previewComment'], ['↗', 'previewShare']].map(([icon, label]) => (
                 <button key={label} className="flex-1 flex items-center justify-center gap-1.5 py-2 text-[12px] font-semibold text-foreground-muted hover:bg-zinc-50 transition-colors">
-                  <span>{icon}</span>{label}
+                  <span>{icon}</span>{t(label)}
                 </button>
               ))}
             </div>
@@ -404,7 +408,7 @@ function PostPreview({
               <Share2 className="w-5 h-5 text-zinc-800" />
               <Bookmark className="w-5 h-5 text-zinc-800 ml-auto" />
             </div>
-            <p className="text-[12px] font-bold mt-2 text-zinc-900">0 likes</p>
+            <p className="text-[12px] font-bold mt-2 text-zinc-900">{t("previewInstagramLikes")}</p>
           </div>
         )}
 
@@ -423,9 +427,9 @@ function PostPreview({
         {/* ── LinkedIn action bar ── */}
         {isLinkedIn && (
           <div className="flex divide-x divide-zinc-100 border-t border-zinc-100 mt-1">
-            {[['👍', 'Like'], ['💬', 'Comment'], ['↗', 'Repost'], ['📤', 'Send']].map(([icon, label]) => (
+            {[['👍', 'previewLike'], ['💬', 'previewComment'], ['↗', 'previewRepost'], ['📤', 'previewSend']].map(([icon, label]) => (
               <button key={label} className="flex-1 flex items-center justify-center gap-1 py-2 text-[11px] font-semibold text-foreground-muted hover:bg-zinc-50 transition-colors">
-                <span>{icon}</span><span className="hidden sm:inline">{label}</span>
+                <span>{icon}</span><span className="hidden sm:inline">{t(label)}</span>
               </button>
             ))}
           </div>
@@ -469,6 +473,7 @@ function AccountDropdown({
   mediaMeta: MediaMeta | null;
   platformPostTypes: Record<string, string[]>;
 }) {
+  const t = useTranslations("publish");
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
   const dropRef = React.useRef<HTMLDivElement>(null);
@@ -497,11 +502,11 @@ function AccountDropdown({
       <div className="flex items-center justify-between mb-2">
         <label className="text-xs font-bold text-[var(--foreground)] flex items-center gap-2">
           <Globe className="w-3.5 h-3.5 text-info-text" />
-          Post To
+          {t("postToLabel")}
         </label>
         {selectedAccs.length > 0 && (
           <span className="text-[11px] text-[var(--foreground-muted)]">
-            {selectedAccs.length} account{selectedAccs.length > 1 ? 's' : ''} selected
+            {t("accountsSelectedCount", { count: selectedAccs.length })}
           </span>
         )}
       </div>
@@ -530,7 +535,7 @@ function AccountDropdown({
           className="w-full flex items-center gap-2 bg-[var(--surface)] border border-[var(--border)] hover:border-info-border/50 rounded-xl px-3 py-2.5 text-sm text-[var(--foreground-muted)] transition-all text-left"
         >
           <Globe className="w-4 h-4 shrink-0" />
-          <span className="flex-1">{selectedAccs.length === 0 ? 'Select social accounts…' : 'Add more accounts…'}</span>
+          <span className="flex-1">{selectedAccs.length === 0 ? t("selectSocialAccounts") : t("addMoreAccounts")}</span>
           <ChevronRight className={`w-4 h-4 transition-transform ${open ? 'rotate-90' : ''}`} />
         </button>
 
@@ -542,7 +547,7 @@ function AccountDropdown({
                 autoFocus
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search accounts…"
+                placeholder={t("searchAccountsPlaceholder")}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:border-info-border transition-colors"
               />
             </div>
@@ -550,7 +555,7 @@ function AccountDropdown({
             <div className="overflow-y-auto" style={{ maxHeight: '224px' }}>
               {filtered.length === 0 ? (
                 <p className="text-xs text-[var(--foreground-muted)] text-center py-6">
-                  {postableAccounts.length === 0 ? 'No social accounts connected — go to Platform Accounts to connect.' : 'No accounts match your search.'}
+                  {postableAccounts.length === 0 ? t("noAccountsConnectedGoTo") : t("noAccountsMatchSearch")}
                 </p>
               ) : (
                 filtered.map(a => {
@@ -579,7 +584,7 @@ function AccountDropdown({
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-[var(--foreground)] truncate">{a.account_name || a.account_handle}</p>
                         {blocked ? (
-                          <p className="text-[11px] text-error-text truncate">Not supported — {warning || 'incompatible media'}</p>
+                          <p className="text-[11px] text-error-text truncate">{t("accountNotSupported", { reason: warning || t("incompatibleMedia") })}</p>
                         ) : warning ? (
                           <p className="text-[11px] text-warning-text truncate">{warning}</p>
                         ) : (
@@ -601,8 +606,8 @@ function AccountDropdown({
             {/* Footer */}
             {selectedAccs.length > 0 && (
               <div className="p-3 border-t border-[var(--border)] flex items-center justify-between">
-                <span className="text-[11px] text-[var(--foreground-muted)]">{selectedAccs.length} selected</span>
-                <button onClick={() => setOpen(false)} className="text-xs font-bold text-info-text hover:text-info-text transition-colors">Done</button>
+                <span className="text-[11px] text-[var(--foreground-muted)]">{t("selectedCount", { count: selectedAccs.length })}</span>
+                <button onClick={() => setOpen(false)} className="text-xs font-bold text-info-text hover:text-info-text transition-colors">{t("done")}</button>
               </div>
             )}
           </div>
@@ -611,7 +616,7 @@ function AccountDropdown({
 
       {postableAccounts.length === 0 && (
         <p className="text-[11px] text-warning-text mt-2">
-          No social accounts connected yet — <a href="/accounts" className="underline">connect platforms</a> to start posting.
+          {t.rich("noAccountsConnectedYet", { link: (c) => <a href="/accounts" className="underline">{c}</a> })}
         </p>
       )}
     </div>
@@ -622,6 +627,9 @@ function PublishPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { isDirty, setIsDirty, setSaveDraftHandler } = useDraftGuard();
+  const t = useTranslations("publish");
+  const mediaSizeError = useMediaSizeError();
+  const lf = useLocaleFormat();
 
   // Basic Content State
   const [topic, setTopic] = useState("");
@@ -898,15 +906,15 @@ function PublishPageInner() {
       };
       const result = await api.post("/api/v1/drafts", payload);
       if (result.success) {
-        setMessage({ type: "success", text: "Draft saved! You can find it in the Drafts page." });
+        setMessage({ type: "success", text: t("draftSaved") });
         setIsDirty(false);
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to save draft" });
+        setMessage({ type: "error", text: result.error || t("draftSaveFailed") });
       }
     } catch (err: any) {
-      setMessage({ type: "error", text: err?.message || "Failed to save draft" });
+      setMessage({ type: "error", text: err?.message || t("draftSaveFailed") });
     }
-  }, [topic, description, contentType, isPlatformSpecific, platformCaptions, selectedUrls, mediaPreview, media, assetType, selectedAccountIds, platformPostTypes, aiTone, aiLength, aiStyleMode, aiAudience, useEmojis, metrics, setIsDirty]);
+  }, [topic, description, contentType, isPlatformSpecific, platformCaptions, selectedUrls, mediaPreview, media, assetType, selectedAccountIds, platformPostTypes, aiTone, aiLength, aiStyleMode, aiAudience, useEmojis, metrics, setIsDirty, t]);
 
   // Register save-to-draft handler with DraftGuard context
   // NOTE: no cleanup that sets to null - avoids race where ref is null
@@ -930,9 +938,9 @@ function PublishPageInner() {
     setIsDirty(false);
     setMessage({
       type: "success",
-      text: "Draft discarded. Start fresh anytime.",
+      text: t("draftDiscarded"),
     });
-  }, [setIsDirty]);
+  }, [setIsDirty, t]);
   // Close emoji picker when clicking outside
   useEffect(() => {
     if (!showEmojiPicker) return;
@@ -1009,10 +1017,10 @@ function PublishPageInner() {
     }
     setMessage({
       type: "success",
-      text: "Revision loaded. Modify your content and resubmit.",
+      text: t("revisionLoaded"),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [t]);
 
   const fetchUserData = useCallback(async () => {
     const {
@@ -1043,7 +1051,7 @@ function PublishPageInner() {
     }
 
     if (!member) {
-      setRoleError("We could not load your workspace role. Please refresh the page; if this continues, contact your workspace admin.");
+      setRoleError(t("roleLoadFailed"));
     } else {
       setUserRole(member.role);
 
@@ -1281,19 +1289,19 @@ function PublishPageInner() {
           const errorMsg =
             data.error?.message ||
             data.error ||
-            "Vision analysis returned no data";
+            t("visionNoData");
           const errorDetails = data.error?.details || "";
           console.error("[VISION] Failed:", errorMsg, errorDetails);
           setMessage({
             type: "error",
-            text: `AI Vision: ${errorMsg}. ${errorDetails}`,
+            text: t("aiVisionError", { error: errorMsg, details: errorDetails }),
           });
         }
       } catch (err: any) {
         console.error("[VISION] Network Error:", err);
         setMessage({
           type: "error",
-          text: `Connection Error: Could not reach AI server`,
+          text: t("aiServerUnreachable"),
         });
       } finally {
         setIsAnalyzing(false);
@@ -1366,7 +1374,7 @@ function PublishPageInner() {
       const currentArr = prev['youtube'] ?? [DEFAULT_POST_TYPES['youtube'] ?? 'video'];
       const isShort = currentArr.includes('short');
       if (willBeShort && !isShort) {
-        setTimeout(() => setMessage({ type: 'success', text: 'YouTube post type auto-switched to "Short" — vertical video ≤ 3 min detected.' }), 50);
+        setTimeout(() => setMessage({ type: 'success', text: t("youtubeAutoShort") }), 50);
         return { ...prev, youtube: ['short'] };
       }
       if (!willBeShort && isShort) {
@@ -1374,7 +1382,7 @@ function PublishPageInner() {
       }
       return prev;
     });
-  }, [mediaMeta]);
+  }, [mediaMeta, t]);
 
   const handleGenerateAI = async () => {
     if (!topic) return;
@@ -1429,14 +1437,14 @@ function PublishPageInner() {
       } else {
         const errorMsg =
           typeof data.error === "object" ? data.error.message : data.error;
-        setMessage({ type: "error", text: errorMsg || "AI Generation Failed" });
+        setMessage({ type: "error", text: errorMsg || t("aiGenerationFailed") });
       }
     } catch (err) {
       console.error(err);
       setMessage({
         type: "error",
         // Reached only when no response arrived (timeout / connection cut) — not a topic problem.
-        text: "AI generation took too long or the connection dropped. Please try again.",
+        text: t("aiGenerationTimeout"),
       });
     }
     setGenerating(false);
@@ -1472,7 +1480,7 @@ function PublishPageInner() {
         violations.push({
           platform: acc.platform,
           postType: postType ?? acc.platform,
-          message: warning ?? `${acc.platform} does not support this media.`,
+          message: warning ?? t("platformMediaUnsupported", { platform: acc.platform }),
         });
       }
     }
@@ -1485,6 +1493,7 @@ function PublishPageInner() {
     assetType,
     platformPostTypes,
     mediaMeta,
+    t,
   ]);
 
   /**
@@ -1506,7 +1515,7 @@ function PublishPageInner() {
     if (selectedAccountIds.length === 0) {
       setMessage({
         type: "error",
-        text: "Please select at least one target account in the sidebar.",
+        text: t("selectTargetAccountSidebar"),
       });
       return;
     }
@@ -1519,7 +1528,7 @@ function PublishPageInner() {
     if (!hasCaption) {
       setMessage({
         type: "error",
-        text: "Please write a caption before publishing.",
+        text: t("writeCaptionBeforePublishing"),
       });
       return;
     }
@@ -1541,7 +1550,7 @@ function PublishPageInner() {
     if (blocking.length > 0) {
       setMessage({
         type: "error",
-        text: `Media incompatible with: ${blocking.map((b) => b.platform).join(", ")}. Deselect those accounts or change the post type.`,
+        text: t("mediaIncompatibleWith", { platforms: blocking.map((b) => b.platform).join(", ") }),
       });
       return;
     }
@@ -1552,7 +1561,7 @@ function PublishPageInner() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) throw new Error(t("notAuthenticated"));
 
       // 1. Handle Media Upload to Supabase Storage (only if a new local file is attached)
       let finalUrls: string[] = [...selectedUrls];
@@ -1571,7 +1580,7 @@ function PublishPageInner() {
         const scanResult = await api.post('/api/v1/media/scan', { url: newUrl });
         if (scanResult?.status === 'blocked') {
           await supabase.storage.from('media').remove([filePath]);
-          throw new Error(`Image blocked by content policy: ${scanResult.reason || 'Content not allowed'}`);
+          throw new Error(t("imageBlockedByPolicy", { reason: scanResult.reason || t("contentNotAllowed") }));
         }
 
         finalUrls = [newUrl];
@@ -1611,8 +1620,8 @@ function PublishPageInner() {
           content: payload.content,
           topic: payload.topic,
         });
-        if (!res.success) throw new Error(res.error || 'Resubmit failed');
-        setMessage({ type: 'success', text: 'Resubmitted for review. The reviewer has been notified.' });
+        if (!res.success) throw new Error(res.error || t("resubmitFailed"));
+        setMessage({ type: 'success', text: t("resubmittedForReview") });
         setIsDirty(false);
         setTimeout(() => router.push('/returned'), 1500);
       } else {
@@ -1625,7 +1634,7 @@ function PublishPageInner() {
 
         setMessage({
           type: "success",
-          text: `Publishing ${result.count || ""} post${(result.count || 0) > 1 ? "s" : ""} to your selected accounts!`,
+          text: t("publishingPosts", { countText: String(result.count || ""), many: String((result.count || 0) > 1) }),
         });
 
         clearComposer();
@@ -1638,7 +1647,7 @@ function PublishPageInner() {
     } catch (err: any) {
       setMessage({
         type: "error",
-        text: err?.message || err?.error || "Failed to publish. Please try again.",
+        text: err?.message || err?.error || t("publishFailed"),
       });
     }
     setSubmitting(false);
@@ -1658,11 +1667,11 @@ function PublishPageInner() {
 
       setReviewComment("");
       fetchUserData();
-      setMessage({ type: "success", text: `Action completed.` });
+      setMessage({ type: "success", text: t("actionCompleted") });
     } catch (err: any) {
       setMessage({
         type: "error",
-        text: "Failed to process action. Please try again.",
+        text: t("actionFailed"),
       });
     }
   };
@@ -1673,18 +1682,18 @@ function PublishPageInner() {
     const schedTime = slot?.time ?? manualScheduleTime;
     const schedZone = slot?.timezone ?? manualScheduleTimezone;
     if (selectedAccountIds.length === 0) {
-      setMessage({ type: 'error', text: 'Select at least one target account first.' });
+      setMessage({ type: 'error', text: t("selectTargetAccountFirst") });
       return false;
     }
     if (!schedDate || !schedTime) {
-      setMessage({ type: 'error', text: 'Pick a date and time to schedule.' });
+      setMessage({ type: 'error', text: t("pickDateTime") });
       return false;
     }
     const hasCaption = isPlatformSpecific
       ? Object.values(platformCaptions).some(v => v.trim().length > 0)
       : description.trim().length > 0;
     if (!hasCaption) {
-      setMessage({ type: 'error', text: 'Write a caption before scheduling.' });
+      setMessage({ type: 'error', text: t("writeCaptionBeforeScheduling") });
       return false;
     }
 
@@ -1694,15 +1703,15 @@ function PublishPageInner() {
       setMessage({
         type: 'error',
         text: converted.error === 'nonexistent'
-          ? `${schedTime} does not exist on ${schedDate} in ${schedZone} (clocks change). Pick another time.`
-          : 'Pick a valid date, time and timezone.',
+          ? t("scheduleTimeNonexistent", { time: schedTime, date: schedDate, zone: schedZone })
+          : t("scheduleInvalid"),
       });
       return false;
     }
     const scheduledTime = converted.iso;
-    const pastMessage = pastScheduleMessage(scheduledTime, schedZone);
-    if (pastMessage) {
-      setMessage({ type: 'error', text: `${pastMessage} Pick a later time.` });
+    const past = pastScheduleParts(scheduledTime, schedZone, new Date(), lf.locale ?? 'en');
+    if (past) {
+      setMessage({ type: 'error', text: t("schedulePast", past) });
       return false;
     }
 
@@ -1719,7 +1728,7 @@ function PublishPageInner() {
     setMessage(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      if (!user) throw new Error(t("notAuthenticated"));
 
       let mediaUrl: string | null = selectedUrls[0] || null;
       if (media) {
@@ -1733,7 +1742,7 @@ function PublishPageInner() {
         const scanResult = await api.post('/api/v1/media/scan', { url: publicUrl });
         if (scanResult?.status === 'blocked') {
           await supabase.storage.from('media').remove([filePath]);
-          throw new Error(`Image blocked by content policy: ${scanResult.reason || 'Content not allowed'}`);
+          throw new Error(t("imageBlockedByPolicy", { reason: scanResult.reason || t("contentNotAllowed") }));
         }
 
         mediaUrl = publicUrl;
@@ -1766,7 +1775,7 @@ function PublishPageInner() {
       if (succeeded > 0) {
         setMessage({
           type: 'success',
-          text: `Scheduled ${succeeded} post${succeeded > 1 ? 's' : ''} for ${formatScheduleTime(scheduledTime, schedZone)} ${zoneCity(schedZone)} time${failed > 0 ? ` (${failed} failed)` : ''}!`,
+          text: t("scheduledPostsSuccessZone", { count: succeeded, when: formatScheduleTime(scheduledTime, schedZone, new Date(), lf.locale ?? 'en'), city: zoneCity(schedZone), failedSuffix: failed > 0 ? t("scheduledFailedSuffix", { failed }) : '' }),
         });
         setManualScheduleDate('');
         setManualScheduleTime('');
@@ -1774,10 +1783,10 @@ function PublishPageInner() {
         fetchScheduledPosts();
         ok = true;
       } else {
-        setMessage({ type: 'error', text: typeof firstError === 'string' && firstError !== 'conflict' ? `Could not schedule: ${firstError}` : 'Failed to schedule posts. Please try again.' });
+        setMessage({ type: 'error', text: typeof firstError === 'string' && firstError !== 'conflict' ? t("schedulePostsFailedReason", { reason: firstError }) : t("schedulePostsFailed") });
       }
     } catch {
-      setMessage({ type: 'error', text: 'Failed to schedule post. Please try again.' });
+      setMessage({ type: 'error', text: t("schedulePostFailed") });
     }
     setSubmitting(false);
     return ok;
@@ -1786,7 +1795,7 @@ function PublishPageInner() {
   const handleMagicSchedule = async () => {
     const selectedPlatforms = getSelectedPlatforms();
     if (selectedPlatforms.length === 0) {
-      setMessage({ type: 'error', text: 'Please select at least one platform.' });
+      setMessage({ type: 'error', text: t("selectAtLeastOnePlatform") });
       return;
     }
 
@@ -1823,17 +1832,17 @@ function PublishPageInner() {
           user_local_time_end: rec.user_local_time_end,
         }));
         setSuggestedTimes(formattedSlots);
-        setMessage({ type: 'success', text: `AI analyzed ${imageAnalysis ? 'your image and content' : 'your content'} and generated peak time slots!` });
+        setMessage({ type: 'success', text: imageAnalysis ? t("aiAnalyzedImageAndContent") : t("aiAnalyzedContent") });
       } else {
         setMessage({
           type: "error",
-          text: data.error || "AI Scheduling failed",
+          text: data.error || t("aiSchedulingFailed"),
         });
       }
     } catch {
       setMessage({
         type: "error",
-        text: "Could not fetch scheduling recommendations. Try again later.",
+        text: t("recommendationsFailed"),
       });
     }
     setIsFetchingRecommendations(false);
@@ -1862,15 +1871,15 @@ function PublishPageInner() {
         );
         setShowEditScheduledModal(false);
         setSelectedScheduledPost(null);
-        setMessage({ type: "success", text: "Post updated successfully!" });
+        setMessage({ type: "success", text: t("postUpdated") });
       } else {
         setMessage({
           type: "error",
-          text: result.error || "Failed to update post",
+          text: result.error || t("postUpdateFailed"),
         });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to update post" });
+      setMessage({ type: "error", text: t("postUpdateFailed") });
     }
   };
 
@@ -1883,10 +1892,10 @@ function PublishPageInner() {
       if (result.success) {
         setScheduledPosts((prev) => prev.filter((p) => p.id !== postId));
         setSelectedScheduledPost(null);
-        setMessage({ type: "success", text: "Post cancelled successfully!" });
+        setMessage({ type: "success", text: t("postCancelled") });
       }
     } catch {
-      setMessage({ type: "error", text: "Failed to cancel post" });
+      setMessage({ type: "error", text: t("postCancelFailed") });
     }
   };
 
@@ -1937,7 +1946,7 @@ function PublishPageInner() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)] space-y-4 text-center px-6">
         <p className="text-sm">{roleError}</p>
         <button onClick={() => window.location.reload()} className="px-4 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-sm text-[var(--foreground)]">
-          Refresh
+          {t("refresh")}
         </button>
       </div>
     );
@@ -1948,7 +1957,7 @@ function PublishPageInner() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)] space-y-4">
         <div className="w-10 h-10 border-4 border-info-border border-t-transparent rounded-full animate-spin"></div>
         <p className="text-sm font-bold uppercase tracking-widest animate-pulse">
-          Syncing Environment...
+          {t("syncingEnvironment")}
         </p>
       </div>
     );
@@ -1964,7 +1973,7 @@ function PublishPageInner() {
           <div className="w-14 h-14 shrink-0 rounded-2xl bg-white ring-1 ring-[var(--border)] flex items-center justify-center shadow-lg shadow-info-text/20">
             <Image
               src="/images/logos/vertex-mark.svg"
-              alt="ZoikoVertex"
+              alt={t("altLogo")}
               width={36}
               height={36}
               priority
@@ -1972,10 +1981,10 @@ function PublishPageInner() {
           </div>
           <div>
             <h1 className="text-3xl font-bold text-[var(--foreground)] tracking-tight">
-              Social Publisher
+              {t("pageTitle")}
             </h1>
             <p className="text-[var(--foreground-muted)] text-sm mt-1 font-medium">
-              Compose and schedule your cross-platform content.
+              {t("pageSubtitle")}
             </p>
           </div>
         </div>
@@ -1988,7 +1997,7 @@ function PublishPageInner() {
               className="flex items-center gap-2 px-4 py-2 bg-error-text/10 border border-error-border/20 text-error-text hover:bg-error-text/20 rounded-xl text-xs font-bold transition-all"
             >
               <Trash2 className="w-4 h-4" />
-              Discard Draft
+              {t("discardDraft")}
             </button>
           )}
           {revisions.length > 0 && userRole === "CREATOR" && (
@@ -1997,7 +2006,7 @@ function PublishPageInner() {
               className="flex items-center gap-2 px-4 py-2 bg-warning-text/10 border border-warning-border/20 text-warning-text rounded-xl text-xs font-bold"
             >
               <AlertCircle className="w-4 h-4" />
-              {revisions.length} Tasks Awaiting Review
+              {t("tasksAwaitingReview", { count: revisions.length })}
             </button>
           )}
           <div className="px-4 py-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg flex items-center gap-2">
@@ -2017,7 +2026,7 @@ function PublishPageInner() {
           <div className="flex items-center gap-3 mb-4">
             <AlertCircle className="w-5 h-5 text-warning-text shrink-0" />
             <p className="text-sm font-black text-warning-text uppercase tracking-tight">
-              Revisions Requested: {revisions.length} Drafts
+              {t("revisionsRequested", { count: revisions.length })}
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2027,13 +2036,13 @@ function PublishPageInner() {
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-3"
               >
                 <p className="text-[10px] text-[var(--foreground-muted)] line-clamp-2 italic">
-                  &quot;{rev.feedback || "No feedback provided"}&quot;
+                  &quot;{rev.feedback || t("noFeedbackProvided")}&quot;
                 </p>
                 <button
                   onClick={() => loadRevision(rev)}
                   className="w-full py-1.5 bg-warning-text/20 text-warning-text text-[10px] font-bold rounded-lg uppercase hover:bg-warning-text/30 transition-all"
                 >
-                  Edit Revision
+                  {t("editRevision")}
                 </button>
               </div>
             ))}
@@ -2065,9 +2074,9 @@ function PublishPageInner() {
               <div className="flex items-start gap-3 px-5 py-4 border-b border-orange-500/10">
                 <RotateCcw className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-orange-400">Editing Returned Post</p>
+                  <p className="text-sm font-bold text-orange-400">{t("editingReturnedPost")}</p>
                   <p className="text-xs text-orange-300/70 mt-0.5 truncate">
-                    {reviewItem?.title || "Post returned for changes"} — edit your content then resubmit
+                    {t("returnedPostSubtitle", { title: reviewItem?.title || t("postReturnedForChanges") })}
                   </p>
                 </div>
               </div>
@@ -2075,7 +2084,7 @@ function PublishPageInner() {
               {reviewNotes.length > 0 && (
                 <div className="px-5 py-3 space-y-2">
                   <p className="text-[10px] font-bold text-orange-400/60 uppercase tracking-wider">
-                    Reviewer Instructions
+                    {t("reviewerInstructions")}
                   </p>
                   {reviewNotes.map(n => (
                     <div
@@ -2091,7 +2100,7 @@ function PublishPageInner() {
               {approvalSourceId && suggestionText && (
                 <div className="px-5 py-3 space-y-2">
                   <p className="text-[10px] font-bold text-orange-400/60 uppercase tracking-wider">
-                    Approver Feedback
+                    {t("approverFeedback")}
                   </p>
                   <div className="text-xs text-[var(--foreground)] bg-orange-500/5 border border-orange-500/10 rounded-lg px-3 py-2 leading-relaxed">
                     {suggestionText}
@@ -2116,12 +2125,12 @@ function PublishPageInner() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-[var(--foreground)]">
-                Media
+                {t("mediaHeading")}
               </h3>
               <div className="flex items-center gap-2">
                 {mediaUrls.length > 1 && (
                   <span className="text-xs text-info-text font-bold bg-info-text/10 border border-info-border/20 px-3 py-1 rounded-lg">
-                    Pack · {mediaUrls.length} files
+                    {t("packFiles", { count: mediaUrls.length })}
                   </span>
                 )}
               </div>
@@ -2200,7 +2209,7 @@ function PublishPageInner() {
                               Math.min(carouselIndex, selectedUrls.length - 1)
                             ]
                           }
-                          alt={`media ${carouselIndex + 1}`}
+                          alt={t("altMediaIndex", { index: String(carouselIndex + 1) })}
                           fill
                           sizes="(max-width: 768px) 100vw, 66vw"
                           className="object-contain pointer-events-none"
@@ -2282,7 +2291,7 @@ function PublishPageInner() {
                         ) : (
                           <Image
                             src={url}
-                            alt={`thumb ${i}`}
+                            alt={t("altThumbIndex", { index: String(i) })}
                             fill
                             sizes="64px"
                             className="object-cover"
@@ -2347,7 +2356,7 @@ function PublishPageInner() {
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
                 <div className="flex flex-col gap-1">
                   <h2 className="text-lg font-bold text-[var(--foreground)] leading-none">
-                    Draft Composer
+                    {t("draftComposer")}
                   </h2>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="px-2 py-0.5 bg-[var(--surface)] text-[var(--foreground-muted)] text-[9px] font-black uppercase tracking-widest rounded-md border border-[var(--border)]/50">
@@ -2361,7 +2370,7 @@ function PublishPageInner() {
                     onClick={() => setIsPlatformSpecific(false)}
                     className={`px-4 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all ${!isPlatformSpecific ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}
                   >
-                    Universal
+                    {t("universalTab")}
                   </button>
                   <button
                     onClick={() => {
@@ -2370,7 +2379,7 @@ function PublishPageInner() {
                     }}
                     className={`px-4 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all ${isPlatformSpecific ? "bg-info-text text-foreground shadow-sm shadow-info-text/20" : "text-[var(--foreground-muted)] hover:text-[var(--foreground-muted)]"}`}
                   >
-                    Per Platform
+                    {t("perPlatformTab")}
                   </button>
                 </div>
               </div>
@@ -2421,8 +2430,8 @@ function PublishPageInner() {
                   }}
                   placeholder={
                     isPlatformSpecific
-                      ? `Write custom caption for ${activePlatformTab}...`
-                      : "Write your universal caption here..."
+                      ? t("captionPlaceholderPlatform", { platform: activePlatformTab })
+                      : t("captionPlaceholderUniversal")
                   }
                   className="w-full bg-transparent p-6 text-[var(--foreground)] text-base leading-relaxed outline-none resize-none min-h-[250px]"
                 />
@@ -2434,12 +2443,14 @@ function PublishPageInner() {
                       className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${showAIWriter ? "bg-info-text text-foreground" : "bg-[var(--surface)] text-[var(--foreground-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"}`}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      AI Studio
+                      {t("aiStudio")}
                     </button>
+                    {/* i18n: renders nothing unless translation is enabled; never edits the caption */}
+                    <TranslateButton text={isPlatformSpecific ? platformCaptions[activePlatformTab] || "" : description} />
                     <div className="relative" ref={emojiPickerRef}>
                       <button
                         onClick={() => setShowEmojiPicker(v => !v)}
-                        title="Insert emoji"
+                        title={t("insertEmoji")}
                         className={`w-9 h-9 flex items-center justify-center rounded-xl transition-all border text-base ${showEmojiPicker ? "bg-warning-text/10 border-warning-border/20" : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground-muted)] hover:border-[var(--border-hover)]"}`}
                       >
                         😊
@@ -2451,7 +2462,7 @@ function PublishPageInner() {
                           <EmojiPicker
                             onEmojiClick={handleEmojiSelect}
                             theme={"dark" as any}
-                            searchPlaceHolder="Search emojis…"
+                            searchPlaceHolder={t("searchEmojis")}
                             width={320}
                             height={420}
                             lazyLoadEmojis
@@ -2478,14 +2489,14 @@ function PublishPageInner() {
                       {isPlatformSpecific
                         ? PLATFORM_LIMITS[activePlatformTab] || "∞"
                         : "∞"}{" "}
-                      Characters
+                      {t("characters")}
                     </span>
                     {isPlatformSpecific &&
                       (platformCaptions[activePlatformTab]?.length || 0) >
                         (PLATFORM_LIMITS[activePlatformTab] || 9999) && (
                         <span className="text-[9px] text-error-text font-bold flex items-center gap-1 mt-1">
                           <AlertTriangle className="w-2.5 h-2.5" />
-                          Exceeds limit
+                          {t("exceedsLimit")}
                         </span>
                       )}
                   </div>
@@ -2515,7 +2526,7 @@ function PublishPageInner() {
               <div className="p-6 border-t border-[var(--border)] bg-[var(--card)]/20 flex gap-8">
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)] block mb-1">
-                    Viral Score
+                    {t("viralScore")}
                   </label>
                   <div className="flex items-center gap-2">
                     <div className="text-xl font-bold text-[var(--foreground)]">
@@ -2531,12 +2542,12 @@ function PublishPageInner() {
                 </div>
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground-muted)] block mb-1">
-                    Sentiment
+                    {t("sentiment")}
                   </label>
                   <div className="text-xl font-bold text-success-text">
                     {metrics.sentiment_score && metrics.sentiment_score > 0.7
-                      ? "Positive"
-                      : "Balanced"}
+                      ? t("sentimentPositive")
+                      : t("sentimentBalanced")}
                   </div>
                 </div>
               </div>
@@ -2546,7 +2557,7 @@ function PublishPageInner() {
           {/* Platform Selection — hidden (moved to top; PlatformSelector kept for post-type/compat logic) */}
           <div className="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6">
             <h3 className="text-sm font-bold text-[var(--foreground)] mb-4">
-              Post To
+              {t("postToLabel")}
             </h3>
             {/* Smart media info badge */}
             {mediaMeta && mediaMeta.width > 0 && (
@@ -2554,16 +2565,16 @@ function PublishPageInner() {
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)]">
                   {mediaMeta.width}×{mediaMeta.height}
                   {mediaMeta.isVertical
-                    ? " · Vertical (9:16)"
+                    ? t("mediaOrientationVertical")
                     : mediaMeta.aspectRatio > 1.5
-                      ? " · Landscape (16:9)"
-                      : " · Square"}
+                      ? t("mediaOrientationLandscape")
+                      : t("mediaOrientationSquare")}
                 </span>
                 {mediaMeta.duration !== undefined && (
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)]">
                     {mediaMeta.duration < 60
-                      ? `${Math.round(mediaMeta.duration)}s`
-                      : `${Math.floor(mediaMeta.duration / 60)}m ${Math.round(mediaMeta.duration % 60)}s`}
+                      ? t("durationSeconds", { seconds: String(Math.round(mediaMeta.duration)) })
+                      : t("durationMinutesSeconds", { minutes: String(Math.floor(mediaMeta.duration / 60)), seconds: String(Math.round(mediaMeta.duration % 60)) })}
                   </span>
                 )}
                 {mediaMeta.fileSize > 0 && (
@@ -2626,14 +2637,14 @@ function PublishPageInner() {
               );
               const postTypes = Object.values(platformPostTypes).flat();
               if ((hasInstagram || hasFacebook) && (postTypes.includes("reel") || postTypes.includes("story"))) {
-                metaFormatHints.push("Reels & Stories require vertical video (9:16 ratio). Your video is landscape — it won't appear in Reels or Stories placement.");
+                metaFormatHints.push(t("metaHintVertical"));
               }
             }
             if (mediaType === "video" && mediaMeta && mediaMeta.duration && mediaMeta.duration > 90) {
               const hasInstagram = selectedAccountIds.some(id =>
                 connectedAccounts.find(a => a.id === id)?.platform === "instagram"
               );
-              if (hasInstagram) metaFormatHints.push("Instagram Reels max duration is 90 seconds. Your video may be trimmed.");
+              if (hasInstagram) metaFormatHints.push(t("metaHintReelsDuration"));
             }
 
             return (
@@ -2642,7 +2653,7 @@ function PublishPageInner() {
                   <div key={i} className="flex items-start gap-3 p-3 bg-error-text/10 border border-error-border/20 rounded-xl">
                     <AlertTriangle className="w-4 h-4 text-error-text mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-bold text-error-text capitalize">{v.platform} — not supported</p>
+                      <p className="text-xs font-bold text-error-text capitalize">{t("platformNotSupportedTitle", { platform: v.platform })}</p>
                       <p className="text-[11px] text-error-text mt-0.5">{v.message}</p>
                     </div>
                   </div>
@@ -2651,7 +2662,7 @@ function PublishPageInner() {
                   <div key={`hint-${i}`} className="flex items-start gap-3 p-3 bg-warning-text/8 border border-warning-border/20 rounded-xl">
                     <AlertTriangle className="w-4 h-4 text-warning-text mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-bold text-warning-text">Meta Format Warning</p>
+                      <p className="text-xs font-bold text-warning-text">{t("metaFormatWarning")}</p>
                       <p className="text-[11px] text-warning-text mt-0.5">{hint}</p>
                     </div>
                   </div>
@@ -2674,7 +2685,7 @@ function PublishPageInner() {
           <button
             onClick={handleSubmitIntent}
             disabled={submitting || !canPublish}
-            title={!canPublish ? "Your role cannot publish content" : undefined}
+            title={!canPublish ? t("roleCannotPublish") : undefined}
             className={`w-full py-4 font-bold rounded-2xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${
               (reviewItemId || approvalSourceId)
                 ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700 shadow-lg shadow-orange-500/20"
@@ -2689,14 +2700,14 @@ function PublishPageInner() {
               <Send className="w-4 h-4" />
             )}
             {submitting
-              ? ((reviewItemId || approvalSourceId) ? "Resubmitting…" : "Publishing…")
+              ? ((reviewItemId || approvalSourceId) ? t("resubmitting") : t("publishing"))
               : reviewItemId
-                ? "Update & Resubmit for Review"
+                ? t("updateResubmitReview")
                 : approvalSourceId
-                  ? "Apply Changes & Resubmit for Approval"
+                  ? t("applyResubmitApproval")
                   : activeRevisionId
-                    ? "Republish"
-                    : "Publish Now"}
+                    ? t("republish")
+                    : t("publishNow")}
           </button>
           {/* Save to Drafts */}
           <button
@@ -2705,7 +2716,7 @@ function PublishPageInner() {
             className="w-full py-4 font-bold rounded-2xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border)] hover:bg-[var(--surface-hover)]"
           >
             <Bookmark className="w-4 h-4" />
-            Save to Drafts
+            {t("saveToDrafts")}
           </button>
         </div>
 
@@ -2715,7 +2726,7 @@ function PublishPageInner() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
             <h3 className="text-xs font-bold text-[var(--foreground)] flex items-center gap-2 mb-3">
               <Eye className="w-3.5 h-3.5 text-info-text" />
-              Post Preview
+              {t("postPreviewTitle")}
             </h3>
             <PostPreview
               connectedAccounts={connectedAccounts}
@@ -2739,11 +2750,11 @@ function PublishPageInner() {
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs font-bold text-[var(--foreground)] flex items-center gap-2">
                 <Calendar className="w-3 h-3 text-info-text" />
-                This Week
+                {t("thisWeek")}
               </h3>
             </div>
             <div className="grid grid-cols-7 gap-1">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+              {["daySun", "dayMon", "dayTue", "dayWed", "dayThu", "dayFri", "daySat"].map(
                 (day, i) => {
                   const date = new Date();
                   date.setDate(date.getDate() - date.getDay() + i);
@@ -2758,7 +2769,7 @@ function PublishPageInner() {
                       <div
                         className={`text-[10px] font-medium mb-1 ${isToday ? "text-info-text" : "text-[var(--foreground-muted)]"}`}
                       >
-                        {day}
+                        {t(day)}
                       </div>
                       <div
                         className={`text-sm font-bold mb-2 ${isToday ? "text-info-text" : "text-[var(--foreground)]"}`}
@@ -2789,11 +2800,11 @@ function PublishPageInner() {
           <div className="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
             <h3 className="text-xs font-bold text-[var(--foreground)] flex items-center gap-2 mb-2">
               <Clock className="w-3 h-3 text-success-text" />
-              Scheduled ({scheduledPosts.length})
+              {t("scheduledCount", { count: scheduledPosts.length })}
             </h3>
             {scheduledPosts.length === 0 ? (
               <p className="text-xs text-[var(--foreground-muted)] text-center py-4">
-                No posts scheduled
+                {t("noPostsScheduled")}
               </p>
             ) : (
               <div className="space-y-3 max-h-[250px] overflow-y-auto">
@@ -2820,10 +2831,12 @@ function PublishPageInner() {
                       {post.content}
                     </p>
                     <p className="text-[10px] text-[var(--foreground-muted)]">
-                      {new Date(post.scheduled_time).toLocaleDateString()} at{" "}
-                      {new Date(post.scheduled_time).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
+                      {t("dateAtTime", {
+                        date: lf.date(post.scheduled_time),
+                        time: lf.time(post.scheduled_time, {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }),
                       })}
                     </p>
                   </button>
@@ -2837,7 +2850,7 @@ function PublishPageInner() {
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs font-bold text-[var(--foreground)] flex items-center gap-2">
                 <ListTodo className="w-3 h-3 text-info-text" />
-                Recent Posts
+                {t("recentPosts")}
               </h3>
               <button
                 onClick={fetchRecentPosts}
@@ -2848,7 +2861,7 @@ function PublishPageInner() {
             </div>
             {recentPosts.length === 0 ? (
               <p className="text-xs text-[var(--foreground-muted)] text-center py-4">
-                No posts yet
+                {t("noPostsYet")}
               </p>
             ) : (
               <div className="space-y-2 max-h-[280px] overflow-y-auto">
@@ -2887,17 +2900,17 @@ function PublishPageInner() {
                           }`}
                         >
                           {isPub
-                            ? "PUBLISHED"
+                            ? t("statusPublished")
                             : isFailed
-                              ? "FAILED"
+                              ? t("statusFailed")
                               : isRejected
-                                ? "REJECTED"
+                                ? t("statusRejected")
                                 : isReturned
-                                  ? "NEEDS CHANGES"
+                                  ? t("statusNeedsChanges")
                                   : isPending
-                                    ? "IN REVIEW"
+                                    ? t("statusInReview")
                                     : isApproved
-                                      ? "APPROVED"
+                                      ? t("statusApproved")
                                       : post.status}
                         </span>
                       </div>
@@ -2910,11 +2923,11 @@ function PublishPageInner() {
                             ? "text-orange-400 bg-orange-500/10"
                             : "text-error-text bg-error-text/10"
                         }`}>
-                          {isReturned ? "Reviewer: " : ""}{reviewerNote}
+                          {isReturned ? t("reviewerPrefix") : ""}{reviewerNote}
                         </p>
                       )}
                       <p className="text-[9px] text-[var(--foreground-muted)] mt-1">
-                        {new Date(post.created_at).toLocaleTimeString([], {
+                        {lf.time(post.created_at, {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
@@ -2930,16 +2943,16 @@ function PublishPageInner() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5">
             <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2 mb-4">
               <Sparkles className="w-4 h-4 text-warning-text" />
-              AI Scheduler
+              {t("aiScheduler")}
             </h3>
 
             <div className="space-y-3">
               {/* Auto-detected niche display */}
               <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2">
-                <p className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider mb-1">Detected Niche</p>
+                <p className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider mb-1">{t("detectedNiche")}</p>
                 <p className="text-xs text-[var(--foreground)] truncate">
                   {topic.trim() || description.trim().split(/\s+/).slice(0, 8).join(' ') || (
-                    <span className="italic text-[var(--foreground-muted)]">Write a description first</span>
+                    <span className="italic text-[var(--foreground-muted)]">{t("writeDescriptionFirst")}</span>
                   )}
                 </p>
               </div>
@@ -2948,19 +2961,19 @@ function PublishPageInner() {
               {hasImageAnalysis && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-violet-500/10 border border-violet-500/20 rounded-lg">
                   <Sparkles className="w-3 h-3 text-violet-400 shrink-0" />
-                  <p className="text-[10px] text-violet-300 font-medium">Image context will be included in timing analysis</p>
+                  <p className="text-[10px] text-violet-300 font-medium">{t("imageContextIncluded")}</p>
                 </div>
               )}
 
               {/* Date strip — 7 upcoming days + custom picker */}
               <div>
-                <p className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider mb-1.5">Schedule For</p>
+                <p className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider mb-1.5">{t("scheduleFor")}</p>
                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 mb-2">
                   {Array.from({ length: 7 }, (_, i) => {
                     const d = new Date();
                     d.setDate(d.getDate() + i);
                     const dateStr = d.toISOString().split('T')[0];
-                    const dayLabel = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString('en', { weekday: 'short' });
+                    const dayLabel = i === 0 ? t("today") : i === 1 ? t("tomorrowShort") : new Date(d).toLocaleDateString(lf.locale ?? 'en', { weekday: 'short' });
                     return (
                       <button
                         key={dateStr}
@@ -2997,13 +3010,13 @@ function PublishPageInner() {
                 onChange={(e) => setAudienceRegion(e.target.value)}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] text-xs outline-none focus:border-warning-border/50"
               >
-                <option value="Global">Global Audience</option>
-                <option value="US (EST)">US (EST)</option>
-                <option value="US (PST)">US (PST)</option>
-                <option value="UK / Europe">UK / Europe</option>
-                <option value="Asia Pacific">Asia Pacific</option>
-                <option value="India">India</option>
-                <option value="Australia">Australia</option>
+                <option value="Global">{t("regionGlobal")}</option>
+                <option value="US (EST)">{t("regionUsEst")}</option>
+                <option value="US (PST)">{t("regionUsPst")}</option>
+                <option value="UK / Europe">{t("regionUkEurope")}</option>
+                <option value="Asia Pacific">{t("regionAsiaPacific")}</option>
+                <option value="India">{t("regionIndia")}</option>
+                <option value="Australia">{t("regionAustralia")}</option>
               </select>
 
               <select
@@ -3011,11 +3024,11 @@ function PublishPageInner() {
                 onChange={(e) => setAudienceAgeGroup(e.target.value)}
                 className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)] text-xs outline-none focus:border-warning-border/50"
               >
-                <option value="All Ages">All Ages</option>
-                <option value="18-24">18-24 Gen Z</option>
-                <option value="25-34">25-34 Millennials</option>
-                <option value="35-44">35-44</option>
-                <option value="Professionals">Professionals</option>
+                <option value="All Ages">{t("ageAll")}</option>
+                <option value="18-24">{t("age18to24")}</option>
+                <option value="25-34">{t("age25to34")}</option>
+                <option value="35-44">{t("age35to44")}</option>
+                <option value="Professionals">{t("ageProfessionals")}</option>
               </select>
 
               <button
@@ -3028,7 +3041,7 @@ function PublishPageInner() {
                 ) : (
                   <Sparkles className="w-4 h-4" />
                 )}
-                Get Best Times
+                {t("getBestTimes")}
               </button>
             </div>
 
@@ -3036,7 +3049,7 @@ function PublishPageInner() {
               <div className="mt-4 pt-4 border-t border-[var(--border)] space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider">
-                    Best Times · {new Date(schedulerDate + 'T12:00:00').toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' })}
+                    {t("bestTimesFor", { date: new Date(schedulerDate + 'T12:00:00').toLocaleDateString(lf.locale ?? 'en', { weekday: 'long', month: 'short', day: 'numeric' }) })}
                   </p>
                 </div>
                 {suggestedTimes.map((rec, i) => (
@@ -3083,12 +3096,12 @@ function PublishPageInner() {
                           : 'bg-success-text/20 hover:bg-success-text/40 text-success-text'
                       }`}
                     >
-                      {selectedTime === rec.time ? (submitting ? 'Scheduling…' : '✓ Scheduled for this slot') : 'Schedule at this time'}
+                      {selectedTime === rec.time ? (submitting ? t("scheduling") : t("slotScheduled")) : t("scheduleAtThisTime")}
                     </button>
                   </div>
                 ))}
                 <p className="text-[10px] text-[var(--foreground-muted)] text-center pt-1">
-                  Picking a slot schedules the post for every selected account. You can also set your own time in Schedule for Later below.
+                  {t("aiSchedulerDirectHint")}
                 </p>
               </div>
             )}
@@ -3097,12 +3110,12 @@ function PublishPageInner() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5">
             <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2 mb-4">
               <Clock className="w-4 h-4 text-info-text" />
-              Schedule for Later
+              {t("scheduleForLater")}
             </h3>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">Date</label>
+                  <label className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">{t("dateLabel")}</label>
                   <input
                     type="date"
                     value={manualScheduleDate}
@@ -3112,7 +3125,7 @@ function PublishPageInner() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">Time</label>
+                  <label className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">{t("timeLabel")}</label>
                   <input
                     type="time"
                     value={manualScheduleTime}
@@ -3123,7 +3136,7 @@ function PublishPageInner() {
               </div>
 
               <div>
-                <label htmlFor="schedule-timezone" className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">Timezone</label>
+                <label htmlFor="schedule-timezone" className="text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-1">{t("timezoneLabel")}</label>
                 <TimezoneSelect
                   id="schedule-timezone"
                   value={manualScheduleTimezone}
@@ -3140,19 +3153,19 @@ function PublishPageInner() {
                       <AlertTriangle className="w-3 h-3 text-warning-text shrink-0" />
                       <p className="text-[10px] text-warning-text font-medium">
                         {converted.error === 'nonexistent'
-                          ? `This time does not exist in ${zoneCity(manualScheduleTimezone)} (clocks change). Pick another time.`
-                          : 'Pick a valid date and time.'}
+                          ? t("scheduleNonexistentInZone", { city: zoneCity(manualScheduleTimezone) })
+                          : t("scheduleInvalidDateTime")}
                       </p>
                     </div>
                   );
                 }
                 // Warn before Schedule is pressed. The time box is 24-hour, so 11:50 means 11:50 AM.
-                const pastMessage = pastScheduleMessage(converted.iso, manualScheduleTimezone);
-                if (pastMessage) {
+                const past = pastScheduleParts(converted.iso, manualScheduleTimezone, new Date(), lf.locale ?? 'en');
+                if (past) {
                   return (
                     <div className="bg-warning-text/8 border border-warning-text/20 rounded-lg px-3 py-2 flex items-center gap-2">
                       <AlertTriangle className="w-3 h-3 text-warning-text shrink-0" />
-                      <p className="text-[10px] text-warning-text font-medium">{pastMessage} Pick a later time.</p>
+                      <p className="text-[10px] text-warning-text font-medium">{t("schedulePast", past)}</p>
                     </div>
                   );
                 }
@@ -3160,7 +3173,7 @@ function PublishPageInner() {
                   <div className="bg-info-text/8 border border-info-border/20 rounded-lg px-3 py-2 flex items-center gap-2">
                     <Calendar className="w-3 h-3 text-info-text shrink-0" />
                     <p className="text-[10px] text-info-text font-medium">
-                      {formatScheduleTime(converted.iso, manualScheduleTimezone)} · {zoneCity(manualScheduleTimezone)} ({formatOffset(manualScheduleTimezone, new Date(converted.iso))})
+                      {formatScheduleTime(converted.iso, manualScheduleTimezone, new Date(), lf.locale ?? 'en')} · {zoneCity(manualScheduleTimezone)} ({formatOffset(manualScheduleTimezone, new Date(converted.iso))})
                     </p>
                   </div>
                 );
@@ -3169,14 +3182,14 @@ function PublishPageInner() {
               {selectedAccountIds.length === 0 && (
                 <p className="text-[10px] text-warning-text/80 flex items-center gap-1">
                   <AlertTriangle className="w-3 h-3 shrink-0" />
-                  Select accounts in &quot;Post To&quot; first
+                  {t("selectAccountsInPostToFirst")}
                 </p>
               )}
 
               <button
                 onClick={() => handleManualSchedule()}
                 disabled={submitting || !manualScheduleDate || !manualScheduleTime || selectedAccountIds.length === 0 || !canPublish}
-                title={!canPublish ? "Your role cannot schedule posts" : undefined}
+                title={!canPublish ? t("roleCannotSchedule") : undefined}
                 className="w-full bg-info-text hover:bg-info-text text-foreground font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
               >
                 {submitting ? (
@@ -3184,11 +3197,11 @@ function PublishPageInner() {
                 ) : (
                   <Calendar className="w-4 h-4" />
                 )}
-                Schedule Post
+                {t("schedulePost")}
               </button>
 
               <p className="text-[9px] text-[var(--foreground-muted)] text-center leading-relaxed">
-                Bypasses governance — posts directly at the selected time.
+                {t("bypassesGovernance")}
               </p>
             </div>
           </div>
@@ -3203,7 +3216,7 @@ function PublishPageInner() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 w-full max-w-lg">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-bold text-[var(--foreground)]">
-                Edit Scheduled Post
+                {t("editScheduledPost")}
               </h3>
               <button
                 onClick={() => {
@@ -3218,7 +3231,7 @@ function PublishPageInner() {
             <div className="space-y-4">
               <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
                 <div className="text-xs text-[var(--foreground-muted)] mb-1">
-                  Platform
+                  {t("platformLabel")}
                 </div>
                 <p className="text-[var(--foreground)] font-medium">
                   {selectedScheduledPost.platform}
@@ -3226,7 +3239,7 @@ function PublishPageInner() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">
-                  Content
+                  {t("contentLabel")}
                 </label>
                 <textarea
                   defaultValue={selectedScheduledPost.content}
@@ -3236,7 +3249,7 @@ function PublishPageInner() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-[var(--foreground-muted)] mb-1">
-                  Scheduled Time
+                  {t("scheduledTimeLabel")}
                 </label>
                 <input
                   type="datetime-local"
@@ -3268,7 +3281,7 @@ function PublishPageInner() {
                   className="flex-1 bg-success-text hover:bg-success-text text-foreground font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   <Edit3 className="w-4 h-4" />
-                  Save Changes
+                  {t("saveChanges")}
                 </button>
                 <button
                   onClick={() =>
@@ -3277,7 +3290,7 @@ function PublishPageInner() {
                   className="px-6 py-3 bg-error-text/20 hover:bg-error-text/30 text-error-text font-bold rounded-xl transition-colors flex items-center gap-2"
                 >
                   <Trash2 className="w-4 h-4" />
-                  Cancel Post
+                  {t("cancelPost")}
                 </button>
               </div>
             </div>
@@ -3295,13 +3308,14 @@ function uniqueUploadStem(): string {
 }
 
 export default function PublishPage() {
+  const t = useTranslations("publish");
   return (
     <Suspense
       fallback={
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-[var(--foreground-muted)]">
           <div className="w-10 h-10 border-4 border-info-border border-t-transparent rounded-full animate-spin mb-4"></div>
           <p className="text-sm font-bold uppercase tracking-widest">
-            Warming Engine...
+            {t("warmingEngine")}
           </p>
         </div>
       }

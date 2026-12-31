@@ -36,9 +36,16 @@ export async function createItem(req: AuthRequest, res: Response, next: NextFunc
       due_at?: string;
     };
 
+    // Tenant isolation: the workspace always comes from the authenticated
+    // session, never from the request body. A mismatching body value is
+    // rejected rather than silently overridden so callers notice.
+    if (body.workspace_id && body.workspace_id !== tenantId) {
+      return res.status(403).json({ success: false, error: 'workspace_id does not match the authenticated workspace' });
+    }
+
     const item = await reviewQueueService.createReviewItem({
       tenant_id: tenantId,
-      workspace_id: body.workspace_id || tenantId,
+      workspace_id: tenantId,
       item_type: body.item_type as any,
       source_module: body.source_module,
       source_entity_id: body.source_entity_id,

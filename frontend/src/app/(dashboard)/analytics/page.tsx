@@ -6,7 +6,14 @@ import {
   ShieldCheck, CheckCircle2, AlertTriangle,
   DollarSign, Layers, Clock, Globe, ChevronDown,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
+import { useLocaleFormat } from "@/lib/i18nfx/displayPrefs";
+import Money from "@/components/i18n/Money";
+import DisplayCurrencyNote from "@/components/i18n/DisplayCurrencyNote";
+import CurrencyBudgetRows, { type CurrencyMoney } from "@/components/finance/CurrencyBudgetRows";
+import { currencyExponent, formatMoney, subtractDecimal } from "@/lib/i18nfx/money";
+import { fetchCampaignMoney } from "@/lib/i18nfx/campaignMoney";
 
 interface PlatformInsight {
   platform: string;
@@ -49,18 +56,20 @@ function PlatformIcon({ platform, className }: { platform: string; className?: s
   );
 }
 
+// Values are message keys in the "analytics" namespace.
 const METRIC_LABELS: Record<string, { impressions: string; reach: string }> = {
-  facebook:  { impressions: "Page Views", reach: "Reach" },
-  instagram: { impressions: "Impressions", reach: "Reach" },
-  youtube:   { impressions: "Views", reach: "Watch Mins" },
-  threads:   { impressions: "Views", reach: "Likes" },
-  pinterest: { impressions: "Impressions", reach: "Saves" },
-  linkedin:  { impressions: "Views", reach: "Unique Views" },
-  twitter:   { impressions: "Impressions", reach: "Engagements" },
+  facebook:  { impressions: "metricPageViews", reach: "metricReach" },
+  instagram: { impressions: "metricImpressions", reach: "metricReach" },
+  youtube:   { impressions: "metricViews", reach: "metricWatchMins" },
+  threads:   { impressions: "metricViews", reach: "metricLikes" },
+  pinterest: { impressions: "metricImpressions", reach: "metricSaves" },
+  linkedin:  { impressions: "metricViews", reach: "metricUniqueViews" },
+  twitter:   { impressions: "metricImpressions", reach: "metricEngagements" },
 };
 
-function getLabel(platform: string, key: "impressions" | "reach"): string {
-  return METRIC_LABELS[platform]?.[key] ?? (key === "impressions" ? "Impressions" : "Reach");
+/** Returns the message key (analytics namespace) for the platform's metric label. */
+function getLabelKey(platform: string, key: "impressions" | "reach"): string {
+  return METRIC_LABELS[platform]?.[key] ?? (key === "impressions" ? "metricImpressions" : "metricReach");
 }
 
 interface OpsAnalytics {
@@ -86,15 +95,26 @@ interface CampaignStats {
   budget_allocated: number;
   spend_recorded: number;
   needs_action: number;
+  /** Per-currency totals (decimal strings). Absent on older backends. */
+  money?: CurrencyMoney;
 }
 
 type Period = "24h" | "7d" | "30d";
 
-const PERIODS: { key: Period; label: string }[] = [
-  { key: "24h", label: "Last 24H" },
-  { key: "7d", label: "Last 7D" },
-  { key: "30d", label: "Last 30D" },
+// labelKey: message key in the "analytics" namespace.
+const PERIODS: { key: Period; labelKey: string }[] = [
+  { key: "24h", labelKey: "periodLast24h" },
+  { key: "7d", labelKey: "periodLast7d" },
+  { key: "30d", labelKey: "periodLast30d" },
 ];
+
+// Display labels for incident severities (the API keys stay as-is).
+const SEVERITY_LABEL_KEYS: Record<string, string> = {
+  critical: "severityCritical",
+  high: "severityHigh",
+  medium: "severityMedium",
+  low: "severityLow",
+};
 
 function Skeleton({ className }: { className: string }) {
   return <div className={`animate-pulse bg-[var(--border)] rounded ${className}`} />;
@@ -161,10 +181,13 @@ function normalizeCampaignStats(payload: Partial<CampaignStats>): CampaignStats 
     budget_allocated: safeNumber(payload.budget_allocated),
     spend_recorded: safeNumber(payload.spend_recorded),
     needs_action: safeNumber(payload.needs_action),
+    money: payload.money && Array.isArray(payload.money.by_currency) ? payload.money : undefined,
   };
 }
 
 export default function AnalyticsPage() {
+  const t = useTranslations("analytics");
+  const lf = useLocaleFormat();
   const [analytics, setAnalytics] = useState<OpsAnalytics | null>(null);
   const [campaigns, setCampaigns] = useState<CampaignStats | null>(null);
   const [platforms, setPlatforms] = useState<PlatformInsight[]>([]);
@@ -190,7 +213,12 @@ export default function AnalyticsPage() {
         }
         if (campRes.status === "fulfilled") {
           const payload = campRes.value?.success ? campRes.value.data : campRes.value;
-          if (payload) setCampaigns(normalizeCampaignStats(payload));
+          if (payload) {
+            const stats = normalizeCampaignStats(payload);
+            // Older APIs: per-currency totals from the campaign list (flag on only).
+            const money = stats.money ? null : await fetchCampaignMoney();
+            setCampaigns(money ? { ...stats, money } : stats);
+          }
         }
         if (platformRes.status === "fulfilled") {
           const payload = platformRes.value?.success ? platformRes.value.data : platformRes.value;
@@ -220,34 +248,34 @@ export default function AnalyticsPage() {
 
   const kpiCards = [
     {
-      label: "Total Campaigns",
+      label: t("totalCampaigns"),
       value: campaigns?.total ?? "—",
-      sub: campaigns ? `${campaigns.active} active` : null,
+      sub: campaigns ? t("activeCount", { count: campaigns.active }) : null,
       icon: Layers,
       iconBg: "bg-info-bg",
       iconColor: "text-info-text",
       trend: null,
     },
     {
-      label: "30D Throughput",
+      label: t("throughput30d"),
       value: analytics?.throughput["30d"] ?? "—",
-      sub: "agent runs",
+      sub: t("agentRuns"),
       icon: BarChart3,
       iconBg: "bg-info-bg",
       iconColor: "text-info-text",
       trend: "up" as const,
     },
     {
-      label: "SLA Compliance",
+      label: t("slaCompliance"),
       value: analytics ? `${slaCompliance}%` : "—",
-      sub: `${analytics?.sla_breach_rate.toFixed(1) ?? "—"}% breach rate`,
+      sub: t("breachRateSub", { rate: analytics?.sla_breach_rate.toFixed(1) ?? "—" }),
       icon: CheckCircle2,
       iconBg: "bg-success-bg",
       iconColor: "text-success-text",
       trend: "up" as const,
     },
     {
-      label: "Evidence Complete",
+      label: t("evidenceComplete"),
       value: analytics ? `${analytics.evidence_completeness.toFixed(0)}%` : "—",
       sub: null,
       icon: ShieldCheck,
@@ -262,11 +290,12 @@ export default function AnalyticsPage() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)]">
-          Insights &amp; ROI
+          {t("pageTitle")}
         </h1>
         <p className="text-sm text-[var(--foreground-muted)] mt-1">
-          Operational throughput, compliance metrics, and campaign budget performance.
+          {t("pageSubtitle")}
         </p>
+        <DisplayCurrencyNote className="mt-2" />
       </div>
 
       {/* KPI Cards */}
@@ -312,13 +341,13 @@ export default function AnalyticsPage() {
             {/* Section header */}
             <div className="flex items-center gap-2 mb-4">
               <Globe className="w-4 h-4 text-info-text" />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Platform Reach</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("platformReachTitle")}</h2>
               {!loading && (
                 <span className="text-xs text-[var(--foreground-muted)] bg-[var(--card)] border border-[var(--border)] px-2 py-0.5 rounded-full ml-1">
-                  {platforms.length} {platforms.length === 1 ? "account" : "accounts"}
+                  {t("accountCount", { count: platforms.length })}
                 </span>
               )}
-              <span className="text-xs text-[var(--foreground-muted)] ml-auto">Last 7 days</span>
+              <span className="text-xs text-[var(--foreground-muted)] ml-auto">{t("last7Days")}</span>
             </div>
 
             {loading ? (
@@ -348,8 +377,8 @@ export default function AnalyticsPage() {
                   const totalM1 = accounts.reduce((a, p) => a + (p.impressions_7d ?? 0), 0);
                   const totalM2 = accounts.reduce((a, p) => a + (p.reach_7d ?? 0), 0);
                   const anyInsights = accounts.some(p => p.has_insights);
-                  const m1Label = getLabel(platform, "impressions");
-                  const m2Label = getLabel(platform, "reach");
+                  const m1Label = t(getLabelKey(platform, "impressions"));
+                  const m2Label = t(getLabelKey(platform, "reach"));
 
                   return (
                     <div key={platform} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
@@ -363,7 +392,7 @@ export default function AnalyticsPage() {
                             <span className={`text-sm font-bold tracking-wide ${meta.color}`}>{meta.label}</span>
                           </div>
                           <span className="text-[11px] text-[var(--foreground-muted)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
-                            {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
+                            {t("accountCount", { count: accounts.length })}
                           </span>
                         </div>
 
@@ -371,14 +400,14 @@ export default function AnalyticsPage() {
                         <div className="flex items-end gap-5">
                           <div>
                             <p className="text-2xl font-bold text-[var(--foreground)] tabular-nums leading-tight">
-                              {totalFollowers.toLocaleString()}
+                              {lf.number(totalFollowers)}
                             </p>
-                            <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">Total Followers</p>
+                            <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{t("totalFollowers")}</p>
                           </div>
                           {anyInsights && totalM1 > 0 && (
                             <div>
                               <p className="text-2xl font-bold text-[var(--foreground)] tabular-nums leading-tight">
-                                {totalM1.toLocaleString()}
+                                {lf.number(totalM1)}
                               </p>
                               <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{m1Label}</p>
                             </div>
@@ -386,7 +415,7 @@ export default function AnalyticsPage() {
                           {anyInsights && totalM2 > 0 && (
                             <div>
                               <p className="text-2xl font-bold text-[var(--foreground)] tabular-nums leading-tight">
-                                {totalM2.toLocaleString()}
+                                {lf.number(totalM2)}
                               </p>
                               <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{m2Label}</p>
                             </div>
@@ -430,7 +459,7 @@ export default function AnalyticsPage() {
                                       <>
                                         {p.impressions_7d != null && (
                                           <span className="tabular-nums text-[var(--foreground-muted)]">
-                                            <span className="font-semibold text-[var(--foreground)]">{p.impressions_7d.toLocaleString()}</span>
+                                            <span className="font-semibold text-[var(--foreground)]">{lf.number(p.impressions_7d)}</span>
                                             {" "}{m1Label}
                                           </span>
                                         )}
@@ -439,19 +468,22 @@ export default function AnalyticsPage() {
                                         )}
                                         {p.reach_7d != null && (
                                           <span className="tabular-nums text-[var(--foreground-muted)]">
-                                            <span className="font-semibold text-[var(--foreground)]">{p.reach_7d.toLocaleString()}</span>
+                                            <span className="font-semibold text-[var(--foreground)]">{lf.number(p.reach_7d)}</span>
                                             {" "}{m2Label}
                                           </span>
                                         )}
                                         {p.followers != null && p.impressions_7d == null && p.reach_7d == null && (
                                           <span className="tabular-nums text-[var(--foreground-muted)]">
-                                            <span className="font-semibold text-[var(--foreground)]">{p.followers.toLocaleString()}</span> followers
+                                            {t.rich("accountFollowers", {
+                                              count: lf.number(p.followers),
+                                              b: (chunks) => <span className="font-semibold text-[var(--foreground)]">{chunks}</span>,
+                                            })}
                                           </span>
                                         )}
                                       </>
                                     ) : (
                                       <span className="text-[10px] text-warning-text bg-warning-bg border border-warning-border px-2 py-0.5 rounded-md whitespace-nowrap">
-                                        Reconnect
+                                        {t("reconnect")}
                                       </span>
                                     )}
                                   </div>
@@ -468,12 +500,12 @@ export default function AnalyticsPage() {
                                 {isExpanded ? (
                                   <>
                                     <ChevronDown className="w-3.5 h-3.5 rotate-180 transition-transform" />
-                                    Show less
+                                    {t("showLess")}
                                   </>
                                 ) : (
                                   <>
                                     <ChevronDown className="w-3.5 h-3.5 transition-transform" />
-                                    {hiddenCount} more {hiddenCount === 1 ? "account" : "accounts"}
+                                    {t("moreAccounts", { count: hiddenCount })}
                                   </>
                                 )}
                               </button>
@@ -502,7 +534,7 @@ export default function AnalyticsPage() {
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
           >
-            {p.label}
+            {t(p.labelKey)}
           </button>
         ))}
       </div>
@@ -517,11 +549,11 @@ export default function AnalyticsPage() {
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-purple-400" />
                 <h2 className="text-base font-semibold text-[var(--foreground)]">
-                  Throughput &amp; Performance
+                  {t("throughputTitle")}
                 </h2>
               </div>
               <p className="text-xs text-[var(--foreground-muted)] mt-1">
-                Agent run throughput and quality metrics across time windows.
+                {t("throughputSubtitle")}
               </p>
             </div>
 
@@ -530,19 +562,19 @@ export default function AnalyticsPage() {
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--surface)]">
                     <th className="text-left px-6 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">
-                      Window
+                      {t("colWindow")}
                     </th>
                     <th className="text-right px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">
-                      Runs
+                      {t("colRuns")}
                     </th>
                     <th className="text-right px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">
-                      Failure Rate
+                      {t("colFailureRate")}
                     </th>
                     <th className="text-right px-4 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">
-                      Policy Blocked
+                      {t("colPolicyBlocked")}
                     </th>
                     <th className="text-right px-6 py-3 text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wide">
-                      Success Rate
+                      {t("colSuccessRate")}
                     </th>
                   </tr>
                 </thead>
@@ -557,7 +589,7 @@ export default function AnalyticsPage() {
                           ))}
                         </tr>
                       ))
-                    : PERIODS.map(({ key, label }) => {
+                    : PERIODS.map(({ key, labelKey }) => {
                         const runs = analytics?.throughput[key] ?? 0;
                         const failRate = analytics?.failure_rate[key] ?? 0;
                         const blockRate = analytics?.policy_block_rate[key] ?? 0;
@@ -574,7 +606,7 @@ export default function AnalyticsPage() {
                                   <span className="w-1.5 h-1.5 rounded-full bg-info-text inline-block" />
                                 )}
                                 <span className={`font-medium ${isSelected ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)]"}`}>
-                                  {label}
+                                  {t(labelKey)}
                                 </span>
                               </div>
                             </td>
@@ -606,7 +638,7 @@ export default function AnalyticsPage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-5">
               <DollarSign className="w-4 h-4 text-success-text" />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Campaign Budget ROI</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("campaignBudgetTitle")}</h2>
             </div>
 
             {loading ? (
@@ -619,12 +651,21 @@ export default function AnalyticsPage() {
               </div>
             ) : campaigns ? (
               <>
+                {campaigns.money?.mixed_currency ? (
+                  <div className="mb-5"><CurrencyBudgetRows rows={campaigns.money.by_currency} /></div>
+                ) : (<>
                 <div className="grid grid-cols-3 gap-4 mb-5">
-                  {[
-                    { label: "Budget Allocated", value: `$${campaigns.budget_allocated.toLocaleString()}`, color: "text-[var(--foreground)]" },
-                    { label: "Spend Recorded", value: `$${campaigns.spend_recorded.toLocaleString()}`, color: "text-info-text" },
-                    { label: "Remaining", value: `$${(campaigns.budget_allocated - campaigns.spend_recorded).toLocaleString()}`, color: "text-success-text" },
-                  ].map((item) => (
+                  {(() => {
+                    // Single-currency workspaces: use that currency, not a hard-coded "$".
+                    const one = campaigns.money?.by_currency[0];
+                    const fmt = (v: number | string) => one ? formatMoney(String(v), one.currency, currencyExponent(one.currency)) : `$${lf.number(v)}`;
+                    const remainingOne = one ? subtractDecimal(one.sums.budget_allocated, one.sums.spend_recorded) : null;
+                    return [
+                    { label: t("budgetAllocated"), value: one ? <Money compact value={one.sums.budget_allocated} currency={one.currency} fallback={fmt(one.sums.budget_allocated)} /> : fmt(campaigns.budget_allocated), color: "text-[var(--foreground)]" },
+                    { label: t("spendRecorded"), value: one ? <Money compact value={one.sums.spend_recorded} currency={one.currency} fallback={fmt(one.sums.spend_recorded)} /> : fmt(campaigns.spend_recorded), color: "text-info-text" },
+                    { label: t("remaining"), value: one && remainingOne !== null ? <Money compact value={remainingOne} currency={one.currency} fallback={fmt(remainingOne)} /> : fmt(campaigns.budget_allocated - campaigns.spend_recorded), color: "text-success-text" },
+                  ];
+                  })().map((item) => (
                     <div key={item.label} className="bg-[var(--surface)] rounded-xl p-4">
                       <p className="text-xs text-[var(--foreground-muted)] mb-1">{item.label}</p>
                       <p className={`text-lg font-bold tabular-nums ${item.color}`}>{item.value}</p>
@@ -633,7 +674,7 @@ export default function AnalyticsPage() {
                 </div>
 
                 <div className="mb-1.5 flex justify-between text-sm">
-                  <span className="text-[var(--foreground-muted)]">Budget utilisation</span>
+                  <span className="text-[var(--foreground-muted)]">{t("budgetUtilisation")}</span>
                   <span className="font-semibold text-[var(--foreground)] tabular-nums">{spendPct.toFixed(1)}%</span>
                 </div>
                 <div className="h-2.5 bg-[var(--surface)] rounded-full overflow-hidden">
@@ -642,13 +683,14 @@ export default function AnalyticsPage() {
                     style={{ width: `${spendPct}%` }}
                   />
                 </div>
+                </>)}
 
                 <div className="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-[var(--border)]">
                   {[
-                    { label: "Active Campaigns", value: campaigns.active, color: "text-success-text" },
-                    { label: "Pending Approval", value: campaigns.approval_pending, color: "text-warning-text" },
-                    { label: "Risk Flags", value: campaigns.risk_flags, color: "text-error-text" },
-                    { label: "Needs Action", value: campaigns.needs_action, color: "text-warning-text" },
+                    { label: t("activeCampaigns"), value: campaigns.active, color: "text-success-text" },
+                    { label: t("pendingApproval"), value: campaigns.approval_pending, color: "text-warning-text" },
+                    { label: t("riskFlags"), value: campaigns.risk_flags, color: "text-error-text" },
+                    { label: t("needsAction"), value: campaigns.needs_action, color: "text-warning-text" },
                   ].map((item) => (
                     <div key={item.label} className="flex justify-between">
                       <span className="text-sm text-[var(--foreground-muted)]">{item.label}</span>
@@ -658,7 +700,7 @@ export default function AnalyticsPage() {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-[var(--foreground-muted)] italic">Budget data unavailable.</p>
+              <p className="text-sm text-[var(--foreground-muted)] italic">{t("budgetDataUnavailable")}</p>
             )}
           </div>
         </div>
@@ -669,31 +711,31 @@ export default function AnalyticsPage() {
           <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-5">
               <ShieldCheck className="w-4 h-4 text-success-text" />
-              <h2 className="text-base font-semibold text-[var(--foreground)]">Compliance ({period.toUpperCase()})</h2>
+              <h2 className="text-base font-semibold text-[var(--foreground)]">{t("complianceTitle", { period: period.toUpperCase() })}</h2>
             </div>
 
             <div className="space-y-4">
               {[
                 {
-                  label: "SLA Compliance",
+                  label: t("slaCompliance"),
                   value: analytics ? `${slaCompliance}%` : "—",
                   pct: analytics ? parseFloat(slaCompliance as string) : 0,
                   color: parseFloat(slaCompliance as string) > 90 ? "bg-success-text" : "bg-warning-text",
                 },
                 {
-                  label: "Policy Pass Rate",
+                  label: t("policyPassRate"),
                   value: analytics ? `${policyPassRate}%` : "—",
                   pct: analytics ? parseFloat(policyPassRate as string) : 0,
                   color: parseFloat(policyPassRate as string) > 90 ? "bg-success-text" : "bg-warning-text",
                 },
                 {
-                  label: "Run Success Rate",
+                  label: t("runSuccessRate"),
                   value: analytics ? `${successRate}%` : "—",
                   pct: analytics ? parseFloat(successRate as string) : 0,
                   color: parseFloat(successRate as string) > 90 ? "bg-success-text" : "bg-error-text",
                 },
                 {
-                  label: "Evidence Complete",
+                  label: t("evidenceComplete"),
                   value: analytics ? `${analytics.evidence_completeness.toFixed(0)}%` : "—",
                   pct: analytics?.evidence_completeness ?? 0,
                   color: (analytics?.evidence_completeness ?? 0) > 80 ? "bg-info-text" : "bg-warning-text",
@@ -722,14 +764,14 @@ export default function AnalyticsPage() {
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <AlertTriangle className="w-4 h-4 text-warning-text" />
-                <h2 className="text-base font-semibold text-[var(--foreground)]">Incidents ({period.toUpperCase()})</h2>
+                <h2 className="text-base font-semibold text-[var(--foreground)]">{t("incidentsTitle", { period: period.toUpperCase() })}</h2>
               </div>
               <div className="space-y-3">
                 {["critical", "high", "medium", "low"].map((sev) => {
                   const count = analytics.incidents[period]?.[sev] ?? 0;
                   return (
                     <div key={sev} className="flex justify-between items-center">
-                      <span className="text-sm text-[var(--foreground-muted)] capitalize">{sev}</span>
+                      <span className="text-sm text-[var(--foreground-muted)] capitalize">{SEVERITY_LABEL_KEYS[sev] ? t(SEVERITY_LABEL_KEYS[sev]) : sev}</span>
                       <span className={`text-sm font-bold tabular-nums ${
                         count > 0
                           ? sev === "critical" ? "text-error-text" : sev === "high" ? "text-warning-text" : "text-[var(--foreground)]"
@@ -748,12 +790,15 @@ export default function AnalyticsPage() {
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5">
             <div className="flex items-center gap-1.5 text-xs text-[var(--foreground-muted)] mb-1">
               <Clock className="w-3.5 h-3.5" />
-              Viewing: <span className="font-semibold text-[var(--foreground)]">{period.toUpperCase()} window</span>
+              {t.rich("viewingWindow", {
+                period: period.toUpperCase(),
+                b: (chunks) => <span className="font-semibold text-[var(--foreground)]">{chunks}</span>,
+              })}
             </div>
             {analytics && (
               <div className="mt-3 space-y-1.5">
                 <p className="text-xs text-[var(--foreground-muted)]">
-                  Active runs:{" "}
+                  {t("activeRuns")}{" "}
                   <span className="font-semibold text-[var(--foreground)]">
                     {analytics.active_runs.value}
                   </span>
@@ -765,7 +810,7 @@ export default function AnalyticsPage() {
                   </span>
                 </p>
                 <p className="text-xs text-[var(--foreground-muted)]">
-                  Queue depth:{" "}
+                  {t("queueDepth")}{" "}
                   <span className="font-semibold text-[var(--foreground)]">
                     {analytics.queue_depth.value}
                   </span>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { Activity, Clock, ShieldAlert, GitMerge, BarChart2, PackageCheck, Zap, Users } from 'lucide-react';
 
 interface Stats {
@@ -16,72 +17,73 @@ interface Stats {
 }
 
 export default function RoutingStats({ data }: { data?: Stats }) {
+  const t = useTranslations('agentWorkflows');
   if (!data) return <div className="h-32 animate-pulse bg-[var(--surface)] rounded-2xl" />;
 
   const cards = [
     {
-      title: 'Workflow Completion Rate',
+      title: t('rsCompletionRate'),
       value: `${data.completionRate}%`,
       icon: Activity,
       color: 'text-success-text',
       bg: 'bg-success-text/10',
-      desc: 'Instances completed successfully'
+      desc: t('rsCompletionRateDesc')
     },
     {
-      title: 'Active Orchestrations',
+      title: t('rsActiveOrchestrations'),
       value: data.activeOrchestrations,
       icon: GitMerge,
       color: 'text-info-text',
       bg: 'bg-info-text/10',
-      desc: 'Live workflow instances running'
+      desc: t('rsActiveOrchestrationsDesc')
     },
     {
-      title: 'Avg. Handoff Delay',
+      title: t('rsAvgHandoffDelay'),
       value: data.avgHandoffDelay,
       icon: Clock,
       color: 'text-warning-text',
       bg: 'bg-warning-text/10',
-      desc: 'Step-to-step transition time'
+      desc: t('rsAvgHandoffDelayDesc')
     },
     {
-      title: 'Escalation Rate',
+      title: t('rsEscalationRate'),
       value: `${data.escalationRate}%`,
       icon: ShieldAlert,
       color: 'text-error-text',
       bg: 'bg-error-text/10',
-      desc: 'Runs routed to higher authority'
+      desc: t('rsEscalationRateDesc')
     },
     {
-      title: 'Avg. Approval Time',
+      title: t('rsAvgApprovalTime'),
       value: data.avgApprovalTime ?? '—',
       icon: Users,
       color: 'text-sky-500',
       bg: 'bg-sky-500/10',
-      desc: 'From request to decision'
+      desc: t('rsAvgApprovalTimeDesc')
     },
     {
-      title: 'Blocked-Run Rate',
+      title: t('rsBlockedRunRate'),
       value: data.blockedRunRate != null ? `${data.blockedRunRate}%` : '—',
       icon: Zap,
       color: 'text-orange-500',
       bg: 'bg-orange-500/10',
-      desc: 'Policy or dependency blocks'
+      desc: t('rsBlockedRunRateDesc')
     },
     {
-      title: 'SLA Breach Rate',
+      title: t('rsSlaBreachRate'),
       value: data.slaBreachRate != null ? `${data.slaBreachRate}%` : '—',
       icon: BarChart2,
       color: 'text-purple-500',
       bg: 'bg-purple-500/10',
-      desc: 'Steps completed after deadline'
+      desc: t('rsSlaBreachRateDesc')
     },
     {
-      title: 'Evidence Completeness',
+      title: t('rsEvidenceCompleteness'),
       value: data.evidenceComplete != null ? `${data.evidenceComplete}%` : '—',
       icon: PackageCheck,
       color: 'text-teal-500',
       bg: 'bg-teal-500/10',
-      desc: 'Runs with full evidence bundles'
+      desc: t('rsEvidenceCompletenessDesc')
     },
   ];
 

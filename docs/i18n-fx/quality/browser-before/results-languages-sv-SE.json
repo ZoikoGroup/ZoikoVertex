@@ -1,0 +1,523 @@
+{
+  "started": "2026-12-26T04:36:57.588Z",
+  "languages": {
+    "sv-SE": {
+      "/dashboard": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Sociala prestationer",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 120,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Dashboard",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/campaigns": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 71,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/analytics": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Insikter och avkastning",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 167,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/inbox": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Inkorg",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 88,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "Status",
+          "Instagram"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/publish": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Social utgivare",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 154,
+        "englishFallback": 6,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "Entertainment",
+          "Instagram",
+          "Tmrw"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/profile": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/translations": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Översättningsförslag",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 62,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/team": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Åtkomst och organisation",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 84,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "Status"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/access/roles": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Roller och enheter",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 245,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "Validator",
+          "Analyst"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/studio": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Agent Studio Ordförande",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 130,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "AVG TRUST SCORE",
+          "SMB Starter Agent"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/agents/operations": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Agentverksamhet",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Styrningscentrum",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 72,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/governance/audit": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Kvalitetsgranskning",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/evidence/audit-trail": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Revisionsspår",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 753,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated",
+          "preference.updated"
+        ],
+        "horizontalOverflow": false
+      },
+      "/admin/settings": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Inställningar av arbetsyta",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 103,
+        "englishFallback": 5,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "Plan",
+          "ACTIVE"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/admin/notifications": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Anmälningar",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 69,
+        "englishFallback": 4,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner",
+          "System"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/calendar": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": null,
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 80,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/library": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Gemensamt mediebibliotek",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 66,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/validation": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Valideringsdisk",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 98,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/review-queue": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Översynsfråga",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 75,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/integrations/api": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "API: er & webbhooks",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 74,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      },
+      "/drafts": {
+        "lang": "sv-SE",
+        "dir": "ltr",
+        "title": "Utkast",
+        "sidebarSample": [
+          "Dashboard",
+          "Dashboard",
+          "Resursövervakning",
+          "Resursövervakning"
+        ],
+        "preview": true,
+        "textNodes": 64,
+        "englishFallback": 3,
+        "englishSample": [
+          "Dashboard",
+          "System",
+          "Workspace Owner"
+        ],
+        "keyLike": [],
+        "horizontalOverflow": false
+      }
+    }
+  },
+  "currency": {},
+  "suggestion": {},
+  "persistence": {},
+  "layouts": {},
+  "axe": {},
+  "consoleErrors": [],
+  "languageMenu": [
+    "en-US",
+    "en-GB",
+    "hi-IN",
+    "ar-SA",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "nl-NL",
+    "pt-BR",
+    "ja-JP",
+    "zh-Hans-CN",
+    "it-IT",
+    "ru-RU",
+    "tr-TR",
+    "id-ID",
+    "he-IL",
+    "uk-UA",
+    "sv-SE",
+    "en-IN",
+    "en-AU",
+    "en-CA",
+    "es-MX",
+    "fr-CA",
+    "de-AT",
+    "ar-AE"
+  ],
+  "finished": "2026-12-26T04:38:58.587Z"
+}

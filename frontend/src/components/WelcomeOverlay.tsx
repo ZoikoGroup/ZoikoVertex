@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { BRAND } from "@/lib/brand";
+import { useTranslations } from "next-intl";
 
 export default function WelcomeOverlay() {
+  const t = useTranslations("widgets");
   const [visible, setVisible] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
 
@@ -48,22 +50,21 @@ export default function WelcomeOverlay() {
             <div className="relative w-24 h-24 rounded-3xl overflow-hidden flex items-center justify-center mb-8 shadow-2xl shadow-[var(--accent)]/20">
               <Image
                 src="/images/logos/zoikovertexlogo.png"
-                alt="ZoikoVertex Logo"
+                alt={t("welcomeLogoAlt")}
                 fill
                 className="object-cover"
               />
             </div>
 
             <h1 className="text-5xl md:text-7xl font-black text-foreground tracking-tighter mb-4">
-              Welcome to <span className="text-[var(--accent)]">{BRAND.name}</span>
+              {t.rich("welcomeTitle", { brand: BRAND.name, accent: (chunks) => <span className="text-[var(--accent)]">{chunks}</span> })}
             </h1>
 
             <h2 className="text-4xl font-black text-foreground tracking-tighter mb-2">
-              Vertex Identity Verified
+              {t("welcomeVerified")}
             </h2>
             <p className="text-foreground-muted text-lg max-w-md mx-auto">
-              Your governance workspace is now live and secured. Welcome to the
-              future of execution.
+              {t("welcomeBody")}
             </p>
           </div>
         </div>
