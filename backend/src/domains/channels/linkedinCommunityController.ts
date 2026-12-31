@@ -218,7 +218,10 @@ export const getLinkedInPostComments = async (req: AuthRequest, res: Response, n
     const account = await getLinkedInAccount(String(req.params.accountId), workspaceId);
     if (!account) return res.status(404).json({ success: false, error: 'LinkedIn Page not found, disconnected or expired' });
 
-    const r = await listComments(postUrn, account.access_token, 50);
+    // With parentCommentUrn, list the replies under that comment instead of the post's top-level comments.
+    const parentCommentUrn = req.query.parentCommentUrn ? String(req.query.parentCommentUrn) : '';
+    if (parentCommentUrn && !parseCommentUrn(parentCommentUrn)) return res.status(400).json({ success: false, error: 'Invalid comment reference' });
+    const r = await listComments(parentCommentUrn || postUrn, account.access_token, 50);
     if (!r.ok) return sendLiError(res, r.error, 'comments');
 
     const orgNames = await lookupOrganizations(r.data.elements.map((c: any) => String(c.actor || '')), account.access_token);
@@ -226,7 +229,7 @@ export const getLinkedInPostComments = async (req: AuthRequest, res: Response, n
     const comments = r.data.elements.map((c: any) => {
       const actorUrn = String(c.actor || '');
       return {
-        urn: commentUrnOf(c, postUrn),
+        urn: commentUrnOf(c, parentCommentUrn ? (parseCommentUrn(parentCommentUrn)?.parent || postUrn) : postUrn),
         actor_urn: actorUrn,
         actor_name: actorDisplayName(actorUrn, orgNames, c),
         is_page: actorUrn === account.account_handle,

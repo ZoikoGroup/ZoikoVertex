@@ -85,7 +85,7 @@ describe('LinkedIn API helpers', () => {
     const r = await createComment({ orgUrn: ORG, postUrn: POST, text: 'Reply', parentCommentUrn: parent }, 'tok', f);
     const { url, init } = lastCall(f);
     expect(url).toBe(`https://api.linkedin.com/rest/socialActions/${encodeURIComponent(parent)}/comments`);
-    expect(JSON.parse(init.body)).toEqual({ actor: ORG, object: POST, message: { text: 'Reply' }, parentComment: parent });
+    expect(JSON.parse(init.body)).toEqual({ actor: ORG, object: 'urn:li:activity:111', message: { text: 'Reply' }, parentComment: parent });
     expect(r).toMatchObject({ ok: true, data: { commentUrn: 'urn:li:comment:(urn:li:activity:111,333)' } });
   });
 

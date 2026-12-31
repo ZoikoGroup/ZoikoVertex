@@ -141,6 +141,11 @@ export default function LinkedInCommunityPage() {
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [replyText, setReplyText]       = useState("");
   const [replyTo, setReplyTo]           = useState<LIComment | null>(null);
+  // Replies under a comment, loaded from LinkedIn on demand (keyed by parent comment URN).
+  const [replies, setReplies]           = useState<Record<string, LIComment[]>>({});
+  const [openReplies, setOpenReplies]   = useState<Record<string, boolean>>({});
+  const [repliesLoading, setRepliesLoading] = useState<string | null>(null);
+  const [repliesError, setRepliesError] = useState<Record<string, string>>({});
   const [commentsError, setCommentsError] = useState<string | null>(null);
   const [actionError, setActionError]   = useState<string | null>(null);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
@@ -225,6 +230,9 @@ export default function LinkedInCommunityPage() {
     setComments([]);
     setCommentsError(null);
     setReplyTo(null);
+    setReplies({});
+    setOpenReplies({});
+    setRepliesError({});
     setCommentsLoading(true);
     try {
       const res = await api.get(`/api/v1/linkedin/${selectedId}/comments?postUrn=${encodeURIComponent(post.urn)}`);
@@ -233,6 +241,25 @@ export default function LinkedInCommunityPage() {
     } catch { setCommentsError("Failed to load comments from LinkedIn"); }
     finally { setCommentsLoading(false); }
   }, [selectedId]);
+
+  const loadReplies = useCallback(async (parent: LIComment) => {
+    if (!selectedPost) return;
+    setRepliesLoading(parent.urn);
+    setRepliesError((e) => ({ ...e, [parent.urn]: "" }));
+    try {
+      const res = await api.get(`/api/v1/linkedin/${selectedId}/comments?postUrn=${encodeURIComponent(selectedPost.urn)}&parentCommentUrn=${encodeURIComponent(parent.urn)}`);
+      if (res?.success) {
+        setReplies((m) => ({ ...m, [parent.urn]: res.data?.comments || [] }));
+        setOpenReplies((m) => ({ ...m, [parent.urn]: true }));
+      } else {
+        setRepliesError((e) => ({ ...e, [parent.urn]: res?.error || "Could not load replies from LinkedIn" }));
+      }
+    } catch {
+      setRepliesError((e) => ({ ...e, [parent.urn]: "Could not load replies from LinkedIn" }));
+    } finally {
+      setRepliesLoading(null);
+    }
+  }, [selectedId, selectedPost]);
 
   const handleReply = async () => {
     if (!selectedPost || !replyText.trim() || !selectedId) return;
@@ -249,7 +276,13 @@ export default function LinkedInCommunityPage() {
         return;
       }
       setReplyText("");
-      await loadComments(selectedPost);
+      if (replyTo) {
+        const parent = replyTo;
+        setReplyTo(null);
+        await loadReplies(parent); // show the new reply under its comment
+      } else {
+        await loadComments(selectedPost);
+      }
     } catch {
       setActionError("Failed to post reply. Please try again.");
     } finally {
@@ -597,17 +630,11 @@ export default function LinkedInCommunityPage() {
                 </div>
               )}
 
-              {/* Reply composer */}
+              {/* Post-level composer (replies to a comment open inline under that comment) */}
+              {!replyTo && (
               <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-foreground-muted uppercase tracking-widest">
-                    {replyTo ? `Reply to ${replyTo.actor_name} as Page` : "Comment on this post as Page"}
-                  </p>
-                  {replyTo && (
-                    <button onClick={() => setReplyTo(null)} className="text-[11px] text-foreground-muted hover:text-foreground underline">
-                      Cancel reply
-                    </button>
-                  )}
+                  <p className="text-xs font-medium text-foreground-muted uppercase tracking-widest">Comment on this post as Page</p>
                 </div>
                 <textarea
                   value={replyText}
@@ -627,6 +654,7 @@ export default function LinkedInCommunityPage() {
                   </button>
                 </div>
               </div>
+              )}
 
               {/* Comments list */}
               {commentsLoading && (
@@ -662,10 +690,15 @@ export default function LinkedInCommunityPage() {
                         <p className="text-sm text-foreground mt-1 leading-relaxed">{c.text}</p>
                         <div className="flex items-center gap-3 mt-1.5 text-[10px] text-foreground-muted">
                           {c.likes > 0 && <span className="flex items-center gap-1"><ThumbsUp className="w-3 h-3" />{c.likes}</span>}
-                          {c.reply_count > 0 && <span>{c.reply_count} repl{c.reply_count === 1 ? "y" : "ies"}</span>}
-                          {!c.is_page && (
-                            <button onClick={() => setReplyTo(c)} className="text-[#0077B5] hover:underline font-semibold">Reply</button>
+                          {c.reply_count > 0 && (
+                            <button
+                              onClick={() => openReplies[c.urn] ? setOpenReplies((m) => ({ ...m, [c.urn]: false })) : loadReplies(c)}
+                              className="hover:underline font-semibold"
+                            >
+                              {repliesLoading === c.urn ? "Loading…" : openReplies[c.urn] ? "Hide replies" : `View ${c.reply_count} repl${c.reply_count === 1 ? "y" : "ies"}`}
+                            </button>
                           )}
+                          <button onClick={() => { setReplyTo(c); setReplyText(""); setActionError(null); }} className="text-[#0077B5] hover:underline font-semibold">Reply</button>
                         </div>
                       </div>
                     </div>
@@ -678,6 +711,59 @@ export default function LinkedInCommunityPage() {
                       {deletingUrn === c.urn ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                     </button>
                   </div>
+
+                  {repliesError[c.urn] && <p className="ml-11 text-[11px] text-error-text">{repliesError[c.urn]}</p>}
+
+                  {openReplies[c.urn] && (replies[c.urn] || []).length > 0 && (
+                    <div className="ml-11 space-y-2 border-l-2 border-[#0077B5]/20 pl-3">
+                      {(replies[c.urn] || []).map((rp) => (
+                        <div key={rp.urn} className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-semibold text-foreground">{rp.actor_name}</span>
+                              {rp.is_page && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#0077B5]/15 text-[#0077B5]">Your Page</span>}
+                              <span className="text-[10px] text-foreground-muted">{timeAgo(rp.created_at)}</span>
+                            </div>
+                            <p className="text-sm text-foreground mt-0.5 leading-relaxed">{rp.text}</p>
+                          </div>
+                          <button
+                            onClick={async () => { await handleDeleteComment(rp.urn); loadReplies(c); }}
+                            disabled={deletingUrn === rp.urn}
+                            title="Delete reply"
+                            className="p-1.5 rounded-lg text-foreground-muted hover:text-error-text hover:bg-error-text/10 transition-colors disabled:opacity-50"
+                          >
+                            {deletingUrn === rp.urn ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {replyTo?.urn === c.urn && (
+                    <div className="ml-11 space-y-2">
+                      <p className="text-[10px] font-medium text-foreground-muted uppercase tracking-widest">Reply to {c.actor_name} as Page</p>
+                      {actionError && <p className="text-[11px] text-error-text">{actionError}</p>}
+                      <textarea
+                        autoFocus
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        placeholder="Write a reply from your LinkedIn Page..."
+                        rows={2}
+                        className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2 text-foreground placeholder-foreground-muted/50 resize-none focus:outline-none focus:border-[#0077B5]/60"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button onClick={() => { setReplyTo(null); setReplyText(""); }} className="px-3 py-1.5 rounded-lg text-xs text-foreground-muted hover:text-foreground">Cancel</button>
+                        <button
+                          onClick={handleReply}
+                          disabled={!replyText.trim() || replying}
+                          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0077B5] text-white text-xs font-medium disabled:opacity-50 hover:bg-[#0077B5]/90 transition-colors"
+                        >
+                          {replying ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                          Post Reply
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </>

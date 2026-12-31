@@ -117,7 +117,10 @@ export async function createComment(
   fetchImpl?: typeof fetch,
 ): Promise<LiResult<{ commentUrn: string }>> {
   const target = args.parentCommentUrn || args.postUrn;
-  const body: Record<string, unknown> = { actor: args.orgUrn, object: args.postUrn, message: { text: args.text } };
+  // A nested reply must reference the post the comment belongs to, exactly as the comment URN
+  // names it (often urn:li:activity:…, which differs from the share/ugcPost URN of the post).
+  const parentPost = args.parentCommentUrn ? parseCommentUrn(args.parentCommentUrn)?.parent : undefined;
+  const body: Record<string, unknown> = { actor: args.orgUrn, object: parentPost || args.postUrn, message: { text: args.text } };
   if (args.parentCommentUrn) body.parentComment = args.parentCommentUrn;
   const r = await liRequest('POST', `${LI_REST}/socialActions/${encodeURIComponent(target)}/comments`, token, { body, fetchImpl });
   if (!r.ok) return r;
