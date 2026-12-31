@@ -37,6 +37,8 @@ interface LIPost {
   shares: number | null;
   impressions: number | null;
   clicks: number | null;
+  unique_impressions?: number | null;
+  engagement_rate?: number | null;
   post_url: string;
   thumbnail?: string | null;
 }
@@ -67,7 +69,34 @@ interface LIAnalytics {
     comments: number | null;
     shares: number | null;
     engagement_rate: number | null;
+    unique_impressions?: number | null;
   };
+  period?: string;
+  retrieved_at?: string;
+  source?: string;
+}
+
+/** Reporting context shown beside every LinkedIn figure, so it is clear where it came from. */
+interface FeedMeta { period?: string; retrieved_at?: string; source?: string }
+
+function fmtTime(iso?: string): string {
+  if (!iso) return "--";
+  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
+}
+
+function fmtRate(n: number | null | undefined): string {
+  return n == null ? "--" : `${(n * 100).toFixed(2)}%`;
+}
+
+function SourceNote({ retrievedAt, period, source, extra }: { retrievedAt?: string; period: string; source?: string; extra?: string }) {
+  return (
+    <div className="rounded-lg border border-[#0077B5]/25 bg-[#0077B5]/5 px-3 py-2 text-[11px] text-foreground-muted space-y-0.5">
+      <p><span className="font-semibold text-foreground">Reporting period:</span> {period}</p>
+      <p><span className="font-semibold text-foreground">Source:</span> {source || "LinkedIn Marketing API"} — figures are returned by LinkedIn, not entered or estimated by ZoikoVertex.</p>
+      <p><span className="font-semibold text-foreground">Retrieved from LinkedIn:</span> {fmtTime(retrievedAt)}</p>
+      {extra && <p>{extra}</p>}
+    </div>
+  );
 }
 
 type Tab = "feed" | "comments" | "analytics";
@@ -100,6 +129,8 @@ export default function LinkedInCommunityPage() {
 
   // Feed state
   const [posts, setPosts]               = useState<LIPost[]>([]);
+  const [feedMeta, setFeedMeta]         = useState<FeedMeta>({});
+  const [openStatsUrn, setOpenStatsUrn] = useState<string | null>(null);
   const [feedLoading, setFeedLoading]   = useState(false);
   const [feedError, setFeedError]       = useState<string | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -158,6 +189,7 @@ export default function LinkedInCommunityPage() {
       const res = await api.get(`/api/v1/linkedin/${selectedId}/feed`);
       if (res?.success) {
         setPosts(res.data?.posts || []);
+        setFeedMeta({ period: res.data?.period, retrieved_at: res.data?.retrieved_at, source: res.data?.source });
       } else {
         setPosts([]);
         if (res?.data?.permission_denied) setPermissionDenied(true);
@@ -456,6 +488,12 @@ export default function LinkedInCommunityPage() {
                   </span>
                 )}
                 <div className="ml-auto flex items-center gap-2">
+                  <button
+                    onClick={() => setOpenStatsUrn(openStatsUrn === post.urn ? null : post.urn)}
+                    className="flex items-center gap-1 text-xs text-foreground-muted hover:text-foreground px-2 py-1 rounded border border-border hover:border-[#0077B5]/40 transition-colors"
+                  >
+                    <BarChart2 className="w-3 h-3" /> {openStatsUrn === post.urn ? "Hide analytics" : "Post analytics"}
+                  </button>
                   <a
                     href={post.post_url}
                     target="_blank"
@@ -472,6 +510,34 @@ export default function LinkedInCommunityPage() {
                   </button>
                 </div>
               </div>
+
+              {openStatsUrn === post.urn && (
+                <div className="pt-3 border-t border-border/40 space-y-3">
+                  <h4 className="text-xs font-semibold text-foreground">Post analytics</h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { label: "Impressions",        value: fmt(post.impressions) },
+                      { label: "Unique impressions", value: fmt(post.unique_impressions ?? null) },
+                      { label: "Clicks",             value: fmt(post.clicks) },
+                      { label: "Reactions",          value: fmt(post.likes) },
+                      { label: "Comments",           value: fmt(post.comments) },
+                      { label: "Shares",             value: fmt(post.shares) },
+                      { label: "Engagement rate",    value: fmtRate(post.engagement_rate) },
+                    ].map(({ label, value }) => (
+                      <div key={label} className="rounded-lg border border-border bg-background/40 p-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">{label}</p>
+                        <p className="text-lg font-bold text-foreground">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <SourceNote
+                    period={`Lifetime of the post${post.published_at ? ` (published ${fmtTime(post.published_at)})` : ""} to the retrieval time below`}
+                    retrievedAt={feedMeta.retrieved_at}
+                    source={feedMeta.source}
+                    extra={'"--" means LinkedIn did not return that metric. Engagement rate is LinkedIn\'s own figure. Use Refresh above to fetch the latest values from LinkedIn.'}
+                  />
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -634,15 +700,33 @@ export default function LinkedInCommunityPage() {
             </div>
           )}
 
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-foreground-muted">Page analytics for {accounts.find(a => a.id === selectedId)?.account_name || "the selected Page"}</p>
+            <button
+              onClick={loadAnalytics}
+              disabled={analyticsLoading}
+              className="flex items-center gap-1.5 text-xs text-foreground-muted hover:text-foreground transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
+              Refresh from LinkedIn
+            </button>
+          </div>
+
           {!analyticsLoading && analytics && (
             <>
+              <SourceNote
+                period="Lifetime (all time) to the retrieval time below, as reported by LinkedIn"
+                retrievedAt={analytics.retrieved_at}
+                source={analytics.source}
+                extra={'"--" means LinkedIn did not return that metric. Engagement rate is LinkedIn\'s own figure. The percentages in the follower breakdowns are calculated by ZoikoVertex from LinkedIn\'s follower counts.'}
+              />
               {/* KPI cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: "Followers",       value: fmt(analytics.followers.total),          icon: Users,             color: "#0077B5" },
-                  { label: "Follower Gain",   value: analytics.followers.organic_gain === null && analytics.followers.paid_gain === null ? "--" : `+${fmt((analytics.followers.organic_gain ?? 0) + (analytics.followers.paid_gain ?? 0))}`, icon: TrendingUp, color: "#10b981" },
+                  { label: "Unique Impressions", value: fmt(analytics.content.unique_impressions ?? null), icon: TrendingUp, color: "#10b981" },
                   { label: "Impressions",     value: fmt(analytics.content.impressions),       icon: Eye,               color: "#8b5cf6" },
-                  { label: "Engagement Rate", value: analytics.content.engagement_rate != null ? `${(analytics.content.engagement_rate * 100).toFixed(2)}%` : "--", icon: BarChart2, color: "#f59e0b" },
+                  { label: "Engagement Rate", value: fmtRate(analytics.content.engagement_rate), icon: BarChart2, color: "#f59e0b" },
                 ].map(({ label, value, icon: Icon, color }) => (
                   <div key={label} className="rounded-xl border border-border bg-surface p-4 space-y-2">
                     <div className="flex items-center gap-2">
@@ -658,7 +742,7 @@ export default function LinkedInCommunityPage() {
 
               {/* Content performance */}
               <div className="rounded-xl border border-border bg-surface p-5">
-                <h3 className="text-sm font-semibold text-foreground mb-4">Content Performance (All Time)</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-4">Content Performance (Lifetime, from LinkedIn)</h3>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
                   {[
                     { label: "Impressions", value: fmt(analytics.content.impressions), icon: Eye },
@@ -680,7 +764,8 @@ export default function LinkedInCommunityPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {analytics.followers.by_seniority.length > 0 && (
                   <div className="rounded-xl border border-border bg-surface p-5">
-                    <h3 className="text-sm font-semibold text-foreground mb-4">Followers by Seniority</h3>
+                    <h3 className="text-sm font-semibold text-foreground mb-1">Followers by Seniority</h3>
+                    <p className="text-[10px] text-foreground-muted mb-3">Counts from LinkedIn · % calculated by ZoikoVertex</p>
                     <div className="space-y-2">
                       {analytics.followers.by_seniority.map((row) => {
                         const total = analytics.followers.by_seniority.reduce((s, r) => s + r.count, 0);
@@ -703,7 +788,8 @@ export default function LinkedInCommunityPage() {
 
                 {analytics.followers.by_industry.length > 0 && (
                   <div className="rounded-xl border border-border bg-surface p-5">
-                    <h3 className="text-sm font-semibold text-foreground mb-4">Followers by Industry</h3>
+                    <h3 className="text-sm font-semibold text-foreground mb-1">Followers by Industry</h3>
+                    <p className="text-[10px] text-foreground-muted mb-3">Counts from LinkedIn · % calculated by ZoikoVertex</p>
                     <div className="space-y-2">
                       {analytics.followers.by_industry.map((row) => {
                         const total = analytics.followers.by_industry.reduce((s, r) => s + r.count, 0);

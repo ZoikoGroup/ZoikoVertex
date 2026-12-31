@@ -102,6 +102,9 @@ export const getLinkedInPageFeed = async (req: AuthRequest, res: Response, next:
         comments: c?.comments ?? s?.comments ?? null,
         shares: s?.shares ?? null,
         impressions: s?.impressions ?? null,
+        unique_impressions: s?.uniqueImpressions ?? null,
+        // LinkedIn's own engagement figure (organizationalEntityShareStatistics) — not calculated by us.
+        engagement_rate: s?.engagement ?? null,
         clicks: s?.clicks ?? null,
         lifecycle: el.lifecycleState || 'PUBLISHED',
         visibility: el.visibility || 'PUBLIC',
@@ -111,7 +114,11 @@ export const getLinkedInPageFeed = async (req: AuthRequest, res: Response, next:
 
     return res.json({
       success: true,
-      data: { posts, org_urn: orgUrn, account_name: account.account_name, statistics_available: stats !== null },
+      data: {
+        posts, org_urn: orgUrn, account_name: account.account_name, statistics_available: stats !== null,
+        // Reporting context shown in the UI: every figure is lifetime-to-date, fetched live from LinkedIn now.
+        period: 'lifetime', retrieved_at: new Date().toISOString(), source: 'LinkedIn Marketing API (socialActions, organizationalEntityShareStatistics)',
+      },
     });
   } catch (err) { next(err); }
 };
@@ -185,6 +192,9 @@ export const getLinkedInPageAnalytics = async (req: AuthRequest, res: Response, 
           shares: pick('shareCount'),
           engagement_rate: pick('engagement'),
         },
+        period: 'lifetime',
+        retrieved_at: new Date().toISOString(),
+        source: 'LinkedIn Marketing API (networkSizes, organizationalEntityFollowerStatistics, organizationalEntityShareStatistics)',
         unavailable: [
           ...(sizeRes.ok ? [] : ['followers']),
           ...(followerRes.ok ? [] : ['follower_statistics']),
