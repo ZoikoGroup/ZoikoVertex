@@ -295,7 +295,7 @@ export default function LinkedInCommunityPage() {
           </div>
           <div>
             <h1 className="text-lg font-bold text-foreground">LinkedIn Community</h1>
-            <p className="text-xs text-foreground-muted">Posts · Page Analytics</p>
+            <p className="text-xs text-foreground-muted">Posts · Comments · Page Analytics</p>
           </div>
         </div>
 
@@ -332,8 +332,7 @@ export default function LinkedInCommunityPage() {
       <div className="flex items-center gap-1 border-b border-border">
         {([
           { key: "feed",      label: "Post Feed",   icon: Rss },
-          // Comments hidden for now — re-enable when LinkedIn comment access is finalised.
-          // { key: "comments",  label: "Comments",    icon: MessageSquare },
+          { key: "comments",  label: "Comments",    icon: MessageSquare },
           { key: "analytics", label: "Analytics",   icon: BarChart2 },
         ] as { key: Tab; label: string; icon: React.ElementType }[]).map(({ key, label, icon: Icon }) => (
           <button
@@ -445,11 +444,9 @@ export default function LinkedInCommunityPage() {
                 <span className="flex items-center gap-1.5 text-xs text-foreground-muted">
                   <ThumbsUp className="w-3.5 h-3.5" />{fmt(post.likes)}
                 </span>
-                {/* Comments hidden for now
                 <span className="flex items-center gap-1.5 text-xs text-foreground-muted">
                   <MessageSquare className="w-3.5 h-3.5" />{fmt(post.comments)}
                 </span>
-                */}
                 <span className="flex items-center gap-1.5 text-xs text-foreground-muted">
                   <Share2 className="w-3.5 h-3.5" />{fmt(post.shares)}
                 </span>
@@ -467,14 +464,12 @@ export default function LinkedInCommunityPage() {
                   >
                     View on LinkedIn
                   </a>
-                  {/* Comments hidden for now
                   <button
                     onClick={() => { setTab("comments"); loadComments(post); }}
                     className="flex items-center gap-1 text-xs text-foreground-muted hover:text-foreground px-2 py-1 rounded border border-border hover:border-[#0077B5]/40 transition-colors"
                   >
                     Comments <ChevronRight className="w-3 h-3" />
                   </button>
-                  */}
                 </div>
               </div>
             </div>
